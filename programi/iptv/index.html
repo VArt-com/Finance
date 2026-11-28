@@ -1,0 +1,910 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>STREAMWORLD — плеер для ваших IPTV-плейлистов</title>
+<meta name="description" content="Онлайн-плеер для ваших M3U-плейлистов: откройте файл или ссылку и смотрите каналы, на которые у вас есть право.">
+<meta name="theme-color" content="#060612">
+<link href="https://fonts.googleapis.com/css2?family=Exo+2:wght@300;400;600;700;800;900&family=Rajdhani:wght@500;600;700&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg: #060612;
+  --bg2: #0a0a1f;
+  --card: #0f0f28;
+  --card2: #161635;
+  --border: rgba(100,100,255,0.1);
+  --accent: #6c63ff;
+  --accent2: #a78bfa;
+  --cyan: #06b6d4;
+  --green: #10b981;
+  --red: #ef4444;
+  --yellow: #f59e0b;
+  --text: #e8e8ff;
+  --text2: #8080b0;
+  --text3: #40405a;
+}
+
+* { margin:0; padding:0; box-sizing:border-box; -webkit-tap-highlight-color:transparent; }
+
+body {
+  font-family: 'Exo 2', sans-serif;
+  background: var(--bg);
+  color: var(--text);
+  min-height: 100vh;
+  overflow-x: hidden;
+}
+
+body::before {
+  content: '';
+  position: fixed; inset: 0;
+  background:
+    radial-gradient(ellipse 60% 40% at 20% 0%, rgba(108,99,255,0.12) 0%, transparent 60%),
+    radial-gradient(ellipse 50% 50% at 80% 100%, rgba(6,182,212,0.08) 0%, transparent 60%);
+  pointer-events: none; z-index: 0;
+}
+
+/* ===== HEADER ===== */
+.header {
+  position: relative; z-index: 200;
+  background: rgba(6,6,18,0.95);
+  backdrop-filter: blur(24px);
+  border-bottom: 1px solid var(--border);
+  padding: 10px 14px;
+}
+
+.header-row1 {
+  display: flex; align-items: center; justify-content: space-between; margin-bottom: 10px;
+}
+
+.logo {
+  font-family: 'Rajdhani', sans-serif;
+  font-size: 22px; font-weight: 700; letter-spacing: 0.1em;
+  background: linear-gradient(90deg, var(--accent2), var(--cyan));
+  -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text;
+}
+
+.logo span { font-size: 10px; display: block; color: var(--text2); -webkit-text-fill-color: var(--text2); letter-spacing: 0.2em; margin-top: -4px; }
+
+.header-actions { display: flex; gap: 8px; align-items: center; }
+
+.kofi-btn {
+  background: linear-gradient(135deg, #f9a825, #e65100);
+  color: #fff; font-weight: 700; font-size: 11px;
+  padding: 6px 12px; border-radius: 16px; border: none; cursor: pointer;
+  font-family: 'Exo 2', sans-serif; text-decoration: none;
+  display: flex; align-items: center; gap: 4px;
+}
+
+.search-bar {
+  position: relative;
+}
+
+.search-input {
+  width: 100%;
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 9px 14px 9px 36px;
+  color: var(--text); font-size: 14px; font-family: 'Exo 2', sans-serif;
+  outline: none; transition: border-color 0.2s;
+}
+
+.search-input:focus { border-color: rgba(108,99,255,0.4); }
+.search-input::placeholder { color: var(--text3); }
+.search-icon { position: absolute; left: 12px; top: 50%; transform: translateY(-50%); font-size: 15px; pointer-events: none; }
+
+/* ===== TABS ===== */
+.tabs {
+  display: flex; background: var(--card);
+  border-bottom: 1px solid var(--border);
+  overflow-x: auto; scrollbar-width: none; padding: 0 8px; gap: 0;
+}
+.tabs::-webkit-scrollbar { display: none; }
+
+.tab {
+  padding: 10px 14px;
+  font-family: 'Rajdhani', sans-serif; font-size: 13px; font-weight: 700; letter-spacing: 0.06em;
+  color: var(--text2); cursor: pointer; border-bottom: 2px solid transparent;
+  white-space: nowrap; transition: all 0.2s; text-transform: uppercase;
+  background: none; border-top: none; border-left: none; border-right: none;
+}
+.tab.active { color: var(--accent2); border-bottom-color: var(--accent); }
+
+/* ===== PAGE ===== */
+.page { display: none; position: relative; z-index: 1; }
+.page.active { display: block; }
+
+/* ===== COUNTRY LIST ===== */
+.country-grid {
+  display: grid; grid-template-columns: 1fr 1fr;
+  gap: 8px; padding: 12px 14px 80px;
+}
+
+.country-card {
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: 12px; padding: 12px;
+  cursor: pointer; transition: all 0.2s;
+  display: flex; align-items: center; gap: 10px;
+}
+.country-card:active { transform: scale(0.96); }
+.country-card.active-country { border-color: var(--accent); background: rgba(108,99,255,0.1); }
+
+.country-flag { font-size: 26px; flex-shrink: 0; }
+.country-info { flex: 1; min-width: 0; }
+.country-name { font-size: 13px; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.country-count { font-size: 10px; color: var(--text2); margin-top: 2px; }
+
+/* ===== CHANNELS LIST ===== */
+.channels-header {
+  display: flex; align-items: center; gap: 10px;
+  padding: 12px 14px 8px;
+  border-bottom: 1px solid var(--border);
+  background: var(--bg);
+}
+
+.back-btn {
+  background: var(--card); border: 1px solid var(--border);
+  border-radius: 8px; padding: 6px 12px;
+  color: var(--text2); font-size: 13px; font-weight: 600;
+  cursor: pointer; font-family: 'Exo 2', sans-serif;
+  display: flex; align-items: center; gap: 6px;
+  transition: all 0.2s; flex-shrink: 0;
+}
+
+.ch-country-title {
+  font-family: 'Rajdhani', sans-serif; font-size: 18px; font-weight: 700;
+  display: flex; align-items: center; gap: 8px; flex: 1; min-width: 0;
+}
+
+/* Category filter chips */
+.cat-chips {
+  display: flex; gap: 6px; overflow-x: auto; scrollbar-width: none;
+  padding: 8px 14px; border-bottom: 1px solid var(--border);
+}
+.cat-chips::-webkit-scrollbar { display: none; }
+
+.cat-chip {
+  padding: 4px 12px; border-radius: 16px; font-size: 11px; font-weight: 700;
+  border: 1px solid var(--border); background: var(--card2); color: var(--text2);
+  cursor: pointer; white-space: nowrap; font-family: 'Exo 2', sans-serif;
+  transition: all 0.2s;
+}
+.cat-chip.active { background: var(--accent); border-color: var(--accent); color: #fff; }
+
+/* Channel card */
+.channel-list { padding: 8px 14px 100px; }
+
+.ch-card {
+  display: flex; align-items: center; gap: 12px;
+  background: var(--card); border: 1px solid var(--border);
+  border-radius: 12px; padding: 11px 12px; margin-bottom: 7px;
+  cursor: pointer; transition: all 0.2s;
+  position: relative; overflow: hidden;
+}
+.ch-card:active { transform: scale(0.98); }
+.ch-card.playing { border-color: var(--accent); background: rgba(108,99,255,0.08); }
+
+.ch-logo {
+  width: 46px; height: 46px; border-radius: 10px; flex-shrink: 0;
+  background: var(--card2); display: flex; align-items: center;
+  justify-content: center; font-size: 22px; overflow: hidden;
+}
+.ch-logo img { width: 100%; height: 100%; object-fit: contain; border-radius: 10px; }
+
+.ch-info { flex: 1; min-width: 0; }
+.ch-name { font-weight: 700; font-size: 14px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; margin-bottom: 3px; }
+.ch-meta { font-size: 11px; color: var(--text2); display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+
+.ch-status {
+  width: 8px; height: 8px; border-radius: 50%; flex-shrink: 0;
+}
+.ch-status.online { background: var(--green); box-shadow: 0 0 6px var(--green); }
+.ch-status.checking { background: var(--yellow); animation: pulse 1s infinite; }
+.ch-status.offline { background: var(--red); }
+
+@keyframes pulse { 0%,100%{opacity:1} 50%{opacity:0.4} }
+
+.fav-btn {
+  font-size: 18px; cursor: pointer; padding: 4px; flex-shrink: 0;
+  transition: transform 0.2s;
+}
+.fav-btn:active { transform: scale(1.3); }
+
+/* Playing indicator */
+.playing-anim {
+  display: flex; gap: 2px; align-items: flex-end; height: 18px; flex-shrink: 0;
+}
+.pa-bar {
+  width: 3px; border-radius: 2px; background: var(--accent);
+  animation: paAnim 0.5s ease-in-out infinite alternate;
+}
+.pa-bar:nth-child(2) { animation-delay: 0.15s; }
+.pa-bar:nth-child(3) { animation-delay: 0.3s; }
+@keyframes paAnim { from { height: 4px; } to { height: 18px; } }
+
+/* ===== PLAYER ===== */
+[hidden] { display:none !important; }
+.player { position:sticky; top:0; z-index:300; background:#000; border-bottom:1px solid rgba(108,99,255,0.35); }
+.video-box { position:relative; width:100%; max-width:960px; margin:0 auto; aspect-ratio:16/9; max-height:46vh; background:#000; }
+.video-box video { width:100%; height:100%; display:block; background:#000; object-fit:contain; }
+.video-box:fullscreen { max-width:none; max-height:none; aspect-ratio:auto; }
+.overlay { position:absolute; inset:0; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:10px; padding:10px; text-align:center; background:rgba(0,0,0,0.86); font-size:13px; overflow:auto; }
+.player.buffering .video-box::after { content:''; position:absolute; top:calc(50% - 22px); left:calc(50% - 22px); width:44px; height:44px; border:3px solid rgba(255,255,255,0.2); border-top-color:#fff; border-radius:50%; animation:spin 0.8s linear infinite; pointer-events:none; }
+.ov-msg { max-width:520px; line-height:1.4; }
+.ov-row { display:flex; gap:8px; flex-wrap:wrap; justify-content:center; }
+.ov-btn { background:var(--accent); color:#fff; border:0; border-radius:10px; padding:9px 14px; font:700 13px 'Exo 2',sans-serif; cursor:pointer; }
+.ov-btn.big { font-size:16px; padding:14px 20px; }
+.unmute { position:absolute; top:8px; left:8px; z-index:2; }
+.player-bottom { display:flex; align-items:center; gap:6px; padding:7px 10px; background:var(--bg2); }
+.player-info { flex:1; min-width:0; }
+.player-name { font-weight:800; font-size:14px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+.player-sub { font-size:11px; color:var(--text2); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+.p-btn { width:38px; height:38px; border-radius:10px; border:1px solid var(--border); background:var(--card2); color:var(--text); font-size:15px; cursor:pointer; flex-shrink:0; }
+.audio-sel { max-width:110px; background:var(--card2); color:var(--text); border:1px solid var(--border); border-radius:8px; padding:6px; }
+.player-note { padding:7px 12px; font-size:12px; color:var(--yellow); background:var(--bg2); }
+@media (orientation:landscape) and (max-height:500px) { .video-box { max-height:calc(100vh - 54px); } }
+.check-row { display:flex; align-items:center; gap:10px; padding:8px 14px 0; font-size:12px; color:var(--text2); }
+.ch-status.unknown { background:var(--text2); }
+.ch-status.ok { background:var(--green); box-shadow:0 0 6px var(--green); }
+.ch-status.bad { background:var(--red); }
+.ch-card { content-visibility:visible; }
+button.country-card { color:var(--text); font-family:inherit; text-align:left; }
+button.country-card .country-info, button.country-card .country-name, button.country-card .country-count { display:block; }
+button.fav-btn { background:none; border:0; }
+
+/* ===== FAVORITES PAGE ===== */
+.fav-empty {
+  text-align: center; padding: 60px 20px; color: var(--text2);
+}
+.fav-empty .icon { font-size: 56px; margin-bottom: 12px; }
+
+/* ===== SETTINGS PAGE ===== */
+.settings-page { padding: 14px 14px 80px; }
+
+.settings-card {
+  background: var(--card); border: 1px solid var(--border);
+  border-radius: 14px; padding: 16px; margin-bottom: 12px;
+}
+
+.settings-title {
+  font-family: 'Rajdhani', sans-serif; font-size: 12px; font-weight: 700;
+  letter-spacing: 0.15em; color: var(--text2); text-transform: uppercase; margin-bottom: 12px;
+}
+
+.setting-row {
+  display: flex; justify-content: space-between; align-items: center;
+  padding: 10px 0; border-bottom: 1px solid var(--border); font-size: 14px;
+}
+.setting-row:last-child { border-bottom: none; }
+.setting-label { color: var(--text); font-weight: 500; }
+.setting-value { color: var(--text2); font-size: 12px; }
+
+.toggle {
+  width: 44px; height: 24px; border-radius: 12px; background: var(--card2);
+  border: 1px solid var(--border); position: relative; cursor: pointer;
+  transition: all 0.3s; flex-shrink: 0;
+}
+.toggle.on { background: var(--accent); border-color: var(--accent); }
+.toggle::after {
+  content: ''; position: absolute; top: 2px; left: 2px;
+  width: 18px; height: 18px; border-radius: 50%; background: #fff;
+  transition: transform 0.3s;
+}
+.toggle.on::after { transform: translateX(20px); }
+
+.m3u-input {
+  width: 100%; background: var(--card2); border: 1px solid var(--border);
+  border-radius: 8px; padding: 9px 12px; color: var(--text);
+  font-size: 13px; font-family: 'Exo 2', sans-serif; outline: none;
+  margin-top: 8px; resize: none;
+}
+.m3u-input:focus { border-color: rgba(108,99,255,0.4); }
+
+.btn-load {
+  background: linear-gradient(135deg, var(--accent), var(--cyan));
+  color: #fff; border: none; border-radius: 10px; padding: 11px;
+  font-family: 'Rajdhani', sans-serif; font-size: 15px; font-weight: 700;
+  letter-spacing: 0.05em; cursor: pointer; width: 100%; margin-top: 8px;
+  transition: all 0.2s;
+}
+.btn-load:active { opacity: 0.85; }
+
+/* Donate */
+.donate-card {
+  background: linear-gradient(135deg, #1a1000, #120a00);
+  border: 1px solid rgba(249,168,37,0.25);
+  border-radius: 16px; padding: 20px 16px; text-align: center; margin: 16px 0;
+}
+.donate-card h3 { font-family: 'Rajdhani', sans-serif; font-size: 22px; font-weight: 700; color: var(--yellow); margin-bottom: 8px; letter-spacing: 0.05em; }
+.donate-card p { font-size: 12px; color: var(--text2); line-height: 1.7; margin-bottom: 14px; }
+.donate-btn {
+  display: inline-flex; align-items: center; gap: 8px;
+  background: linear-gradient(135deg, #f9a825, #e65100);
+  color: #fff; font-family: 'Rajdhani', sans-serif;
+  font-size: 16px; font-weight: 700; letter-spacing: 0.05em;
+  padding: 12px 28px; border-radius: 50px; border: none; cursor: pointer;
+  text-decoration: none;
+}
+
+/* Loading */
+.loading-wrap {
+  display: flex; flex-direction: column; align-items: center;
+  justify-content: center; padding: 60px 20px; gap: 14px;
+}
+.loading-ring {
+  width: 44px; height: 44px; border: 3px solid var(--border);
+  border-top-color: var(--accent); border-radius: 50%;
+  animation: spin 0.8s linear infinite;
+}
+@keyframes spin { to { transform: rotate(360deg); } }
+.loading-text { font-size: 13px; color: var(--text2); }
+
+/* Toast */
+.toast {
+  position: fixed; bottom: 90px; left: 50%;
+  transform: translateX(-50%) translateY(20px);
+  background: var(--card2); border: 1px solid var(--border);
+  color: var(--text); padding: 9px 18px; border-radius: 20px;
+  font-size: 13px; font-weight: 600; opacity: 0; transition: all 0.3s;
+  z-index: 500; white-space: nowrap;
+}
+.toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+
+/* Status bar */
+.status-bar {
+  display: flex; gap: 8px; align-items: center;
+  padding: 6px 14px; background: rgba(108,99,255,0.05);
+  border-bottom: 1px solid var(--border); font-size: 11px; color: var(--text2);
+}
+.status-dot { width: 6px; height: 6px; border-radius: 50%; background: var(--green); }
+
+/* Empty state */
+.empty-state {
+  text-align: center; padding: 50px 20px; color: var(--text2);
+}
+.empty-state .icon { font-size: 48px; margin-bottom: 10px; }
+.empty-state p { font-size: 13px; line-height: 1.6; }
+
+/* Stream quality badge */
+.quality-badge {
+  font-size: 9px; font-weight: 800; padding: 2px 5px; border-radius: 4px;
+  background: rgba(108,99,255,0.15); color: var(--accent2); text-transform: uppercase;
+}
+.header-actions > a { white-space:nowrap; }
+.logo { font-size:19px; }
+.logo span { font-size:8px; letter-spacing:0.1em; }
+</style>
+</head>
+<body>
+
+<div class="header">
+  <div class="header-row1">
+    <div class="logo">STREAMWORLD<span>ПЛЕЕР ДЛЯ ВАШИХ ПЛЕЙЛИСТОВ</span></div>
+    <div class="header-actions">
+      <a href="/" class="back-btn" style="text-decoration:none">← VArt Tools</a>
+      <a href="https://ko-fi.com/varthur" target="_blank" class="kofi-btn">☕ Ko-fi</a>
+    </div>
+  </div>
+  <div class="search-bar">
+    <span class="search-icon">🔍</span>
+    <input class="search-input" id="search-input" type="text" placeholder="Поиск каналов..." autocomplete="off">
+  </div>
+</div>
+
+<div class="tabs">
+  <button class="tab active" id="tab-playlist">📋 ПЛЕЙЛИСТ</button>
+  <button class="tab" id="tab-channels">📺 КАНАЛЫ</button>
+  <button class="tab" id="tab-favorites">⭐ ИЗБРАННОЕ</button>
+  <button class="tab" id="tab-settings">⚙️ НАСТРОЙКИ</button>
+</div>
+
+<!-- PLAYER -->
+<div class="player" id="player" hidden>
+  <div class="video-box" id="video-box">
+    <video id="video-el" controls playsinline webkit-playsinline preload="none"></video>
+    <div class="overlay" id="overlay" hidden></div>
+    <button class="ov-btn unmute" id="unmute" data-p="unmute" hidden>🔇 Включить звук</button>
+  </div>
+  <div class="player-bottom">
+    <button class="p-btn" data-p="prev" aria-label="Предыдущий канал">⏮</button>
+    <div class="player-info"><div class="player-name" id="player-name">—</div><div class="player-sub" id="player-sub"></div></div>
+    <select class="audio-sel" id="audio-sel" hidden aria-label="Звуковая дорожка"></select>
+    <button class="p-btn" data-p="next" aria-label="Следующий канал">⏭</button>
+    <button class="p-btn" data-p="copy" aria-label="Скопировать ссылку">📋</button>
+    <button class="p-btn" data-p="full" aria-label="Полный экран">⛶</button>
+    <button class="p-btn" data-p="close" aria-label="Закрыть плеер">✕</button>
+  </div>
+  <div class="player-note" id="player-note" hidden></div>
+</div>
+
+<!-- STATUS BAR -->
+<div class="status-bar" id="status-bar">
+  <div class="status-dot"></div>
+  <span id="status-text">Открой свой плейлист</span>
+</div>
+
+<!-- PAGE: PLAYLIST -->
+<div class="page active" id="page-playlist">
+  <div class="settings-page">
+    <div class="settings-card">
+      <div class="settings-title">📋 Загрузить свой M3U плейлист</div>
+      <div style="font-size:12px;color:var(--text2);margin-bottom:8px;line-height:1.6;">
+        Вставь ссылку на свой M3U плейлист или выбери файл. Своих каналов в плеере нет. Для Xtream Codes нужна ссылка на M3U, а сервер должен отдавать потоки в формате HLS.
+      </div>
+      <textarea class="m3u-input" id="m3u-url" rows="3" placeholder="https://example.com/playlist.m3u"></textarea>
+      <button class="btn-load" data-act="load-m3u">📥 ЗАГРУЗИТЬ ПЛЕЙЛИСТ</button>
+      <button class="btn-load" data-act="pick-file">📁 ВЫБРАТЬ ФАЙЛ .M3U</button>
+      <input type="file" id="m3u-file" accept=".m3u,.m3u8,audio/x-mpegurl" hidden>
+    </div>
+
+    <div class="settings-card" style="font-size:12px;color:var(--text2);line-height:1.7;">
+      ⚖️ Открывайте только плейлисты и каналы, на просмотр которых у вас есть право, например от вашего провайдера. Плеер не содержит и не хранит каналы и не проверяет права на них.<br>
+      <span dir="rtl" lang="he" style="display:block;">יש לפתוח רק רשימות וערוצים שיש לכם זכות לצפות בהם.</span>
+      <a href="/privacy.html" style="color:var(--accent2)">Конфиденциальность</a> · <a href="/terms.html" style="color:var(--accent2)">Условия</a> · <a href="/accessibility.html" style="color:var(--accent2)">Доступность</a>
+    </div>
+  </div>
+</div>
+
+<!-- PAGE: CHANNELS -->
+<div class="page" id="page-channels">
+  <div id="channels-header-wrap"></div>
+  <div id="cat-chips-wrap"></div>
+    <div class="channel-list" id="channel-list"></div>
+</div>
+
+<!-- PAGE: FAVORITES -->
+<div class="page" id="page-favorites">
+  <div class="channel-list" id="fav-list" style="padding-top:12px;"></div>
+</div>
+
+<!-- PAGE: SETTINGS -->
+<div class="page" id="page-settings">
+  <div class="settings-page">
+
+    <div class="settings-card">
+      <div class="settings-title">⚙️ Настройки плеера</div>
+      <div class="setting-row">
+        <span class="setting-label">Автопроверка каналов</span>
+        <div class="toggle" id="toggle-autoCheck"></div>
+      </div>
+      <div class="setting-row">
+        <span class="setting-label">Скрывать нерабочие каналы</span>
+        <div class="toggle" id="toggle-onlineOnly"></div>
+      </div>
+      <div class="setting-row">
+        <span class="setting-label">Нерабочий канал: сразу следующий</span>
+        <div class="toggle" id="toggle-autoNext"></div>
+      </div>
+    </div>
+
+    <div class="settings-card">
+      <div class="settings-title">📊 Статистика</div>
+      <div class="setting-row">
+        <span class="setting-label">Каналов в плейлисте</span>
+        <span class="setting-value" id="stat-channels">—</span>
+      </div>
+      <div class="setting-row">
+        <span class="setting-label">Избранных</span>
+        <span class="setting-value" id="stat-favs">—</span>
+      </div>
+    </div>
+
+    <div class="donate-card">
+      <h3>☕ ПОДДЕРЖИ STREAMWORLD</h3>
+      <p>Приложение бесплатное. Если оно тебе нравится — поддержи разработчика! Это мотивирует добавлять новые функции 🚀</p>
+      <a href="https://ko-fi.com/varthur" target="_blank" class="donate-btn">☕ Ko-fi — Поддержать</a>
+    </div>
+
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<!-- HLS.js for M3U8 stream support -->
+<script src="https://cdnjs.cloudflare.com/ajax/libs/hls.js/1.4.12/hls.min.js"></script>
+
+<script>
+// ===== CONFIG =====
+const PAGE_SIZE = 100;
+const START_TIMEOUT = 20000;
+
+const CATEGORY_LABELS = {all:'🌐 Все',general:'📺 Общие',news:'📰 Новости',sports:'⚽ Спорт',movies:'🎬 Кино',series:'🎞 Сериалы',kids:'👶 Дети',animation:'🧸 Мультфильмы',music:'🎵 Музыка',documentary:'🎥 Документальные',entertainment:'🎭 Развлечения',business:'💼 Бизнес',lifestyle:'🌿 Лайфстайл',religious:'🙏 Религия',cooking:'🍳 Кулинария',travel:'✈️ Путешествия',science:'🔬 Наука',auto:'🚗 Авто',weather:'🌤 Погода',education:'🎓 Обучение',culture:'🏛 Культура',undefined:'❔ Без категории'};
+
+// ===== STATE =====
+const $ = id => document.getElementById(id);
+const store = {
+  get(k, d){ try{ const v = JSON.parse(localStorage.getItem(k)); return v === null ? d : v; }catch(e){ return d; } },
+  set(k, v){ try{ localStorage.setItem(k, JSON.stringify(v)); }catch(e){} }
+};
+function hashId(s){ let a = 5381, b = 52711; for (let i=0;i<s.length;i++){ const c = s.charCodeAt(i); a = (a*33 ^ c)>>>0; b = (b*31 + c)>>>0; } return 'ch_' + a.toString(36) + b.toString(36); }
+
+let currentCountry = null, currentChannels = [], currentCategory = 'all', shown = PAGE_SIZE;
+let activeTab = 'playlist', query = '', loadToken = 0;
+let favorites = (Array.isArray(store.get('iptv2_favs', [])) ? store.get('iptv2_favs', []) : [])
+  .filter(f => f && f.stream && f.stream.url).map(f => Object.assign(f, {id: hashId(f.stream.url)}));
+let settings = Object.assign({autoCheck:true, onlineOnly:false, autoNext:false}, store.get('iptv_settings', {}));
+let status = {}; try{ status = JSON.parse(sessionStorage.getItem('iptv_status') || '{}') || {}; }catch(e){}
+
+function escHtml(s){ return String(s == null ? '' : s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
+function showToast(msg){ const t = $('toast'); t.textContent = msg; t.classList.add('show'); clearTimeout(showToast.t); showToast.t = setTimeout(() => t.classList.remove('show'), 3000); }
+function setStatus(msg, loading){ $('status-text').textContent = msg; document.querySelector('.status-dot').style.background = loading ? 'var(--yellow)' : 'var(--green)'; }
+function setChStatus(url, v){
+  status[url] = v;
+  try{ sessionStorage.setItem('iptv_status', JSON.stringify(status)); }catch(e){}
+  const ch = [...currentChannels, ...favorites].find(c => c.stream.url === url); if (!ch) return;
+  document.querySelectorAll(`.ch-card[data-id="${ch.id}"]`).forEach(card => {
+    if (v === 'bad' && settings.onlineOnly && card.parentElement.id === 'channel-list' && !(station && station.id === ch.id)){ card.remove(); return; }
+    card.querySelector('.ch-status').className = 'ch-status ' + (v || 'unknown');
+    card.querySelector('.st-text').textContent = statusText(v);
+  });
+}
+const statusText = v => v === 'ok' ? 'Отвечает' : v === 'bad' ? 'Не работает здесь' : 'Не проверен';
+
+// ===== АДРЕСА ПОТОКА =====
+// Что пробовать для канала в этом браузере, по очереди
+function candidates(url){
+  let u = String(url || '').trim();
+  if (!/^https?:\/\//i.test(u)) return [];
+  // на https-сайте браузер блокирует http, поэтому пробуем тот же адрес по https
+  if (location.protocol === 'https:' && /^http:/i.test(u)) u = u.replace(/^http:/i, 'https:');
+  const list = [];
+  // Xtream Codes: /live/логин/пароль/123(.ts) браузер не играет, а .m3u8 может
+  const x = u.match(/^(https?:\/\/[^/]+\/(?:live\/)?[^/?]+\/[^/?]+\/\d+)(\.ts)?$/i);
+  if (x) list.push(x[1] + '.m3u8');
+  list.push(u);
+  return list;
+}
+const isDirectFile = u => /\.(mp4|webm|mp3|aac|ogg)(\?|$)/i.test(u);
+const hlsOk = () => !!(window.Hls && Hls.isSupported());
+
+// ===== PLAYER =====
+const videoEl = $('video-el');
+let hls = null, station = null, playToken = 0, startTimer = null, infoTimer = null, failStreak = 0, playList = [];
+
+function stopEngine(){
+  clearTimeout(startTimer); clearTimeout(infoTimer);
+  if (hls){ hls.destroy(); hls = null; }
+  videoEl.pause(); videoEl.removeAttribute('src'); videoEl.load();
+  $('audio-sel').hidden = true;
+}
+function overlay(html){ const o = $('overlay'); o.innerHTML = html || ''; o.hidden = !html; }
+function note(msg){ const n = $('player-note'); n.textContent = msg || ''; n.hidden = !msg; }
+const spinner = txt => `<div class="loading-ring"></div><div>${escHtml(txt)}</div>`;
+
+function playChannel(id, list, auto){
+  const ch = [...(list || []), ...currentChannels, ...favorites].find(c => c.id === id);
+  if (!ch) return;
+  if (!auto) failStreak = 0;
+  playList = list && list.length ? list : (playList.length ? playList : [ch]);
+  station = ch;
+  const token = ++playToken;
+  stopEngine(); note('');
+  $('player').hidden = false;
+  $('player-name').textContent = ch.name;
+  $('player-sub').textContent = CATEGORY_LABELS[ch.categories[0]] || ch.categories[0] || '';
+  markPlaying();
+  if (/\.mpd(\?|$)/i.test(ch.stream.url)) return fail(token, 'Формат DASH (.mpd) этот плеер не играет.');
+  const list2 = candidates(ch.stream.url);
+  if (!list2.length) return fail(token, 'Этот тип адреса браузер не играет.');
+  attempt(token, list2, 0);
+}
+
+function attempt(token, urls, n){
+  if (token !== playToken) return;
+  stopEngine();
+  const url = urls[n];
+  let netRetry = 0, mediaRetry = 0;
+  const next = reason => { if (token !== playToken) return; if (n + 1 < urls.length) attempt(token, urls, n + 1); else fail(token, reason); };
+  overlay(spinner('Подключаюсь к каналу…'));
+  videoEl._next = next;
+  startTimer = setTimeout(() => next('Канал не ответил за 20 секунд.'), START_TIMEOUT);
+
+  if (hlsOk() && !isDirectFile(url)){
+    hls = new Hls({enableWorker:true, backBufferLength:30, manifestLoadingTimeOut:12000});
+    hls.on(Hls.Events.MANIFEST_PARSED, () => { if (token === playToken) startPlayback(token); });
+    hls.on(Hls.Events.AUDIO_TRACKS_UPDATED, () => { if (token === playToken) fillAudio(); });
+    hls.on(Hls.Events.ERROR, (ev, data) => {
+      if (token !== playToken || !data.fatal) return;
+      const manifest = /manifest/i.test(data.details || '');
+      if (data.type === Hls.ErrorTypes.NETWORK_ERROR){
+        if (!manifest && netRetry++ < 3){ hls.startLoad(); return; }
+        // не HLS-плейлист: даём браузеру попробовать открыть адрес напрямую
+        if (data.details === 'manifestParsingError') return playNative(token, url, next);
+        next(netReason(data));
+      } else if (data.type === Hls.ErrorTypes.MEDIA_ERROR && mediaRetry < 2){
+        if (mediaRetry++ === 1) hls.swapAudioCodec();
+        hls.recoverMediaError();
+      } else next('Браузер не может декодировать этот поток (неподдерживаемый формат видео или звука).');
+    });
+    hls.loadSource(url);
+    hls.attachMedia(videoEl);
+  } else playNative(token, url, next);
+}
+
+function playNative(token, url, next){
+  if (hls){ hls.destroy(); hls = null; }
+  videoEl._next = next;
+  videoEl.src = url;
+  startPlayback(token);
+}
+
+function netReason(data){
+  const code = data.response && data.response.code;
+  const orig = station.stream.url;
+  if (code === 403 || code === 401 || code === 451) return 'Сервер канала запретил доступ (' + code + '). Возможно, канал закрыт для вашей страны или не разрешает показ на сайтах.';
+  if (code === 404 || code === 410) return 'Поток удалён или адрес устарел (' + code + ').';
+  if (/^http:/i.test(orig) && location.protocol === 'https:') return 'Канал отдаётся только по http, а по https не открывается. Браузер не может показать его на этом сайте.';
+  if (station.stream.headers) return 'Каналу нужны особые заголовки (Referer или User-Agent), браузер их подставить не может.';
+  return 'Сервер недоступен или не разрешает показ в браузере (CORS).';
+}
+
+function startPlayback(token){
+  videoEl.volume = Math.max(0, Math.min(1, Number(store.get('iptv_vol', 1))));
+  videoEl.muted = false;
+  const p = videoEl.play();
+  if (p) p.catch(e => {
+    if (token !== playToken || e.name !== 'NotAllowedError') return;
+    // телефон не разрешил запуск со звуком без нажатия
+    clearTimeout(startTimer);
+    overlay('<button class="ov-btn big" data-p="resume">▶ Нажми, чтобы смотреть со звуком</button>');
+  });
+}
+
+videoEl.addEventListener('playing', () => {
+  if (!station) return;
+  clearTimeout(startTimer); clearTimeout(infoTimer); overlay('');
+  failStreak = 0;
+  setChStatus(station.stream.url, 'ok');
+  checkMute();
+  const token = playToken, vf = () => videoEl.videoWidth, startAt = videoEl.currentTime;
+  infoTimer = setTimeout(() => {
+    if (token !== playToken || videoEl.paused || videoEl.currentTime - startAt < 3) return;
+    if (!vf()) note('Идёт только звук. Либо это радиоканал, либо браузер не поддерживает формат видео (например HEVC). Можно скопировать ссылку и открыть в VLC.');
+    else if (videoEl.webkitAudioDecodedByteCount === 0) note('Звук не обнаружен. В потоке нет звуковой дорожки или браузер не поддерживает её формат (например AC-3). Можно скопировать ссылку и открыть в VLC.');
+  }, 7000);
+});
+videoEl.addEventListener('waiting', () => { if (station && videoEl.currentTime > 0 && $('overlay').hidden) $('player').classList.add('buffering'); });
+['playing','pause','emptied'].forEach(ev => videoEl.addEventListener(ev, () => $('player').classList.remove('buffering')));
+videoEl.addEventListener('error', () => {
+  if (!station || hls || !videoEl.getAttribute('src') || !videoEl._next) return;
+  videoEl._next(netReason({}));
+});
+videoEl.addEventListener('volumechange', () => { if (!videoEl.muted && station) store.set('iptv_vol', videoEl.volume || 1); checkMute(); });
+function checkMute(){ $('unmute').hidden = !(station && (videoEl.muted || videoEl.volume === 0)); }
+
+function fail(token, reason){
+  if (token !== playToken) return;
+  stopEngine();
+  const url = station.stream.url;
+  setChStatus(url, 'bad');
+  overlay(`<div class="ov-msg">❌ ${escHtml(reason)}</div><div class="ov-row"><button class="ov-btn" data-p="retry">🔄 Ещё раз</button><button class="ov-btn" data-p="next">Следующий ▶</button><button class="ov-btn" data-p="copy">📋 Ссылка для VLC</button></div>`);
+  if (settings.autoNext && failStreak < 5){
+    failStreak++;
+    startTimer = setTimeout(() => { if (token === playToken) step(1, true); }, 2500);
+  }
+}
+
+function step(dir, auto){
+  if (!station || !playList.length) return;
+  const i = playList.findIndex(c => c.id === station.id);
+  for (let k = 1; k <= playList.length; k++){
+    const c = playList[((i + dir * k) % playList.length + playList.length) % playList.length];
+    if (c.id !== station.id && !(auto && status[c.stream.url] === 'bad')) return playChannel(c.id, playList, auto);
+  }
+}
+
+function fillAudio(){
+  const sel = $('audio-sel'); const tr = hls ? hls.audioTracks : [];
+  sel.hidden = !(tr && tr.length > 1);
+  if (sel.hidden) return;
+  sel.innerHTML = tr.map((a,i) => `<option value="${i}">🔊 ${escHtml(a.name || a.lang || ('Дорожка ' + (i+1)))}</option>`).join('');
+  sel.value = String(Math.max(0, hls.audioTrack));
+}
+
+function closePlayer(){ playToken++; station = null; stopEngine(); overlay(''); note(''); $('player').hidden = true; checkMute(); markPlaying(); }
+function markPlaying(){ document.querySelectorAll('.ch-card').forEach(c => c.classList.toggle('playing', !!station && c.dataset.id === station.id)); }
+
+async function copyLink(){
+  if (!station) return;
+  try{ await navigator.clipboard.writeText(station.stream.url); showToast('📋 Ссылка скопирована'); }
+  catch(e){ prompt('Скопируйте ссылку:', station.stream.url); }
+}
+
+$('player').addEventListener('click', e => {
+  const b = e.target.closest('[data-p]'); if (!b) return;
+  const a = b.dataset.p;
+  if (a === 'prev') step(-1);
+  else if (a === 'next') step(1);
+  else if (a === 'close') closePlayer();
+  else if (a === 'retry' && station) playChannel(station.id, playList);
+  else if (a === 'copy') copyLink();
+  else if (a === 'resume'){ overlay(''); videoEl.muted = false; videoEl.play().catch(() => showToast('Нажми Play на видео')); }
+  else if (a === 'unmute'){ videoEl.muted = false; if (!videoEl.volume) videoEl.volume = 1; }
+  else if (a === 'full'){
+    const box = $('video-box');
+    if (document.fullscreenElement) document.exitFullscreen();
+    else if (box.requestFullscreen) box.requestFullscreen().catch(() => {});
+    else if (videoEl.webkitEnterFullscreen) videoEl.webkitEnterFullscreen();
+  }
+});
+$('audio-sel').addEventListener('change', e => { if (hls) hls.audioTrack = Number(e.target.value); });
+
+// ===== ПРОВЕРКА КАНАЛОВ =====
+let checkRun = 0;
+async function probe(url){
+  if (/\.mpd(\?|$)/i.test(url)) return 'bad';
+  const list = candidates(url);
+  if (!list.length) return 'bad';
+  if (list.some(isDirectFile)) return null;
+  for (const u of list){
+    const c = new AbortController(), tm = setTimeout(() => c.abort(), 9000);
+    try{
+      const r = await fetch(u, {signal:c.signal, cache:'no-store'});
+      if (r.ok && r.body){
+        const reader = r.body.getReader(); const {value} = await reader.read(); reader.cancel().catch(() => {});
+        const head = new TextDecoder().decode(value || new Uint8Array()).slice(0, 200);
+        if (head.includes('#EXTM3U')) return 'ok';
+      }
+    }catch(e){} finally{ clearTimeout(tm); }
+  }
+  return 'bad';
+}
+async function checkChannels(chs){
+  const run = ++checkRun;
+  if (!hlsOk()){ return; }  // встроенный плеер (iPhone) работает без CORS, проверка дала бы ложные ошибки
+  const queue = chs.filter(c => !status[c.stream.url]);
+  let done = 0; const total = queue.length;
+  const info = () => { const el = $('check-info'); if (el) el.textContent = total && done < total ? `Проверяю: ${done} из ${total}` : ''; };
+  info();
+  await Promise.all(Array.from({length:6}, async () => {
+    while (queue.length && run === checkRun){
+      const c = queue.shift(); const v = await probe(c.stream.url);
+      if (run !== checkRun) return;
+      if (v && !status[c.stream.url]) setChStatus(c.stream.url, v);
+      done++; info();
+    }
+  }));
+}
+
+// ===== СПИСКИ =====
+function card(ch){
+  const fav = favorites.some(f => f.id === ch.id), st = status[ch.stream.url];
+  const logo = /^https:\/\//i.test(ch.logo || '') ? `<img loading="lazy" src="${escHtml(ch.logo)}" alt="" onerror="this.replaceWith('📺')">` : '📺';
+  const tags = (ch.tags || []).map(x => `<span class="quality-badge">${escHtml(x)}</span>`).join('');
+  return `<div class="ch-card ${station && station.id === ch.id ? 'playing' : ''}" data-id="${ch.id}" role="button" tabindex="0">
+    <div class="ch-logo">${logo}</div>
+    <div class="ch-info"><div class="ch-name" dir="auto">${escHtml(ch.name)}</div>
+      <div class="ch-meta"><span class="ch-status ${st || 'unknown'}"></span><span class="st-text">${statusText(st)}</span>${tags}${ch.categories[0] ? '· ' + escHtml(CATEGORY_LABELS[ch.categories[0]] || ch.categories[0]) : ''}</div></div>
+    <button class="fav-btn" data-fav="${ch.id}" aria-label="В избранное">${fav ? '⭐' : '🤍'}</button></div>`;
+}
+const empty = (icon, text) => `<div class="empty-state"><div class="icon">${icon}</div><p>${text}</p></div>`;
+const match = ch => !query || ch.name.toLowerCase().includes(query);
+
+function visibleChannels(){
+  return currentChannels.filter(c => (currentCategory === 'all' || c.categories.includes(currentCategory)) && match(c) && !(settings.onlineOnly && status[c.stream.url] === 'bad' && !(station && station.id === c.id)));
+}
+function renderChannelList(noCheck){
+  if (!currentCountry){ $('channel-list').innerHTML = empty('📋', 'Открой свой плейлист во вкладке «Плейлист».'); return; }
+  const all = visibleChannels(), part = all.slice(0, shown);
+  $('channel-list').innerHTML = all.length
+    ? part.map(card).join('') + (all.length > shown ? `<button class="btn-load" data-act="more">Показать ещё (${all.length - shown})</button>` : '')
+    : empty('📭', 'Здесь нет подходящих каналов.');
+  if (!noCheck && settings.autoCheck) checkChannels(part);
+}
+function renderChannelsPage(){
+  $('channels-header-wrap').innerHTML = `<div class="channels-header"><button class="back-btn" data-act="back">← Назад</button>
+    <div class="ch-country-title"><span>${escHtml(currentCountry.flag || '🌐')}</span><span>${escHtml(currentCountry.name)}</span></div>
+    <span style="font-size:12px;color:var(--text2);">${currentChannels.length}</span></div>
+    <div class="check-row"><button class="back-btn" data-act="check">🔎 Проверить показанные</button><span id="check-info"></span></div>`;
+  const cats = ['all', ...new Set(currentChannels.flatMap(c => c.categories))];
+  $('cat-chips-wrap').innerHTML = `<div class="cat-chips">${cats.map(c => `<button class="cat-chip ${c === currentCategory ? 'active' : ''}" data-cat="${escHtml(c)}">${escHtml(CATEGORY_LABELS[c] || c)}</button>`).join('')}</div>`;
+  renderChannelList();
+}
+function renderFavorites(){
+  const l = favorites.filter(match);
+  $('fav-list').innerHTML = l.length ? l.map(card).join('') : empty('⭐', 'Нет избранных каналов.<br>Нажми 🤍 рядом с каналом, чтобы добавить.');
+}
+// ===== M3U =====
+function parseM3U(text, countryCode){
+  const channels = [], seen = new Set();
+  let cur = null, needs = false;
+  for (let line of String(text).split(/\r?\n/)){
+    line = line.trim();
+    if (line.startsWith('#EXTINF')){
+      const attr = k => { const m = line.match(new RegExp(k + '="([^"]*)"', 'i')); return m ? m[1] : ''; };
+      // название идёт после первой запятой вне кавычек
+      let q = false, pos = -1;
+      for (let i = 0; i < line.length; i++){ if (line[i] === '"') q = !q; else if (line[i] === ',' && !q){ pos = i; break; } }
+      let name = pos >= 0 ? line.slice(pos + 1).trim() : '';
+      const tags = [];
+      name = name.replace(/\[(Geo-blocked|Not 24\/7)\]/gi, (m, t) => { tags.push(/geo/i.test(t) ? 'Только своя страна' : 'Не круглосуточно'); return ''; }).trim();
+      const groups = attr('group-title').toLowerCase().split(';').map(s => s.trim()).filter(Boolean);
+      cur = {name: name || 'Канал', logo: attr('tvg-logo') || null, categories: groups.length ? groups : ['general'], country: countryCode || null, tags};
+      needs = !!(attr('http-referrer') || attr('http-user-agent') || attr('user-agent'));
+    } else if (/^#EXTVLCOPT:http-(referrer|user-agent)/i.test(line)){ needs = true; }
+    else if (line && !line.startsWith('#') && cur){
+      const url = line.split('|')[0].trim(), id = hashId(url);
+      if (!seen.has(id) && !cur.categories.includes('xxx')){ seen.add(id); cur.id = id; cur.stream = {url, headers: needs || line.includes('|')}; channels.push(cur); }
+      cur = null; needs = false;
+    }
+  }
+  return channels;
+}
+async function fetchText(url){
+  const c = new AbortController(), tm = setTimeout(() => c.abort(), 20000);
+  try{ const r = await fetch(url, {signal:c.signal}); if (!r.ok) throw new Error('HTTP ' + r.status); return await r.text(); }
+  finally{ clearTimeout(tm); }
+}
+
+function showCustom(text){
+  const channels = parseM3U(text, null);
+  if (!channels.length){ showToast('⚠️ В плейлисте не найдено каналов'); return; }
+  checkRun++;
+  currentCountry = {name:'Мой плейлист', flag:'📋', code:'_custom'}; currentChannels = channels; currentCategory = 'all'; shown = PAGE_SIZE; clearSearch();
+  $('stat-channels').textContent = channels.length;
+  setStatus(`✅ Плейлист открыт: ${channels.length}`, false);
+  switchTab('channels'); renderChannelsPage();
+  showToast(`✅ Каналов: ${channels.length}`);
+}
+async function loadCustomM3U(){
+  const url = $('m3u-url').value.trim();
+  if (!/^https?:\/\//i.test(url)){ showToast('⚠️ Введи ссылку, начинающуюся с http'); return; }
+  showToast('📥 Загрузка…');
+  try{ return showCustom(await fetchText(url)); }catch(e){}
+  // в ссылке может быть логин и пароль: чужому прокси такие ссылки не отдаём без согласия
+  if (!confirm('Напрямую плейлист не загрузился. Попробовать через посторонний сервис corsproxy.io?\n\nОн увидит ссылку целиком, включая логин и пароль, если они в ней есть. Безопаснее нажать «Отмена» и выбрать файл плейлиста.')) return;
+  try{ showCustom(await fetchText(PROXY + encodeURIComponent(url))); }catch(e){ showToast('❌ Не удалось загрузить. Скачай файл и выбери его.'); }
+}
+$('m3u-file').addEventListener('change', async e => {
+  const f = e.target.files[0]; if (!f) return;
+  try{ showCustom(await f.text()); }catch(x){ showToast('❌ Не удалось прочитать файл'); }
+  e.target.value = '';
+});
+
+// ===== ИЗБРАННОЕ =====
+function toggleFav(id){
+  const i = favorites.findIndex(f => f.id === id);
+  if (i >= 0){ favorites.splice(i, 1); showToast('💔 Удалено из избранного'); }
+  else { const ch = currentChannels.find(c => c.id === id) || playList.find(c => c.id === id); if (!ch) return; favorites.push(ch); showToast('⭐ Добавлено в избранное'); }
+  store.set('iptv2_favs', favorites);
+  $('stat-favs').textContent = favorites.length;
+  document.querySelectorAll(`[data-fav="${id}"]`).forEach(b => b.textContent = favorites.some(f => f.id === id) ? '⭐' : '🤍');
+  if (activeTab === 'favorites') renderFavorites();
+}
+
+// ===== НАВИГАЦИЯ =====
+function renderActive(){ if (activeTab === 'channels') renderChannelList(); else if (activeTab === 'favorites') renderFavorites(); }
+function clearSearch(){ query = ''; $('search-input').value = ''; }
+function switchTab(tab){
+  activeTab = tab;
+  document.querySelectorAll('.page').forEach(p => p.classList.toggle('active', p.id === 'page-' + tab));
+  document.querySelectorAll('.tab').forEach(t => t.classList.toggle('active', t.id === 'tab-' + tab));
+}
+document.querySelectorAll('.tab').forEach(t => t.addEventListener('click', () => { switchTab(t.id.slice(4)); renderActive(); }));
+let searchTimer;
+$('search-input').addEventListener('input', e => { clearTimeout(searchTimer); searchTimer = setTimeout(() => { query = e.target.value.toLowerCase().trim(); shown = PAGE_SIZE; if (activeTab === 'settings' || activeTab === 'playlist') switchTab('channels'); renderActive(); }, 250); });
+
+document.addEventListener('click', e => {
+  const t = e.target.closest('[data-fav],[data-cat],[data-act],.ch-card'); if (!t) return;
+  if (t.dataset.fav) return toggleFav(t.dataset.fav);
+  if (t.dataset.cat){ currentCategory = t.dataset.cat; shown = PAGE_SIZE; document.querySelectorAll('.cat-chip').forEach(c => c.classList.toggle('active', c === t)); return renderChannelList(); }
+  const a = t.dataset.act;
+  if (a === 'back'){ clearSearch(); switchTab('playlist'); }
+  else if (a === 'more'){ shown += PAGE_SIZE; renderChannelList(); }
+  else if (a === 'check'){ const part = visibleChannels().slice(0, shown); part.forEach(c => { if (!station || station.stream.url !== c.stream.url) delete status[c.stream.url]; }); renderChannelList(true); if (hlsOk()) checkChannels(part); else showToast('На этом устройстве проверка недоступна'); }
+  else if (a === 'load-m3u') loadCustomM3U();
+  else if (a === 'pick-file') $('m3u-file').click();
+  else if (t.classList.contains('ch-card')) playChannel(t.dataset.id, activeTab === 'favorites' ? favorites.filter(match) : visibleChannels());
+});
+document.addEventListener('keydown', e => { if ((e.key === 'Enter' || e.key === ' ') && e.target.classList && e.target.classList.contains('ch-card')){ e.preventDefault(); e.target.click(); } });
+
+// ===== НАСТРОЙКИ =====
+Object.keys(settings).forEach(k => { const el = $('toggle-' + k); if (el){ el.classList.toggle('on', !!settings[k]); el.addEventListener('click', () => { settings[k] = !settings[k]; el.classList.toggle('on', settings[k]); store.set('iptv_settings', settings); if (currentCountry) renderChannelList(); }); } });
+
+// ===== START =====
+$('stat-favs').textContent = favorites.length;
+</script>
+</body>
+</html>

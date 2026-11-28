@@ -12,3 +12,4 @@
 | Radio World (радио) | `radio.html` |
 | VArt Draw (рисование и раскраски) | `draw/` |
 | VArt Kino (где смотреть кино) | `kino/` |
+| IPTV-плеер для своих плейлистов | `programi/iptv/` |
