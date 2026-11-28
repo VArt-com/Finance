@@ -420,7 +420,7 @@ function plPlay(id, auto){
   const box = $('plplayer'); if (!box) return;
   if (plSt) plSt.cur = id;
   const src = embedSrc({source:'youtube',ref:id}) + '&fs=0&enablejsapi=1&origin=' + encodeURIComponent(location.origin) + (auto?'&autoplay=1':'');
-  box.innerHTML = `<iframe src="${esc(src)}" allow="autoplay; encrypted-media; picture-in-picture" sandbox="allow-scripts allow-same-origin allow-presentation allow-popups" referrerpolicy="strict-origin-when-cross-origin" title="video"></iframe>`;
+  box.innerHTML = `<iframe src="${esc(src)}" allow="autoplay; encrypted-media; picture-in-picture" sandbox="allow-scripts allow-same-origin allow-presentation" referrerpolicy="strict-origin-when-cross-origin" title="video"></iframe>`;
   const f = box.querySelector('iframe');
   f.addEventListener('load', ()=>{ try{ f.contentWindow.postMessage(JSON.stringify({event:'listening',id:1,channel:'widget'}),'https://www.youtube-nocookie.com'); }catch(e){} });
   const v = plSt && plSt.items.find(x=>x.id===id); const tt = $('pltitle'); if (tt) tt.textContent = v ? v.title : '';
@@ -459,17 +459,17 @@ async function plLoad(){
     // если на странице попались только запрещённые фильмы, подгружаем дальше сами
     if (st.next && st.auto < 40){ st.auto++; st.busy=false; return await plLoad(); }
   }catch(e){
-    if (plSt === st && !st.started && $('plplayer')){ $('plmsg').textContent = t('plErr'); $('plplayer').innerHTML = `<iframe src="${esc(embedSrc({source:'youtube-list',ref:st.ref}))}" allow="fullscreen; encrypted-media; picture-in-picture" allowfullscreen sandbox="allow-scripts allow-same-origin allow-presentation allow-popups" referrerpolicy="strict-origin-when-cross-origin" title="playlist"></iframe>`; $('plmore').style.display='none'; }
+    if (plSt === st && !st.started && $('plplayer')){ $('plmsg').textContent = t('plErr'); $('plplayer').innerHTML = `<iframe src="${esc(embedSrc({source:'youtube-list',ref:st.ref}))}" allow="fullscreen; encrypted-media; picture-in-picture" allowfullscreen sandbox="allow-scripts allow-same-origin allow-presentation" referrerpolicy="strict-origin-when-cross-origin" title="playlist"></iframe>`; $('plmore').style.display='none'; }
   }finally{ st.busy = false; }
 }
 function openFree(id){
   const it = ($('main')._free||[]).find(x=>x.id===id); if (!it) return;
   const src = embedSrc(it);
   const ti = (it.title&&(it.title[lang]||it.title.en||it.title.ru))||'';
-  const link = /^https:\/\/(archive\.org|www\.youtube\.com|vimeo\.com|www\.dailymotion\.com)\//.test(it.src||'') ? `<a target="_blank" rel="noopener noreferrer" href="${esc(it.src)}">${esc(t('source'))}</a>` : '';
+  const link = (!/youtube/.test(it.source||'') || isAdmin()) && /^https:\/\/(archive\.org|www\.youtube\.com|vimeo\.com|www\.dailymotion\.com)\//.test(it.src||'') ? `<a target="_blank" rel="noopener noreferrer" href="${esc(it.src)}">${esc(t('source'))}</a>` : '';
   const d = $('dlg');
   d.innerHTML = `<button class="btn sec x" data-act="close">${esc(t('close'))}</button><h2 style="margin-top:0">${esc(ti)} <span class="muted">${esc(it.year||'')}</span></h2>
-    ${it.source==='youtube-list' ? `<div id="plwrap"><div id="plplayer"></div><div id="plbar"><button class="btn sec" data-act="plprev" aria-label="prev">◀</button><span class="ttl" id="pltitle"></span><button class="btn sec" data-act="plnext" aria-label="next">▶</button><button class="btn sec" data-act="plfs" aria-label="fullscreen">⛶</button></div><div id="plstrip"></div><button class="btn sec" id="plfab" data-act="plmenu" aria-label="menu">☰</button></div><p id="plmsg" class="small muted">${esc(t('plNote'))}</p><div class="grid" id="plgrid" style="grid-template-columns:repeat(auto-fill,minmax(160px,1fr))"></div><p><button class="btn sec" id="plmore" data-act="plmore" style="display:none">${esc(t('plMore'))}</button></p>` : `<iframe src="${esc(src)}" allow="fullscreen; encrypted-media; picture-in-picture" allowfullscreen sandbox="allow-scripts allow-same-origin allow-presentation allow-popups" referrerpolicy="strict-origin-when-cross-origin" title="${esc(ti)}"></iframe>`}
+    ${it.source==='youtube-list' ? `<div id="plwrap"><div id="plplayer"></div><div id="plbar"><button class="btn sec" data-act="plprev" aria-label="prev">◀</button><span class="ttl" id="pltitle"></span><button class="btn sec" data-act="plnext" aria-label="next">▶</button><button class="btn sec" data-act="plfs" aria-label="fullscreen">⛶</button></div><div id="plstrip"></div><button class="btn sec" id="plfab" data-act="plmenu" aria-label="menu">☰</button></div><p id="plmsg" class="small muted">${esc(t('plNote'))}</p><div class="grid" id="plgrid" style="grid-template-columns:repeat(auto-fill,minmax(160px,1fr))"></div><p><button class="btn sec" id="plmore" data-act="plmore" style="display:none">${esc(t('plMore'))}</button></p>` : `<iframe src="${esc(src)}" allow="fullscreen; encrypted-media; picture-in-picture" allowfullscreen sandbox="allow-scripts allow-same-origin allow-presentation" referrerpolicy="strict-origin-when-cross-origin" title="${esc(ti)}"></iframe>`}
     <p class="small muted">${esc(t('license'))}: ${esc(it.license||'')} ${link}</p>` +
     (it.db && isAdmin() ? `<p><button class="btn sec" data-act="dellink" data-id="${esc(it.dbId)}">${esc(t('del'))}</button></p>` : '');
   d.showModal();
