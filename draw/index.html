@@ -78,6 +78,18 @@ input[type=range]{width:100%;accent-color:var(--accent);height:28px}
 .gi .x{position:absolute;top:4px;inset-inline-end:4px;width:24px;height:24px;border-radius:50%;border:0;background:rgba(0,0,0,.6);color:#fff;font-size:14px;line-height:1;padding:0}
 .muted{color:var(--muted);font-size:13px;margin:0}
 .out img{width:100%;max-width:520px;display:block;margin:8px auto 0;border-radius:10px;border:1px solid var(--line)}
+.zbox{position:relative;overflow:hidden;border-radius:12px}
+.cvw{transform-origin:0 0}
+.zbar{display:flex;gap:8px;align-items:center;justify-content:center;margin-top:8px}
+.zbar .btn{min-width:48px}
+.pics{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-top:8px}
+.pic{border:1px solid var(--line);background:#fff;border-radius:10px;padding:0;overflow:hidden;aspect-ratio:4/3}
+.pic img{width:100%;height:100%;object-fit:contain;display:block}
+.dlg{width:min(560px,94vw);max-height:92vh;border:1px solid var(--line);border-radius:18px;background:var(--surface);color:var(--ink);padding:14px}
+.dlg::backdrop{background:rgba(0,0,0,.55)}
+.dlg canvas{width:100%;height:auto;background:#fff;border-radius:10px;border:1px solid var(--line);margin-bottom:8px}
+.dlg details{margin-top:12px;font-size:13px}
+.dlg details>*:not(summary){margin-top:8px}
 @media (prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>
 </head>
@@ -106,15 +118,22 @@ input[type=range]{width:100%;accent-color:var(--accent);height:28px}
       <section class="card sec"><h2 id="h-color"></h2>
         <div class="chips" id="tpls"></div>
         <div class="chips" id="modes" style="margin-top:8px"></div>
+        <div class="row" style="margin-top:10px"><button class="btn primary" id="bPhoto" type="button"></button></div>
+        <input type="file" id="file" accept="image/*" hidden>
+        <p class="muted" id="perr" role="alert" style="color:#e5484d"></p>
+        <div id="lib" hidden><h2 id="h-lib" style="margin-top:14px"></h2><div class="chips" id="cats"></div><div class="pics" id="pics"></div></div>
       </section>
     </aside>
     <main class="main">
       <section class="card">
+        <div class="zbox">
         <div class="cvw" id="cvw">
           <canvas id="pc" width="960" height="720"></canvas>
           <canvas id="tc" class="nop" width="960" height="720"></canvas>
           <canvas id="oc" class="nop" width="960" height="720"></canvas>
         </div>
+        </div>
+        <div class="zbar"><button class="btn" id="zOut" type="button" aria-label="zoom out">−</button><button class="btn" id="zReset" type="button">100%</button><button class="btn" id="zIn" type="button" aria-label="zoom in">+</button></div>
         <div class="bar" style="margin-top:12px">
           <button class="btn" id="bUndo" type="button"></button>
           <button class="btn" id="bRedo" type="button"></button>
@@ -128,6 +147,20 @@ input[type=range]{width:100%;accent-color:var(--accent);height:28px}
     </main>
   </div>
 </div>
+<dialog class="dlg" id="dlg">
+  <canvas id="prev" width="960" height="720"></canvas>
+  <div class="chips" id="cmodes" style="margin-bottom:8px"></div>
+  <div class="rng"><label><span id="l-det"></span></label><input id="det" type="range" min="1" max="100" value="50"></div>
+  <div class="rng"><label><span id="l-thick"></span></label><input id="thick" type="range" min="1" max="5" value="2"></div>
+  <p class="muted" id="privacy"></p>
+  <div class="row" style="margin-top:10px"><button class="btn primary" id="bUse" type="button"></button><button class="btn" id="bCancel" type="button"></button></div>
+  <details><summary id="a-sum"></summary>
+    <p class="muted" id="a-hint"></p>
+    <input class="sel2" id="a-title" maxlength="40">
+    <select class="sel2" id="a-cat"></select>
+    <div class="row"><button class="btn" id="a-png" type="button"></button><button class="btn" id="a-json" type="button" disabled></button></div>
+  </details>
+</dialog>
 <script>
 const W=960,H=720;
 const $=(s,r=document)=>r.querySelector(s);
@@ -139,21 +172,21 @@ const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(store));return true}
 
 /* ---------- i18n ---------- */
 const T={
-ru:{tag:'Студия рисования, раскраски и узоры',tools:'Инструменты',brush:'Кисть',colors:'Цвета',coloring:'Раскраски и обводка',
+ru:{photo:'📷 Моё фото → раскраска',lib:'Готовые раскраски',c_all:'Все',c_animals:'Животные',c_nature:'Природа',c_kids:'Для малышей',c_art:'Картины',c_other:'Разное',cm_photo:'Фото',cm_line:'Рисунок линиями',det:'Детали',thick:'Толщина линий',use:'Раскрасить',cancel:'Отмена',privacy:'Картинка обрабатывается на вашем устройстве и никуда не отправляется.',badimg:'Не удалось открыть этот файл. Попробуйте JPG или PNG.',aSum:'Для автора сайта',aHint:'1) Скачайте картинку и list.json. 2) Загрузите оба файла на GitHub в папку draw/coloring.',aTitle:'Название раскраски',aPng:'1. Скачать картинку',aJson:'2. Скачать list.json',aNoList:'Список раскрасок не загрузился. Обновите страницу.',tag:'Студия рисования, раскраски и узоры',tools:'Инструменты',brush:'Кисть',colors:'Цвета',coloring:'Раскраски и обводка',
  pen:'Кисть',marker:'Маркер',pencil:'Карандаш',spray:'Спрей',calli:'Перо',eraser:'Ластик',fill:'Заливка',pick:'Пипетка',line:'Линия',rect:'Рамка',ellipse:'Овал',stamp:'Штамп',
  size:'Размер',op:'Плотность',sym:'Симметрия',s_off:'Выключена',s_mx:'Зеркало',s_m4:'Зеркало ×4',s_r6:'Узор ×6',s_r8:'Узор ×8',s_k12:'Калейдоскоп',sfill:'Закрашивать фигуры',
  tpl_house:'Дом',tpl_flower:'Цветок',tpl_fish:'Рыбка',tpl_rocket:'Ракета',tpl_mandala:'Мандала',tpl_none:'Чистый лист',
  m_solid:'Раскраска',m_trace:'Обводка по пунктиру',rmOutline:'Убрать контур',
  undo:'Отмена',redo:'Повтор',clear:'Очистить',save:'В галерею',png:'Показать PNG',gallery:'Мои работы',empty:'Пока пусто. Нарисуйте что-нибудь и нажмите «В галерею».',
  pngHint:'Чтобы сохранить, удерживайте картинку или нажмите на неё правой кнопкой.',full:'Не удалось сохранить: память браузера заполнена. Удалите старые работы.'},
-en:{tag:'Drawing studio, coloring pages and patterns',tools:'Tools',brush:'Brush',colors:'Colors',coloring:'Coloring and tracing',
+en:{photo:'📷 My photo → coloring page',lib:'Ready coloring pages',c_all:'All',c_animals:'Animals',c_nature:'Nature',c_kids:'For little ones',c_art:'Art',c_other:'Other',cm_photo:'Photo',cm_line:'Line drawing',det:'Detail',thick:'Line width',use:'Color it',cancel:'Cancel',privacy:'The picture is processed on your device and is not uploaded.',badimg:'Could not open this file. Try JPG or PNG.',aSum:'For the site author',aHint:'1) Download the picture and list.json. 2) Upload both to the draw/coloring folder on GitHub.',aTitle:'Page title',aPng:'1. Download picture',aJson:'2. Download list.json',aNoList:'The list did not load. Refresh the page.',tag:'Drawing studio, coloring pages and patterns',tools:'Tools',brush:'Brush',colors:'Colors',coloring:'Coloring and tracing',
  pen:'Brush',marker:'Marker',pencil:'Pencil',spray:'Spray',calli:'Nib',eraser:'Eraser',fill:'Fill',pick:'Picker',line:'Line',rect:'Frame',ellipse:'Oval',stamp:'Stamp',
  size:'Size',op:'Opacity',sym:'Symmetry',s_off:'Off',s_mx:'Mirror',s_m4:'Mirror ×4',s_r6:'Pattern ×6',s_r8:'Pattern ×8',s_k12:'Kaleidoscope',sfill:'Fill shapes',
  tpl_house:'House',tpl_flower:'Flower',tpl_fish:'Fish',tpl_rocket:'Rocket',tpl_mandala:'Mandala',tpl_none:'Blank',
  m_solid:'Coloring page',m_trace:'Trace the dashes',rmOutline:'Remove outline',
  undo:'Undo',redo:'Redo',clear:'Clear',save:'Save to gallery',png:'Show PNG',gallery:'My drawings',empty:'Nothing yet. Draw something and press “Save to gallery”.',
  pngHint:'To save, long-press the picture or right-click it.',full:'Could not save: browser storage is full. Delete old drawings.'},
-he:{tag:'סטודיו לציור, דפי צביעה ודוגמאות',tools:'כלים',brush:'מכחול',colors:'צבעים',coloring:'דפי צביעה',
+he:{photo:'📷 התמונה שלי ← דף צביעה',lib:'דפי צביעה מוכנים',c_all:'הכול',c_animals:'חיות',c_nature:'טבע',c_kids:'לקטנטנים',c_art:'ציורים',c_other:'שונות',cm_photo:'צילום',cm_line:'ציור קווים',det:'פרטים',thick:'עובי קו',use:'לצביעה',cancel:'ביטול',privacy:'התמונה מעובדת במכשיר שלך ולא נשלחת לשום מקום.',badimg:'לא ניתן לפתוח את הקובץ. נסו JPG או PNG.',aSum:'לבעל האתר',aHint:'1) הורידו את התמונה ואת list.json. 2) העלו את שניהם לתיקייה draw/coloring ב-GitHub.',aTitle:'שם הדף',aPng:'1. הורדת התמונה',aJson:'2. הורדת list.json',aNoList:'הרשימה לא נטענה. רעננו את הדף.',tag:'סטודיו לציור, דפי צביעה ודוגמאות',tools:'כלים',brush:'מכחול',colors:'צבעים',coloring:'דפי צביעה',
  pen:'מכחול',marker:'טוש',pencil:'עיפרון',spray:'ספריי',calli:'קולמוס',eraser:'מחק',fill:'מילוי',pick:'דוגם',line:'קו',rect:'מסגרת',ellipse:'אליפסה',stamp:'חותמת',
  size:'גודל',op:'אטימות',sym:'סימטריה',s_off:'כבויה',s_mx:'מראה',s_m4:'מראה ×4',s_r6:'דוגמה ×6',s_r8:'דוגמה ×8',s_k12:'קליידוסקופ',sfill:'מילוי צורות',
  tpl_house:'בית',tpl_flower:'פרח',tpl_fish:'דג',tpl_rocket:'רקטה',tpl_mandala:'מנדלה',tpl_none:'דף ריק',
@@ -303,18 +336,59 @@ function pickAt(p){
 /* ---------- pointer events ---------- */
 const cvw=$('#cvw');
 const pos=e=>{const r=cvw.getBoundingClientRect();return {x:(e.clientX-r.left)*W/r.width,y:(e.clientY-r.top)*H/r.height,p:(e.pointerType==='pen'&&e.pressure>0)?e.pressure:1}};
+/* zoom: два пальца или кнопки. Масштаб 1..5 */
+const zbox=$('.zbox'),Z={s:1,x:0,y:0},fingers=new Map();
+let pinch=null,blocked=false,tapAt=null;
+function applyZoom(){
+  const w=zbox.clientWidth,h=zbox.clientHeight;
+  Z.s=Math.min(5,Math.max(1,Z.s));
+  Z.x=Math.min(0,Math.max(w*(1-Z.s),Z.x));Z.y=Math.min(0,Math.max(h*(1-Z.s),Z.y));
+  cvw.style.transform=`translate(${Z.x}px,${Z.y}px) scale(${Z.s})`;
+  $('#zReset').textContent=Math.round(Z.s*100)+'%';
+}
+function zoomAt(s,cx,cy){
+  const n=Math.min(5,Math.max(1,s));
+  Z.x=cx-(cx-Z.x)*n/Z.s;Z.y=cy-(cy-Z.y)*n/Z.s;Z.s=n;applyZoom();
+}
+const two=()=>{const [a,b]=[...fingers.values()],r=zbox.getBoundingClientRect();return {d:Math.hypot(a.x-b.x,a.y-b.y)||1,x:(a.x+b.x)/2-r.left,y:(a.y+b.y)/2-r.top}};
+$('#zIn').onclick=()=>zoomAt(Z.s*1.5,zbox.clientWidth/2,zbox.clientHeight/2);
+$('#zOut').onclick=()=>zoomAt(Z.s/1.5,zbox.clientWidth/2,zbox.clientHeight/2);
+$('#zReset').onclick=()=>{Z.s=1;applyZoom()};
+addEventListener('resize',applyZoom);
+function tapTool(p){if(S.tool==='fill')floodAt(p);else if(S.tool==='pick')pickAt(p);else stampAt(p)}
+function liftFinger(e){
+  if(!fingers.delete(e.pointerId))return false;
+  if(fingers.size<2)pinch=null;
+  const was=blocked;if(!fingers.size)blocked=false;
+  return was;
+}
 cvw.addEventListener('pointerdown',e=>{
   if(e.button>0)return;e.preventDefault();
+  if(e.pointerType==='touch'){
+    fingers.set(e.pointerId,{x:e.clientX,y:e.clientY});
+    try{cvw.setPointerCapture(e.pointerId)}catch(_){}
+    if(fingers.size>=2){
+      /* второй палец: отменяем начатый штрих и переходим к масштабу */
+      blocked=true;tapAt=null;drawing=false;startP=null;tc.clearRect(0,0,W,H);
+      pinch=two();return;
+    }
+    if(blocked)return;
+  }
   const p=pos(e),tool=S.tool;
-  if(tool==='fill'){floodAt(p);return}
-  if(tool==='pick'){pickAt(p);return}
-  if(tool==='stamp'){stampAt(p);return}
+  if(tool==='fill'||tool==='pick'||tool==='stamp'){
+    if(e.pointerType==='touch')tapAt={id:e.pointerId,p,x:e.clientX,y:e.clientY};else tapTool(p);
+    return;
+  }
   cvw.setPointerCapture(e.pointerId);drawing=true;
   if(tool==='line'||tool==='rect'||tool==='ellipse'){startP=p;tcv.style.opacity=S.op/100;tcv.style.mixBlendMode='normal';return}
   TR=transforms();prepTmp();pts=[p];dot(p);
 });
 cvw.addEventListener('pointermove',e=>{
-  if(!drawing)return;
+  if(fingers.has(e.pointerId)){
+    fingers.set(e.pointerId,{x:e.clientX,y:e.clientY});
+    if(pinch&&fingers.size>=2){const n=two();Z.x+=n.x-pinch.x;Z.y+=n.y-pinch.y;zoomAt(Z.s*n.d/pinch.d,n.x,n.y);pinch=n;return}
+  }
+  if(!drawing||blocked)return;
   const evs=e.getCoalescedEvents?e.getCoalescedEvents():[e];
   for(const ev of (evs.length?evs:[e])){
     const p=pos(ev);
@@ -332,8 +406,12 @@ function endDraw(e){
   if(n>=2&&!(S.tool==='pencil'||S.tool==='spray'||S.tool==='calli')){seg(mid(pts[n-2],pts[n-1]),pts[n-1],pts[n-1])}
   commitTmp();
 }
-cvw.addEventListener('pointerup',endDraw);
-cvw.addEventListener('pointercancel',endDraw);
+cvw.addEventListener('pointerup',e=>{
+  if(liftFinger(e))return;
+  if(tapAt&&tapAt.id===e.pointerId){const a=tapAt;tapAt=null;if(Math.hypot(e.clientX-a.x,e.clientY-a.y)<14)tapTool(a.p);return}
+  endDraw(e);
+});
+cvw.addEventListener('pointercancel',e=>{tapAt=null;if(!liftFinger(e))endDraw(e)});
 cvw.addEventListener('contextmenu',e=>e.preventDefault());
 
 /* ---------- coloring templates ---------- */
@@ -386,6 +464,7 @@ mandala(c){
 function renderOutline(){
   oc.clearRect(0,0,W,H);
   if(!S.outline)return;
+  if(S.outline==='img'){oc.globalAlpha=S.solid?1:.35;oc.drawImage(S.img,0,0);oc.globalAlpha=1;return}
   oc.save();oc.lineCap='round';oc.lineJoin='round';
   if(S.solid){oc.strokeStyle='#1b1d2a';oc.lineWidth=5;oc.setLineDash([])}
   else{oc.strokeStyle='#7b809a';oc.lineWidth=4;oc.setLineDash([12,10])}
@@ -394,6 +473,167 @@ function renderOutline(){
 function setTemplate(name){
   S.outline=name;
   pc.fillStyle='#fff';pc.fillRect(0,0,W,H);snap();renderOutline();buildColoring();
+}
+
+/* ---------- photo -> coloring page ---------- */
+function lumOf(d,n){const g=new Float32Array(n);for(let i=0;i<n;i++)g[i]=.299*d[i*4]+.587*d[i*4+1]+.114*d[i*4+2];return g}
+function blur(g,w,h){
+  const a=new Float32Array(g.length),b=new Float32Array(g.length),K=[1,4,6,4,1];
+  for(let y=0;y<h;y++)for(let x=0;x<w;x++){let v=0;for(let k=-2;k<=2;k++)v+=g[y*w+Math.min(w-1,Math.max(0,x+k))]*K[k+2];a[y*w+x]=v/16}
+  for(let y=0;y<h;y++)for(let x=0;x<w;x++){let v=0;for(let k=-2;k<=2;k++)v+=a[Math.min(h-1,Math.max(0,y+k))*w+x]*K[k+2];b[y*w+x]=v/16}
+  return b;
+}
+function edges(ch,w,h,det){
+  const passes=1+Math.round((100-det)/25);
+  ch=ch.map(g=>{for(let i=0;i<passes;i++)g=blur(g,w,h);return g});
+  const n=w*h,mag=new Float32Array(n),dir=new Uint8Array(n);
+  for(let y=1;y<h-1;y++)for(let x=1;x<w-1;x++){
+    const i=y*w+x;
+    /* берём цветовой канал с самой резкой границей: так видны цвета одной яркости */
+    let gx=0,gy=0,best=-1;
+    for(const g of ch){
+      const a=g[i-w+1]+2*g[i+1]+g[i+w+1]-g[i-w-1]-2*g[i-1]-g[i+w-1];
+      const b=g[i+w-1]+2*g[i+w]+g[i+w+1]-g[i-w-1]-2*g[i-w]-g[i-w+1];
+      if(a*a+b*b>best){best=a*a+b*b;gx=a;gy=b}
+    }
+    mag[i]=Math.sqrt(best);
+    const an=(Math.atan2(gy,gx)*180/Math.PI+180)%180;
+    dir[i]=an<22.5||an>=157.5?0:an<67.5?1:an<112.5?2:3;
+  }
+  const off=[1,w+1,w,w-1],thin=new Float32Array(n);
+  for(let i=w+1;i<n-w-1;i++){const o=off[dir[i]];if(mag[i]>=mag[i-o]&&mag[i]>mag[i+o])thin[i]=mag[i]}
+  const hiT=12+(100-det)*1.1,loT=hiT*.4,out=new Uint8Array(n),st=[];
+  for(let i=0;i<n;i++)if(thin[i]>=hiT){out[i]=1;st.push(i)}
+  const nb=[-w-1,-w,-w+1,-1,1,w-1,w,w+1];
+  while(st.length){const i=st.pop();for(const o of nb){const j=i+o;if(j>=0&&j<n&&!out[j]&&thin[j]>=loT){out[j]=1;st.push(j)}}}
+  return out;
+}
+function despeckle(m,w,h,min){
+  const seen=new Uint8Array(m.length),nb=[-w-1,-w,-w+1,-1,1,w-1,w,w+1];
+  for(let s0=0;s0<m.length;s0++){
+    if(!m[s0]||seen[s0])continue;
+    const comp=[s0];seen[s0]=1;
+    for(let k=0;k<comp.length;k++)for(const o of nb){const j=comp[k]+o;if(j>=0&&j<m.length&&m[j]&&!seen[j]){seen[j]=1;comp.push(j)}}
+    if(comp.length<min)for(const i of comp)m[i]=0;
+  }
+}
+function thicken(m,w,h,t){
+  if(t<=1)return m;
+  const out=new Uint8Array(m.length),r=t/2,pts=[];
+  for(let dy=-Math.ceil(r);dy<=Math.ceil(r);dy++)for(let dx=-Math.ceil(r);dx<=Math.ceil(r);dx++)if(dx*dx+dy*dy<=r*r+.3)pts.push([dx,dy]);
+  for(let y=0;y<h;y++)for(let x=0;x<w;x++)if(m[y*w+x])for(const [dx,dy] of pts){const X=x+dx,Y=y+dy;if(X>=0&&Y>=0&&X<w&&Y<h)out[Y*w+X]=1}
+  return out;
+}
+/* закрывает мелкие разрывы в контуре, чтобы заливка не вытекала */
+function closeGaps(m,w,h,r){
+  const inv=a=>a.map(v=>v?0:1);
+  return inv(thicken(inv(thicken(m,w,h,r)),w,h,r));
+}
+const newCanvas=(w,h)=>{const c=document.createElement('canvas');c.width=w;c.height=h;return c};
+function fitRect(img,m){const k=Math.min((W-2*m)/img.width,(H-2*m)/img.height),w=Math.max(3,Math.round(img.width*k)),h=Math.max(3,Math.round(img.height*k));return {w,h,x:Math.round((W-w)/2),y:Math.round((H-h)/2)}}
+/* возвращает холст 960x720: чёрные линии на прозрачном фоне */
+function toLines(img,mode,det,th){
+  const r=fitRect(img,8),c=newCanvas(r.w,r.h),x=c.getContext('2d',{willReadFrequently:true});
+  x.fillStyle='#fff';x.fillRect(0,0,r.w,r.h);x.drawImage(img,0,0,r.w,r.h);
+  const id=x.getImageData(0,0,r.w,r.h),g=lumOf(id.data,r.w*r.h);
+  let m;
+  if(mode==='line'){const lim=60+det*1.7;m=new Uint8Array(g.length);for(let i=0;i<g.length;i++)m[i]=g[i]<lim?1:0;despeckle(m,r.w,r.h,12);m=thicken(m,r.w,r.h,th-1)}
+  else{
+    const ch=[0,1,2].map(k=>{const a=new Float32Array(g.length);for(let i=0;i<a.length;i++)a[i]=id.data[i*4+k];return a});
+    m=edges(ch,r.w,r.h,det);despeckle(m,r.w,r.h,Math.round(12+(100-det)*.35));m=closeGaps(m,r.w,r.h,9);m=thicken(m,r.w,r.h,th+1)
+  }
+  for(let i=0;i<m.length;i++){id.data[i*4]=27;id.data[i*4+1]=29;id.data[i*4+2]=42;id.data[i*4+3]=m[i]?255:0}
+  x.putImageData(id,0,0);
+  const o=newCanvas(W,H);o.getContext('2d').drawImage(c,r.x,r.y);return o;
+}
+function useOutline(canvas){S.img=canvas;S.solid=true;Z.s=1;applyZoom();S.tool='fill';buildTools();setTemplate('img');cvw.scrollIntoView({block:'nearest'})}
+
+let srcImg=null,lines=null,cmode='photo',timer=0;
+function preview(){
+  clearTimeout(timer);timer=setTimeout(()=>{
+    lines=toLines(srcImg,cmode,+$('#det').value,+$('#thick').value);
+    const c=$('#prev').getContext('2d');c.fillStyle='#fff';c.fillRect(0,0,W,H);c.drawImage(lines,0,0);
+    $('#bUse').disabled=false;
+  },120);
+}
+function buildModes(){
+  const m=$('#cmodes');m.innerHTML='';
+  ['photo','line'].forEach(k=>{const b=el('button','chip',t('cm_'+k));b.type='button';b.setAttribute('aria-pressed',cmode===k);b.onclick=()=>{cmode=k;buildModes();preview()};m.append(b)});
+}
+$('#bPhoto').onclick=()=>$('#file').click();
+/* открываем файл без blob-ссылки: некоторые окна предпросмотра её блокируют */
+function viaDataUrl(f){
+  return new Promise((ok,no)=>{
+    const rd=new FileReader();
+    rd.onerror=no;
+    rd.onload=()=>{const i=new Image();i.onload=()=>ok(i);i.onerror=no;i.src=rd.result};
+    rd.readAsDataURL(f);
+  });
+}
+async function openPhoto(f){
+  $('#perr').textContent='';
+  try{
+    let img;
+    try{img=await viaDataUrl(f)}catch(_){img=await createImageBitmap(f)}
+    srcImg=img;lines=null;$('#bUse').disabled=true;$('#prev').getContext('2d').clearRect(0,0,W,H);buildModes();
+    if(!$('#dlg').open)$('#dlg').showModal();
+    preview();
+  }catch(_){
+    $('#perr').textContent=t('badimg')+' ('+(f.name||'?')+(f.type?', '+f.type:'')+')';
+  }
+}
+$('#file').onchange=e=>{const f=e.target.files[0];e.target.value='';if(f)openPhoto(f)};
+$('#det').oninput=preview;$('#thick').oninput=preview;
+$('#bCancel').onclick=()=>$('#dlg').close();
+$('#bUse').onclick=()=>{if(lines){$('#dlg').close();useOutline(lines)}};
+
+/* ---------- ready pages: coloring/list.json ---------- */
+const CATS=['animals','nature','kids','art','other'];
+const BASE='coloring/'; /* относительный путь: работает и в окне предпросмотра */
+let list=null,curCat='all',lastFile=null;
+const okItem=it=>it&&/^[\w-]+\.(png|jpg|jpeg|webp)$/i.test(it.file)&&CATS.includes(it.cat);
+function buildLib(){
+  const items=(list||[]).filter(okItem);
+  $('#lib').hidden=!items.length;$('#h-lib').textContent=t('lib');
+  const used=CATS.filter(c=>items.some(i=>i.cat===c));if(curCat!=='all'&&!used.includes(curCat))curCat='all';
+  const cs=$('#cats');cs.innerHTML='';
+  ['all',...used].forEach(k=>{const b=el('button','chip',t('c_'+k));b.type='button';b.setAttribute('aria-pressed',curCat===k);b.onclick=()=>{curCat=k;buildLib()};cs.append(b)});
+  const ps=$('#pics');ps.innerHTML='';
+  items.filter(i=>curCat==='all'||i.cat===curCat).forEach(it=>{
+    const b=el('button','pic');b.type='button';b.title=String(it.title||'');
+    const im=el('img');im.loading='lazy';im.src=BASE+it.file;im.alt=String(it.title||'coloring');
+    b.onclick=()=>{const i=new Image();i.onload=()=>useOutline(whiteToClear(i));i.src=BASE+it.file};
+    b.append(im);ps.append(b);
+  });
+}
+function whiteToClear(img){
+  const r=fitRect(img,0),o=newCanvas(W,H),x=o.getContext('2d',{willReadFrequently:true});
+  x.fillStyle='#fff';x.fillRect(0,0,W,H);x.drawImage(img,r.x,r.y,r.w,r.h);
+  const id=x.getImageData(0,0,W,H),g=lumOf(id.data,W*H);
+  for(let i=0;i<g.length;i++){id.data[i*4]=27;id.data[i*4+1]=29;id.data[i*4+2]=42;id.data[i*4+3]=g[i]<150?255:g[i]<225?Math.round((225-g[i])*3.4):0}
+  x.putImageData(id,0,0);return o;
+}
+function loadList(){
+  fetch(BASE+'list.json?t='+Date.now()).then(r=>r.ok?r.json():null).then(j=>{if(Array.isArray(j)){list=j;buildLib()}}).catch(()=>{});
+}
+function download(blob,name){const u=URL.createObjectURL(blob),a=el('a');a.href=u;a.download=name;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),4000)}
+$('#a-png').onclick=()=>{
+  if(!lines)return;
+  const o=newCanvas(W,H),x=o.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,W,H);x.drawImage(lines,0,0);
+  const name='c-'+Date.now()+'.png',item={file:name,cat:$('#a-cat').value,title:$('#a-title').value.trim()};
+  o.toBlob(bl=>{download(bl,name);lastFile=item;$('#a-json').disabled=false},'image/png');
+};
+$('#a-json').onclick=()=>{
+  if(!list){alert(t('aNoList'));return}
+  if(lastFile&&!list.some(i=>i.file===lastFile.file))list.push(lastFile);
+  download(new Blob([JSON.stringify(list,null,1)],{type:'application/json'}),'list.json');
+};
+function labelPhoto(){
+  const set=(id,k)=>$(id).textContent=t(k);
+  set('#bPhoto','photo');set('#l-det','det');set('#l-thick','thick');set('#bUse','use');set('#bCancel','cancel');set('#privacy','privacy');
+  set('#a-sum','aSum');set('#a-hint','aHint');set('#a-png','aPng');set('#a-json','aJson');$('#a-title').placeholder=t('aTitle');
+  const c=$('#a-cat');c.innerHTML='';CATS.forEach(k=>{const o=el('option','',t('c_'+k));o.value=k;c.append(o)});
+  buildModes();buildLib();
 }
 
 /* ---------- export / gallery ---------- */
@@ -447,7 +687,7 @@ function applyLang(){
   const sy=$('#sym');sy.innerHTML='';['off','mx','m4','r6','r8','k12'].forEach(k=>{const o=el('option','',t('s_'+k));o.value=k;sy.append(o)});sy.value=S.sym;
   $('#bUndo').textContent=t('undo');$('#bRedo').textContent=t('redo');$('#bClear').textContent=t('clear');$('#bSave').textContent=t('save');$('#bPng').textContent=t('png');
   $('#galEmpty').textContent=t('empty');$('#lang').value=lang;
-  buildTools();buildPalette();renderRecent();buildColoring();
+  buildTools();buildPalette();renderRecent();buildColoring();labelPhoto();
 }
 $('#size').oninput=e=>{S.size=+e.target.value;$('#v-size').textContent=S.size};
 $('#op').oninput=e=>{S.op=+e.target.value;$('#v-op').textContent=S.op+'%'};
@@ -475,7 +715,7 @@ document.addEventListener('keydown',e=>{
   else if(e.key==='['){S.size=Math.max(1,S.size-2);$('#size').value=S.size;$('#v-size').textContent=S.size}
   else if(e.key===']'){S.size=Math.min(80,S.size+2);$('#size').value=S.size;$('#v-size').textContent=S.size}
 });
-applyTheme();applyLang();renderGallery();
+applyTheme();applyLang();renderGallery();loadList();
 </script>
 </body>
 </html>
