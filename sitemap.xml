@@ -92,4 +92,11 @@
     <priority>0.7</priority>
   </url>
 
+  <url>
+    <loc>https://org-va.com/game/</loc>
+    <lastmod>2026-11-28</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.7</priority>
+  </url>
+
 </urlset>
