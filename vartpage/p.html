@@ -1,24 +1,4 @@
-<!doctype html><html lang="he" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>VArt Page</title><link rel="stylesheet" href="style.css"></head><body><div class="wrap narrow">
-<header><span></span><div class="langs"></div></header><main id="m"></main><footer><a href="index.html">VArt Page</a><br><a href="../terms.html" data-t="terms"></a> · <a href="../privacy.html" data-t="privacy"></a> · <a href="../accessibility.html" data-t="a11y"></a></footer></div>
-<script src="config.js"></script><script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script src="i18n.js"></script><script src="core.js"></script><script>
-const slug=(new URLSearchParams(location.search).get('u')||'').toLowerCase();let D=null,loaded=false;
-function example(){const p=PROFS[0],tm=new Date(Date.now()+864e5).toLocaleDateString('sv-SE');return{prof:p.id,color:'#c0267a',name:{he:'הסטודיו של נועה',ru:'Студия Ноа',en:'Noa Studio'},about:{he:'דוגמה בלבד',ru:'Это только пример',en:'Sample page only'},phone:'',address:{he:'תל אביב',ru:'Тель-Авив',en:'Tel Aviv'},services:p.services.map((n,i)=>({n,p:[120,220,160][i]})),slots:[{d:tm,t:'10:00'},{d:tm,t:'14:30'}],photos:[]}}
-function link(href,text,cls){return el('a',{href,class:cls||'btn wide',target:'_blank',rel:'noopener'},text)}
-function render(){const m=document.getElementById('m');m.replaceChildren();if(!loaded)return;if(!D){m.append(el('p',{class:'center'},t('notFound')));return}
- document.documentElement.style.setProperty('--a',safeColor(D.color));document.title=pick(D.name)||'VArt Page';
- const num=waNumber(D.phone),wa=x=>num?'https://wa.me/'+num+'?text='+encodeURIComponent(x):'#';
- const prof=PROFS.find(p=>p.id===D.prof)||PROFS.at(-1);
- if(safeImg(D.logo))m.append(el('img',{src:D.logo,class:'avatar',alt:''}));else m.append(el('div',{class:'center big'},prof.icon));
- m.append(el('div',{class:'center'},el('h1',{},pick(D.name)),el('p',{class:'mu'},pick(D.about))),link(wa(t('hello')),'💬 '+t('book')));
- if(activeDeal(D))m.append(el('div',{class:'card center',style:'border:2px solid var(--a)'},el('h3',{},'🔥 '+t('deal')),el('p',{},pick(D.deal.text)),D.deal.until?el('p',{class:'mu'},t('until')+' '+fmtDate(D.deal.until)):null));
- const sl=futureSlots(D);if(sl.length)m.append(el('div',{class:'card'},el('h3',{},'🗓️ '+t('freeSlots')),el('div',{class:'chips'},...sl.slice(0,20).map(s=>link(wa(t('hello')+': '+fmtDate(s.d)+' '+s.t),fmtDate(s.d)+' · '+s.t,'slot')))));
- const sv=(D.services||[]).filter(s=>pick(s.n));if(sv.length)m.append(el('div',{class:'card'},el('h3',{},t('priceList')),...sv.map(s=>el('div',{class:'row'},el('span',{},pick(s.n)),el('b',{class:'fix'},s.p?'₪'+s.p:'')))));
- const ph=(D.photos||[]).filter(safeImg);if(ph.length)m.append(el('div',{class:'gallery'},...ph.map(src=>el('img',{src,alt:'',loading:'lazy'}))));
- const ad=pick(D.address);if(ad)m.append(el('p',{class:'center'},'📍 '+ad),link('https://waze.com/ul?q='+encodeURIComponent(ad)+'&navigate=yes',t('waze'),'btn ghost wide'));
- if(num)m.append(el('button',{type:'button',class:'btn ghost wide',onclick:()=>{const esc=v=>String(v).replace(/[\\;,]/g,'\\$&').replace(/\r?\n/g,' ');const vcf=['BEGIN:VCARD','VERSION:3.0','FN:'+esc(pick(D.name)),'TEL;TYPE=CELL:+'+num,'URL:'+location.href,'END:VCARD'].join('\r\n');el('a',{href:URL.createObjectURL(new Blob([vcf],{type:'text/vcard'})),download:'contact.vcf'}).click()}},t('saveContact')));
- for(const[k,base,n]of[['insta','https://instagram.com/','Instagram'],['tiktok','https://tiktok.com/@','TikTok']])if(D[k])m.append(link(base+encodeURIComponent(String(D[k]).replace(/^@/,'')),n,'btn ghost wide'));
-}
-document.addEventListener('lang',render);
-(async()=>{try{D=slug==='example'?example():await DB.publicPage(slug)}catch(e){D=null}loaded=true;render();if(D&&slug!=='example')DB.hit(slug,'view')})();
-document.addEventListener('click',e=>{const a=e.target.closest('a');if(a&&a.href.startsWith('https://wa.me/')&&slug!=='example')DB.hit(slug,'wa')});
-</script></body></html>
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="robots" content="noindex"><title>VArt Page</title>
+<script>location.replace('/programi/vartpage/p.html'+location.search+location.hash)</script></head>
+<body><a href="/programi/vartpage/p.html">VArt Page</a></body></html>

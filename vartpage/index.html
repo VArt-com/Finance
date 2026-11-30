@@ -1,23 +1,4 @@
-<!doctype html><html lang="he" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>VArt Page — דף עסקי בארבע שפות | страница для бизнеса</title>
-<meta name="description" content="דף עסקי בעברית, ערבית, רוסית ואנגלית, תורים פנויים בוואטסאפ וסטורי מוכן. Страница для мастеров в Израиле с записью в WhatsApp.">
-<meta property="og:title" content="VArt Page"><meta property="og:description" content="Your whole business in one link"><link rel="stylesheet" href="style.css"></head><body><div class="wrap">
-<header><a class="brand" href="./">VArt Page</a><div class="langs"></div><a class="btn ghost small" href="app.html" data-t="login"></a></header>
-<p class="banner center" data-soon data-t="soonNote" hidden></p>
-<section class="hero"><h1 data-t="heroT"></h1><p data-t="heroS"></p><a class="btn" data-signup href="app.html?signup=1" data-t="start"></a> <a class="btn ghost" href="p.html?u=example" data-t="demo"></a><p class="mu" data-t="trial"></p></section>
-<div class="grid">
-<div class="card"><h3>🌍 <span data-t="f1"></span></h3><p class="mu" data-t="f1d"></p></div>
-<div class="card"><h3>📲 <span data-t="f2"></span></h3><p class="mu" data-t="f2d"></p></div>
-<div class="card"><h3>💬 <span data-t="f3"></span></h3><p class="mu" data-t="f3d"></p></div>
-<div class="card"><h3>🔳 <span data-t="f4"></span></h3><p class="mu" data-t="f4d"></p></div>
-<div class="card"><h3>🔁 <span data-t="f5"></span></h3><p class="mu" data-t="f5d"></p></div></div>
-<h2 data-t="profT"></h2><div class="chips" id="profs"></div>
-<h2 data-t="priceT"></h2><div class="grid center">
-<div class="card"><h3 data-t="month"></h3><div class="big" id="pm"></div><p class="mu" data-t="perMonth"></p><a class="btn wide" data-signup href="app.html?signup=1" data-t="start"></a></div>
-<div class="card" style="border:2px solid var(--a)"><h3><span data-t="year"></span> ⭐</h3><div class="big" id="py"></div><p class="mu"><span data-t="perYear"></span> · <span data-t="save"></span> <b id="sv"></b></p><a class="btn wide" data-signup href="app.html?signup=1" data-t="start"></a></div></div>
-<p class="center mu" data-t="trial"></p><footer><a href="../terms.html" data-t="terms"></a> · <a href="../privacy.html" data-t="privacy"></a> · <a href="../accessibility.html" data-t="a11y"></a><br>© VArt Tools</footer></div>
-<script src="config.js"></script><script src="i18n.js"></script><script>
-function draw(){const b=document.getElementById('profs');b.replaceChildren(...PROFS.map(p=>{const a=document.createElement('a');a.className='chip';if(signupOpen())a.href='app.html?signup=1&prof='+p.id;a.textContent=p.icon+' '+p.name[getLang()];return a}))}
-pm.textContent='$'+CFG.PRICE_MONTH;py.textContent='$'+CFG.PRICE_YEAR;sv.textContent=Math.max(0,Math.round(100-CFG.PRICE_YEAR/(CFG.PRICE_MONTH*12)*100))+'%';
-document.addEventListener('lang',draw);document.addEventListener('DOMContentLoaded',draw);
-</script></body></html>
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="robots" content="noindex"><title>VArt Page</title>
+<script>location.replace('/programi/vartpage/'+location.search+location.hash)</script></head>
+<body><a href="/programi/vartpage/">VArt Page</a></body></html>

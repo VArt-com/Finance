@@ -7,7 +7,7 @@
 ## 1. Supabase
 1. Откройте SQL Editor, вставьте весь файл `supabase.sql`, нажмите Run.
 2. Authentication → Providers → Email: **Confirm email обязательно ВКЛЮЧЁН**. Иначе кто-то сможет зарегистрироваться с чужим email и забрать чужую оплату.
-3. Authentication → URL Configuration → добавьте адрес `.../vartpage/app.html` в Redirect URLs.
+3. Authentication → URL Configuration → добавьте адрес `.../programi/vartpage/app.html` в Redirect URLs.
 4. Для писем подтверждения подключите свой SMTP (например, Resend). Встроенная почта Supabase рассчитана только на тесты.
 5. В `config.js` впишите Project URL и anon/publishable ключ.
 
@@ -26,7 +26,7 @@
 Цены и название уровня заданы в начале index.ts. Отдельный Cloudflare Worker не нужен.
 
 ## 4. GitHub Pages
-Загрузите папку `vartpage` . Адрес: org-va.com/vartpage/, если org-va.com подключён к этому репозиторию.
+Код лежит в `programi/vartpage/` репозитория VArt-com/Finance. Адрес: org-va.com/programi/vartpage/.
 
 ## 5. Проверка перед рекламой
 - Регистрация → письмо → вход → сохранить страницу → открыть её с другого телефона.

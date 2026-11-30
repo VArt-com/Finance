@@ -13,3 +13,4 @@
 | VArt Draw (рисование и раскраски) | `draw/` |
 | VArt Kino (где смотреть кино) | `kino/` |
 | IPTV-плеер для своих плейлистов | `programi/iptv/` |
+| VArt Page: страницы для мастеров (скоро). Настройка: `programi/vartpage/SETUP-RU.md` | `programi/vartpage/` (в `vartpage/` только переадресация) |
