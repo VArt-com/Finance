@@ -85,14 +85,12 @@
     <priority>0.4</priority>
   </url>
 
-  <!-- скрыто
   <url>
     <loc>https://org-va.com/kino/</loc>
     <lastmod>2026-11-24</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.7</priority>
   </url>
-  -->
 
   <url>
     <loc>https://org-va.com/game/</loc>
