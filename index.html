@@ -143,6 +143,9 @@
     .article-preview .ap-arrow { display: none; }
   }
 </style>
+<style>/* Скрытые проекты: чтобы вернуть карточку, удалите у неё слово data-skryt */
+.tool-card[data-skryt]{display:none!important}
+</style>
 </head>
 <body>
 
@@ -215,7 +218,7 @@
         <span class="tc-arrow">Слушать →</span>
       </a>
 
-      <a class="tool-card tool-card-music" href="https://va-music-one.vercel.app" target="_blank" rel="noopener">
+      <a data-skryt class="tool-card tool-card-music" href="https://va-music-one.vercel.app" target="_blank" rel="noopener">
         <div class="tc-badge">NEW</div>
         <div class="tc-top">
           <span class="tc-icon">🎵</span>
@@ -287,7 +290,7 @@
         <span class="tc-arrow">Посмотреть →</span>
       </a>
 
-      <a class="tool-card" href="tlush.html">
+      <a data-skryt class="tool-card" href="tlush.html">
         <div class="tc-badge">NEW</div>
         <div class="tc-top">
           <span class="tc-icon">📄</span>
@@ -332,7 +335,7 @@
         <span class="tc-arrow">Открыть →</span>
       </a>
 
-      <a class="tool-card" href="kino/">
+      <a data-skryt class="tool-card" href="kino/">
         <div class="tc-badge">NEW</div>
         <div class="tc-top">
           <span class="tc-icon">🎬</span>
@@ -366,7 +369,7 @@
         <span class="tc-arrow">Открыть →</span>
       </a>
 
-      <a class="tool-card tool-card-reelcoach" href="https://reel-coach.vercel.app" target="_blank" rel="noopener">
+      <a data-skryt class="tool-card tool-card-reelcoach" href="https://reel-coach.vercel.app" target="_blank" rel="noopener">
         <div class="tc-badge">NEW</div>
         <div class="tc-top">
           <span class="tc-icon">🏋️</span>
@@ -383,7 +386,7 @@
         <span class="tc-arrow">Открыть →</span>
       </a>
 
-      <a class="tool-card" href="translate.html">
+      <a data-skryt class="tool-card" href="translate.html">
         <div class="tc-badge">NEW</div>
         <div class="tc-top">
           <span class="tc-icon">🌐</span>
@@ -400,7 +403,7 @@
         <div class="tc-desc">Точный перевод между русским, английским, ивритом и арабским. Голосовой ввод и озвучивание перевода. Работает лучше Google Translate для иврита и арабского.</div>
         <span class="tc-arrow">Открыть →</span>
       </a>
-      <a class="tool-card" href="https://invest-theta-bay.vercel.app/" target="_blank" rel="noopener">
+      <a data-skryt class="tool-card" href="https://invest-theta-bay.vercel.app/" target="_blank" rel="noopener">
         <div class="tc-top">
           <span class="tc-icon">📊</span>
           <div>
@@ -513,7 +516,7 @@
         <div class="tc-desc">Listen to your favorite radio stations online: Ukrainian, Russian, Israeli and American. Works right in your browser without installing apps. Live sound 24/7.</div>
         <span class="tc-arrow">Listen →</span>
       </a>
-      <a class="tool-card tool-card-music" href="https://va-music-one.vercel.app" target="_blank" rel="noopener">
+      <a data-skryt class="tool-card tool-card-music" href="https://va-music-one.vercel.app" target="_blank" rel="noopener">
         <div class="tc-badge">NEW</div>
         <div class="tc-top"><span class="tc-icon">🎵</span><div><div class="tc-name">MusicHub</div><div class="tc-tags"><span class="tc-tag">Free</span><span class="tc-tag">Artists</span><span class="tc-tag">Playlists</span></div></div></div>
         <div class="tc-desc">Upload, stream and download music for free. Playlists, track search, and support for independent artists via donations.</div>
@@ -544,7 +547,7 @@
         <span class="tc-arrow">Take a look →</span>
       </a>
 
-      <a class="tool-card" href="tlush.html">
+      <a data-skryt class="tool-card" href="tlush.html">
         <div class="tc-badge">NEW</div>
         <div class="tc-top"><span class="tc-icon">📄</span><div><div class="tc-name">Payslip Checker</div><div class="tc-tags"><span class="tc-tag">🇮🇱 Israel</span><span class="tc-tag">Salary</span><span class="tc-tag">AI</span></div></div></div>
         <div class="tc-desc">Upload a photo or PDF of your payslip — AI will verify calculations, taxes and overtime and explain everything in plain language.</div>
@@ -578,7 +581,7 @@
         <span class="tc-arrow">Open →</span>
       </a>
 
-      <a class="tool-card" href="kino/">
+      <a data-skryt class="tool-card" href="kino/">
         <div class="tc-badge">NEW</div>
         <div class="tc-top"><span class="tc-icon">🎬</span><div><div class="tc-name">VArt Kino</div><div class="tc-tags"><span class="tc-tag">🇮🇱 Israel</span><span class="tc-tag">Movies</span><span class="tc-tag">TV</span></div></div></div>
         <div class="tc-desc">Find where to watch movies, series and anime legally in Israel. Mark your subscriptions and watch free films right in the app. Russian and Hebrew.</div>
@@ -590,13 +593,13 @@
         <div class="tc-desc">Edit, sign and annotate PDF, Word and Excel files right in your browser. Free 3-day trial, then Pro for ₪5/month.</div>
         <span class="tc-arrow">Open →</span>
       </a>
-      <a class="tool-card tool-card-reelcoach" href="https://reel-coach.vercel.app" target="_blank" rel="noopener">
+      <a data-skryt class="tool-card tool-card-reelcoach" href="https://reel-coach.vercel.app" target="_blank" rel="noopener">
         <div class="tc-badge">NEW</div>
         <div class="tc-top"><span class="tc-icon">🏋️</span><div><div class="tc-name">ReelCoach — AI for Coaches</div><div class="tc-tags"><span class="tc-tag">AI</span><span class="tc-tag">Instagram</span><span class="tc-tag">Coaches</span></div></div></div>
         <div class="tc-desc">AI assistant for fitness trainers and coaches: captions, Reels hooks, profile audit, and a weekly content plan — in your own voice.</div>
         <span class="tc-arrow">Open →</span>
       </a>
-      <a class="tool-card" href="https://invest-theta-bay.vercel.app/" target="_blank" rel="noopener">
+      <a data-skryt class="tool-card" href="https://invest-theta-bay.vercel.app/" target="_blank" rel="noopener">
         <div class="tc-top"><span class="tc-icon">📊</span><div><div class="tc-name">Invest Vault</div><div class="tc-tags"><span class="tc-tag">🔐 Private</span></div></div></div>
         <div class="tc-desc">Personal stock/ETF/crypto market analyzer and recommendations.</div>
         <span class="tc-arrow">Open →</span>
@@ -663,7 +666,7 @@
         <div class="tc-desc">האזן לתחנות הרדיו האהובות עליך אונליין: אוקראיניות, רוסיות, ישראליות ואמריקאיות. עובד ישירות בדפדפן ללא התקנת אפליקציות. שידור חי 24/7.</div>
         <span class="tc-arrow">האזן ←</span>
       </a>
-      <a class="tool-card tool-card-music" href="https://va-music-one.vercel.app" target="_blank" rel="noopener">
+      <a data-skryt class="tool-card tool-card-music" href="https://va-music-one.vercel.app" target="_blank" rel="noopener">
         <div class="tc-badge">חדש</div>
         <div class="tc-top"><span class="tc-icon">🎵</span><div><div class="tc-name">MusicHub - מוזיקה</div><div class="tc-tags"><span class="tc-tag">חינם</span><span class="tc-tag">אמנים</span><span class="tc-tag">פלייליסטים</span></div></div></div>
         <div class="tc-desc">העלה, האזן והורד מוזיקה בחינם. פלייליסטים, חיפוש שירים ותמיכה באמנים עצמאיים באמצעות תרומות.</div>
@@ -694,7 +697,7 @@
         <span class="tc-arrow">להצצה ←</span>
       </a>
 
-      <a class="tool-card" href="tlush.html">
+      <a data-skryt class="tool-card" href="tlush.html">
         <div class="tc-badge">חדש</div>
         <div class="tc-top"><span class="tc-icon">📄</span><div><div class="tc-name">בדיקת תלוש שכר</div><div class="tc-tags"><span class="tc-tag">🇮🇱 ישראל</span><span class="tc-tag">שכר</span><span class="tc-tag">AI</span></div></div></div>
         <div class="tc-desc">העלה תמונה או PDF של התלוש — הבינה המלאכותית תבדוק את נכונות החישובים, המסים והשעות הנוספות ותסביר בשפה פשוטה.</div>
@@ -728,7 +731,7 @@
         <span class="tc-arrow">פתח ←</span>
       </a>
 
-      <a class="tool-card" href="kino/">
+      <a data-skryt class="tool-card" href="kino/">
         <div class="tc-badge">חדש</div>
         <div class="tc-top"><span class="tc-icon">🎬</span><div><div class="tc-name">VArt Kino</div><div class="tc-tags"><span class="tc-tag">🇮🇱 ישראל</span><span class="tc-tag">סרטים</span><span class="tc-tag">סדרות</span></div></div></div>
         <div class="tc-desc">איפה לצפות בסרטים, בסדרות ובאנימה באופן חוקי בישראל. סמנו את המנויים שלכם וצפו בסרטים חינמיים ישירות באפליקציה. רוסית ועברית.</div>
@@ -740,13 +743,13 @@
         <div class="tc-desc">ערוך, חתום והוסף הערות לקבצי PDF, Word ו-Excel ישירות בדפדפן. 3 ימי ניסיון חינם, לאחר מכן Pro ב-5₪ לחודש.</div>
         <span class="tc-arrow">פתח ←</span>
       </a>
-      <a class="tool-card tool-card-reelcoach" href="https://reel-coach.vercel.app" target="_blank" rel="noopener">
+      <a data-skryt class="tool-card tool-card-reelcoach" href="https://reel-coach.vercel.app" target="_blank" rel="noopener">
         <div class="tc-badge">חדש</div>
         <div class="tc-top"><span class="tc-icon">🏋️</span><div><div class="tc-name">ReelCoach - AI למאמנים</div><div class="tc-tags"><span class="tc-tag">AI</span><span class="tc-tag">אינסטגרם</span><span class="tc-tag">מאמנים</span></div></div></div>
         <div class="tc-desc">עוזר AI למאמני כושר: כיתובים, הוקים לרילס, בדיקת פרופיל ותוכנית תוכן שבועית — בקול החשבון שלך.</div>
         <span class="tc-arrow">פתח ←</span>
       </a>
-      <a class="tool-card" href="https://invest-theta-bay.vercel.app/" target="_blank" rel="noopener">
+      <a data-skryt class="tool-card" href="https://invest-theta-bay.vercel.app/" target="_blank" rel="noopener">
         <div class="tc-top"><span class="tc-icon">📊</span><div><div class="tc-name">Invest Vault</div><div class="tc-tags"><span class="tc-tag">🔐 פרטי</span></div></div></div>
         <div class="tc-desc">מנתח שוק אישי למניות, ETF וקריפטו.</div>
         <span class="tc-arrow">פתח ←</span>
