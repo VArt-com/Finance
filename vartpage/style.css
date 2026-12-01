@@ -11,7 +11,7 @@ header{display:flex;justify-content:space-between;align-items:center;gap:8px;fle
 .big{font-size:38px;font-weight:800}h2{text-align:center;margin-top:40px}
 label{display:block;font-size:14px;color:var(--mu);margin:10px 0 4px}input,select,textarea{width:100%;padding:11px;border-radius:10px;border:1px solid #463f5e;background:#12101c;color:var(--tx);font:16px inherit;font-family:inherit}input[type=color]{height:44px;padding:4px}
 .row{display:flex;gap:8px;align-items:center;margin-bottom:8px}.row>*{flex:1;min-width:0}.row>.fix{flex:0 0 auto}.row .price{flex:0 0 90px}
-.tabs{display:flex;gap:6px;overflow:auto;margin:14px 0}.tabs button{flex:1;white-space:nowrap;padding:10px;border-radius:10px;border:0;background:var(--card);color:var(--mu);cursor:pointer}.tabs button.on{background:var(--a);color:#fff}
+.tabs{display:flex;flex-wrap:wrap;gap:6px;margin:14px 0}.tabs button{flex:1 1 30%;padding:10px;border-radius:10px;border:0;background:var(--card);color:var(--mu);cursor:pointer}.tabs button.on{background:var(--a);color:#fff}
 .thumbs{display:flex;flex-wrap:wrap;gap:8px}.thumbs div{position:relative}.thumbs img{width:90px;height:90px;object-fit:cover;border-radius:10px}.thumbs button{position:absolute;top:2px;inset-inline-end:2px;background:#000b;color:#fff;border:0;border-radius:50%;width:24px;height:24px;cursor:pointer}
 .msg{position:fixed;bottom:16px;left:50%;transform:translateX(-50%);background:#fff;color:#111;padding:10px 18px;border-radius:12px;box-shadow:0 4px 20px #0008;z-index:9}
 .banner{background:#3b2f0b;color:#ffe08a;padding:8px 12px;border-radius:10px;font-size:14px;margin:10px 0}[hidden]{display:none!important}

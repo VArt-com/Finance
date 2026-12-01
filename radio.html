@@ -4,7 +4,7 @@
 <head>
 <meta name="copyright" content="© 2025-2026 VArt Tools. All rights reserved.">
 <meta charset="UTF-8"/>
-<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
 <meta name="theme-color" content="#0c0c14"/>
 <meta name="apple-mobile-web-app-capable" content="yes"/>
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"/>
@@ -133,6 +133,11 @@ html,body{height:100%;background:var(--bg);color:var(--text);font-family:'DM San
 .toast.show{opacity:1}
 </style>
 <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-4502841289225255" crossorigin="anonymous"></script>
+<style>/* адаптация под телефоны */
+@media(max-width:600px){
+  .kofi,#np-status-txt{font-size:13px!important}.lb{min-height:36px}
+}
+</style>
 </head>
 <body>
 <div class="orb o1"></div>
@@ -464,6 +469,6 @@ audio.addEventListener('stalled',()=>{
 loadAll();
 </script>
 
-<div data-legal-strip style="text-align:center;padding:14px 12px 22px;font-size:13px;line-height:1.9;opacity:.9"><nav aria-label="Legal"><a href="/privacy.html" style="color:inherit;text-decoration:underline;margin:0 8px;white-space:nowrap">Privacy · Конфиденциальность · פרטיות</a><a href="/terms.html" style="color:inherit;text-decoration:underline;margin:0 8px;white-space:nowrap">Terms · Условия · תנאי שימוש</a><a href="/accessibility.html" style="color:inherit;text-decoration:underline;margin:0 8px;white-space:nowrap">Accessibility · Доступность · נגישות</a></nav></div>
+<div data-legal-strip style="text-align:center;padding:14px 12px 22px;font-size:13px;line-height:1.9;opacity:.9"><div role="navigation" aria-label="Legal" style="display:flex;flex-wrap:wrap;justify-content:center"><a href="/privacy.html" style="color:inherit;text-decoration:underline;margin:0 8px;white-space:nowrap">Privacy · Конфиденциальность · פרטיות</a><a href="/terms.html" style="color:inherit;text-decoration:underline;margin:0 8px;white-space:nowrap">Terms · Условия · תנאי שימוש</a><a href="/accessibility.html" style="color:inherit;text-decoration:underline;margin:0 8px;white-space:nowrap">Accessibility · Доступность · נגישות</a></div></div>
 </body>
 </html>
