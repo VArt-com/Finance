@@ -161,27 +161,6 @@
   }
   .form-field-input[type=checkbox]{width:16px!important;height:16px!important;padding:0;}
   .drop-active{outline:3px dashed var(--accent);outline-offset:-3px;}
-  #accessGate{
-    position:fixed;inset:0;background:rgba(10,10,12,.92);display:none;
-    align-items:center;justify-content:center;z-index:200;padding:20px;
-  }
-  #accessGate.open{display:flex;}
-  .gate-card{
-    background:var(--panel);color:var(--ink);border-radius:14px;padding:28px;
-    width:min(420px,92vw);text-align:center;box-shadow:0 8px 32px rgba(0,0,0,.4);
-  }
-  .gate-card h2{margin:0 0 10px;font-size:19px;}
-  .gate-card p{margin:0 0 18px;color:var(--muted);font-size:14px;line-height:1.5;}
-  .gate-card input[type=email]{
-    width:100%;padding:10px 12px;border:1px solid var(--border);border-radius:8px;
-    background:var(--bg);color:var(--ink);font-size:14px;margin-bottom:12px;
-  }
-  .gate-card button{width:100%;margin-bottom:8px;padding:11px;font-size:14px;}
-  .gate-card a.gate-subscribe{
-    display:block;width:100%;padding:11px;font-size:14px;font-weight:600;border-radius:8px;
-    background:var(--accent);color:var(--accent-ink);text-decoration:none;margin-bottom:8px;box-sizing:border-box;
-  }
-  .gate-trial-note{font-size:12px;color:var(--muted);margin-top:4px;}
   .support-ok{color:#4caf50;}
   #xlsxSection{display:none;padding:16px;}
   #xlsxSection.show{display:block;}
@@ -211,7 +190,7 @@
     #splitRangeInput{width:70px;}
     main{padding:10px;gap:10px;}
     #empty{margin-top:32px;}
-    .sig-card, .gate-card{padding:18px;}
+    .sig-card{padding:18px;}
     #docxEditor{padding:16px;}
     .xlsx-toolbar, .docx-toolbar{gap:5px;padding:6px;}
   }
@@ -228,22 +207,6 @@
 </style>
 </head>
 <body>
-
-<div id="accessGate">
-  <div class="gate-card">
-    <h2 id="gateTitle" data-i18n="gateTrialTitle">Бесплатный тест на 3 дня</h2>
-    <p id="gateMsg" data-i18n="gateTrialMsg">Введите email, чтобы начать — доступ ко всем функциям на 3 дня, без карты.</p>
-    <div id="gateEmailForm">
-      <input type="email" id="gateEmailInput" placeholder="you@example.com" autocomplete="email">
-      <button id="gateEmailSubmit" data-i18n="gateStartTrial">Начать тест</button>
-    </div>
-    <div id="gateSubscribeForm" style="display:none;">
-      <a id="gateSubscribeLink" class="gate-subscribe" href="https://vart-tools.lemonsqueezy.com/checkout/buy/0a510adf-c949-4e2d-b00a-a6c6a76f1485" target="_blank" rel="noopener noreferrer" data-i18n="gateSubscribeBtn">Оформить Pro — 5₪/мес</a>
-      <button id="gateRecheckBtn" class="secondary" data-i18n="gateRecheckBtn">Я уже оплатил — проверить</button>
-      <div class="gate-trial-note" id="gateSubEmailNote"></div>
-    </div>
-  </div>
-</div>
 
 <header>
   <h1 data-i18n="title">PDF Editor</h1>
@@ -342,9 +305,6 @@
   </div>
   <span class="status" id="status"></span>
   <a id="supportLink" class="support-link" data-i18n="supportLink" href="https://buymeacoffee.com/artur32198z" target="_blank" rel="noopener noreferrer">☕ Поддержать проект</a>
-  <a id="markSupportedLink" class="support-link" href="#" data-i18n="markSupported">Уже поддержал</a>
-  <a id="subscribeLink" class="support-link" href="https://vart-tools.lemonsqueezy.com/checkout/buy/0a510adf-c949-4e2d-b00a-a6c6a76f1485" target="_blank" rel="noopener noreferrer" data-i18n="subscribeLink">⭐ Pro — 5₪/мес</a>
-  <a id="activateProLink" class="support-link" href="#" data-i18n="activatePro">Уже оформил — активировать</a>
 </header>
 
 <main>
@@ -509,28 +469,6 @@ const translations = {
     docxColDelete: '− Удалить столбец',
     xlsxMode: 'Таблица (.xlsx)',
     pdfToDocx: 'PDF → Word',
-    markSupported: 'Уже поддержал',
-    markSupportedThanks: 'Спасибо за поддержку! Чтобы убрать водяной знак и снять все ограничения — оформи Pro за 5₪/мес.',
-    subscribeLink: '⭐ Pro — 5₪/мес',
-    activatePro: 'Уже оформил — активировать',
-    proEmailPrompt: 'Введите email, который указали при оформлении подписки:',
-    proActivateChecking: 'Проверяем подписку…',
-    proActivateOk: 'Подписка активна! Все функции разблокированы на этом устройстве.',
-    proActivateFail: 'Подписка с таким email не найдена или ещё не активна. Если вы только что оплатили — подождите пару минут и попробуйте снова.',
-    proActive: '✓ Pro активен',
-    gateTrialTitle: 'Бесплатный тест на 3 дня',
-    gateTrialMsg: 'Введите email, чтобы начать — доступ ко всем функциям на 3 дня, без карты.',
-    gateStartTrial: 'Начать тест',
-    gateChecking: 'Проверяем…',
-    gateTrialStarted: (days) => `Триал начат — осталось ${days} дн. Все функции доступны.`,
-    gateNetworkError: 'Не удалось связаться с сервером. Проверьте интернет и попробуйте ещё раз.',
-    gateTrialOverTitle: 'Пробный период закончился',
-    gateTrialOverMsg: '3 дня бесплатного теста истекли. Чтобы продолжить пользоваться редактором — оформите подписку Pro.',
-    gateSubExpiredTitle: 'Подписка не активна',
-    gateSubExpiredMsg: 'Для доступа ко всем функциям редактора нужна активная подписка Pro.',
-    gateSubscribeBtn: 'Оформить Pro — 5₪/мес',
-    gateRecheckBtn: 'Я уже оплатил — проверить',
-    gateSubEmailNote: (email) => `Привязано к email: ${email}`,
     useSavedSig: '+ Моя подпись',
     xlsxOpen: 'Открыть .xlsx',
     xlsxAddRow: '+ Строка',
@@ -624,28 +562,6 @@ const translations = {
     docxColDelete: '− Delete column',
     xlsxMode: 'Spreadsheet (.xlsx)',
     pdfToDocx: 'PDF → Word',
-    markSupported: 'Already supported',
-    subscribeLink: '⭐ Pro — ₪5/mo',
-    activatePro: 'Already subscribed — activate',
-    proEmailPrompt: 'Enter the email you used at checkout:',
-    proActivateChecking: 'Checking subscription…',
-    proActivateOk: 'Subscription active! All features unlocked on this device.',
-    proActivateFail: 'No active subscription found for that email. If you just paid, wait a minute and try again.',
-    proActive: '✓ Pro active',
-    gateTrialTitle: 'Free 3-day trial',
-    gateTrialMsg: 'Enter your email to start — full access to every feature for 3 days, no card needed.',
-    gateStartTrial: 'Start trial',
-    gateChecking: 'Checking…',
-    gateTrialStarted: (days) => `Trial started — ${days} day(s) left. All features unlocked.`,
-    gateNetworkError: 'Could not reach the server. Check your connection and try again.',
-    gateTrialOverTitle: 'Your trial has ended',
-    gateTrialOverMsg: 'The 3-day free trial is over. Subscribe to Pro to keep using the editor.',
-    gateSubExpiredTitle: 'No active subscription',
-    gateSubExpiredMsg: 'An active Pro subscription is required to use the editor.',
-    gateSubscribeBtn: 'Subscribe to Pro — ₪5/mo',
-    gateRecheckBtn: 'I already paid — check again',
-    gateSubEmailNote: (email) => `Linked to: ${email}`,
-    markSupportedThanks: 'Thanks for the support! To remove the watermark and all limits, subscribe to Pro for ₪5/mo.',
     useSavedSig: '+ My signature',
     xlsxOpen: 'Open .xlsx',
     xlsxAddRow: '+ Row',
@@ -739,28 +655,6 @@ const translations = {
     docxColDelete: '− מחק עמודה',
     xlsxMode: 'גיליון (.xlsx)',
     pdfToDocx: 'PDF → Word',
-    markSupported: 'כבר תרמתי',
-    subscribeLink: '⭐ Pro — 5₪/חודש',
-    activatePro: 'כבר נרשמתי — הפעלה',
-    proEmailPrompt: 'הזינו את האימייל שהשתמשתם בו בתשלום:',
-    proActivateChecking: 'בודקים מנוי…',
-    proActivateOk: 'המנוי פעיל! כל התכונות פתוחות במכשיר הזה.',
-    proActivateFail: 'לא נמצא מנוי פעיל לאימייל הזה. אם שילמתם זה עתה — המתינו דקה ונסו שוב.',
-    proActive: '✓ Pro פעיל',
-    gateTrialTitle: 'ניסיון חינם ל-3 ימים',
-    gateTrialMsg: 'הזינו אימייל כדי להתחיל — גישה מלאה לכל התכונות ל-3 ימים, בלי כרטיס אשראי.',
-    gateStartTrial: 'התחלת ניסיון',
-    gateChecking: 'בודקים…',
-    gateTrialStarted: (days) => `הניסיון התחיל — נותרו ${days} ימים. כל התכונות פתוחות.`,
-    gateNetworkError: 'לא ניתן להתחבר לשרת. בדקו את החיבור לאינטרנט ונסו שוב.',
-    gateTrialOverTitle: 'תקופת הניסיון הסתיימה',
-    gateTrialOverMsg: '3 ימי הניסיון החינמי הסתיימו. כדי להמשיך להשתמש בעורך — יש לרכוש מנוי Pro.',
-    gateSubExpiredTitle: 'אין מנוי פעיל',
-    gateSubExpiredMsg: 'נדרש מנוי Pro פעיל כדי להשתמש בעורך.',
-    gateSubscribeBtn: 'הרשמה ל-Pro — 5₪/חודש',
-    gateRecheckBtn: 'כבר שילמתי — בדיקה מחדש',
-    gateSubEmailNote: (email) => `מקושר לאימייל: ${email}`,
-    markSupportedThanks: 'תודה על התמיכה! כדי להסיר את סימן המים ואת כל המגבלות — הירשמו ל-Pro ב-5₪ לחודש.',
     useSavedSig: '+ החתימה שלי',
     xlsxOpen: 'פתח .xlsx',
     xlsxAddRow: '+ שורה',
@@ -799,12 +693,6 @@ function setLanguage(lang){
   document.documentElement.lang = currentLang;
   document.documentElement.dir = currentLang === 'he' ? 'rtl' : 'ltr';
   applyTranslations();
-  if(isSupported() && typeof markSupportedLink !== 'undefined'){
-    markSupportedLink.textContent = '✓ ' + t('markSupported');
-  }
-  if(typeof activateProLink !== 'undefined' && activateProLink){
-    activateProLink.textContent = (typeof isProActive === 'function' && isProActive()) ? t('proActive') : t('activatePro');
-  }
   if(pdfJsDoc){ updatePageInfo(); updateDeletedBanner(); updateMergeBadge(); }
 }
 
@@ -905,173 +793,8 @@ const xlsxModeBtn = document.getElementById('xlsxModeBtn');
 const xlsxBackBtn = document.getElementById('xlsxBackBtn');
 const xlsxSection = document.getElementById('xlsxSection');
 const supportLinkEl = document.getElementById('supportLink');
-const markSupportedLink = document.getElementById('markSupportedLink');
-const activateProLink = document.getElementById('activateProLink');
 
 function setStatus(msg){ statusEl.textContent = msg || ''; }
-
-// ---- Trial + subscription access gate against the billing Worker (verified server-side
-// via LemonSqueezy webhooks → Supabase). First visit: ask for an email, start a 3-day
-// free trial. After the trial (or if a paid subscription lapses), the whole editor is
-// blocked behind a full-screen gate until the person subscribes. Declared before the
-// "support" block below because isSupported() calls isProActive() — these must exist first. ----
-const BILLING_WORKER_URL = 'https://pdf-editor-billing.artur32-1985.workers.dev';
-const PRO_EMAIL_KEY = 'vartProEmail';
-const PRO_STATUS_KEY = 'vartProStatus';       // 'trial' | 'active' | 'inactive' | 'expired'
-const PRO_ACTIVE_KEY = 'vartProActive';       // cached '1' | '0'
-const PRO_TRIAL_END_KEY = 'vartProTrialEnd';  // ISO timestamp
-const PRO_CHECKED_AT_KEY = 'vartProCheckedAt';
-const PRO_RECHECK_MS = 6 * 60 * 60 * 1000; // re-verify at most every 6h
-
-function isProActive(){ return localStorage.getItem(PRO_ACTIVE_KEY) === '1'; }
-
-function daysLeft(isoEnd){
-  if(!isoEnd) return 0;
-  return Math.max(0, Math.ceil((new Date(isoEnd).getTime() - Date.now()) / 86400000));
-}
-
-function applyAccessResult(data, email){
-  localStorage.setItem(PRO_EMAIL_KEY, email);
-  localStorage.setItem(PRO_STATUS_KEY, data.status || '');
-  localStorage.setItem(PRO_ACTIVE_KEY, data.active ? '1' : '0');
-  localStorage.setItem(PRO_TRIAL_END_KEY, data.trial_end || '');
-  localStorage.setItem(PRO_CHECKED_AT_KEY, String(Date.now()));
-  if(activateProLink){
-    activateProLink.textContent = data.active ? t('proActive') : t('activatePro');
-    activateProLink.classList.toggle('support-ok', !!data.active);
-  }
-}
-
-async function registerEmail(email){
-  const res = await fetch(`${BILLING_WORKER_URL}/register`, {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({ email })
-  });
-  const data = await res.json();
-  applyAccessResult(data, email);
-  return data;
-}
-
-async function checkAccess(email){
-  try {
-    const res = await fetch(`${BILLING_WORKER_URL}/check?email=${encodeURIComponent(email)}`);
-    const data = await res.json();
-    applyAccessResult(data, email);
-    return data;
-  } catch(err) {
-    return {
-      active: isProActive(),
-      status: localStorage.getItem(PRO_STATUS_KEY),
-      trial_end: localStorage.getItem(PRO_TRIAL_END_KEY)
-    };
-  }
-}
-
-// ---- Full-screen access gate: blocks the whole editor until there's a valid trial or paid subscription ----
-const accessGate = document.getElementById('accessGate');
-const gateTitle = document.getElementById('gateTitle');
-const gateMsg = document.getElementById('gateMsg');
-const gateEmailForm = document.getElementById('gateEmailForm');
-const gateEmailInput = document.getElementById('gateEmailInput');
-const gateEmailSubmit = document.getElementById('gateEmailSubmit');
-const gateSubscribeForm = document.getElementById('gateSubscribeForm');
-const gateRecheckBtn = document.getElementById('gateRecheckBtn');
-const gateSubEmailNote = document.getElementById('gateSubEmailNote');
-
-function openGate(mode, info){
-  accessGate.classList.add('open');
-  if(mode === 'signup'){
-    gateTitle.textContent = t('gateTrialTitle');
-    gateMsg.textContent = t('gateTrialMsg');
-    gateEmailForm.style.display = '';
-    gateSubscribeForm.style.display = 'none';
-  } else {
-    const status = info && info.status;
-    if(status === 'trial'){
-      gateTitle.textContent = t('gateTrialOverTitle');
-      gateMsg.textContent = t('gateTrialOverMsg');
-    } else {
-      gateTitle.textContent = t('gateSubExpiredTitle');
-      gateMsg.textContent = t('gateSubExpiredMsg');
-    }
-    gateEmailForm.style.display = 'none';
-    gateSubscribeForm.style.display = '';
-    const email = localStorage.getItem(PRO_EMAIL_KEY) || '';
-    gateSubEmailNote.textContent = email ? t('gateSubEmailNote', email) : '';
-  }
-}
-
-function closeGate(){ accessGate.classList.remove('open'); }
-
-gateEmailSubmit.addEventListener('click', async () => {
-  const email = (gateEmailInput.value || '').trim();
-  if(!email || !email.includes('@')){ gateEmailInput.focus(); return; }
-  gateEmailSubmit.disabled = true;
-  gateEmailSubmit.textContent = t('gateChecking');
-  try {
-    const data = await registerEmail(email);
-    if(data.active){ closeGate(); setStatus(t('gateTrialStarted', daysLeft(data.trial_end))); }
-    else { openGate('blocked', data); }
-  } catch(err) {
-    gateMsg.textContent = t('gateNetworkError');
-  } finally {
-    gateEmailSubmit.disabled = false;
-    gateEmailSubmit.textContent = t('gateStartTrial');
-  }
-});
-
-gateRecheckBtn.addEventListener('click', async () => {
-  const email = localStorage.getItem(PRO_EMAIL_KEY);
-  if(!email){ openGate('signup'); return; }
-  gateRecheckBtn.disabled = true;
-  gateRecheckBtn.textContent = t('gateChecking');
-  const data = await checkAccess(email);
-  gateRecheckBtn.disabled = false;
-  gateRecheckBtn.textContent = t('gateRecheckBtn');
-  if(data.active){ closeGate(); setStatus(t('proActivateOk')); }
-  else { openGate('blocked', data); }
-});
-
-// The header "Уже оформил" link just reopens the gate's recheck flow for the stored email.
-if(activateProLink){
-  activateProLink.addEventListener('click', (e) => {
-    e.preventDefault();
-    const email = localStorage.getItem(PRO_EMAIL_KEY);
-    if(email){ openGate('blocked', { status: localStorage.getItem(PRO_STATUS_KEY) }); }
-    else { openGate('signup'); }
-  });
-}
-
-// ---- Run the access check on load. No stored email → force signup. Otherwise trust the
-// cached state immediately (so a flaky connection doesn't lock out an already-verified
-// paid user) and re-verify in the background, at most every PRO_RECHECK_MS. ----
-(async function initAccessGate(){
-  const savedEmail = localStorage.getItem(PRO_EMAIL_KEY);
-  if(!savedEmail){ openGate('signup'); return; }
-  if(!isProActive()){ openGate('blocked', { status: localStorage.getItem(PRO_STATUS_KEY) }); }
-  const lastChecked = Number(localStorage.getItem(PRO_CHECKED_AT_KEY) || 0);
-  if(Date.now() - lastChecked > PRO_RECHECK_MS || !isProActive()){
-    const data = await checkAccess(savedEmail);
-    if(data.active){ closeGate(); } else { openGate('blocked', data); }
-  }
-})();
-
-// ---- Lightweight "support this project" nudge (client-side, trust-based — same
-// pattern as the Ko-fi manual-activation used elsewhere). NOTE: this button is now a
-// pure thank-you — it does NOT remove the watermark (that would make the $1 Pro
-// subscription pointless, since anyone could just click a free button instead).
-// Only a verified Pro subscription (isProActive()) removes the watermark. ----
-const SUPPORT_KEY = 'vartSupported';
-function isSupported(){ return isProActive(); }
-markSupportedLink.addEventListener('click', (e) => {
-  e.preventDefault();
-  localStorage.setItem(SUPPORT_KEY, '1');
-  markSupportedLink.textContent = '✓ ' + t('markSupported');
-  markSupportedLink.classList.add('support-ok');
-  setStatus(t('markSupportedThanks'));
-});
-if(localStorage.getItem(SUPPORT_KEY) === '1'){ markSupportedLink.textContent = '✓ ' + t('markSupported'); markSupportedLink.classList.add('support-ok'); }
 
 // ---- Three mutually-exclusive views: the PDF tools, the Word editor, the spreadsheet ----
 function showView(view){
@@ -2334,13 +2057,6 @@ async function renderFlattenedPageBlob(pageNum){
     }
   }
 
-  if(!isSupported()){
-    ctx.fillStyle = 'rgba(120,120,120,0.55)';
-    ctx.font = '11px Helvetica, Arial, sans-serif';
-    ctx.textBaseline = 'bottom';
-    ctx.fillText('VArt PDF Editor — free tool', 8, off.height - 6);
-  }
-
   const mime = exportFormatSel.value === 'jpeg' ? 'image/jpeg' : 'image/png';
   if(mime === 'image/jpeg'){
     // flatten onto white background first, JPEG has no transparency
@@ -2470,16 +2186,6 @@ async function applyEditsAndRotations(pdfDoc){
   }
 }
 
-function addFreeWatermark(doc){
-  if(isSupported()) return;
-  doc.getPages().forEach((page) => {
-    const { width } = page.getSize();
-    page.drawText('VArt PDF Editor — free tool', {
-      x: Math.max(8, width - 160), y: 8, size: 7, color: rgb(0.6, 0.6, 0.6), opacity: 0.55
-    });
-  });
-}
-
 // ---- Save / export ----
 saveBtn.addEventListener('click', async () => {
   setStatus(t('statusSaving'));
@@ -2526,9 +2232,6 @@ saveBtn.addEventListener('click', async () => {
       });
     }catch(formErr){ /* no AcroForm, or pdf-lib couldn't parse it — skip, not fatal */ }
 
-    // Small watermark unless the person has already supported the project — see the
-    // "Уже поддержал" link in the header. Soft nudge, never blocks the export itself.
-    addFreeWatermark(finalDoc);
 
     const outBytes = await finalDoc.save();
     downloadBlob(outBytes, 'edited.pdf', 'application/pdf');
@@ -2575,7 +2278,6 @@ exportRangeBtn.addEventListener('click', async () => {
     const outDoc = await PDFDocument.create();
     const copied = await outDoc.copyPages(pdfDoc, indices);
     copied.forEach((p) => outDoc.addPage(p));
-    addFreeWatermark(outDoc);
     const outBytes = await outDoc.save();
     downloadBlob(outBytes, 'pages.pdf', 'application/pdf');
     setStatus(t('statusRangeSaved'));
@@ -2882,11 +2584,6 @@ docxExportBtn.addEventListener('click', async () => {
       }
     }
     if(blocks.length === 0) blocks.push(new Paragraph({ children: [new TextRun(docxEditor.textContent || '')] }));
-    if(!isSupported()){
-      blocks.push(new Paragraph({
-        children: [new TextRun({ text: 'Сделано в VArt PDF Editor (vart tools) — бесплатный инструмент', size: 14, color: '999999', italics: true })]
-      }));
-    }
 
     const doc = new Document({ sections: [{ children: blocks }] });
     const blob = await Packer.toBlob(doc);
@@ -3136,12 +2833,6 @@ xlsxExportBtn.addEventListener('click', () => {
           ws[addr] = isNaN(num) ? { t: 's', v: raw } : { t: 'n', v: num };
         }
       }
-    }
-    if(!isSupported()){
-      const footerR = maxR + 2;
-      const addr = XLSX.utils.encode_cell({ r: footerR, c: 0 });
-      ws[addr] = { t: 's', v: 'Сделано в VArt PDF Editor — бесплатный инструмент' };
-      maxR = footerR;
     }
     ws['!ref'] = XLSX.utils.encode_range({ s: { r: 0, c: 0 }, e: { r: maxR, c: maxC } });
     const wb = XLSX.utils.book_new();
