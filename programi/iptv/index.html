@@ -518,6 +518,7 @@ button.fav-btn { background:none; border:0; }
 <script>
 // ===== CONFIG =====
 const PAGE_SIZE = 100;
+const PROXY = 'https://corsproxy.io/?';
 const START_TIMEOUT = 20000;
 
 const CATEGORY_LABELS = {all:'🌐 Все',general:'📺 Общие',news:'📰 Новости',sports:'⚽ Спорт',movies:'🎬 Кино',series:'🎞 Сериалы',kids:'👶 Дети',animation:'🧸 Мультфильмы',music:'🎵 Музыка',documentary:'🎥 Документальные',entertainment:'🎭 Развлечения',business:'💼 Бизнес',lifestyle:'🌿 Лайфстайл',religious:'🙏 Религия',cooking:'🍳 Кулинария',travel:'✈️ Путешествия',science:'🔬 Наука',auto:'🚗 Авто',weather:'🌤 Погода',education:'🎓 Обучение',culture:'🏛 Культура',undefined:'❔ Без категории'};
@@ -586,6 +587,13 @@ const spinner = txt => `<div class="loading-ring"></div><div>${escHtml(txt)}</di
 function playChannel(id, list, auto){
   const ch = [...(list || []), ...currentChannels, ...favorites].find(c => c.id === id);
   if (!ch) return;
+  if (!auto && isListLink(ch.stream.url)){
+    openLinked(ch.stream.url).then(ok => { if (!ok) startChannel(ch, list, auto); });
+    return;
+  }
+  startChannel(ch, list, auto);
+}
+function startChannel(ch, list, auto){
   if (!auto) failStreak = 0;
   playList = list && list.length ? list : (playList.length ? playList : [ch]);
   station = ch;
@@ -900,8 +908,34 @@ function whyEmpty(text){
   return 'Формат файла не распознан: в нём не найдено ни одной ссылки на канал.';
 }
 function loadError(msg){ const el = $('load-error'); el.textContent = msg || ''; el.hidden = !msg; }
-function showCustom(text, source){
+// похоже на ссылку на другой плейлист, а не на канал
+const isListLink = u => /^https?:\/\//i.test(u) && (/\.m3u(?=[?#]|$)/i.test(u) || /\/get\.php\?/i.test(u) || /[?&](type|output)=m3u(?!8)/i.test(u) || /\/playlist(?=[\/?#]|$)/i.test(u));
+const isHls = t => /^\s*#EXT-X-/m.test(String(t));  // это уже видеопоток, а не список каналов
+
+// как при вставке ссылки: сначала напрямую, потом с согласия через посторонний сервис
+async function downloadPlaylist(url){
+  showToast('📥 Загрузка…');
+  try{ return await fetchText(url); }catch(e){}
+  // в ссылке может быть логин и пароль: чужому прокси такие ссылки не отдаём без согласия
+  if (!confirm('Напрямую плейлист не загрузился. Попробовать через посторонний сервис corsproxy.io?\n\nОн увидит ссылку целиком, включая логин и пароль, если они в ней есть. Безопаснее нажать «Отмена» и выбрать файл плейлиста.')) return null;
+  try{ return await fetchText(PROXY + encodeURIComponent(url)); }catch(e){ return null; }
+}
+// VLC сам переходит по такой ссылке, мы делаем так же; false, если списка каналов по ней нет
+async function openLinked(url){
+  const text = await downloadPlaylist(url);
+  if (text === null){ loadError('⚠️ Это ссылка на другой плейлист, но загрузить его не получилось.'); showToast('❌ Не удалось загрузить плейлист по ссылке'); return null; }
+  if (isHls(text) || !parseM3U(text, null).length) return false;
+  showCustom(text, null, true);
+  return true;
+}
+
+function showCustom(text, source, linked){
   const channels = parseM3U(text, null);
+  // в файле только одна ссылка на настоящий плейлист
+  if (!linked && channels.length === 1 && isListLink(channels[0].stream.url)){
+    openLinked(channels[0].stream.url).then(ok => { if (ok === false) showCustom(text, source, true); });
+    return;
+  }
   if (!channels.length){ loadError('⚠️ Каналы не найдены. ' + whyEmpty(text) + (source ? ' (' + source + ')' : '')); showToast('⚠️ В плейлисте не найдено каналов'); return; }
   loadError('');
   checkRun++;
@@ -914,11 +948,9 @@ function showCustom(text, source){
 async function loadCustomM3U(){
   const url = $('m3u-url').value.trim();
   if (!/^https?:\/\//i.test(url)){ showToast('⚠️ Введи ссылку, начинающуюся с http'); return; }
-  showToast('📥 Загрузка…');
-  try{ return showCustom(await fetchText(url)); }catch(e){}
-  // в ссылке может быть логин и пароль: чужому прокси такие ссылки не отдаём без согласия
-  if (!confirm('Напрямую плейлист не загрузился. Попробовать через посторонний сервис corsproxy.io?\n\nОн увидит ссылку целиком, включая логин и пароль, если они в ней есть. Безопаснее нажать «Отмена» и выбрать файл плейлиста.')) return;
-  try{ showCustom(await fetchText(PROXY + encodeURIComponent(url))); }catch(e){ showToast('❌ Не удалось загрузить. Скачай файл и выбери его.'); }
+  const text = await downloadPlaylist(url);
+  if (text === null) return showToast('❌ Не удалось загрузить. Скачай файл и выбери его.');
+  showCustom(text, null, true);
 }
 $('m3u-file').addEventListener('change', async e => {
   const f = e.target.files[0]; if (!f) return;
