@@ -484,10 +484,6 @@ button.fav-btn { background:none; border:0; }
         <div class="toggle" id="toggle-autoCheck"></div>
       </div>
       <div class="setting-row">
-        <span class="setting-label">Скрывать нерабочие каналы</span>
-        <div class="toggle" id="toggle-onlineOnly"></div>
-      </div>
-      <div class="setting-row">
         <span class="setting-label">Нерабочий канал: сразу следующий</span>
         <div class="toggle" id="toggle-autoNext"></div>
       </div>
@@ -538,7 +534,8 @@ let currentCountry = null, currentChannels = [], currentCategory = 'all', shown 
 let activeTab = 'playlist', query = '', loadToken = 0;
 let favorites = (Array.isArray(store.get('iptv2_favs', [])) ? store.get('iptv2_favs', []) : [])
   .filter(f => f && f.stream && f.stream.url).map(f => Object.assign(f, {id: hashId(f.stream.url)}));
-let settings = Object.assign({autoCheck:true, onlineOnly:false, autoNext:false}, store.get('iptv_settings', {}));
+// новый ключ: раньше автопроверка была включена сама и могла спрятать все каналы
+let settings = Object.assign({autoCheck:false, autoNext:false}, store.get('iptv_settings2', {autoNext: !!(store.get('iptv_settings', {}) || {}).autoNext}));
 let status = {}; try{ status = JSON.parse(sessionStorage.getItem('iptv_status') || '{}') || {}; }catch(e){}
 
 function escHtml(s){ return String(s == null ? '' : s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
@@ -549,12 +546,11 @@ function setChStatus(url, v){
   try{ sessionStorage.setItem('iptv_status', JSON.stringify(status)); }catch(e){}
   const ch = [...currentChannels, ...favorites].find(c => c.stream.url === url); if (!ch) return;
   document.querySelectorAll(`.ch-card[data-id="${ch.id}"]`).forEach(card => {
-    if (v === 'bad' && settings.onlineOnly && card.parentElement.id === 'channel-list' && !(station && station.id === ch.id)){ card.remove(); return; }
     card.querySelector('.ch-status').className = 'ch-status ' + (v || 'unknown');
     card.querySelector('.st-text').textContent = statusText(v);
   });
 }
-const statusText = v => v === 'ok' ? 'Отвечает' : v === 'bad' ? 'Не работает здесь' : 'Не проверен';
+const statusText = v => v === 'ok' ? 'Отвечает' : v === 'bad' ? 'Не открылся в браузере' : 'Не проверен';
 
 // ===== АДРЕСА ПОТОКА =====
 // Что пробовать для канала в этом браузере, по очереди
@@ -797,23 +793,23 @@ const empty = (icon, text) => `<div class="empty-state"><div class="icon">${icon
 const match = ch => !query || ch.name.toLowerCase().includes(query);
 
 function visibleChannels(){
-  return currentChannels.filter(c => (currentCategory === 'all' || c.categories.includes(currentCategory)) && match(c) && !(settings.onlineOnly && status[c.stream.url] === 'bad' && !(station && station.id === c.id)));
+  return currentChannels.filter(c => (currentCategory === 'all' || c.categories.includes(currentCategory)) && match(c));
 }
 function renderChannelList(noCheck){
   if (!currentCountry){ $('channel-list').innerHTML = empty('📋', 'Открой свой плейлист во вкладке «Плейлист».'); return; }
   const all = visibleChannels(), part = all.slice(0, shown);
   $('channel-list').innerHTML = all.length
     ? part.map(card).join('') + (all.length > shown ? `<button class="btn-load" data-act="more">Показать ещё (${all.length - shown})</button>` : '')
-    : empty('📭', settings.onlineOnly && currentChannels.some(c => status[c.stream.url] === 'bad')
-        ? 'Каналы есть, но скрыты настройкой «только работающие». Выключите её в «Настройках».'
-        : 'Здесь нет подходящих каналов.');
+    : empty('📭', 'Здесь нет подходящих каналов.');
   if (!noCheck && settings.autoCheck) checkChannels(part);
 }
 function renderChannelsPage(){
   $('channels-header-wrap').innerHTML = `<div class="channels-header"><button class="back-btn" data-act="back">← Назад</button>
     <div class="ch-country-title"><span>${escHtml(currentCountry.flag || '🌐')}</span><span>${escHtml(currentCountry.name)}</span></div>
     <span style="font-size:12px;color:var(--text2);">${currentChannels.length}</span></div>
-    <div class="check-row"><button class="back-btn" data-act="check">🔎 Проверить показанные</button><span id="check-info"></span></div>`;
+    <div class="check-row"><button class="back-btn" data-act="check">🔎 Проверить показанные</button><span id="check-info"></span></div>
+    ${location.protocol === 'https:' && currentChannels.some(c => /^(http|rtsp|rtmp|udp|rtp|mms):/i.test(c.stream.url))
+      ? '<div style="padding:6px 16px;font-size:13px;line-height:1.5;color:#ffd27a">ℹ️ Часть адресов в этом плейлисте браузер может не открыть, хотя в VLC они работают. Если канал не играет, нажмите «Ссылка для VLC».</div>' : ''}`;
   const cats = ['all', ...new Set(currentChannels.flatMap(c => c.categories))];
   $('cat-chips-wrap').innerHTML = `<div class="cat-chips">${cats.map(c => `<button class="cat-chip ${c === currentCategory ? 'active' : ''}" data-cat="${escHtml(c)}">${escHtml(CATEGORY_LABELS[c] || c)}</button>`).join('')}</div>`;
   renderChannelList();
@@ -969,7 +965,7 @@ document.addEventListener('click', e => {
 document.addEventListener('keydown', e => { if ((e.key === 'Enter' || e.key === ' ') && e.target.classList && e.target.classList.contains('ch-card')){ e.preventDefault(); e.target.click(); } });
 
 // ===== НАСТРОЙКИ =====
-Object.keys(settings).forEach(k => { const el = $('toggle-' + k); if (el){ el.classList.toggle('on', !!settings[k]); el.addEventListener('click', () => { settings[k] = !settings[k]; el.classList.toggle('on', settings[k]); store.set('iptv_settings', settings); if (currentCountry) renderChannelList(); }); } });
+Object.keys(settings).forEach(k => { const el = $('toggle-' + k); if (el){ el.classList.toggle('on', !!settings[k]); el.addEventListener('click', () => { settings[k] = !settings[k]; el.classList.toggle('on', settings[k]); store.set('iptv_settings2', settings); if (currentCountry) renderChannelList(); }); } });
 
 // ===== START =====
 $('stat-favs').textContent = favorites.length;
