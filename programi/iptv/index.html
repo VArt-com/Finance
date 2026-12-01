@@ -449,7 +449,8 @@ button.fav-btn { background:none; border:0; }
       <textarea class="m3u-input" id="m3u-url" rows="3" placeholder="https://example.com/playlist.m3u"></textarea>
       <button class="btn-load" data-act="load-m3u">📥 ЗАГРУЗИТЬ ПЛЕЙЛИСТ</button>
       <button class="btn-load" data-act="pick-file">📁 ВЫБРАТЬ ФАЙЛ .M3U</button>
-      <input type="file" id="m3u-file" accept=".m3u,.m3u8,audio/x-mpegurl" hidden>
+      <input type="file" id="m3u-file" hidden>
+      <div id="load-error" role="alert" hidden style="margin-top:10px;font-size:14px;line-height:1.5;color:#ffd27a"></div>
     </div>
 
     <div class="settings-card" style="font-size:12px;color:var(--text2);line-height:1.7;">
@@ -803,7 +804,9 @@ function renderChannelList(noCheck){
   const all = visibleChannels(), part = all.slice(0, shown);
   $('channel-list').innerHTML = all.length
     ? part.map(card).join('') + (all.length > shown ? `<button class="btn-load" data-act="more">Показать ещё (${all.length - shown})</button>` : '')
-    : empty('📭', 'Здесь нет подходящих каналов.');
+    : empty('📭', settings.onlineOnly && currentChannels.some(c => status[c.stream.url] === 'bad')
+        ? 'Каналы есть, но скрыты настройкой «только работающие». Выключите её в «Настройках».'
+        : 'Здесь нет подходящих каналов.');
   if (!noCheck && settings.autoCheck) checkChannels(part);
 }
 function renderChannelsPage(){
@@ -820,12 +823,51 @@ function renderFavorites(){
   $('fav-list').innerHTML = l.length ? l.map(card).join('') : empty('⭐', 'Нет избранных каналов.<br>Нажми 🤍 рядом с каналом, чтобы добавить.');
 }
 // ===== M3U =====
+// кодировка файла: VLC открывает любую, мы тоже (UTF-8, UTF-16, Windows-1251, gzip)
+async function decodePlaylist(buf){
+  let u = new Uint8Array(buf);
+  if (u[0] === 0x1f && u[1] === 0x8b && window.DecompressionStream)
+    u = new Uint8Array(await new Response(new Blob([u]).stream().pipeThrough(new DecompressionStream('gzip'))).arrayBuffer());
+  const dec = (enc, o) => new TextDecoder(enc, o).decode(u);
+  if (u[0] === 0xff && u[1] === 0xfe) return dec('utf-16le');
+  if (u[0] === 0xfe && u[1] === 0xff) return dec('utf-16be');
+  const head = u.subarray(0, 400); let even = 0, odd = 0;
+  head.forEach((v,i) => { if (v === 0){ if (i % 2) odd++; else even++; } });
+  if (odd > head.length / 5) return dec('utf-16le');
+  if (even > head.length / 5) return dec('utf-16be');
+  try{ return dec('utf-8', {fatal:true}); }catch(e){}
+  const loose = dec('utf-8');  // пара битых байтов в UTF-8 не повод менять кодировку
+  return (loose.match(/\uFFFD/g) || []).length < 5 ? loose : dec('windows-1251');
+}
+// плейлисты других форматов (XSPF, PLS) переводим в M3U
+function toM3U(text){
+  const t = String(text).replace(/^\uFEFF/, '').trim();
+  const line = (name, url) => '#EXTINF:-1,' + String(name || '').replace(/\s+/g, ' ') + '\n' + String(url).trim();
+  if (/<playlist[\s>]/i.test(t.slice(0, 500))){
+    const x = new DOMParser().parseFromString(t, 'application/xml');
+    return [...x.getElementsByTagName('track')].map(tr => {
+      const g = n => (tr.getElementsByTagName(n)[0] || {}).textContent || '';
+      return g('location') ? line(g('title'), g('location')) : '';
+    }).join('\n');
+  }
+  if (/^\[playlist\]/i.test(t)){
+    const files = {}, titles = {};
+    for (const m of t.matchAll(/^\s*(File|Title)(\d+)\s*=(.*)$/gim)) (m[1].toLowerCase() === 'file' ? files : titles)[m[2]] = m[3];
+    return Object.keys(files).map(n => line(titles[n], files[n])).join('\n');
+  }
+  return t;
+}
+function nameFromUrl(u){
+  const part = u.split(/[?#|]/)[0].replace(/\/+$/, '').split('/').pop() || '';
+  try{ return decodeURIComponent(part).replace(/\.(m3u8?|ts|mp4)$/i, ''); }catch(e){ return part; }
+}
 function parseM3U(text, countryCode){
   const channels = [], seen = new Set();
   let cur = null, needs = false;
-  for (let line of String(text).split(/\r?\n/)){
+  if (/^\s*<(!doctype|html)/i.test(String(text).replace(/^\uFEFF/, ''))) return channels;  // веб-страница, а не плейлист
+  for (let line of toM3U(text).split(/\r\n|\r|\n/)){
     line = line.trim();
-    if (line.startsWith('#EXTINF')){
+    if (/^#EXTINF/i.test(line)){
       const attr = k => { const m = line.match(new RegExp(k + '="([^"]*)"', 'i')); return m ? m[1] : ''; };
       // название идёт после первой запятой вне кавычек
       let q = false, pos = -1;
@@ -837,7 +879,9 @@ function parseM3U(text, countryCode){
       cur = {name: name || 'Канал', logo: attr('tvg-logo') || null, categories: groups.length ? groups : ['general'], country: countryCode || null, tags};
       needs = !!(attr('http-referrer') || attr('http-user-agent') || attr('user-agent'));
     } else if (/^#EXTVLCOPT:http-(referrer|user-agent)/i.test(line)){ needs = true; }
-    else if (line && !line.startsWith('#') && cur){
+    else if (line && !line.startsWith('#') && (cur || /^[a-z][a-z0-9+.-]*:\/\/\S/i.test(line))){
+      // ссылка без строки #EXTINF тоже канал
+      if (!cur){ cur = {name: nameFromUrl(line) || 'Канал ' + (channels.length + 1), logo: null, categories: ['general'], country: countryCode || null, tags: []}; }
       const url = line.split('|')[0].trim(), id = hashId(url);
       if (!seen.has(id) && !cur.categories.includes('xxx')){ seen.add(id); cur.id = id; cur.stream = {url, headers: needs || line.includes('|')}; channels.push(cur); }
       cur = null; needs = false;
@@ -851,9 +895,19 @@ async function fetchText(url){
   finally{ clearTimeout(tm); }
 }
 
-function showCustom(text){
+// почему не получилось: понятное объяснение остаётся на экране
+function whyEmpty(text){
+  const t = String(text).replace(/^\uFEFF/, '').trim();
+  if (!t) return 'Файл пустой. Скачайте плейлист заново.';
+  if (/^<(!doctype|html)/i.test(t)) return 'Это веб-страница, а не плейлист (часто это ошибка или страница входа провайдера).';
+  if (/^PK\x03\x04/.test(t)) return 'Это ZIP-архив. Сначала распакуйте его и выберите файл .m3u.';
+  return 'Формат файла не распознан: в нём не найдено ни одной ссылки на канал.';
+}
+function loadError(msg){ const el = $('load-error'); el.textContent = msg || ''; el.hidden = !msg; }
+function showCustom(text, source){
   const channels = parseM3U(text, null);
-  if (!channels.length){ showToast('⚠️ В плейлисте не найдено каналов'); return; }
+  if (!channels.length){ loadError('⚠️ Каналы не найдены. ' + whyEmpty(text) + (source ? ' (' + source + ')' : '')); showToast('⚠️ В плейлисте не найдено каналов'); return; }
+  loadError('');
   checkRun++;
   currentCountry = {name:'Мой плейлист', flag:'📋', code:'_custom'}; currentChannels = channels; currentCategory = 'all'; shown = PAGE_SIZE; clearSearch();
   $('stat-channels').textContent = channels.length;
@@ -872,7 +926,8 @@ async function loadCustomM3U(){
 }
 $('m3u-file').addEventListener('change', async e => {
   const f = e.target.files[0]; if (!f) return;
-  try{ showCustom(await f.text()); }catch(x){ showToast('❌ Не удалось прочитать файл'); }
+  try{ showCustom(await decodePlaylist(await f.arrayBuffer()), f.name + ', ' + Math.ceil(f.size / 1024) + ' КБ'); }
+  catch(x){ loadError('❌ Не удалось прочитать файл: ' + (x && x.message || x)); showToast('❌ Не удалось прочитать файл'); }
   e.target.value = '';
 });
 
