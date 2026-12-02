@@ -7,7 +7,7 @@ create table if not exists public.vp_pages(
 );
 create table if not exists public.vp_subs(
   owner uuid primary key references auth.users(id) on delete cascade,
-  trial_ends_at timestamptz not null default now() + interval '30 days',
+  trial_ends_at timestamptz not null default now() + interval '7 days',
   paid_until timestamptz
 );
 create table if not exists public.vp_payments(
@@ -90,7 +90,7 @@ language sql security definer set search_path = public as $$
   insert into vp_stats(owner,views,wa)
   select p.owner, (p_kind='view')::int, (p_kind='wa')::int from vp_pages p join vp_subs s on s.owner=p.owner
   where p.slug=lower(p_slug) and p_kind in ('view','wa') and (s.trial_ends_at>now() or s.paid_until>now())
-  on conflict (owner,day) do update set views=vp_stats.views+excluded.views, wa=vp_stats.wa+excluded.wa
+  on conflict (owner,day) do update set views=least(vp_stats.views+excluded.views, 20000), wa=least(vp_stats.wa+excluded.wa, 5000)
 $$;
 create or replace function public.vp_my_stats() returns json
 language sql stable security definer set search_path = public as $$
@@ -99,3 +99,26 @@ $$;
 revoke execute on function public.vp_my_stats() from public, anon;
 grant execute on function public.vp_my_stats() to authenticated;
 grant execute on function public.vp_hit(text,text) to anon, authenticated;
+
+-- минимальные права: из браузера доступно только своё (остальное закрывает RLS)
+revoke all on public.vp_pages, public.vp_subs, public.vp_payments, public.vp_stats from anon, authenticated;
+grant select, insert, update, delete on public.vp_pages to authenticated;
+grant select on public.vp_subs to authenticated;
+
+-- единая проверка доступа для всех проектов сайта (замок vp-gate.js); решает сервер
+create or replace function public.vp_access() returns json
+language plpgsql security definer set search_path = public as $$
+declare s record;
+begin
+  if auth.uid() is null then raise exception 'not logged in'; end if;
+  insert into vp_subs(owner) values (auth.uid()) on conflict do nothing;
+  perform vp_apply_payments(auth.uid());
+  select * into s from vp_subs where owner = auth.uid();
+  return json_build_object(
+    'active', (s.trial_ends_at > now() or coalesce(s.paid_until, '-infinity'::timestamptz) > now()),
+    'paid', coalesce(s.paid_until, '-infinity'::timestamptz) > now(),
+    'trial_ends_at', s.trial_ends_at,
+    'paid_until', s.paid_until);
+end $$;
+revoke execute on function public.vp_access() from public, anon;
+grant execute on function public.vp_access() to authenticated;

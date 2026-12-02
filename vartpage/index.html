@@ -16,7 +16,7 @@
 <div class="card"><h3 data-t="month"></h3><div class="big" id="pm"></div><p class="mu" data-t="perMonth"></p><a class="btn wide" data-signup href="app.html?signup=1" data-t="start"></a></div>
 <div class="card" style="border:2px solid var(--a)"><h3><span data-t="year"></span> ⭐</h3><div class="big" id="py"></div><p class="mu"><span data-t="perYear"></span> · <span data-t="save"></span> <b id="sv"></b></p><a class="btn wide" data-signup href="app.html?signup=1" data-t="start"></a></div></div>
 <p class="center mu" data-t="trial"></p><footer><a href="../terms.html" data-t="terms"></a> · <a href="../privacy.html" data-t="privacy"></a> · <a href="../accessibility.html" data-t="a11y"></a><br>© VArt Tools</footer></div>
-<script src="config.js"></script><script src="i18n.js"></script><script>
+<script src="../vp-config.js"></script><script src="config.js"></script><script src="i18n.js"></script><script>
 function draw(){const b=document.getElementById('profs');b.replaceChildren(...PROFS.map(p=>{const a=document.createElement('a');a.className='chip';if(signupOpen())a.href='app.html?signup=1&prof='+p.id;a.textContent=p.icon+' '+p.name[getLang()];return a}))}
 pm.textContent='$'+CFG.PRICE_MONTH;py.textContent='$'+CFG.PRICE_YEAR;sv.textContent=Math.max(0,Math.round(100-CFG.PRICE_YEAR/(CFG.PRICE_MONTH*12)*100))+'%';
 document.addEventListener('lang',draw);document.addEventListener('DOMContentLoaded',draw);
