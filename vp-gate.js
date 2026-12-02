@@ -97,6 +97,7 @@
     for (var i = 2; i < arguments.length; i++) { var c = arguments[i]; if (c != null) e.append(c); }
     return e;
   }
+  function put(parent) { for (var i = 1; i < arguments.length; i++) { if (arguments[i] != null) parent.append(arguments[i]); } }
   var CSS = '.vpg-b{position:fixed;inset:0;z-index:2147483600;background:rgba(8,8,16,.92);display:flex;align-items:center;justify-content:center;padding:16px;overflow:auto;font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif}' +
     '.vpg-c{background:#15151f;color:#eef;border:1px solid #2c2c44;border-radius:16px;width:min(100%,430px);max-height:92vh;overflow:auto;padding:22px;box-shadow:0 12px 40px rgba(0,0,0,.5)}' +
     '.vpg-c h2{margin:0 0 8px;font-size:1.25rem}.vpg-c p{margin:0 0 12px;line-height:1.5;color:#b9b9d0;font-size:.95rem}' +
@@ -171,7 +172,7 @@
         client().then(function (c2) { return c2.auth.resetPasswordForEmail(e, { redirectTo: location.origin + location.pathname }); })
           .then(function () { busy = false; say(t('resetSent'), 'o'); }).catch(function () { busy = false; say(t('netFail'), 'e'); });
       }
-      c.append(h('h2', null, blocking ? t('blockedTitle') : t('authTitle')), blocking ? h('p', null, t('blockedSub')) : null,
+      put(c, h('h2', null, blocking ? t('blockedTitle') : t('authTitle')), blocking ? h('p', null, t('blockedSub')) : null,
         h('p', null, t('authSub')(P)),
         h('label', { for: 'vpg-em' }, t('email')), em, h('label', { for: 'vpg-pw' }, t('pass')), pw,
         h('div', { class: 'vpg-ck' }, ag, h('label', { for: 'vpg-ag', style: 'margin:0' }, t('agree') + ' (', h('a', { href: '/terms.html', target: '_blank', rel: 'noopener' }, t('terms')), ' · ', h('a', { href: '/privacy.html', target: '_blank', rel: 'noopener' }, t('privacy')), ')')),
@@ -179,7 +180,7 @@
         h('button', { class: 'vpg-l', type: 'button', onclick: forgot }, t('forgot')), msg, closeBtn());
     } else if (mode === 'recover') {
       var np = h('input', { type: 'password', id: 'vpg-np', autocomplete: 'new-password', minlength: '8' });
-      c.append(h('h2', null, t('newPass')), h('label', { for: 'vpg-np' }, t('newPass')), np,
+      put(c, h('h2', null, t('newPass')), h('label', { for: 'vpg-np' }, t('newPass')), np,
         h('div', { class: 'vpg-r' }, h('button', { class: 'vpg-btn', type: 'button', onclick: function () {
           if (np.value.length < 8) return say(t('fillAll'), 'e');
           client().then(function (c2) { return c2.auth.updateUser({ password: np.value }); })
@@ -191,15 +192,15 @@
         var a = url ? h('a', { class: 'vpg-btn', href: url, target: '_blank', rel: 'noopener' }, '$' + price) : h('span', { class: 'vpg-btn off' }, t('paySoon'));
         return h('div', { class: 'vpg-pr' }, h('div', null, h('b', null, label), h('div', { style: 'font-size:.8rem;color:#b9b9d0' }, per)), a);
       }
-      c.append(h('h2', null, t('payTitle')), h('p', null, t('paySub')),
+      put(c, h('h2', null, t('payTitle')), h('p', null, t('paySub')),
         plan('$' + S.PRICE_MONTH, S.PRICE_MONTH, t('month'), S.KOFI_MONTH_URL), plan('$' + S.PRICE_YEAR + ' ⭐', S.PRICE_YEAR, t('year'), S.KOFI_YEAR_URL),
         h('p', { style: 'margin-top:12px' }, t('payNote')), h('p', null, t('cancelNote')),
         h('div', { class: 'vpg-r' }, h('button', { class: 'vpg-btn', type: 'button', onclick: function () { say(t('checking')); evaluate(true); } }, t('paid')), logoutBtn()), msg);
     } else if (mode === 'status') {
-      c.append(h('h2', null, (extra && extra.title) || t('active')), h('p', null, (extra && extra.email) ? t('signedAs') + ' ' + extra.email : ''),
+      put(c, h('h2', null, (extra && extra.title) || t('active')), h('p', null, (extra && extra.email) ? t('signedAs') + ' ' + extra.email : ''),
         h('div', { class: 'vpg-r' }, logoutBtn()), closeBtn());
     } else if (mode === 'error') {
-      c.append(h('h2', null, t('netFail')), h('div', { class: 'vpg-r' }, h('button', { class: 'vpg-btn', type: 'button', onclick: function () { evaluate(true); } }, t('retry'))));
+      put(c, h('h2', null, t('netFail')), h('div', { class: 'vpg-r' }, h('button', { class: 'vpg-btn', type: 'button', onclick: function () { evaluate(true); } }, t('retry'))));
     }
     document.body.append(b); modal = b;
     if (blocking) document.documentElement.style.overflow = 'hidden';
