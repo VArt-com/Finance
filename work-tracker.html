@@ -846,7 +846,8 @@ function saveTimerEntry() {
 // HISTORY
 function renderHistory() {
   const el = document.getElementById('history-list');
-  if (!entries.length) { el.innerHTML = '<div class="empty">Нет записей</div>'; return; }
+  const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+if (!entries.length) { el.innerHTML = '<div class="empty">Нет записей</div>'; return; }
 
   el.innerHTML = entries.map(e => {
     const dayLabel = e.dayType === 'shabbat' ? '<span class="bdg bdg-shabbat">שבת</span>' : e.dayType === 'friday' ? '<span class="bdg bdg-ot">שישי</span>' : '';
@@ -860,7 +861,7 @@ function renderHistory() {
       </div>
       <div class="entry-info">
         <div class="entry-hours">${e.hours.toFixed(1)}ч ${dayLabel} ${otLabel}</div>
-        ${e.note ? `<div style="font-size:11px;color:var(--text3)">${e.note}</div>` : ''}
+        ${e.note ? `<div style="font-size:11px;color:var(--text3)">${esc(e.note)}</div>` : ''}
       </div>
       <div>
         <div class="entry-pay">₪${e.pay.toFixed(0)}</div>

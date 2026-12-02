@@ -269,6 +269,9 @@ async function loadAll(){
 }
 
 function filterStations(){renderAll();}
+const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const safeUrl=u=>/^https?:\/\//i.test(String(u||''))?String(u):'#';
+
 
 function renderAll(){
   const q=document.getElementById('search-inp').value.toLowerCase().trim();
@@ -307,14 +310,14 @@ function renderAll(){
 function renderCard(s){
   const active=currentStation&&currentStation.stationuuid===s.stationuuid;
   const favicon=s.favicon&&s.favicon.startsWith('http')
-    ?`<img src="${s.favicon}" onerror="this.style.display='none';this.nextSibling.style.display='flex'" style="width:100%;height:100%;object-fit:cover;border-radius:9px"/><span style="display:none;align-items:center;justify-content:center;width:100%;height:100%;font-size:20px">📻</span>`
+    ?`<img src="${esc(s.favicon)}" onerror="this.style.display='none';this.nextSibling.style.display='flex'" style="width:100%;height:100%;object-fit:cover;border-radius:9px"/><span style="display:none;align-items:center;justify-content:center;width:100%;height:100%;font-size:20px">📻</span>`
     :'📻';
   const genre=(s.tags||'').split(',').slice(0,2).join(', ')||'Radio';
-  return `<div class="rc${active?' active':''}" onclick="playStation('${s.stationuuid}')">
+  return `<div class="rc${active?' active':''}" onclick="playStation('${esc(s.stationuuid)}')">
     <div class="rc-favicon">${favicon}</div>
-    <div class="rc-name">${s.name}</div>
-    <div class="rc-genre">${genre}</div>
-    <div class="rc-bits">${s.bitrate?s.bitrate+'kbps':''} ${s.codec||''}</div>
+    <div class="rc-name">${esc(s.name)}</div>
+    <div class="rc-genre">${esc(genre)}</div>
+    <div class="rc-bits">${s.bitrate?esc(s.bitrate)+'kbps':''} ${esc(s.codec||'')}</div>
     <div class="rc-live">${T('live')}</div>
     ${active?`<div class="rc-eq"><div class="eq${isPlaying?'':' paused'}"><div class="eq-b"></div><div class="eq-b"></div><div class="eq-b"></div><div class="eq-b"></div><div class="eq-b"></div></div></div>`:''}
   </div>`;
@@ -337,7 +340,7 @@ function playStation(uuid){
   const artEl=document.getElementById('np-art');
   const emojiEl=document.getElementById('np-art-emoji');
   if(s.favicon&&s.favicon.startsWith('http')){
-    artEl.innerHTML=`<img src="${s.favicon}" style="width:100%;height:100%;object-fit:cover;border-radius:12px" onerror="this.parentElement.innerHTML='<span id=np-art-emoji>📻</span>'"/>`;
+    artEl.innerHTML=`<img src="${esc(s.favicon)}" style="width:100%;height:100%;object-fit:cover;border-radius:12px" onerror="this.parentElement.innerHTML='<span id=np-art-emoji>📻</span>'"/>`;
   }else{
     emojiEl&&(emojiEl.textContent='📻');
   }

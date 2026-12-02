@@ -14,7 +14,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-4502841289225255" crossorigin="anonymous"></script>
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.0/dist/umd/supabase.js" integrity="sha384-52qrr4g2otI6DO3GY9aVkrMvpcIQmZsUFXzMF3SqV/x7cWDxfdXmNBaNj1lio1MV" crossorigin="anonymous"></script>
 <style>
 @import url('https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;600&family=IBM+Plex+Sans:wght@300;400;600;700&display=swap');
 :root {
@@ -845,14 +845,15 @@ function addToHistory(text, translation, from, to) {
   renderHistory();
 }
 
+const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 function renderHistory() {
   if (history.length === 0) return;
   document.getElementById('historySection').style.display = 'block';
   document.getElementById('historyList').innerHTML = history.slice(0, 5).map((h, i) => `
     <div class="history-item" onclick="loadHistory(${i})">
       <div class="hi-langs">${LANG_NAMES[h.from]?.label} → ${LANG_NAMES[h.to]?.label}</div>
-      <div class="hi-text">${h.text}</div>
-      <div class="hi-result">${h.translation}</div>
+      <div class="hi-text">${esc(h.text)}</div>
+      <div class="hi-result">${esc(h.translation)}</div>
     </div>
   `).join('');
 }

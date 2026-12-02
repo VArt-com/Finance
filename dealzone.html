@@ -556,7 +556,7 @@ body.lang-he .user-dropdown{right:auto;left:0;}
 
 @keyframes spin{to{transform:rotate(360deg)}}
 </style>
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.0/dist/umd/supabase.js" integrity="sha384-52qrr4g2otI6DO3GY9aVkrMvpcIQmZsUFXzMF3SqV/x7cWDxfdXmNBaNj1lio1MV" crossorigin="anonymous"></script>
 <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-4502841289225255" crossorigin="anonymous"></script>
 <style>/* адаптация под телефоны */
 @media(max-width:700px){
@@ -950,6 +950,9 @@ function renderDeals(deals) {
 }
 
 function buildCard(d, i) {
+const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const safeUrl=u=>/^https?:\/\//i.test(String(u||''))?String(u):'#';
+
   const t    = lang==='he' ? d.title_he : lang==='en' ? (d.title_en||d.title_ru) : d.title_ru;
   const desc = lang==='he' ? d.desc_he  : lang==='en' ? (d.desc_en||d.desc_ru)  : d.desc_ru;
   const catClass = {food:'cat-food',tech:'cat-tech',pharma:'cat-pharma',fashion:'cat-fashion',home:'cat-home',beauty:'cat-beauty',theme:'cat-theme'}[d.cat] || 'cat-food';
@@ -970,10 +973,10 @@ function buildCard(d, i) {
     </div>` : `<div class="deal-price-row"><span class="deal-discount" style="font-size:15px">-${d.discount}%</span></div>`;
 
   const couponHtml = d.coupon ? `
-    <div class="deal-coupon" onclick="copyCoupon('${d.coupon}')">
+    <div class="deal-coupon" data-coupon="${esc(d.coupon)}" onclick="copyCoupon(this.dataset.coupon)">
       <div>
         <span class="deal-coupon-label">${lang==='he'?'קוד קופון':'Код купона'}</span>
-        <span class="deal-coupon-code">${d.coupon}</span>
+        <span class="deal-coupon-code">${esc(d.coupon)}</span>
       </div>
       <span class="deal-coupon-copy">📋 ${lang==='he'?'העתק':'Копировать'}</span>
     </div>` : '';
@@ -986,19 +989,19 @@ function buildCard(d, i) {
   return `
   <div class="deal-card${d.featured?' featured':''}" style="animation-delay:${i*0.05}s">
     <div class="deal-store-bar">
-      <div class="deal-store-logo" style="background:${d.storeBg};color:${d.storeColor}">${d.storeEmoji}</div>
-      <span class="deal-store-name">${d.storeName}</span>
+      <div class="deal-store-logo" style="background:${esc(d.storeBg)};color:${esc(d.storeColor)}">${esc(d.storeEmoji)}</div>
+      <span class="deal-store-name">${esc(d.storeName)}</span>
       ${expiresLabel ? `<span class="deal-expires">${expiresLabel}</span>` : ""}
     </div>
     <div class="deal-body">
       <span class="deal-category-tag ${catClass}">${catLabel}</span>
-      <div class="deal-title">${t}</div>
-      <div class="deal-desc">${desc}</div>
+      <div class="deal-title">${esc(t)}</div>
+      <div class="deal-desc">${esc(desc)}</div>
       ${priceRow}
       ${couponHtml}
     </div>
     <div class="deal-footer">
-      <a href="${d.link}" target="_blank" rel="noopener" class="deal-go-btn" onclick="trackClick(${d.id})">${goLabel}</a>
+      <a href="${esc(safeUrl(d.link))}" target="_blank" rel="noopener noreferrer" class="deal-go-btn" onclick="trackClick(${d.id})">${goLabel}</a>
       <button class="deal-save-btn${saved.includes(d.id)?' saved':''}" data-id="${d.id}" onclick="toggleSave(${d.id}, this)" title="${lang==='he'?'שמור':'Сохранить'}">
         ${saved.includes(d.id) ? '❤️' : '🤍'}
       </button>
