@@ -1488,19 +1488,14 @@ function closeM(n){ document.getElementById('modal-'+n).classList.remove('open')
 function switchM(a,b){ closeM(a); openModal(b); }
 
 // ── AUTH ──
-// Только владелец знает эти данные
-const OWNER_EMAIL = "artur32.1985@gmail.com";
-const OWNER_PASS  = "VArt.Love.32";
-
+// Вход владельца/админа убран из кода: пароли и права админа не хранятся в клиентском коде.
 function doLogin(){
   const em=document.getElementById('liEmail').value.trim();
   const ps=document.getElementById('liPass').value;
   if(!em||!ps){toast('Заполни все поля','e');return;}
-  const isOwner = (em===OWNER_EMAIL && ps===OWNER_PASS);
-  const isUser  = (em!==OWNER_EMAIL && em.includes('@') && ps.length>=6);
-  if(!isOwner && !isUser){toast('Неверный email или пароль','e');return;}
+  if(!em.includes('@') || ps.length<6){toast('Неверный email или пароль','e');return;}
   closeM('login');
-  enterApp(em[0].toUpperCase(), isOwner);
+  enterApp(em[0].toUpperCase(), false);
 }
 function doRegister(){
   const n=document.getElementById('rName').value.trim();
@@ -1529,7 +1524,7 @@ function doRegister(){
   if(window._firestoreDB) {
     import('https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js').then(({collection, addDoc, serverTimestamp}) => {
       addDoc(collection(window._firestoreDB, 'requests'), {
-        name: n, email: em, about: about||'', password: ps,
+        name: n, email: em, about: about||'',
         status: 'pending', createdAt: serverTimestamp()
       }).catch(e => console.warn('Request save error:', e));
     });

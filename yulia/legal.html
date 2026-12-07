@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="ru" dir="ltr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Юридическая информация · Yulia</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@600;700&family=Jost:wght@400;500&family=Heebo:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#0d0c0b;--card:#1a1713;--line:rgba(255,255,255,.09);--text:#f3ede2;--text2:#c9bda5;--gold:#d2ae55}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font:400 16px/1.7 'Jost','Heebo',sans-serif}
+html[lang="he"] body{font-family:'Heebo','Jost',sans-serif}
+.wrap{max-width:760px;margin:0 auto;padding:24px 18px 56px}
+.top{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:22px}
+a{color:var(--gold)}
+.top a{text-decoration:none;font-size:14px}
+.lang button{background:none;border:1px solid var(--line);color:var(--text2);padding:6px 12px;border-radius:999px;cursor:pointer;font:inherit;font-size:14px}
+.lang button[aria-pressed="true"]{border-color:var(--gold);color:var(--gold)}
+h1{font-family:'Cormorant Garamond',serif;font-size:2.2rem;margin:0 0 4px}
+.upd{color:var(--text2);font-size:14px;margin:0 0 26px}
+section{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:18px 20px;margin:0 0 14px}
+h2{font-size:1.1rem;margin:0 0 6px;color:var(--gold)}
+p{margin:0;color:var(--text2)}
+:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="top">
+    <a href="./" id="back">← На сайт</a>
+    <div class="lang" role="group" aria-label="Language">
+      <button type="button" data-l="ru" aria-pressed="true">RU</button>
+      <button type="button" data-l="he" aria-pressed="false">עב</button>
+    </div>
+  </div>
+  <h1 id="h1"></h1>
+  <p class="upd" id="upd"></p>
+  <div id="items"></div>
+</div>
+<script>
+const D={
+ru:{dir:'ltr',back:'← На сайт',h1:'Юридическая информация',upd:'Редакция от 7 декабря 2026',items:[
+['1. Не медицинская услуга','Материалы сайта и тренировки носят информационный и спортивный характер. Они не заменяют консультацию врача, диагностику или лечение.'],
+['2. Консультация врача','Перед началом тренировок, особенно при хронических заболеваниях, травмах, беременности, высоком давлении, проблемах с сердцем или в пожилом возрасте, проконсультируйтесь с врачом. Начиная занятия, вы подтверждаете, что у вас нет медицинских противопоказаний либо вы получили разрешение врача.'],
+['3. Анкета и честность данных','Тренер подбирает нагрузку по данным, которые вы сообщаете (возраст, самочувствие, травмы, заболевания). Сообщайте о них полно и точно и сразу информируйте тренера об изменениях.'],
+['4. Личная ответственность','Вы занимаетесь добровольно и на свой риск. При боли, головокружении, одышке или плохом самочувствии немедленно прекратите упражнение и при необходимости обратитесь за медицинской помощью. Правильная техника важна: не повторяйте упражнения, которые вам непонятны, без уточнения у тренера.'],
+['5. Питание','Информация о питании является общей и не является индивидуальным диетическим или лечебным назначением. При заболеваниях, аллергиях и особых состояниях составляйте рацион вместе с врачом или квалифицированным диетологом.'],
+['6. Результаты и отзывы','Результаты зависят от индивидуальных особенностей, регулярности и образа жизни. Они не гарантируются. Отзывы и примеры отражают опыт отдельных людей и не обещают такого же результата.'],
+['7. Данные и связь','Мы собираем только данные, необходимые для работы сайта и связи с вами, и по вашей просьбе удаляем их. Подробнее: <a href="../privacy.html">Политика конфиденциальности</a>, <a href="../terms.html">условия использования</a>, <a href="../accessibility.html">доступность</a>. По вопросам, в том числе об удалении данных, пишите в Instagram, указанный на сайте. Условия могут обновляться; действует редакция, опубликованная на этой странице.']
+]},
+he:{dir:'rtl',back:'← חזרה לאתר',h1:'מידע משפטי',upd:'נוסח מיום 7 בדצמבר 2026',items:[
+['1. אין זה שירות רפואי','תכני האתר והאימונים הם בעלי אופי מידעי וספורטיבי. הם אינם מחליפים ייעוץ רפואי, אבחון או טיפול.'],
+['2. התייעצות עם רופא','לפני תחילת אימונים, ובמיוחד במקרה של מחלות כרוניות, פציעות, הריון, לחץ דם גבוה, בעיות לב או גיל מבוגר, יש להיוועץ ברופא. בתחילת האימונים אתם מצהירים שאין לכם מניעה רפואית או שקיבלתם אישור מרופא.'],
+['3. שאלון ודיוק הנתונים','המאמנת מתאימה את העומס לפי הנתונים שאתם מוסרים (גיל, מצב בריאותי, פציעות, מחלות). מסרו אותם באופן מלא ומדויק ועדכנו את המאמנת מיד על כל שינוי.'],
+['4. אחריות אישית','אתם מתאמנים מרצונכם ובאחריותכם. במקרה של כאב, סחרחורת, קוצר נשימה או הרגשה לא טובה הפסיקו מיד את התרגיל ופנו לעזרה רפואית במידת הצורך. טכניקה נכונה חשובה: אל תבצעו תרגילים שאינם ברורים לכם בלי לברר מול המאמנת.'],
+['5. תזונה','המידע על תזונה הוא כללי ואינו המלצה תזונתית או טיפולית אישית. במקרה של מחלות, אלרגיות ומצבים מיוחדים יש לבנות תפריט יחד עם רופא או דיאטן/ית מוסמכ/ת.'],
+['6. תוצאות והמלצות','התוצאות תלויות בנתונים אישיים, בעקביות ובאורח החיים, ואינן מובטחות. המלצות ודוגמאות משקפות ניסיון של אנשים מסוימים ואינן מבטיחות תוצאה זהה.'],
+['7. נתונים ויצירת קשר','אנו אוספים רק נתונים הנחוצים לתפעול האתר וליצירת קשר, ומוחקים אותם לפי בקשתכם. פרטים נוספים: <a href="../privacy.html">מדיניות פרטיות</a>, <a href="../terms.html">תנאי שימוש</a>, <a href="../accessibility.html">נגישות</a>. לשאלות, כולל מחיקת נתונים, כתבו באינסטגרם המופיע באתר. התנאים עשויים להתעדכן, והנוסח התקף הוא זה שמתפרסם בעמוד זה.']
+]}};
+let lang='ru';try{lang=localStorage.getItem('yulia_lang')||''}catch(e){}
+if(!D[lang])lang=(navigator.language||'').slice(0,2)==='he'?'he':'ru';
+function render(){
+  const d=D[lang];
+  document.documentElement.lang=lang;document.documentElement.dir=d.dir;
+  document.title=d.h1+' · Yulia';
+  document.getElementById('h1').textContent=d.h1;
+  document.getElementById('upd').textContent=d.upd;
+  document.getElementById('back').textContent=d.back;
+  document.getElementById('items').innerHTML=d.items.map(i=>'<section><h2>'+i[0]+'</h2><p>'+i[1]+'</p></section>').join('');
+  document.querySelectorAll('.lang button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.l===lang));
+}
+document.querySelectorAll('.lang button').forEach(b=>b.onclick=()=>{lang=b.dataset.l;try{localStorage.setItem('yulia_lang',lang)}catch(e){}render()});
+render();
+</script>
+</body>
+</html>
