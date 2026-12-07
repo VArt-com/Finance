@@ -11,6 +11,6 @@ window.VPSITE = {
   PRICE_MONTH: 1,     // $ в месяц (также в Ko-fi и в функции vp-kofi)
   PRICE_YEAR: 10,     // $ в год
   KOFI_MONTH_URL: 'https://ko-fi.com/varthur', // ссылка на уровень подписки «VArt Page» в Ko-fi; пусто = кнопка выключена
-  KOFI_YEAR_URL: '',  // ссылка на годовой товар в Ko-fi Shop; пусто = кнопка выключена
+  KOFI_YEAR_URL: 'https://ko-fi.com/s/059dba8b70',  // ссылка на годовой товар в Ko-fi Shop; пусто = кнопка выключена
   SUPPORT_EMAIL: ''
 };
