@@ -421,6 +421,7 @@ footer a{color:var(--text2);text-decoration:none;}
         </select>
       </div>
     </div>
+    <label class="form-label" style="display:flex;gap:8px;align-items:flex-start;font-weight:400;margin:6px 0 12px"><input type="checkbox" id="cvConsent" style="margin-top:4px"><span id="mCvConsent">Я согласен(на), что мои данные (имя, контакт и др.) будут видны всем посетителям сайта. <a href="/privacy.html" target="_blank" rel="noopener">Конфиденциальность</a></span></label>
     <div class="form-btns">
       <button class="btn-cancel" id="mCvCancel">Отмена</button>
       <button class="btn-submit-cv" id="mCvSubmitBtn">Опубликовать →</button>
@@ -767,7 +768,7 @@ const PTR = {
     expLabel:'Опыт:', skillsLabel:'Навыки:',
     catLabels:{security:'Охрана',construction:'Строительство',it:'IT',medical:'Медицина',trade:'Торговля',warehouse:'Склад',cleaning:'Уборка',driver:'Водители',food:'Общепит',remote:'Удалённо'},
     catEmojis:{security:'🛡',construction:'🏗',it:'💻',medical:'⚕️',trade:'🛍',warehouse:'📦',cleaning:'🧹',driver:'🚗',food:'🍽',remote:'🌐'},
-    errRequired:'Заполни обязательные поля *',
+    errRequired:'Заполни обязательные поля *', mCvConsent:'Я согласен(на), что мои данные (имя, контакт и др.) будут видны всем посетителям сайта. <a href="/privacy.html" target="_blank" rel="noopener">Конфиденциальность</a>', errConsent:'Отметь согласие на публикацию данных',
   },
   en:{
     navJob:'Post Job', navCv:'Add CV',
@@ -794,7 +795,7 @@ const PTR = {
     expLabel:'Exp:', skillsLabel:'Skills:',
     catLabels:{security:'Security',construction:'Construction',it:'IT',medical:'Medical',trade:'Trade',warehouse:'Warehouse',cleaning:'Cleaning',driver:'Drivers',food:'Food',remote:'Remote'},
     catEmojis:{security:'🛡',construction:'🏗',it:'💻',medical:'⚕️',trade:'🛍',warehouse:'📦',cleaning:'🧹',driver:'🚗',food:'🍽',remote:'🌐'},
-    errRequired:'Please fill required fields *',
+    errRequired:'Please fill required fields *', mCvConsent:'I agree that my details (name, contact, etc.) will be visible to all site visitors. <a href="/privacy.html" target="_blank" rel="noopener">Privacy</a>', errConsent:'Please tick the consent to publish your details',
   },
   he:{
     navJob:'פרסם משרה', navCv:'הוסף קורות חיים',
@@ -821,7 +822,7 @@ const PTR = {
     expLabel:'ניסיון:', skillsLabel:'כישורים:',
     catLabels:{security:'אבטחה',construction:'בנייה',it:'IT',medical:'רפואה',trade:'מסחר',warehouse:'מחסן',cleaning:'ניקיון',driver:'נהגים',food:'מסעדות',remote:'מרחוק'},
     catEmojis:{security:'🛡',construction:'🏗',it:'💻',medical:'⚕️',trade:'🛍',warehouse:'📦',cleaning:'🧹',driver:'🚗',food:'🍽',remote:'🌐'},
-    errRequired:'אנא מלא את השדות החובה *',
+    errRequired:'אנא מלא את השדות החובה *', mCvConsent:'אני מסכים/ה שהפרטים שלי (שם, קשר ועוד) יהיו גלויים לכל מבקרי האתר. <a href="/privacy.html" target="_blank" rel="noopener">פרטיות</a>', errConsent:'יש לסמן הסכמה לפרסום הפרטים',
   }
 };
 
@@ -876,6 +877,7 @@ async function submitCv(){
   const city=document.getElementById('cvCity').value.trim();
   const contact=document.getElementById('cvContact').value.trim();
   if(!name||!prof||!city||!contact){alert(PTR[lang].errRequired);return;}
+  if(!document.getElementById('cvConsent').checked){alert(PTR[lang].errConsent);return;}
   const btn=document.getElementById('mCvSubmitBtn');
   btn.disabled=true; btn.textContent='...';
   try{
@@ -889,6 +891,7 @@ async function submitCv(){
       createdAt:serverTimestamp()
     });
     ['cvName','cvProf','cvCity','cvExp','cvSalary','cvSkills','cvAbout','cvContact'].forEach(id=>document.getElementById(id).value='');
+    document.getElementById('cvConsent').checked=false;
     closeModal('cv');
   }catch(e){alert('Ошибка: '+e.message);}
   btn.disabled=false; btn.textContent=PTR[lang].mCvSubmit||'Опубликовать →';
@@ -914,8 +917,8 @@ function renderUserPosts(){
     'mJobLblCompany','mJobLblSkills','mJobLblDesc','mJobLblContact','mJobLblContactType',
     'mJobCancel','mJobSubmitBtn','mCvTitle','mCvSub','mCvLblName','mCvLblProf','mCvLblCat',
     'mCvLblCity','mCvLblExp','mCvLblSalary','mCvLblSkills','mCvLblAbout',
-    'mCvLblContact','mCvLblContactType','mCvCancel','mCvSubmitBtn'];
-  mlabels.forEach(id=>{const el=document.getElementById(id);const k=id.replace(/Btn$/,'');if(el&&p[k])el.textContent=p[k];});
+    'mCvLblContact','mCvLblContactType','mCvCancel','mCvSubmitBtn','mCvConsent'];
+  mlabels.forEach(id=>{const el=document.getElementById(id);const k=id.replace(/Btn$/,'');if(el&&p[k]){if(id==='mCvConsent')el.innerHTML=p[k];else el.textContent=p[k];}});
 
   // Render jobs grid
   const jGrid=document.getElementById('jobPostsGrid');
