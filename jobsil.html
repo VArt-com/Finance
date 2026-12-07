@@ -848,7 +848,7 @@ async function submitJob(){
   const city=document.getElementById('jCity').value.trim();
   const contact=document.getElementById('jContact').value.trim();
   if(!title||!city||!contact){alert(PTR[lang].errRequired);return;}
-  const btn=document.getElementById('mJobSubmit');
+  const btn=document.getElementById('mJobSubmitBtn');
   btn.disabled=true; btn.textContent='...';
   try{
     await addDoc(collection(db,'jobs'),{
@@ -876,7 +876,7 @@ async function submitCv(){
   const city=document.getElementById('cvCity').value.trim();
   const contact=document.getElementById('cvContact').value.trim();
   if(!name||!prof||!city||!contact){alert(PTR[lang].errRequired);return;}
-  const btn=document.getElementById('mCvSubmit');
+  const btn=document.getElementById('mCvSubmitBtn');
   btn.disabled=true; btn.textContent='...';
   try{
     await addDoc(collection(db,'cvs'),{
@@ -912,10 +912,10 @@ function renderUserPosts(){
   // Update modal labels
   const mlabels=['mJobTitle','mJobSub','mJobLblTitle','mJobLblCat','mJobLblCity','mJobLblSalary',
     'mJobLblCompany','mJobLblSkills','mJobLblDesc','mJobLblContact','mJobLblContactType',
-    'mJobCancel','mJobSubmit','mCvTitle','mCvSub','mCvLblName','mCvLblProf','mCvLblCat',
+    'mJobCancel','mJobSubmitBtn','mCvTitle','mCvSub','mCvLblName','mCvLblProf','mCvLblCat',
     'mCvLblCity','mCvLblExp','mCvLblSalary','mCvLblSkills','mCvLblAbout',
-    'mCvLblContact','mCvLblContactType','mCvCancel','mCvSubmit'];
-  mlabels.forEach(id=>{const el=document.getElementById(id);if(el&&p[id])el.textContent=p[id];});
+    'mCvLblContact','mCvLblContactType','mCvCancel','mCvSubmitBtn'];
+  mlabels.forEach(id=>{const el=document.getElementById(id);const k=id.replace(/Btn$/,'');if(el&&p[k])el.textContent=p[k];});
 
   // Render jobs grid
   const jGrid=document.getElementById('jobPostsGrid');
