@@ -10,7 +10,7 @@ window.VPSITE = {
   SUPABASE_ANON_KEY: 'sb_publishable_D34uHN--1edXVjcfWv4tyw_IjQHzCyw',
   PRICE_MONTH: 1,     // $ в месяц (также в Ko-fi и в функции vp-kofi)
   PRICE_YEAR: 10,     // $ в год
-  KOFI_MONTH_URL: '', // ссылка на уровень подписки «VArt Page» в Ko-fi; пусто = кнопка выключена
+  KOFI_MONTH_URL: 'https://ko-fi.com/varthur', // ссылка на уровень подписки «VArt Page» в Ko-fi; пусто = кнопка выключена
   KOFI_YEAR_URL: '',  // ссылка на годовой товар в Ko-fi Shop; пусто = кнопка выключена
   SUPPORT_EMAIL: ''
 };
