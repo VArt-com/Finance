@@ -1233,7 +1233,8 @@ function toggleTheme() {
 
 <script>
 // ── ADMIN AUTH ──
-const ADMIN_HASH = '5df0a950a81afb8b0201ee239d3fb8701bd7c00e67262a71c3262c8677aa2c9b'; // NOTE: client-side check is only a UI convenience; real protection must be enforced by Supabase RLS
+// Админ-вход убран со страницы: хеш пароля в открытом коде можно подобрать. Сделки добавляются и удаляются в панели Supabase (таблица deals).
+const ADMIN_HASH = '';
 
 async function sha256(msg) {
   const buf = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(msg));
@@ -1255,7 +1256,7 @@ function checkAdminAndOpen() {
 async function checkAdminPwd() {
   const pwd = document.getElementById('adminPwdInput').value;
   const hash = await sha256(pwd);
-  if (hash === ADMIN_HASH) {
+  if (ADMIN_HASH && hash === ADMIN_HASH) {
     sessionStorage.setItem('dz_admin', '1');
     document.body.classList.add('admin-mode');
     closeAdmin();

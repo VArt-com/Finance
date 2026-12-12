@@ -13,5 +13,6 @@ paths = [
 ]
 regexTarget = "line"
 regexes = [
+  '''sb_publishable_[A-Za-z0-9_-]+''',   # публичные ключи Supabase (publishable) — по дизайну видны в браузере, защита в RLS
   '''SUPABASE_KEY''',   # только sb_publishable_ (публичный по дизайну; проверено по всей истории — secret/service_role ключей нет)
 ]
