@@ -94,7 +94,14 @@
 
   <url>
     <loc>https://org-va.com/game/</loc>
-    <lastmod>2026-11-28</lastmod>
+    <lastmod>2026-12-12</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.7</priority>
+  </url>
+
+  <url>
+    <loc>https://org-va.com/legends/</loc>
+    <lastmod>2026-12-12</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.7</priority>
   </url>
