@@ -1,0 +1,887 @@
+<!DOCTYPE html>
+<html lang="ru" dir="ltr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#2b1b4a">
+<title>VArt Buddy — друг, который учит языкам</title>
+<meta name="claude:search" content="A cozy browser game where you create a cute companion (cat, fox, bunny, panda, owl, dragon or a child) and chat with it. The companion teaches Russian, English, Hebrew or Arabic through conversation and quizzes, blinks and shows emotions, and grows and unlocks outfits as you learn, like a smart tamagotchi. An optional AI mode runs fully in the browser.">
+<meta name="description" content="Создай своего друга и учи русский, английский, иврит или арабский в разговоре. Друг растёт, меняет наряды и радуется вместе с тобой. Для детей и взрослых.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Rubik:wght@400;500;700;800&family=Noto+Sans+Arabic:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+:root{--ink:#2a1f3d;--mut:#6f6487;--pan:#fffaf3;--pan2:#fff;--ac:#ff7a59;--ac2:#7a5cff;--ok:#2fb67c;--bad:#ef5b6b;--ln:#eadfce;--sh:0 10px 30px rgba(43,27,74,.18)}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;height:100%}
+body{font:16px/1.45 'Rubik','Noto Sans Arabic',system-ui,sans-serif;color:var(--ink);background:#2b1b4a;overflow:hidden;-webkit-tap-highlight-color:transparent}
+[dir=rtl] body,[lang=ar] body{font-family:'Noto Sans Arabic','Rubik',system-ui,sans-serif}
+button{font:inherit;color:inherit;cursor:pointer;border:0;background:none}
+input{font:inherit}
+.scr{position:fixed;inset:0;display:none;overflow:auto;padding:max(16px,env(safe-area-inset-top)) 16px max(16px,env(safe-area-inset-bottom))}
+.scr.on{display:block}
+/* ---------- intro screens ---------- */
+.intro{background:radial-gradient(120% 80% at 50% 0%,#ffb88a 0%,#ff7a8f 32%,#7a5cff 70%,#2b1b4a 100%)}
+.card{max-width:520px;margin:4vh auto;background:var(--pan);border-radius:28px;padding:24px 20px;box-shadow:var(--sh)}
+.logo{display:flex;align-items:center;gap:10px;justify-content:center;font-weight:800;font-size:28px;letter-spacing:-.01em;margin:0 0 4px}
+.logo svg{width:44px;height:44px}
+.sub{text-align:center;color:var(--mut);margin:0 0 18px}
+h2{margin:18px 0 10px;font-size:19px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(110px,1fr));gap:10px}
+.opt{background:#fff;border:2px solid var(--ln);border-radius:18px;padding:12px 8px;font-weight:700;text-align:center;min-height:52px;transition:transform .12s,border-color .12s,background .12s}
+.opt:hover{transform:translateY(-2px)}
+.opt.sel{border-color:var(--ac2);background:#f1ecff}
+.opt[disabled]{opacity:.35;pointer-events:none}
+.opt small{display:block;font-weight:500;color:var(--mut);font-size:12px}
+.sp{padding:6px 4px 8px}.sp svg{width:84px;height:96px;display:block;margin:0 auto}
+.sw{display:flex;gap:10px;flex-wrap:wrap}
+.sw button{width:44px;height:44px;border-radius:50%;border:3px solid #fff;box-shadow:0 0 0 2px var(--ln)}
+.sw button.sel{box-shadow:0 0 0 3px var(--ac2)}
+.txt{width:100%;padding:13px 14px;border-radius:14px;border:2px solid var(--ln);background:#fff;font-size:16px;color:var(--ink)}
+.txt:focus,.opt:focus-visible,.btn:focus-visible{outline:3px solid var(--ac2);outline-offset:2px}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:48px;padding:12px 20px;border-radius:16px;background:var(--ac);color:#fff;font-weight:800;box-shadow:0 6px 0 #d4573a;transition:transform .08s}
+.btn:active{transform:translateY(3px);box-shadow:0 3px 0 #d4573a}
+.btn.v{background:var(--ac2);box-shadow:0 6px 0 #5a3fd6}
+.btn.g{background:#efe7da;color:var(--ink);box-shadow:0 6px 0 #d9ccb8}
+.btn[disabled]{opacity:.5;pointer-events:none}
+.row{display:flex;gap:10px;flex-wrap:wrap;margin-top:18px}.row>.btn{flex:1 1 140px}
+.prev{display:flex;justify-content:center;margin:6px 0 0;height:200px}
+.prev svg{height:200px;width:auto}
+.note{font-size:13px;color:var(--mut);text-align:center;margin-top:14px}
+/* ---------- game ---------- */
+#game{padding:0;overflow:hidden}
+.app{display:grid;height:100%;grid-template-columns:minmax(0,1fr);grid-template-rows:auto minmax(0,40vh) minmax(0,1fr)}
+@media(min-width:900px){.app{grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);grid-template-rows:auto minmax(0,1fr)}.top{grid-column:1/3}.stage{grid-row:2}.chat{grid-row:2}}
+.top{display:flex;align-items:center;gap:10px;padding:max(8px,env(safe-area-inset-top)) 12px 8px;background:#2b1b4a;color:#fff;z-index:3}
+.top .nm{font-weight:800;font-size:17px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.top .nm small{display:block;font-weight:500;font-size:12px;opacity:.8}
+.xp{flex:1;max-width:260px}
+.xp .b{height:10px;border-radius:9px;background:#ffffff26;overflow:hidden}
+.xp .b i{display:block;height:100%;width:0;background:linear-gradient(90deg,#ffd36b,#ff7a59);transition:width .5s}
+.xp span{font-size:12px;opacity:.85}
+.stats{display:flex;gap:10px;font-size:13px;font-weight:700;white-space:nowrap}
+.stats b{display:inline-flex;gap:4px;align-items:center}
+.ib{width:40px;height:40px;border-radius:12px;background:#ffffff1f;display:grid;place-items:center;font-size:18px;flex:none}
+.stage{position:relative;overflow:hidden;display:flex;align-items:flex-end;justify-content:center}
+.bgs{position:absolute;inset:0}
+.bgs svg{width:100%;height:100%;display:block}
+.pet{position:relative;height:92%;max-height:440px;aspect-ratio:220/290;margin-bottom:2%;cursor:pointer;z-index:2}
+.pet .bob{width:100%;height:100%;animation:bob 3.2s ease-in-out infinite;transform-origin:50% 100%}
+.pet svg{width:100%;height:100%;display:block;overflow:visible}
+@keyframes bob{0%,100%{transform:translateY(0) scale(1,1)}50%{transform:translateY(-6px) scale(1.01,.99)}}
+.pet.jump .bob{animation:jump .6s ease-out}
+@keyframes jump{0%{transform:translateY(0)}30%{transform:translateY(-34px) scale(.96,1.05)}60%{transform:translateY(0) scale(1.06,.94)}100%{transform:translateY(0)}}
+.pet.shake .bob{animation:shake .5s}
+@keyframes shake{0%,100%{transform:translateX(0)}25%{transform:translateX(-8px) rotate(-3deg)}75%{transform:translateX(8px) rotate(3deg)}}
+.eyes{transform-box:fill-box;transform-origin:center;transition:transform .07s}
+.blink .eyes{transform:scaleY(.08)}
+.m2{opacity:0}
+.talk .m1{animation:mA .28s steps(1) infinite}.talk .m2{animation:mB .28s steps(1) infinite}
+@keyframes mA{0%{opacity:1}50%{opacity:0}}@keyframes mB{0%{opacity:0}50%{opacity:1}}
+.aura{transform-box:fill-box;transform-origin:center;animation:spin 14s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+.bubble{position:absolute;top:12px;left:50%;transform:translateX(-50%);max-width:min(88%,420px);background:#fff;border-radius:20px;padding:10px 14px;font-weight:600;box-shadow:var(--sh);z-index:3;text-align:center;opacity:0;transition:opacity .25s}
+.bubble.on{opacity:1}
+.bubble:after{content:'';position:absolute;bottom:-9px;left:50%;margin-left:-9px;border:9px solid transparent;border-top-color:#fff;border-bottom:0}
+.lvlbadge{position:absolute;left:12px;bottom:12px;z-index:3;background:#ffffffd9;border-radius:14px;padding:6px 10px;font-size:13px;font-weight:700}
+[dir=rtl] .lvlbadge{left:auto;right:12px}
+.fx{position:absolute;pointer-events:none;z-index:4;font-size:24px;animation:up 1.6s ease-out forwards}
+@keyframes up{0%{opacity:0;transform:translateY(0) scale(.6)}20%{opacity:1}100%{opacity:0;transform:translateY(-140px) scale(1.2)}}
+.conf{position:fixed;top:-20px;width:10px;height:14px;z-index:50;pointer-events:none;animation:fall 2.4s linear forwards;border-radius:2px}
+@keyframes fall{to{transform:translateY(110vh) rotate(720deg)}}
+.chat{display:flex;flex-direction:column;background:var(--pan);min-height:0}
+.log{flex:1;overflow-y:auto;padding:14px 12px 6px;display:flex;flex-direction:column;gap:10px;scroll-behavior:smooth}
+.msg{max-width:86%;padding:10px 13px;border-radius:18px;background:#fff;box-shadow:0 2px 8px rgba(43,27,74,.07);white-space:pre-wrap;overflow-wrap:anywhere}
+.msg.me{align-self:flex-end;background:#e9e2ff;border-end-end-radius:6px}
+.msg.pal{align-self:flex-start;border-end-start-radius:6px}
+.msg .who{font-size:12px;font-weight:700;color:var(--ac2);display:block;margin-bottom:2px}
+.wc{display:flex;align-items:center;gap:12px;margin-top:8px;background:linear-gradient(135deg,#fff3e6,#f1ecff);border-radius:16px;padding:10px 12px}
+.wc .em{font-size:40px;line-height:1}
+.wc .tw{font-size:24px;font-weight:800;line-height:1.15}
+.wc .tl{font-size:13px;color:var(--mut)}
+.wc .nw{font-size:14px;color:var(--ink)}
+.say{margin-inline-start:auto;width:44px;height:44px;border-radius:50%;background:#fff;box-shadow:0 2px 8px rgba(43,27,74,.12);font-size:20px;flex:none}
+.qopts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-top:10px}
+.qopts button{background:#fff;border:2px solid var(--ln);border-radius:14px;padding:10px 8px;font-weight:700;min-height:48px;font-size:17px}
+.qopts button.ok{background:#dff7ec;border-color:var(--ok)}.qopts button.no{background:#ffe5e8;border-color:var(--bad)}
+.qopts button[disabled]{pointer-events:none}
+.typing{display:inline-flex;gap:4px}.typing i{width:7px;height:7px;border-radius:50%;background:var(--mut);animation:tp 1s infinite}.typing i:nth-child(2){animation-delay:.15s}.typing i:nth-child(3){animation-delay:.3s}
+@keyframes tp{0%,100%{opacity:.3}50%{opacity:1}}
+.quick{display:flex;gap:8px;padding:6px 10px;overflow-x:auto;scrollbar-width:none}
+.quick::-webkit-scrollbar{display:none}
+.quick button{flex:none;background:#fff;border:2px solid var(--ln);border-radius:999px;padding:8px 14px;font-weight:700;font-size:14px;min-height:42px;white-space:nowrap}
+.quick button.hl{border-color:var(--ac2);background:#f1ecff}
+.inp{display:flex;gap:8px;padding:6px 10px max(10px,env(safe-area-inset-bottom))}
+.inp .txt{flex:1}
+.inp .btn{min-width:52px;padding:10px 14px}
+/* ---------- dialogs ---------- */
+.dlg{position:fixed;inset:0;background:rgba(20,10,40,.6);display:none;align-items:center;justify-content:center;padding:16px;z-index:40}
+.dlg.on{display:flex}
+.dlg .card{margin:0;width:min(100%,480px);max-height:90vh;overflow:auto}
+.outs{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:10px}
+.out{background:#fff;border:2px solid var(--ln);border-radius:18px;padding:10px;text-align:center;font-weight:700}
+.out .ic{font-size:30px;display:block}
+.out.on{border-color:var(--ok);background:#e8f8f0}
+.out.lock{opacity:.5}
+.out small{display:block;color:var(--mut);font-weight:500;font-size:12px}
+.prog{height:12px;border-radius:9px;background:#efe7da;overflow:hidden;margin:12px 0 6px}.prog i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--ac2),var(--ac));transition:width .3s}
+.ai-pill{display:inline-block;font-size:11px;font-weight:800;background:#e8f8f0;color:#1d7d55;border-radius:999px;padding:2px 8px;margin-inline-start:6px;vertical-align:middle}
+@media (prefers-reduced-motion:reduce){*,*:before,*:after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<!-- 1. выбор языков -->
+<section class="scr intro on" id="sLang">
+  <div class="card">
+    <div class="logo" id="logo"></div>
+    <p class="sub" id="tSub"></p>
+    <h2 id="tMy"></h2>
+    <div class="grid" id="gMy"></div>
+    <h2 id="tLearn"></h2>
+    <div class="grid" id="gLearn"></div>
+    <div class="row"><button class="btn v" id="bLangNext" disabled></button></div>
+    <p class="note" id="tSize"></p>
+  </div>
+</section>
+
+<!-- 2. создание друга -->
+<section class="scr intro" id="sMake">
+  <div class="card">
+    <h2 id="tMake" style="margin-top:0;text-align:center;font-size:22px"></h2>
+    <div class="prev" id="mkPrev"></div>
+    <h2 id="tType"></h2>
+    <div class="grid" id="gSp"></div>
+    <h2 id="tColor"></h2>
+    <div class="sw" id="gCol"></div>
+    <h2 id="tName"></h2>
+    <input class="txt" id="iName" maxlength="16" autocomplete="off">
+    <div class="row"><button class="btn g" id="bMakeBack"></button><button class="btn" id="bMakeGo"></button></div>
+  </div>
+</section>
+
+<!-- 3. игра -->
+<section class="scr" id="game">
+  <div class="app">
+    <header class="top">
+      <div class="nm" id="hName"></div>
+      <div class="xp"><div class="b"><i id="hXp"></i></div><span id="hXpT"></span></div>
+      <div class="stats"><b id="hStreak"></b><b id="hEnergy"></b></div>
+      <button class="ib" id="bSet" aria-label="settings">⚙️</button>
+    </header>
+    <div class="stage" id="stage">
+      <div class="bgs" id="bgs"></div>
+      <div class="bubble" id="bubble"></div>
+      <div class="pet" id="pet"><div class="bob" id="petSvg"></div></div>
+      <div class="lvlbadge" id="lvlBadge"></div>
+    </div>
+    <div class="chat">
+      <div class="log" id="log" aria-live="polite"></div>
+      <div class="quick" id="quick"></div>
+      <form class="inp" id="fChat"><input class="txt" id="iChat" autocomplete="off" maxlength="300"><button class="btn v" id="bSend" type="submit">➤</button></form>
+    </div>
+  </div>
+</section>
+
+<!-- наряды -->
+<div class="dlg" id="dOut"><div class="card"><h2 id="tOut" style="margin-top:0"></h2><div class="outs" id="gOut"></div><div class="row"><button class="btn g" data-close></button></div></div></div>
+<!-- умный режим -->
+<div class="dlg" id="dAi"><div class="card"><h2 id="tAi" style="margin-top:0"></h2><p id="tAiText"></p><div id="aiBody"></div><div class="row"><button class="btn g" data-close></button></div></div></div>
+<!-- настройки -->
+<div class="dlg" id="dSet"><div class="card"><h2 id="tSet" style="margin-top:0"></h2><div id="setBody"></div><div class="row"><button class="btn g" data-close></button></div></div></div>
+
+<script>
+{
+'use strict';
+/* =====================================================================
+   VArt Buddy — друг, который учит языкам. Один файл, без сервера.
+   Обычный режим работает везде. Умный режим (WebLLM) — по желанию,
+   модель скачивается один раз и работает в браузере (нужен WebGPU).
+   ===================================================================== */
+const $=id=>document.getElementById(id);
+const LANGS=['ru','en','he','ar'];
+const RTL={he:1,ar:1};
+const LNAME={ru:'Русский',en:'English',he:'עברית',ar:'العربية'};
+const FLAG={ru:'🇷🇺',en:'🇬🇧',he:'🇮🇱',ar:'🌙'};
+const VOICE={ru:'ru-RU',en:'en-US',he:'he-IL',ar:'ar-SA'};
+// какие языки можно учить (иврит/английский/русский/арабский — все друг с другом)
+const IN={ // «на каком языке» в тексте друга
+  ru:{ru:'по-русски',en:'по-английски',he:'на иврите',ar:'по-арабски'},
+  en:{ru:'in Russian',en:'in English',he:'in Hebrew',ar:'in Arabic'},
+  he:{ru:'ברוסית',en:'באנגלית',he:'בעברית',ar:'בערבית'},
+  ar:{ru:'بالروسية',en:'بالإنجليزية',he:'بالعبرية',ar:'بالعربية'}};
+const LACC={ // «учить …»
+  ru:{ru:'русский',en:'английский',he:'иврит',ar:'арабский'},
+  en:{ru:'Russian',en:'English',he:'Hebrew',ar:'Arabic'},
+  he:{ru:'רוסית',en:'אנגלית',he:'עברית',ar:'ערבית'},
+  ar:{ru:'الروسية',en:'الإنجليزية',he:'العبرية',ar:'العربية'}};
+
+/* ---------------- тексты интерфейса ---------------- */
+const T={
+ru:{sub:'Создай друга — и учи язык в разговоре. Друг растёт и меняет наряды вместе с тобой.',my:'Твой язык',learn:'Какой язык учим?',next:'Дальше',back:'Назад',
+ size:'Игра весит меньше 150 КБ и работает сразу. Умный ИИ-режим — по желанию: скачивается один раз (≈300 МБ или ≈900 МБ) и потом отвечает бесплатно прямо на твоём устройстве.',
+ make:'Создай своего друга',type:'Кто это?',color:'Цвет',name:'Как зовут?',namePh:'Например, Луна',start:'Поехали!',
+ sp:{cat:'Котик',fox:'Лисёнок',bunny:'Зайка',panda:'Панда',owl:'Совёнок',dragon:'Дракончик',girl:'Девочка',boy:'Мальчик'},
+ teach:'📖 Новое слово',quiz:'🎯 Проверь меня',review:'🔁 Повторим',outfits:'👕 Наряды',smart:'🧠 Умный режим',pet:'🤗 Погладить',
+ chatPh:'Напиши другу…',lvl:'Ур.',words:'слов',streak:'дн.',energy:'Энергия',
+ stages:['Малыш','Ученик','Знаток','Мастер'],
+ outT:'Наряды',locked:'с уровня',wear:'Надеть',take:'Снять',close:'Закрыть',
+ out:{bow:'Бантик',scarf:'Шарфик',glasses:'Очки',flowers:'Венок',headph:'Наушники',wizard:'Шляпа волшебника',crown:'Корона',cape:'Плащ героя',wand:'Волшебная палочка'},
+ aiT:'Умный режим',aiText:'Друг начнёт понимать любые твои фразы и болтать свободно. Модель ИИ скачивается один раз и потом работает прямо в браузере, без интернета. Ответы бесплатные.',
+ aiLight:'Лёгкий ИИ · ≈300 МБ',aiStrong:'Умный ИИ · ≈900 МБ',aiLightS:'быстрее, для телефона',aiStrongS:'умнее, для компьютера',
+ aiNoGpu:'Этот браузер не поддерживает WebGPU, поэтому умный режим здесь не запустится. Обычный режим работает полностью. Попробуй свежий Chrome или Edge на компьютере или Android.',
+ aiLoad:'Загружаю ИИ',aiReady:'Умный режим включён! Пиши другу что угодно.',aiFail:'Не получилось загрузить ИИ. Проверь интернет и место на устройстве, затем попробуй ещё раз.',
+ aiPrev:'В этом предпросмотре загрузка ИИ закрыта. На сайте org-va.com она будет работать.',
+ aiOff:'Выключить умный режим',aiOn:'включён',aiWarn:'ИИ иногда ошибается. Проверяй важное.',
+ setT:'Настройки',setLang:'Поменять языки',setReset:'Начать заново (удалит друга)',setSure:'Точно удалить друга и весь прогресс? Нажми ещё раз.',sound:'Голос',on:'вкл',off:'выкл',
+ hello:'Привет! Я {n} 💛 Я научу тебя говорить {in} и буду расти вместе с тобой. Нажми «Новое слово», и начнём!',
+ back1:'Ура, ты вернулся! Я так скучал 🥹',backS:'Я тебя ждал! Давай немного поучимся, и мне станет веселее.',
+ newW:['Новое слово!','Смотри, что я знаю!','Запоминай!','Вот ещё одно!'],
+ means:'«{w}» {in} — {t}',
+ learnMore:'Хочешь ещё слово или проверим, что ты запомнил?',
+ qAsk:'Как будет «{w}» {in}?',qAsk2:'Что значит «{w}»?',
+ good:['Правильно! 🎉','Умница!','Да! Ты супер!','Точно! Я горжусь тобой!','Браво!'],
+ bad:['Почти! Правильно: {a}','Не страшно! Правильно так: {a}','Ошибаться полезно. Ответ: {a}'],
+ needWords:'Сначала выучим пару слов! Нажми «Новое слово».',
+ allDone:'Ты выучил все мои слова! 🏆 Давай повторять, чтобы не забыть.',
+ topicNew:'Новая тема: {t}!',
+ lvlUp:'Новый уровень {l}! Я вырос! 🌟',unlock:'Новый наряд: {o}! Загляни в «Наряды».',
+ notKnow:'Я пока не знаю этого слова 🙈 Зато могу научить другому!',
+ kind:'Давай говорить только добрые слова 🙂',
+ who:'Я {n}, твой друг! Я учу тебя говорить {in}. Мы уже выучили {k} {wd}.',
+ fallback:['Как интересно! Расскажи ещё 😊','Я тебя слушаю! А хочешь новое слово?','Хи-хи 😄 Давай поиграем в слова?','Ты классный! Проверим, что ты помнишь?','Ммм… я ещё учусь понимать всё. Нажми «Умный режим», и я стану умнее!'],
+ petR:['Мур-р… как приятно 💕','Хи-хи, щекотно!','Обнимашки! 🤗','Я тебя люблю, друг!'],
+ howTip:'Спроси меня: «как сказать кошка?»',
+ hungry:'Мне скучно без уроков… Давай выучим слово?',
+ aiThink:'думаю…',
+ topics:{greet:'Приветствия',anim:'Животные',col:'Цвета',num:'Числа',food:'Еда',fam:'Семья',home:'Дом',nat:'Природа',body:'Тело',phr:'Полезные фразы'}
+},
+en:{sub:'Create a friend and learn a language by chatting. Your friend grows and gets new outfits as you learn.',my:'Your language',learn:'Which language shall we learn?',next:'Next',back:'Back',
+ size:'The game weighs under 150 KB and starts right away. The smart AI mode is optional: it downloads once (≈300 MB or ≈900 MB) and then answers for free on your own device.',
+ make:'Create your friend',type:'Who is it?',color:'Colour',name:'Name',namePh:'For example, Luna',start:"Let's go!",
+ sp:{cat:'Kitty',fox:'Fox cub',bunny:'Bunny',panda:'Panda',owl:'Owlet',dragon:'Little dragon',girl:'Girl',boy:'Boy'},
+ teach:'📖 New word',quiz:'🎯 Quiz me',review:'🔁 Review',outfits:'👕 Outfits',smart:'🧠 Smart mode',pet:'🤗 Pet',
+ chatPh:'Write to your friend…',lvl:'Lv.',words:'words',streak:'d',energy:'Energy',
+ stages:['Baby','Student','Expert','Master'],
+ outT:'Outfits',locked:'from level',wear:'Wear',take:'Take off',close:'Close',
+ out:{bow:'Bow',scarf:'Scarf',glasses:'Glasses',flowers:'Flower crown',headph:'Headphones',wizard:'Wizard hat',crown:'Crown',cape:'Hero cape',wand:'Magic wand'},
+ aiT:'Smart mode',aiText:'Your friend will understand anything you write and chat freely. The AI model downloads once and then runs right in your browser, even offline. Answers are free.',
+ aiLight:'Light AI · ≈300 MB',aiStrong:'Smart AI · ≈900 MB',aiLightS:'faster, for phones',aiStrongS:'smarter, for computers',
+ aiNoGpu:'This browser does not support WebGPU, so smart mode cannot start here. The normal mode works fully. Try a recent Chrome or Edge on a computer or Android.',
+ aiLoad:'Loading AI',aiReady:'Smart mode is on! Write anything to your friend.',aiFail:'Could not load the AI. Check your internet and free space, then try again.',
+ aiPrev:'AI download is closed in this preview. It will work on org-va.com.',
+ aiOff:'Turn smart mode off',aiOn:'on',aiWarn:'AI sometimes makes mistakes. Double-check important things.',
+ setT:'Settings',setLang:'Change languages',setReset:'Start over (deletes your friend)',setSure:'Really delete your friend and all progress? Tap again.',sound:'Voice',on:'on',off:'off',
+ hello:"Hi! I'm {n} 💛 I'll teach you words {in} and grow with you. Tap “New word” to begin!",
+ back1:"Yay, you're back! I missed you 🥹",backS:"I was waiting for you! Let's learn a little and I'll cheer up.",
+ newW:['New word!','Look what I know!','Remember this one!','Here is another!'],
+ means:'“{w}” {in} is {t}',
+ learnMore:'Another word, or shall I check what you remember?',
+ qAsk:'How do you say “{w}” {in}?',qAsk2:'What does “{w}” mean?',
+ good:['Correct! 🎉','Well done!','Yes! You are amazing!','Exactly! I am proud of you!','Bravo!'],
+ bad:['Almost! It is: {a}','No worries! The answer is: {a}','Mistakes help us learn. Answer: {a}'],
+ needWords:'Let’s learn a couple of words first! Tap “New word”.',
+ allDone:'You learned all my words! 🏆 Let’s review so we don’t forget.',
+ topicNew:'New topic: {t}!',
+ lvlUp:'Level {l}! I grew up! 🌟',unlock:'New outfit: {o}! Check “Outfits”.',
+ notKnow:"I don't know that word yet 🙈 But I can teach you another one!",
+ kind:"Let's use only kind words 🙂",
+ who:"I'm {n}, your friend! I teach you words {in}. We have learned {k} {wd} so far.",
+ fallback:['How interesting! Tell me more 😊','I am listening! Want a new word?','Hee-hee 😄 Shall we play with words?','You are great! Shall I quiz you?','Hmm… I am still learning to understand everything. Turn on “Smart mode” and I will get smarter!'],
+ petR:['Purr… that feels nice 💕','Hee-hee, that tickles!','Hugs! 🤗','I love you, friend!'],
+ howTip:'Ask me: “how do you say cat?”',
+ hungry:'I am bored without lessons… Shall we learn a word?',
+ aiThink:'thinking…',
+ topics:{greet:'Greetings',anim:'Animals',col:'Colours',num:'Numbers',food:'Food',fam:'Family',home:'Home',nat:'Nature',body:'Body',phr:'Useful phrases'}
+},
+he:{sub:'צרו חבר ולמדו שפה תוך כדי שיחה. החבר גדל ומקבל בגדים חדשים ככל שלומדים.',my:'השפה שלך',learn:'איזו שפה לומדים?',next:'הבא',back:'חזרה',
+ size:'המשחק שוקל פחות מ-150 KB ועובד מיד. מצב הבינה המלאכותית הוא לבחירה: יורד פעם אחת (‎≈300 MB או ‎≈900 MB) ואז עונה בחינם ישירות במכשיר שלך.',
+ make:'צרו את החבר שלכם',type:'מי זה?',color:'צבע',name:'איך קוראים לו?',namePh:'למשל, לונה',start:'יוצאים לדרך!',
+ sp:{cat:'חתלתול',fox:'שועלון',bunny:'ארנבון',panda:'פנדה',owl:'ינשופון',dragon:'דרקונצ׳יק',girl:'ילדה',boy:'ילד'},
+ teach:'📖 מילה חדשה',quiz:'🎯 תבחן אותי',review:'🔁 חזרה',outfits:'👕 בגדים',smart:'🧠 מצב חכם',pet:'🤗 ליטוף',
+ chatPh:'כתבו לחבר…',lvl:'שלב',words:'מילים',streak:'ימים',energy:'אנרגיה',
+ stages:['תינוק','תלמיד','מומחה','אלוף'],
+ outT:'בגדים',locked:'משלב',wear:'ללבוש',take:'להוריד',close:'סגירה',
+ out:{bow:'פפיון',scarf:'צעיף',glasses:'משקפיים',flowers:'זר פרחים',headph:'אוזניות',wizard:'כובע קוסם',crown:'כתר',cape:'גלימת גיבור',wand:'שרביט קסמים'},
+ aiT:'מצב חכם',aiText:'החבר יבין כל מה שתכתבו וישוחח בחופשיות. מודל הבינה המלאכותית יורד פעם אחת ואז רץ ישירות בדפדפן, גם בלי אינטרנט. התשובות בחינם.',
+ aiLight:'בינה קלה · ‎≈300 MB',aiStrong:'בינה חכמה · ‎≈900 MB',aiLightS:'מהירה יותר, לטלפון',aiStrongS:'חכמה יותר, למחשב',
+ aiNoGpu:'הדפדפן הזה לא תומך ב-WebGPU, ולכן המצב החכם לא יפעל כאן. המצב הרגיל עובד במלואו. נסו Chrome או Edge עדכני במחשב או באנדרואיד.',
+ aiLoad:'טוען בינה',aiReady:'המצב החכם פועל! כתבו לחבר מה שתרצו.',aiFail:'לא הצלחנו לטעון את הבינה. בדקו את האינטרנט ואת המקום הפנוי ונסו שוב.',
+ aiPrev:'בתצוגה המקדימה הזו ההורדה סגורה. באתר org-va.com היא תעבוד.',
+ aiOff:'לכבות מצב חכם',aiOn:'פועל',aiWarn:'בינה מלאכותית לפעמים טועה. כדאי לבדוק דברים חשובים.',
+ setT:'הגדרות',setLang:'החלפת שפות',setReset:'להתחיל מחדש (ימחק את החבר)',setSure:'בטוח למחוק את החבר ואת כל ההתקדמות? לחצו שוב.',sound:'קול',on:'פועל',off:'כבוי',
+ hello:'שלום! אני {n} 💛 אלמד אותך מילים {in} ואגדל יחד איתך. לחצו על „מילה חדשה” ונתחיל!',
+ back1:'יש, חזרת! התגעגעתי 🥹',backS:'חיכיתי לך! בוא נלמד קצת ומצב הרוח שלי ישתפר.',
+ newW:['מילה חדשה!','תראו מה אני יודע!','כדאי לזכור!','הנה עוד אחת!'],
+ means:'„{w}” {in} זה {t}',
+ learnMore:'עוד מילה, או שאבדוק מה זכרת?',
+ qAsk:'איך אומרים „{w}” {in}?',qAsk2:'מה פירוש „{w}”?',
+ good:['נכון! 🎉','כל הכבוד!','כן! את/ה מדהים/ה!','בדיוק! אני גאה בך!','בראבו!'],
+ bad:['כמעט! התשובה: {a}','לא נורא! נכון זה: {a}','טעויות עוזרות ללמוד. התשובה: {a}'],
+ needWords:'קודם נלמד כמה מילים! לחצו על „מילה חדשה”.',
+ allDone:'למדת את כל המילים שלי! 🏆 בוא נחזור עליהן כדי לא לשכוח.',
+ topicNew:'נושא חדש: {t}!',
+ lvlUp:'שלב {l}! גדלתי! 🌟',unlock:'בגד חדש: {o}! הציצו ב„בגדים”.',
+ notKnow:'את המילה הזו אני עוד לא מכיר 🙈 אבל אני יכול ללמד אותך מילה אחרת!',
+ kind:'בוא נדבר רק במילים טובות 🙂',
+ who:'אני {n}, החבר שלך! אני מלמד אותך מילים {in}. כבר למדנו {k} {wd}.',
+ fallback:['כמה מעניין! ספר/י עוד 😊','אני מקשיב! רוצה מילה חדשה?','חי-חי 😄 נשחק במילים?','את/ה נהדר/ת! שאבחן אותך?','הממ… אני עוד לומד להבין הכול. הפעילו „מצב חכם” ואהיה חכם יותר!'],
+ petR:['גרר… כמה נעים 💕','חי-חי, זה מדגדג!','חיבוק! 🤗','אני אוהב אותך, חבר!'],
+ howTip:'שאלו אותי: „איך אומרים חתול?”',
+ hungry:'משעמם לי בלי שיעורים… נלמד מילה?',
+ aiThink:'חושב…',
+ topics:{greet:'ברכות',anim:'חיות',col:'צבעים',num:'מספרים',food:'אוכל',fam:'משפחה',home:'בית',nat:'טבע',body:'גוף',phr:'ביטויים שימושיים'}
+},
+ar:{sub:'اصنع صديقًا وتعلّم لغة من خلال الحديث. صديقك يكبر ويحصل على ملابس جديدة كلما تعلّمت.',my:'لغتك',learn:'أي لغة سنتعلّم؟',next:'التالي',back:'رجوع',
+ size:'حجم اللعبة أقل من 150 كيلوبايت وتعمل فورًا. وضع الذكاء الاصطناعي اختياري: يُنزَّل مرة واحدة (‎≈300 ميغابايت أو ‎≈900 ميغابايت) ثم يجيب مجانًا على جهازك مباشرة.',
+ make:'اصنع صديقك',type:'من هو؟',color:'اللون',name:'ما اسمه؟',namePh:'مثلًا: لونا',start:'هيا بنا!',
+ sp:{cat:'قطيطة',fox:'ثعلب صغير',bunny:'أرنوب',panda:'باندا',owl:'بومة صغيرة',dragon:'تنين صغير',girl:'بنت',boy:'ولد'},
+ teach:'📖 كلمة جديدة',quiz:'🎯 اختبرني',review:'🔁 مراجعة',outfits:'👕 الملابس',smart:'🧠 الوضع الذكي',pet:'🤗 ربّت عليه',
+ chatPh:'اكتب لصديقك…',lvl:'مستوى',words:'كلمة',streak:'يوم',energy:'الطاقة',
+ stages:['صغير','تلميذ','خبير','بطل'],
+ outT:'الملابس',locked:'من المستوى',wear:'ارتدِ',take:'اخلع',close:'إغلاق',
+ out:{bow:'فيونكة',scarf:'وشاح',glasses:'نظارة',flowers:'إكليل زهور',headph:'سماعات',wizard:'قبعة ساحر',crown:'تاج',cape:'عباءة البطل',wand:'عصا سحرية'},
+ aiT:'الوضع الذكي',aiText:'سيفهم صديقك أي شيء تكتبه ويتحدث بحرية. يُنزَّل نموذج الذكاء الاصطناعي مرة واحدة ثم يعمل داخل المتصفح حتى دون إنترنت. الإجابات مجانية.',
+ aiLight:'ذكاء خفيف · ‎≈300 ميغابايت',aiStrong:'ذكاء أقوى · ‎≈900 ميغابايت',aiLightS:'أسرع، للهاتف',aiStrongS:'أذكى، للكمبيوتر',
+ aiNoGpu:'هذا المتصفح لا يدعم WebGPU، لذلك لن يعمل الوضع الذكي هنا. الوضع العادي يعمل بالكامل. جرّب Chrome أو Edge حديثًا على الكمبيوتر أو أندرويد.',
+ aiLoad:'جارٍ تحميل الذكاء',aiReady:'الوضع الذكي يعمل! اكتب لصديقك ما تشاء.',aiFail:'تعذّر تحميل الذكاء الاصطناعي. تحقق من الإنترنت والمساحة الفارغة ثم حاول مجددًا.',
+ aiPrev:'التنزيل مغلق في هذه المعاينة. سيعمل على موقع org-va.com.',
+ aiOff:'إيقاف الوضع الذكي',aiOn:'يعمل',aiWarn:'الذكاء الاصطناعي قد يخطئ أحيانًا. تحقّق من الأمور المهمة.',
+ setT:'الإعدادات',setLang:'تغيير اللغات',setReset:'البدء من جديد (يحذف صديقك)',setSure:'هل تريد حقًا حذف صديقك وكل التقدم؟ اضغط مرة أخرى.',sound:'الصوت',on:'يعمل',off:'متوقف',
+ hello:'مرحبًا! أنا {n} 💛 سأعلّمك كلمات {in} وأكبر معك. اضغط «كلمة جديدة» لنبدأ!',
+ back1:'رائع، لقد عدت! اشتقت إليك 🥹',backS:'كنت أنتظرك! لنتعلّم قليلًا وسأصبح أسعد.',
+ newW:['كلمة جديدة!','انظر ماذا أعرف!','احفظ هذه!','وهذه كلمة أخرى!'],
+ means:'«{w}» {in} هي {t}',
+ learnMore:'كلمة أخرى، أم أختبر ما تذكّرته؟',
+ qAsk:'كيف نقول «{w}» {in}؟',qAsk2:'ماذا تعني «{w}»؟',
+ good:['صحيح! 🎉','أحسنت!','نعم! أنت رائع!','تمامًا! أنا فخور بك!','برافو!'],
+ bad:['قريب! الجواب: {a}','لا بأس! الصحيح هو: {a}','الأخطاء تساعدنا على التعلّم. الجواب: {a}'],
+ needWords:'لنتعلّم بعض الكلمات أولًا! اضغط «كلمة جديدة».',
+ allDone:'تعلّمت كل كلماتي! 🏆 لنراجعها حتى لا ننساها.',
+ topicNew:'موضوع جديد: {t}!',
+ lvlUp:'المستوى {l}! لقد كبرت! 🌟',unlock:'ملابس جديدة: {o}! انظر في «الملابس».',
+ notKnow:'لا أعرف هذه الكلمة بعد 🙈 لكن يمكنني أن أعلّمك كلمة أخرى!',
+ kind:'لنستخدم الكلمات اللطيفة فقط 🙂',
+ who:'أنا {n}، صديقك! أعلّمك كلمات {in}. تعلّمنا حتى الآن {k} {wd}.',
+ fallback:['ما أجمل هذا! أخبرني المزيد 😊','أنا أسمعك! هل تريد كلمة جديدة؟','هي هي 😄 هل نلعب بالكلمات؟','أنت رائع! هل أختبرك؟','همم… ما زلت أتعلّم فهم كل شيء. شغّل «الوضع الذكي» وسأصبح أذكى!'],
+ petR:['خرررر… ما ألطف هذا 💕','هي هي، هذا يدغدغ!','عناق! 🤗','أحبك يا صديقي!'],
+ howTip:'اسألني: «كيف تقول قطة؟»',
+ hungry:'أشعر بالملل دون دروس… هل نتعلّم كلمة؟',
+ aiThink:'أفكّر…',
+ topics:{greet:'التحيات',anim:'الحيوانات',col:'الألوان',num:'الأرقام',food:'الطعام',fam:'العائلة',home:'البيت',nat:'الطبيعة',body:'الجسم',phr:'عبارات مفيدة'}
+}};
+
+/* ---------------- словарь: emoji | ru | en | he | he-лат | ar | ar-лат ---------------- */
+const RAW={
+greet:`👋|Привет|Hello|שלום|shalom|مرحبا|marhaba
+🙋|До свидания|Goodbye|להתראות|lehitra'ot|مع السلامة|ma'a as-salama
+🙏|Спасибо|Thank you|תודה|toda|شكرا|shukran
+🤲|Пожалуйста|Please|בבקשה|bevakasha|من فضلك|min fadlak
+👍|Да|Yes|כן|ken|نعم|na'am
+👎|Нет|No|לא|lo|لا|la
+🌅|Доброе утро|Good morning|בוקר טוב|boker tov|صباح الخير|sabah al-khayr
+🌙|Спокойной ночи|Good night|לילה טוב|layla tov|ليلة سعيدة|layla sa'ida`,
+anim:`🐱|Кошка|Cat|חתול|chatul|قطة|qitta
+🐶|Собака|Dog|כלב|kelev|كلب|kalb
+🐦|Птица|Bird|ציפור|tsipor|طائر|ta'ir
+🐟|Рыба|Fish|דג|dag|سمكة|samaka
+🐴|Лошадь|Horse|סוס|sus|حصان|hisan
+🐮|Корова|Cow|פרה|para|بقرة|baqara
+🦁|Лев|Lion|אריה|arye|أسد|asad
+🐰|Кролик|Rabbit|ארנב|arnav|أرنب|arnab`,
+col:`🔴|Красный|Red|אדום|adom|أحمر|ahmar
+🔵|Синий|Blue|כחול|kachol|أزرق|azraq
+🟢|Зелёный|Green|ירוק|yarok|أخضر|akhdar
+🟡|Жёлтый|Yellow|צהוב|tsahov|أصفر|asfar
+⚪|Белый|White|לבן|lavan|أبيض|abyad
+⚫|Чёрный|Black|שחור|shachor|أسود|aswad
+🩷|Розовый|Pink|ורוד|varod|وردي|wardi
+🟠|Оранжевый|Orange|כתום|katom|برتقالي|burtuqali`,
+num:`1️⃣|Один|One|אחת|achat|واحد|wahid
+2️⃣|Два|Two|שתיים|shtayim|اثنان|ithnan
+3️⃣|Три|Three|שלוש|shalosh|ثلاثة|thalatha
+4️⃣|Четыре|Four|ארבע|arba|أربعة|arba'a
+5️⃣|Пять|Five|חמש|chamesh|خمسة|khamsa
+6️⃣|Шесть|Six|שש|shesh|ستة|sitta
+7️⃣|Семь|Seven|שבע|sheva|سبعة|sab'a
+8️⃣|Восемь|Eight|שמונה|shmone|ثمانية|thamaniya
+9️⃣|Девять|Nine|תשע|tesha|تسعة|tis'a
+🔟|Десять|Ten|עשר|eser|عشرة|'ashara`,
+food:`🍎|Яблоко|Apple|תפוח|tapuach|تفاحة|tuffaha
+🍞|Хлеб|Bread|לחם|lechem|خبز|khubz
+💧|Вода|Water|מים|mayim|ماء|ma'
+🥛|Молоко|Milk|חלב|chalav|حليب|halib
+🥚|Яйцо|Egg|ביצה|beitsa|بيضة|bayda
+🍌|Банан|Banana|בננה|banana|موزة|mawza
+🧀|Сыр|Cheese|גבינה|gvina|جبن|jubn
+🍵|Чай|Tea|תה|te|شاي|shay`,
+fam:`👩|Мама|Mom|אמא|ima|ماما|mama
+👨|Папа|Dad|אבא|aba|بابا|baba
+👦|Брат|Brother|אח|ach|أخ|akh
+👧|Сестра|Sister|אחות|achot|أخت|ukht
+👵|Бабушка|Grandma|סבתא|savta|جدة|jadda
+👴|Дедушка|Grandpa|סבא|saba|جد|jadd
+🧑‍🤝‍🧑|Друг|Friend|חבר|chaver|صديق|sadiq
+👶|Малыш|Baby|תינוק|tinok|طفل|tifl`,
+home:`🏠|Дом|House|בית|bayit|بيت|bayt
+🚪|Дверь|Door|דלת|delet|باب|bab
+🪟|Окно|Window|חלון|chalon|نافذة|nafidha
+🍽️|Стол|Table|שולחן|shulchan|طاولة|tawila
+🪑|Стул|Chair|כיסא|kise|كرسي|kursi
+🛏️|Кровать|Bed|מיטה|mita|سرير|sarir
+📕|Книга|Book|ספר|sefer|كتاب|kitab
+⚽|Мяч|Ball|כדור|kadur|كرة|kura`,
+nat:`☀️|Солнце|Sun|שמש|shemesh|شمس|shams
+🌕|Луна|Moon|ירח|yareach|قمر|qamar
+⭐|Звезда|Star|כוכב|kochav|نجمة|najma
+🌳|Дерево|Tree|עץ|ets|شجرة|shajara
+🌸|Цветок|Flower|פרח|perach|زهرة|zahra
+🌊|Море|Sea|ים|yam|بحر|bahr
+🌧️|Дождь|Rain|גשם|geshem|مطر|matar
+🌤️|Небо|Sky|שמיים|shamayim|سماء|sama'`,
+body:`🙂|Голова|Head|ראש|rosh|رأس|ra's
+👁️|Глаз|Eye|עין|ayin|عين|'ayn
+✋|Рука|Hand|יד|yad|يد|yad
+👃|Нос|Nose|אף|af|أنف|anf
+👄|Рот|Mouth|פה|pe|فم|fam
+👂|Ухо|Ear|אוזן|ozen|أذن|udhun
+🦶|Нога|Foot|רגל|regel|قدم|qadam
+❤️|Сердце|Heart|לב|lev|قلب|qalb`,
+phr:`🏷️|Меня зовут…|My name is…|קוראים לי…|korim li…|اسمي…|ismi…
+🙇|Извините|Excuse me|סליחה|slicha|عفوا|'afwan
+🎂|С днём рождения|Happy birthday|יום הולדת שמח|yom huledet sameach|عيد ميلاد سعيد|'id milad sa'id
+🤗|Добро пожаловать|Welcome|ברוכים הבאים|bruchim haba'im|أهلا وسهلا|ahlan wa sahlan
+👌|Очень хорошо|Very good|טוב מאוד|tov me'od|جيد جدا|jayyid jiddan
+📅|До завтра|See you tomorrow|נתראה מחר|nitra'e machar|إلى الغد|ila al-ghad
+✅|Конечно|Of course|בטח|betach|طبعا|tab'an
+🍽️|Приятного аппетита|Enjoy your meal|בתיאבון|beteavon|بالهناء والشفاء|bil-hana' wash-shifa'`};
+const TOPICS=Object.keys(RAW);
+const W=[];
+TOPICS.forEach(tp=>RAW[tp].split('\n').forEach((ln,i)=>{const p=ln.split('|');W.push({id:tp+i,tp,em:p[0],ru:p[1],en:p[2],he:p[3],heL:p[4],ar:p[5],arL:p[6]})}));
+// русская транслитерация (для тех, кто учит русский)
+const RL={а:'a',б:'b',в:'v',г:'g',д:'d',е:'e',ё:'yo',ж:'zh',з:'z',и:'i',й:'y',к:'k',л:'l',м:'m',н:'n',о:'o',п:'p',р:'r',с:'s',т:'t',у:'u',ф:'f',х:'kh',ц:'ts',ч:'ch',ш:'sh',щ:'shch',ъ:'',ы:'y',ь:"'",э:'e',ю:'yu',я:'ya'};
+const ruLat=s=>s.toLowerCase().split('').map(c=>RL[c]!==undefined?RL[c]:c).join('');
+const lat=(w,l)=>l==='he'?w.heL:l==='ar'?w.arL:l==='ru'?ruLat(w.ru):'';
+
+/* ---------------- наряды ---------------- */
+const OUTS=[
+ {id:'bow',lv:2,ic:'🎀',slot:'side'},{id:'scarf',lv:3,ic:'🧣',slot:'neck'},{id:'glasses',lv:4,ic:'👓',slot:'face'},
+ {id:'flowers',lv:5,ic:'🌼',slot:'top'},{id:'headph',lv:6,ic:'🎧',slot:'ears'},{id:'wizard',lv:7,ic:'🧙',slot:'top'},
+ {id:'crown',lv:8,ic:'👑',slot:'top'},{id:'cape',lv:10,ic:'🦸',slot:'back'},{id:'wand',lv:12,ic:'🪄',slot:'hand'}];
+
+/* ---------------- палитры ---------------- */
+const COLS=['#f4a24c','#f7a1c4','#7fb8f5','#b79cf2','#6fd3a8','#c9c2d6','#e86b5a','#8a6a52'];
+const SPS=['cat','fox','bunny','panda','owl','dragon','girl','boy'];
+function mix(h,t,a){const p=x=>parseInt(h.slice(x,x+2),16),q=x=>parseInt(t.slice(x,x+2),16);return'#'+[1,3,5].map(i=>Math.round(p(i)*(1-a)+q(i)*a).toString(16).padStart(2,'0')).join('')}
+
+/* =====================================================================
+   РИСУНОК ДРУГА (SVG)
+   ===================================================================== */
+function drawPet(c){
+ const sp=c.sp,m=c.col,lt=mix(m,'#ffffff',.55),dk=mix(m,'#2a1f3d',.45),ink='#2a1f3d',emo=c.emo||'neutral';
+ const isH=sp==='girl'||sp==='boy',skin='#ffdcc4',hair=dk;
+ const lv=c.lv||1,wear=new Set(c.wear||[]);
+ const head=isH?skin:(sp==='panda'?'#fbfaf7':m);
+ const bodyC=sp==='panda'?'#fbfaf7':m;
+ const limb=sp==='panda'?mix(m,'#1d1730',.7):(isH?m:m);
+ let s='';
+ // аура по уровню
+ if(lv>=5)s+=`<g class="aura" opacity=".8"><circle cx="100" cy="140" r="104" fill="none" stroke="${lv>=10?'#ffd36b':'#ffffff'}" stroke-width="2" stroke-dasharray="2 10" stroke-linecap="round"/></g>`;
+ if(lv>=10)s+=`<circle cx="100" cy="140" r="96" fill="url(#gl)" opacity=".5"/>`;
+ s+=`<ellipse cx="100" cy="232" rx="54" ry="9" fill="#000" opacity=".16"/>`;
+ // плащ (сзади)
+ if(wear.has('cape'))s+=`<path d="M58 150 Q100 136 142 150 L166 228 Q100 242 34 228 Z" fill="#c8324a"/><path d="M58 150 Q100 136 142 150 L146 160 Q100 148 54 160 Z" fill="#ffd36b"/>`;
+ // хвосты и крылья
+ if(sp==='cat')s+=`<path d="M138 206 C176 204 186 170 166 146" fill="none" stroke="${m}" stroke-width="13" stroke-linecap="round"/>`;
+ if(sp==='fox')s+=`<g transform="rotate(38 150 192)"><ellipse cx="150" cy="192" rx="22" ry="42" fill="${m}"/><ellipse cx="150" cy="168" rx="13" ry="16" fill="#fff"/></g>`;
+ if(sp==='bunny')s+=`<circle cx="146" cy="210" r="13" fill="#fff"/>`;
+ if(sp==='panda')s+=`<circle cx="142" cy="212" r="10" fill="${limb}"/>`;
+ if(sp==='dragon')s+=`<path d="M136 206 Q176 214 184 176 L172 186 L170 172 L160 184 Q156 200 132 196Z" fill="${m}"/><path d="M60 150 Q20 120 22 168 Q36 156 46 170 Q50 156 62 166Z" fill="${lt}"/><path d="M140 150 Q180 120 178 168 Q164 156 154 170 Q150 156 138 166Z" fill="${lt}"/>`;
+ if(sp==='owl')s+=`<path d="M64 170 Q40 186 52 214 Q66 200 70 186Z" fill="${dk}"/><path d="M136 170 Q160 186 148 214 Q134 200 130 186Z" fill="${dk}"/>`;
+ // тело
+ s+=`<ellipse cx="78" cy="224" rx="16" ry="9" fill="${isH?'#4a3a66':limb}"/><ellipse cx="122" cy="224" rx="16" ry="9" fill="${isH?'#4a3a66':limb}"/>`;
+ s+=`<ellipse cx="100" cy="186" rx="46" ry="42" fill="${bodyC}"/>`;
+ if(isH)s+=`<path d="M64 168 Q100 186 136 168" fill="none" stroke="#fff" stroke-width="5" opacity=".6"/>`;
+ else if(sp==='dragon')s+=`<ellipse cx="100" cy="194" rx="27" ry="27" fill="${lt}"/><path d="M78 186h44M76 198h48M80 210h40" stroke="${m}" stroke-width="2" opacity=".5"/>`;
+ else s+=`<ellipse cx="100" cy="194" rx="28" ry="27" fill="${sp==='panda'?'#fff':lt}"/>`;
+ // руки
+ const wandArm=wear.has('wand');
+ s+=`<ellipse cx="57" cy="180" rx="12" ry="19" transform="rotate(18 57 180)" fill="${limb}"/>`;
+ s+=wandArm?`<ellipse cx="146" cy="172" rx="12" ry="19" transform="rotate(-40 146 172)" fill="${limb}"/>`:`<ellipse cx="143" cy="180" rx="12" ry="19" transform="rotate(-18 143 180)" fill="${limb}"/>`;
+ if(isH)s+=`<circle cx="52" cy="196" r="8" fill="${skin}"/><circle cx="${wandArm?158:148}" cy="${wandArm?160:196}" r="8" fill="${skin}"/>`;
+ // шарф
+ if(wear.has('scarf'))s+=`<path d="M56 146 Q100 164 144 146 L146 160 Q100 180 54 160Z" fill="#e8494f"/><path d="M68 152l6 14M88 158l4 14M108 158l-2 14M128 152l-4 14" stroke="#fff" stroke-width="4" opacity=".75"/><rect x="114" y="160" width="16" height="30" rx="5" fill="#e8494f"/>`;
+ // уши / волосы сзади
+ if(isH){s+=`<circle cx="100" cy="88" r="66" fill="${hair}"/>`;if(sp==='girl')s+=`<circle cx="34" cy="112" r="20" fill="${hair}"/><circle cx="166" cy="112" r="20" fill="${hair}"/><circle cx="44" cy="96" r="6" fill="${m}"/><circle cx="156" cy="96" r="6" fill="${m}"/>`}
+ if(sp==='cat')s+=`<path d="M48 66 L58 14 L92 40Z" fill="${m}"/><path d="M152 66 L142 14 L108 40Z" fill="${m}"/><path d="M58 56 L62 28 L82 42Z" fill="#ffb3c7"/><path d="M142 56 L138 28 L118 42Z" fill="#ffb3c7"/>`;
+ if(sp==='fox')s+=`<path d="M44 74 L50 4 L96 40Z" fill="${m}"/><path d="M156 74 L150 4 L104 40Z" fill="${m}"/><path d="M54 60 L56 22 L84 42Z" fill="#fff"/><path d="M146 60 L144 22 L116 42Z" fill="#fff"/>`;
+ if(sp==='bunny')s+=`<g transform="rotate(-12 74 30)"><ellipse cx="74" cy="12" rx="15" ry="44" fill="${m}"/><ellipse cx="74" cy="14" rx="8" ry="32" fill="#ffc4d4"/></g><g transform="rotate(12 126 30)"><ellipse cx="126" cy="12" rx="15" ry="44" fill="${m}"/><ellipse cx="126" cy="14" rx="8" ry="32" fill="#ffc4d4"/></g>`;
+ if(sp==='panda')s+=`<circle cx="50" cy="46" r="21" fill="${limb}"/><circle cx="150" cy="46" r="21" fill="${limb}"/>`;
+ if(sp==='owl')s+=`<path d="M46 60 L40 14 L80 38Z" fill="${dk}"/><path d="M154 60 L160 14 L120 38Z" fill="${dk}"/>`;
+ if(sp==='dragon')s+=`<path d="M70 42 L60 2 L86 34Z" fill="#fff1c9"/><path d="M130 42 L140 2 L114 34Z" fill="#fff1c9"/><path d="M40 92 L18 78 L38 108Z" fill="${lt}"/><path d="M160 92 L182 78 L162 108Z" fill="${lt}"/>`;
+ // голова
+ s+=`<circle cx="100" cy="94" r="62" fill="${head}"/>`;
+ if(sp==='dragon')s+=`<path d="M100 32 l6 -10 l6 12 l6 -8 l2 12" fill="${dk}" opacity=".0"/>`;
+ // лицо по видам
+ if(sp==='fox')s+=`<path d="M48 104 Q72 96 100 128 Q128 96 152 104 Q146 150 100 156 Q54 150 48 104Z" fill="#fff"/>`;
+ if(sp==='cat'||sp==='bunny')s+=`<ellipse cx="100" cy="124" rx="24" ry="17" fill="${lt}" opacity=".9"/>`;
+ if(sp==='owl')s+=`<circle cx="78" cy="98" r="25" fill="${lt}"/><circle cx="122" cy="98" r="25" fill="${lt}"/>`;
+ if(sp==='panda')s+=`<ellipse cx="78" cy="100" rx="17" ry="21" transform="rotate(30 78 100)" fill="${limb}"/><ellipse cx="122" cy="100" rx="17" ry="21" transform="rotate(-30 122 100)" fill="${limb}"/>`;
+ if(isH)s+=`<path d="M38 96 Q40 22 100 24 Q160 22 162 96 Q154 56 124 50 Q112 70 98 52 Q80 68 62 56 Q46 66 38 96Z" fill="${hair}"/>`;
+ // глаза
+ s+=eyes(emo,sp);
+ // нос
+ if(sp==='owl')s+=`<path d="M92 110 L108 110 L100 124Z" fill="#f2a33a"/>`;
+ else if(isH)s+=`<path d="M98 112 q2 3 4 0" fill="none" stroke="#d99a7c" stroke-width="2.5" stroke-linecap="round"/>`;
+ else s+=`<path d="M93 112 Q100 108 107 112 Q104 119 100 119 Q96 119 93 112Z" fill="${sp==='panda'?'#1d1730':'#5a3a4a'}"/>`;
+ if(sp==='cat')s+=`<path d="M60 118 L34 112M60 126 L34 130M140 118 L166 112M140 126 L166 130" stroke="${dk}" stroke-width="2.5" stroke-linecap="round" opacity=".6"/>`;
+ // щёчки
+ s+=`<ellipse cx="66" cy="122" rx="10" ry="6" fill="#ff8fab" opacity="${emo==='love'||emo==='happy'?.75:.45}"/><ellipse cx="134" cy="122" rx="10" ry="6" fill="#ff8fab" opacity="${emo==='love'||emo==='happy'?.75:.45}"/>`;
+ // рот
+ s+=mouth(emo,sp==='owl'?6:0);
+ // наряды на голове
+ if(wear.has('glasses'))s+=`<g fill="none" stroke="#2a1f3d" stroke-width="3.5"><circle cx="79" cy="100" r="17"/><circle cx="121" cy="100" r="17"/><path d="M96 98 Q100 94 104 98M62 98 L44 92M138 98 L156 92"/></g><circle cx="79" cy="100" r="15" fill="#bfe3ff" opacity=".25"/><circle cx="121" cy="100" r="15" fill="#bfe3ff" opacity=".25"/>`;
+ if(wear.has('headph'))s+=`<path d="M42 96 Q40 26 100 24 Q160 26 158 96" fill="none" stroke="#3b2f5c" stroke-width="9" stroke-linecap="round"/><rect x="28" y="84" width="22" height="34" rx="10" fill="#ff7a59"/><rect x="150" y="84" width="22" height="34" rx="10" fill="#ff7a59"/>`;
+ if(wear.has('bow'))s+=`<g transform="translate(146 44) rotate(18)"><path d="M0 0 L-22 -14 L-22 14Z" fill="#ff5c8a"/><path d="M0 0 L22 -14 L22 14Z" fill="#ff5c8a"/><circle r="7" fill="#ff8fab"/></g>`;
+ if(wear.has('flowers'))s+=[[52,52,'#ff8fab'],[70,38,'#ffd36b'],[90,31,'#fff'],[110,31,'#ff8fab'],[130,38,'#ffd36b'],[148,52,'#fff']].map(([x,y,f])=>`<g transform="translate(${x} ${y})">${[0,72,144,216,288].map(a=>`<circle cx="${Math.cos(a*Math.PI/180)*6}" cy="${Math.sin(a*Math.PI/180)*6}" r="5" fill="${f}"/>`).join('')}<circle r="4" fill="#f2a33a"/></g>`).join('');
+ if(wear.has('wizard'))s+=`<path d="M58 46 Q100 -40 104 -44 Q118 0 142 46Z" fill="#5a3fd6"/><ellipse cx="100" cy="46" rx="56" ry="10" fill="#4a2fc0"/><path d="M84 18 l3 7 7 1 -5 5 1 7 -6 -3 -6 3 1 -7 -5 -5 7 -1Z" fill="#ffd36b"/><circle cx="114" cy="0" r="3" fill="#ffd36b"/><circle cx="104" cy="28" r="2" fill="#fff"/>`;
+ if(wear.has('crown'))s+=`<path d="M70 44 L72 14 L86 30 L100 8 L114 30 L128 14 L130 44Z" fill="#ffd36b" stroke="#e0a82e" stroke-width="2"/><circle cx="100" cy="34" r="5" fill="#e8494f"/><circle cx="82" cy="37" r="3.5" fill="#6fd3a8"/><circle cx="118" cy="37" r="3.5" fill="#7fb8f5"/>`;
+ if(wandArm)s+=`<path d="M160 158 L182 116" stroke="#6b4a2f" stroke-width="5" stroke-linecap="round"/><path d="M183 100 l4 9 10 1 -7 7 2 10 -9 -5 -9 5 2 -10 -7 -7 10 -1Z" fill="#ffd36b"><animateTransform attributeName="transform" type="rotate" from="0 183 112" to="360 183 112" dur="6s" repeatCount="indefinite"/></path>`;
+ return `<svg viewBox="-10 -50 220 300" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><defs><radialGradient id="gl"><stop offset="0" stop-color="#ffe9a8"/><stop offset="1" stop-color="#ffe9a8" stop-opacity="0"/></radialGradient></defs>${s}</svg>`;
+}
+function eyes(e,sp){
+ const L=79,R=121,Y=99,ink='#2a1f3d';
+ const open=(rx,ry,dx,dy)=>`<g class="eyes">${[L,R].map(x=>`<ellipse cx="${x+(dx||0)}" cy="${Y+(dy||0)}" rx="${rx}" ry="${ry}" fill="${ink}"/><circle cx="${x+(dx||0)+3}" cy="${Y+(dy||0)-4}" r="${rx*.38}" fill="#fff"/><circle cx="${x+(dx||0)-3}" cy="${Y+(dy||0)+4}" r="${rx*.18}" fill="#fff"/>`).join('')}</g>`;
+ if(e==='happy')return [L,R].map(x=>`<path d="M${x-10} ${Y+3} Q${x} ${Y-10} ${x+10} ${Y+3}" fill="none" stroke="${ink}" stroke-width="5" stroke-linecap="round"/>`).join('');
+ if(e==='love')return [L,R].map(x=>`<path d="M${x} ${Y+10} C${x-18} ${Y-2} ${x-8} ${Y-14} ${x} ${Y-4} C${x+8} ${Y-14} ${x+18} ${Y-2} ${x} ${Y+10}Z" fill="#ff4f7b"/>`).join('');
+ if(e==='surprised')return open(11,13,0,0)+[L,R].map(x=>`<path d="M${x-10} ${Y-22} Q${x} ${Y-28} ${x+10} ${Y-22}" fill="none" stroke="${ink}" stroke-width="3" stroke-linecap="round"/>`).join('');
+ if(e==='sad')return open(9,10,0,2)+`<path d="M68 82 L90 88M132 82 L110 88" stroke="${ink}" stroke-width="3.5" stroke-linecap="round"/><path d="M${R+6} ${Y+12} q-4 8 0 12 q4 -4 0 -12Z" fill="#7fc8ff"/>`;
+ if(e==='thinking')return open(8,10,4,-4);
+ return open(9,11,0,0);
+}
+function mouth(e,dy){
+ const y=124+dy,ink='#2a1f3d';
+ let m1;
+ if(e==='happy'||e==='love')m1=`<path d="M86 ${y-2} Q100 ${y+18} 114 ${y-2}Z" fill="#7a2a3d"/><path d="M93 ${y+7} Q100 ${y+13} 107 ${y+7}" fill="#ff8fab"/>`;
+ else if(e==='sad')m1=`<path d="M90 ${y+6} Q100 ${y-3} 110 ${y+6}" fill="none" stroke="${ink}" stroke-width="3.5" stroke-linecap="round"/>`;
+ else if(e==='surprised')m1=`<ellipse cx="100" cy="${y+3}" rx="6" ry="8" fill="#7a2a3d"/>`;
+ else if(e==='thinking')m1=`<path d="M93 ${y+3} L108 ${y}" stroke="${ink}" stroke-width="3.5" stroke-linecap="round"/>`;
+ else m1=`<path d="M90 ${y} Q100 ${y+9} 110 ${y}" fill="none" stroke="${ink}" stroke-width="3.5" stroke-linecap="round"/>`;
+ return `<g class="m1">${m1}</g><g class="m2"><ellipse cx="100" cy="${y+3}" rx="8" ry="7" fill="#7a2a3d"/><ellipse cx="100" cy="${y+6}" rx="5" ry="3" fill="#ff8fab"/></g>`;
+}
+
+/* ---------- фон сцены по стадии ---------- */
+function drawBg(st){
+ const P=[
+  {sky:['#ffd6c2','#ffb3c1','#c9a8ff'],hill:['#ffcfa8','#f7b38f'],sun:'#fff3c4',sunY:70,stars:0}, // утро, комната-сад
+  {sky:['#9fd8ff','#c8ecff','#eafaff'],hill:['#8fdc9c','#6cc485'],sun:'#fff6b0',sunY:50,stars:0},  // день
+  {sky:['#ff9a6b','#ff6f91','#7a5cff'],hill:['#7a4f9e','#5a3a80'],sun:'#ffd36b',sunY:120,stars:6}, // закат
+  {sky:['#0f0c2e','#2b1b6a','#5a2f8f'],hill:['#2a1f5a','#1b1442'],sun:'#fff7d6',sunY:60,stars:40}]; // ночь
+ const p=P[st];let stars='';
+ for(let i=0;i<p.stars;i++){const x=(i*137)%400,y=(i*53)%170,r=(i%3)+1;stars+=`<circle cx="${x}" cy="${y}" r="${r*.7}" fill="#fff" opacity="${.4+(i%5)/10}"><animate attributeName="opacity" values=".2;1;.2" dur="${2+(i%4)}s" repeatCount="indefinite"/></circle>`}
+ const aur=st===3?`<path d="M0 90 Q100 30 200 80 T400 60 L400 120 Q300 100 200 130 T0 140Z" fill="#6fd3a8" opacity=".22"><animate attributeName="opacity" values=".1;.3;.1" dur="7s" repeatCount="indefinite"/></path>`:'';
+ const clouds=st<2?`<g fill="#fff" opacity=".8"><g><ellipse cx="80" cy="60" rx="34" ry="12"/><ellipse cx="100" cy="52" rx="20" ry="12"/><animateTransform attributeName="transform" type="translate" values="0 0;30 0;0 0" dur="18s" repeatCount="indefinite"/></g><g><ellipse cx="300" cy="90" rx="40" ry="13"/><ellipse cx="322" cy="81" rx="22" ry="13"/><animateTransform attributeName="transform" type="translate" values="0 0;-26 0;0 0" dur="22s" repeatCount="indefinite"/></g></g>`:'';
+ return `<svg viewBox="0 0 400 300" preserveAspectRatio="xMidYMid slice" xmlns="http://www.w3.org/2000/svg"><defs><linearGradient id="sk" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${p.sky[2]}"/><stop offset=".55" stop-color="${p.sky[1]}"/><stop offset="1" stop-color="${p.sky[0]}"/></linearGradient></defs><rect width="400" height="300" fill="url(#sk)"/>${aur}${stars}<circle cx="320" cy="${p.sunY}" r="${st===3?18:26}" fill="${p.sun}" opacity=".95"/>${st===3?`<circle cx="328" cy="${p.sunY-6}" r="16" fill="${p.sky[1]}"/>`:''}${clouds}<path d="M0 230 Q100 180 200 220 T400 210 L400 300 L0 300Z" fill="${p.hill[0]}"/><path d="M0 260 Q120 225 230 255 T400 250 L400 300 L0 300Z" fill="${p.hill[1]}"/>${st===1?'<g><circle cx="60" cy="262" r="4" fill="#fff"/><circle cx="64" cy="258" r="2" fill="#ffd36b"/><circle cx="330" cy="270" r="4" fill="#ff8fab"/><circle cx="160" cy="276" r="3" fill="#fff"/></g>':''}</svg>`;
+}
+
+/* =====================================================================
+   СОСТОЯНИЕ
+   ===================================================================== */
+const KEY='vb_save_v1';
+let S=load()||{ui:guessUi(),learn:null};
+function guessUi(){const l=(navigator.language||'ru').slice(0,2);return l==='iw'?'he':LANGS.includes(l)?l:'en'}
+function load(){try{return JSON.parse(localStorage.getItem(KEY))}catch(e){return null}}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
+const t=k=>T[S.ui][k];
+function wordsN(k){const l=S.ui;if(l==='ru'){const a=k%10,b=k%100;return a===1&&b!==11?'слово':a>=2&&a<=4&&(b<12||b>14)?'слова':'слов'}if(l==='en')return k===1?'word':'words';if(l==='he')return k===1?'מילה':'מילים';return k>=3&&k<=10?'كلمات':'كلمة'}
+const fm=(s,o)=>s.replace(/\{(\w+)\}/g,(a,k)=>o[k]!==undefined?o[k]:a);
+const pick=a=>a[Math.floor(Math.random()*a.length)];
+function esc(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+function applyDir(){document.documentElement.lang=S.ui;document.documentElement.dir=RTL[S.ui]?'rtl':'ltr'}
+
+/* ---------- уровни ---------- */
+const need=l=>40+20*(l-1);
+const stageOf=l=>l>=10?3:l>=7?2:l>=4?1:0;
+function addXp(n){
+ const P=S.pet;P.xp+=n;let up=false;
+ while(P.xp>=need(P.lv)){P.xp-=need(P.lv);P.lv++;up=true;
+  const o=OUTS.find(x=>x.lv===P.lv);
+  setTimeout(()=>{say(fm(t('lvlUp'),{l:P.lv}),'love');confetti();jump();if(o)setTimeout(()=>palMsg(fm(t('unlock'),{o:o.ic+' '+t('out')[o.id]}),'happy'),1400)},500)}
+ save();hud();if(up)setTimeout(renderPet,600);
+}
+function energy(){const P=S.pet,h=(Date.now()-P.eT)/36e5;return Math.max(0,Math.min(100,P.en-h*4))}
+function feed(n){const P=S.pet;P.en=Math.min(100,energy()+n);P.eT=Date.now();save();hud()}
+function dayKey(d){d=d||new Date();return d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate()}
+function streakTick(){const P=S.pet,today=dayKey(),y=dayKey(new Date(Date.now()-864e5));if(P.day===today)return;P.streak=P.day===y?(P.streak||0)+1:1;P.day=today;save()}
+
+/* =====================================================================
+   ЭКРАН 1 — ЯЗЫКИ
+   ===================================================================== */
+function logo(){return `<svg viewBox="0 0 48 48"><circle cx="24" cy="26" r="18" fill="#ff7a59"/><path d="M10 16 L13 2 L22 10Z M38 16 L35 2 L26 10Z" fill="#ff7a59"/><circle cx="18" cy="25" r="3" fill="#2a1f3d"/><circle cx="30" cy="25" r="3" fill="#2a1f3d"/><path d="M19 32 Q24 37 29 32" stroke="#2a1f3d" stroke-width="2.5" fill="none" stroke-linecap="round"/></svg>VArt Buddy`}
+let selLearn=null;
+function renderLang(){
+ applyDir();$('logo').innerHTML=logo();$('tSub').textContent=t('sub');$('tMy').textContent=t('my');$('tLearn').textContent=t('learn');$('bLangNext').textContent=t('next');$('tSize').textContent=t('size');
+ $('gMy').innerHTML=LANGS.map(l=>`<button class="opt${l===S.ui?' sel':''}" data-l="${l}">${FLAG[l]} ${LNAME[l]}</button>`).join('');
+ if(selLearn===S.ui)selLearn=null;
+ $('gLearn').innerHTML=LANGS.map(l=>`<button class="opt${l===selLearn?' sel':''}" data-l="${l}" ${l===S.ui?'disabled':''}>${FLAG[l]} ${LNAME[l]}<small>${esc(LACC[S.ui][l])}</small></button>`).join('');
+ $('bLangNext').disabled=!selLearn;
+}
+$('gMy').onclick=e=>{const b=e.target.closest('[data-l]');if(!b)return;S.ui=b.dataset.l;renderLang()};
+$('gLearn').onclick=e=>{const b=e.target.closest('[data-l]');if(!b)return;selLearn=b.dataset.l;renderLang()};
+$('bLangNext').onclick=()=>{S.learn=selLearn;save();if(S.pet){S.pet.chat=[];save();startGame()}else show('sMake')};
+
+/* =====================================================================
+   ЭКРАН 2 — СОЗДАНИЕ ДРУГА
+   ===================================================================== */
+const mk={sp:'cat',col:COLS[0]};
+function renderMake(){
+ applyDir();$('tMake').textContent=t('make');$('tType').textContent=t('type');$('tColor').textContent=t('color');$('tName').textContent=t('name');
+ $('iName').placeholder=t('namePh');$('bMakeBack').textContent=t('back');$('bMakeGo').textContent=t('start');
+ $('gSp').innerHTML=SPS.map(s=>`<button class="opt sp${s===mk.sp?' sel':''}" data-s="${s}">${drawPet({sp:s,col:mk.col,emo:'happy'})}${esc(t('sp')[s])}</button>`).join('');
+ $('gCol').innerHTML=COLS.map(c=>`<button data-c="${c}" style="background:${c}" class="${c===mk.col?'sel':''}" aria-label="${c}"></button>`).join('');
+ $('mkPrev').innerHTML=drawPet({sp:mk.sp,col:mk.col,emo:'happy'});
+}
+$('gSp').onclick=e=>{const b=e.target.closest('[data-s]');if(!b)return;mk.sp=b.dataset.s;renderMake()};
+$('gCol').onclick=e=>{const b=e.target.closest('[data-c]');if(!b)return;mk.col=b.dataset.c;renderMake()};
+$('bMakeBack').onclick=()=>show('sLang');
+$('bMakeGo').onclick=()=>{
+ const n=$('iName').value.trim()||t('namePh').split(/[,،]\s*/).pop();
+ S.pet={sp:mk.sp,col:mk.col,name:n.slice(0,16),lv:1,xp:0,en:80,eT:Date.now(),streak:0,day:'',learned:{},box:{},wear:[],chat:[],born:Date.now(),last:Date.now(),newCount:0};
+ save();startGame(true);
+};
+
+/* =====================================================================
+   ЭКРАН 3 — ИГРА
+   ===================================================================== */
+let emo='neutral',emoTimer=null;
+function renderPet(){const P=S.pet;$('petSvg').innerHTML=drawPet({sp:P.sp,col:P.col,emo,lv:P.lv,wear:P.wear});$('petSvg').style.transform=`scale(${Math.min(1,.8+P.lv*.02)})`;$('bgs').innerHTML=drawBg(stageOf(P.lv))}
+function setEmo(e,ms){emo=e;renderPet();clearTimeout(emoTimer);if(ms!==0)emoTimer=setTimeout(()=>{emo=energy()<25?'sad':'neutral';renderPet()},ms||3500)}
+function blinkLoop(){setTimeout(()=>{const p=$('pet');if(p){p.classList.add('blink');setTimeout(()=>p.classList.remove('blink'),140)}blinkLoop()},2200+Math.random()*3200)}
+function jump(){const p=$('pet');p.classList.remove('jump');void p.offsetWidth;p.classList.add('jump')}
+function shake(){const p=$('pet');p.classList.remove('shake');void p.offsetWidth;p.classList.add('shake')}
+function fx(ch,n){const st=$('stage'),r=st.getBoundingClientRect();for(let i=0;i<(n||5);i++){const d=document.createElement('div');d.className='fx';d.textContent=ch;d.style.left=(r.width/2-60+Math.random()*120)+'px';d.style.top=(r.height*.45+Math.random()*40)+'px';d.style.animationDelay=(i*.12)+'s';st.appendChild(d);setTimeout(()=>d.remove(),2200)}}
+function confetti(){const c=['#ff7a59','#7a5cff','#ffd36b','#6fd3a8','#ff8fab'];for(let i=0;i<60;i++){const d=document.createElement('div');d.className='conf';d.style.left=Math.random()*100+'vw';d.style.background=pick(c);d.style.animationDelay=Math.random()*.8+'s';d.style.animationDuration=(1.8+Math.random()*1.4)+'s';document.body.appendChild(d);setTimeout(()=>d.remove(),3600)}}
+let bubT=null;
+function say(txt,e,ms){const b=$('bubble');b.textContent=txt;b.classList.add('on');clearTimeout(bubT);bubT=setTimeout(()=>b.classList.remove('on'),ms||4200);if(e)setEmo(e);talk(Math.min(2600,400+txt.length*35))}
+let talkT=null;function talk(ms){const p=$('pet');p.classList.add('talk');clearTimeout(talkT);talkT=setTimeout(()=>p.classList.remove('talk'),ms)}
+
+function hud(){
+ const P=S.pet;if(!P)return;
+ $('hName').innerHTML=`${esc(P.name)}<small>${esc(t('stages')[stageOf(P.lv)])} · ${FLAG[S.learn]} ${esc(LNAME[S.learn])}${ai.ready?`<span class="ai-pill">AI</span>`:''}</small>`;
+ $('hXp').style.width=Math.round(P.xp/need(P.lv)*100)+'%';
+ {const k=Object.keys(P.learned).length;$('hXpT').textContent=`${t('lvl')} ${P.lv} · ${k} ${wordsN(k)}`}
+ $('hStreak').textContent='🔥 '+(P.streak||0)+' '+t('streak');
+ const en=Math.round(energy());$('hEnergy').textContent=(en>60?'⚡':en>25?'🔋':'🪫')+' '+en+'%';$('hEnergy').title=t('energy');
+ $('lvlBadge').textContent=`⭐ ${t('lvl')} ${P.lv}`;
+}
+function quick(){
+ const items=[['teach',t('teach')],['quiz',t('quiz')],['review',t('review')],['pet',t('pet')],['outfits',t('outfits')],['smart',t('smart')+(ai.ready?' ✓':'')]];
+ $('quick').innerHTML=items.map(([k,l])=>`<button data-q="${k}" class="${k==='teach'&&Object.keys(S.pet.learned).length<3?'hl':''}">${esc(l)}</button>`).join('');
+}
+$('quick').onclick=e=>{const b=e.target.closest('[data-q]');if(!b)return;const k=b.dataset.q;
+ if(k==='teach')teach();else if(k==='quiz')quiz(false);else if(k==='review')quiz(true);else if(k==='pet')petMe();else if(k==='outfits')openOut();else if(k==='smart')openAi()};
+$('pet').onclick=()=>petMe();
+function petMe(){say(pick(t('petR')),'love',2600);fx(pick(['💖','💕','✨']),6);jump();feed(2)}
+
+/* ---------- чат ---------- */
+function addMsg(who,html,keep){
+ const d=document.createElement('div');d.className='msg '+who;d.dir='auto';
+ d.innerHTML=(who==='pal'?`<span class="who">${esc(S.pet.name)}</span>`:'')+html;
+ $('log').appendChild(d);$('log').scrollTop=1e9;
+ if(keep!==false){S.pet.chat.push({w:who,h:html});if(S.pet.chat.length>60)S.pet.chat=S.pet.chat.slice(-60);save()}
+ return d;
+}
+function palMsg(txt,e,extra){addMsg('pal',esc(txt)+(extra||''));say(txt,e)}
+function card(w){const l=S.learn,lt=lat(w,l);return `<div class="wc"><span class="em">${w.em}</span><div><div class="tw" dir="auto">${esc(w[l])}</div>${lt?`<div class="tl" dir="ltr">${esc(lt)}</div>`:''}<div class="nw">${esc(w[S.ui])}</div></div><button class="say" data-say="${esc(w[l])}" aria-label="listen">🔊</button></div>`}
+$('log').onclick=e=>{const b=e.target.closest('[data-say]');if(b){speak(b.dataset.say,S.learn);return}
+ const q=e.target.closest('[data-qa]');if(q)answer(q.dataset.qa,q)};
+
+/* ---------- голос ---------- */
+let voices=[];function lv(){try{voices=speechSynthesis.getVoices()}catch(e){}}
+try{lv();speechSynthesis.onvoiceschanged=lv}catch(e){}
+function speak(txt,l){
+ if(S.mute)return;try{const u=new SpeechSynthesisUtterance(txt.replace(/…/g,''));u.lang=VOICE[l];const v=voices.find(v=>v.lang&&v.lang.toLowerCase().startsWith(l==='he'?'he':l==='ar'?'ar':l));if(v)u.voice=v;u.rate=.85;speechSynthesis.cancel();speechSynthesis.speak(u)}catch(e){}
+}
+
+/* ---------- уроки ---------- */
+function nextNew(){return W.find(w=>!S.pet.learned[w.id])}
+function teach(){
+ const w=nextNew();if(!w){palMsg(t('allDone'),'happy');return}
+ const P=S.pet,first=!W.some(x=>x.tp===w.tp&&P.learned[x.id]);
+ if(first)addMsg('pal',esc(fm(t('topicNew'),{t:t('topics')[w.tp]})));
+ P.learned[w.id]=Date.now();P.box[w.id]=0;P.newCount=(P.newCount||0)+1;
+ const line=pick(t('newW'))+' '+fm(t('means'),{w:w[S.ui],in:IN[S.ui][S.learn],t:w[S.learn]});
+ addMsg('pal',esc(line)+card(w));say(line,'happy');speak(w[S.learn],S.learn);
+ feed(8);addXp(5);fx('✨',3);
+ if(P.newCount%3===0)setTimeout(()=>palMsg(t('learnMore'),'thinking'),900);
+ quick();
+}
+let Q=null;
+function quiz(review){
+ const P=S.pet,known=W.filter(w=>P.learned[w.id]);
+ if(known.length<2){palMsg(t('needWords'),'surprised');return}
+ // берём слово с наименьшей «коробкой» (повторение), при review — случайное из выученных
+ let pool=known.slice().sort((a,b)=>(P.box[a.id]||0)-(P.box[b.id]||0));
+ const w=review?pick(known):pick(pool.slice(0,Math.max(3,Math.ceil(pool.length/3))));
+ const dir=Math.random()<.6?'to':'from'; // to: показываем свой язык, выбираем изучаемый
+ const ansL=dir==='to'?S.learn:S.ui;
+ const others=W.filter(x=>x.id!==w.id&&x[ansL]!==w[ansL]);
+ const same=others.filter(x=>x.tp===w.tp),rest=others.filter(x=>x.tp!==w.tp);
+ const opts=[w];const src=(same.length>=3?same:same.concat(rest)).sort(()=>Math.random()-.5);
+ for(const x of src){if(opts.length>=4)break;if(!opts.some(o=>o[ansL]===x[ansL]))opts.push(x)}
+ opts.sort(()=>Math.random()-.5);
+ Q={w,ansL,done:false};
+ const qtxt=dir==='to'?fm(t('qAsk'),{w:w[S.ui],in:IN[S.ui][S.learn]}):fm(t('qAsk2'),{w:w[S.learn]});
+ const d=addMsg('pal',`${esc(w.em+' '+qtxt)}<div class="qopts">${opts.map(o=>`<button data-qa="${esc(o[ansL])}" dir="auto">${esc(o[ansL])}</button>`).join('')}</div>`,false);
+ Q.el=d;say(qtxt,'thinking',6000);if(dir==='from')speak(w[S.learn],S.learn);
+}
+const norm=s=>String(s).toLowerCase().normalize('NFKD').replace(/[֑-ׇً-ٰٟ]/g,'').replace(/[ё]/g,'е').replace(/[^\p{L}\p{N} ]/gu,'').replace(/\s+/g,' ').trim();
+function lev(a,b){const m=a.length,n=b.length;if(!m)return n;if(!n)return m;let p=Array.from({length:n+1},(_,i)=>i);for(let i=1;i<=m;i++){let c=[i];for(let j=1;j<=n;j++)c[j]=Math.min(p[j]+1,c[j-1]+1,p[j-1]+(a[i-1]===b[j-1]?0:1));p=c}return p[n]}
+function close(a,b){a=norm(a);b=norm(b);if(!a||!b)return false;if(a===b)return true;return b.length>4&&lev(a,b)<=1}
+function answer(val,btn){
+ if(!Q||Q.done)return false;Q.done=true;const P=S.pet,w=Q.w,right=w[Q.ansL],ok=close(val,right);
+ if(Q.el)Q.el.querySelectorAll('[data-qa]').forEach(b=>{b.disabled=true;if(b.dataset.qa===right)b.classList.add('ok');else if(b===btn)b.classList.add('no')});
+ S.pet.chat.push({w:'pal',h:Q.el?Q.el.innerHTML.replace(/<span class="who">.*?<\/span>/,''):''});
+ if(ok){P.box[w.id]=Math.min(4,(P.box[w.id]||0)+1);const g=pick(t('good'));palMsg(g,'happy',card(w));fx(pick(['💖','⭐','🎉']),6);jump();addXp(10);feed(6)}
+ else{P.box[w.id]=0;palMsg(fm(pick(t('bad')),{a:right}),'surprised',card(w));shake();addXp(1);setTimeout(()=>setEmo('happy',2000),1600)}
+ speak(w[S.learn],S.learn);save();Q=null;return true;
+}
+
+/* ---------- обычный разговор (без ИИ) ---------- */
+const RUDE=/(\bfuck|\bshit|\bbitch|\bidiot|\bstupid|сука|бля|хуй|пизд|еба|ебл|дура|дурак|идиот|тупой|זונה|מטומטם|אידיוט|כוס אמ|حمار|غبي|كلب ابن)/i;
+const RX={
+ how:[/как (будет|сказать|по-\S+)\s+(.+)/i,/how (do you say|to say)\s+(.+)/i,/what is\s+(.+?)\s+in\s+\w+/i,/איך אומרים\s+(.+)/,/מה זה\s+(.+)/,/كيف (تقول|نقول|أقول)\s+(.+)/,/ما معنى\s+(.+)/,/что значит\s+(.+)/i,/what does\s+(.+?)\s+mean/i],
+ teach:/(уч(и|ить)|нов(ое|ое слово)|научи|teach|new word|learn|למד|מילה חדשה|علّمني|علمني|كلمة جديدة)/i,
+ quiz:/(провер|тест|экзамен|quiz|test me|תבחן|בוחן|מבחן|اختبر|امتحان)/i,
+ who:/(кто ты|как тебя зовут|who are you|your name|מי אתה|איך קוראים לך|من أنت|ما اسمك)/i,
+ hi:/^(привет|здравствуй|хай|hi|hello|hey|שלום|היי|مرحبا|اهلا|أهلا|السلام)/i,
+ thx:/(спасибо|thank|תודה|شكرا)/i,
+ love:/(люблю|love you|אוהב|אוהבת|احبك|أحبك)/i,
+ bye:/(пока|до свидания|bye|להתראות|ביי|مع السلامة|باي)/i};
+function findWord(q){q=norm(q.replace(/[?؟!.,«»„”"“']/g,''));if(!q)return null;
+ for(const w of W)for(const l of LANGS){const v=norm(w[l]);if(v===q||(q.length>3&&v.replace(/…/g,'')===q))return w}
+ for(const w of W)for(const l of LANGS){const v=norm(w[l]);if(v.length>3&&q.length>3&&lev(v,q)<=1)return w}
+ return null}
+function botReply(txt){
+ const P=S.pet;
+ if(RUDE.test(txt)){palMsg(t('kind'),'sad');return}
+ for(const r of RX.how){const m=txt.match(r);if(m){const q=m[m.length-1];const w=findWord(q);if(w){showWord(w);return}palMsg(t('notKnow'),'thinking');return}}
+ if(RX.teach.test(txt))return teach();
+ if(RX.quiz.test(txt))return quiz(false);
+ if(RX.who.test(txt)){const k=Object.keys(P.learned).length;palMsg(fm(t('who'),{n:P.name,in:IN[S.ui][S.learn],k,wd:wordsN(k)}),'happy');return}
+ const w=findWord(txt);
+ if(w){showWord(w);return}
+ if(RX.hi.test(txt)){const g=W.find(x=>x.id==='greet0');palMsg(g[S.learn]+'! 👋','happy',card(g));speak(g[S.learn],S.learn);return}
+ if(RX.thx.test(txt)){const g=W.find(x=>x.id==='greet2');palMsg('💛 '+g[S.learn]+'!','love',card(g));return}
+ if(RX.love.test(txt)){palMsg('💖💖💖','love');fx('💖',8);return}
+ if(RX.bye.test(txt)){const g=W.find(x=>x.id==='greet1');palMsg(g[S.learn]+'! 👋','happy',card(g));return}
+ palMsg(pick(t('fallback'))+'\n'+t('howTip'),pick(['happy','surprised','thinking']));
+}
+function showWord(w){const P=S.pet,isNew=!P.learned[w.id];
+ if(isNew){P.learned[w.id]=Date.now();P.box[w.id]=0;addXp(3);feed(4)}
+ palMsg(fm(t('means'),{w:w[S.ui],in:IN[S.ui][S.learn],t:w[S.learn]}),'happy',card(w));speak(w[S.learn],S.learn);quick()}
+
+$('fChat').onsubmit=e=>{e.preventDefault();const v=$('iChat').value.trim();if(!v)return;$('iChat').value='';
+ addMsg('me',esc(v));
+ if(RUDE.test(v)){setTimeout(()=>palMsg(t('kind'),'sad'),300);return}
+ if(Q&&!Q.done){if(answer(v))return}
+ if(ai.ready&&!RUDE.test(v))aiReply(v);else setTimeout(()=>botReply(v),350);
+};
+
+/* =====================================================================
+   УМНЫЙ РЕЖИМ — WebLLM (модель работает в браузере, без платного API)
+   ===================================================================== */
+const MODELS={light:'Qwen2.5-0.5B-Instruct-q4f16_1-MLC',strong:'Qwen2.5-1.5B-Instruct-q4f16_1-MLC'};
+const WEBLLM='https://cdn.jsdelivr.net/npm/@mlc-ai/web-llm@0.2.89/+esm';
+const ai={engine:null,ready:false,loading:false,pct:0,err:'',hist:[],busy:false};
+function openAi(){
+ $('tAi').textContent=t('aiT');$('tAiText').textContent=t('aiText');
+ $('dAi').querySelector('[data-close]').textContent=t('close');
+ const b=$('aiBody');
+ if(!('gpu' in navigator)){b.innerHTML=`<p class="note" style="text-align:start">${esc(t('aiNoGpu'))}</p>`}
+ else if(ai.ready){b.innerHTML=`<p><b>✅ ${esc(t('aiReady'))}</b></p><p class="note">${esc(t('aiWarn'))}</p><div class="row"><button class="btn g" id="bAiOff">${esc(t('aiOff'))}</button></div>`;$('bAiOff').onclick=()=>{ai.ready=false;S.ai=null;save();hud();quick();openAi()}}
+ else if(ai.loading){b.innerHTML=`<p>${esc(t('aiLoad'))}… <b id="aiPct">${ai.pct}%</b></p><div class="prog"><i id="aiBar" style="width:${ai.pct}%"></i></div>`}
+ else{b.innerHTML=(ai.err?`<p style="color:var(--bad)">${esc(ai.err)}</p>`:'')+`<div class="outs"><button class="out" data-m="light"><span class="ic">🐣</span>${esc(t('aiLight'))}<small>${esc(t('aiLightS'))}</small></button><button class="out" data-m="strong"><span class="ic">🦉</span>${esc(t('aiStrong'))}<small>${esc(t('aiStrongS'))}</small></button></div><p class="note">${esc(t('aiWarn'))}</p>`;
+  b.querySelectorAll('[data-m]').forEach(x=>x.onclick=()=>loadAi(x.dataset.m))}
+ $('dAi').classList.add('on');
+}
+async function loadAi(which){
+ if(window.VB_PREVIEW){ai.err=t('aiPrev');openAi();return}
+ ai.loading=true;ai.err='';ai.pct=0;openAi();
+ try{
+  const webllm=await import(WEBLLM);
+  ai.engine=await webllm.CreateMLCEngine(MODELS[which],{initProgressCallback:p=>{ai.pct=Math.round((p.progress||0)*100);const a=$('aiPct'),b=$('aiBar');if(a)a.textContent=ai.pct+'%';if(b)b.style.width=ai.pct+'%'}});
+  ai.ready=true;ai.loading=false;S.ai=which;save();hud();quick();openAi();palMsg(t('aiReady'),'love');confetti();
+ }catch(e){ai.loading=false;ai.err=t('aiFail');console.warn(e);openAi()}
+}
+function sysPrompt(){const P=S.pet,sp=T.en.sp[P.sp];
+ return `You are ${P.name}, a cute and kind ${sp.toLowerCase()} who is the best friend of the learner. The learner speaks ${LACC.en[S.ui]} and is learning ${LACC.en[S.learn]}. Reply in ${LACC.en[S.ui]} in 1 to 3 short, warm, playful sentences. In every reply teach or use one or two simple ${LACC.en[S.learn]} words or a short phrase: write them in ${LACC.en[S.learn]} script and give the meaning in ${LACC.en[S.ui]}. If the learner writes in ${LACC.en[S.learn]}, praise them and gently correct mistakes. Everything must be safe and suitable for young children: no violence, romance, scary, adult or hateful topics, no personal data requests; if asked about such things, kindly change the subject to learning. Start every reply with exactly one mood tag: [happy], [sad], [surprised], [love] or [thinking].`}
+async function aiReply(txt){
+ if(ai.busy)return;ai.busy=true;
+ const d=addMsg('pal','<span class="typing"><i></i><i></i><i></i></span>',false);setEmo('thinking',0);
+ ai.hist.push({role:'user',content:txt});ai.hist=ai.hist.slice(-8);
+ let out='';
+ try{
+  const ch=await ai.engine.chat.completions.create({messages:[{role:'system',content:sysPrompt()}].concat(ai.hist),temperature:.7,max_tokens:180,stream:true});
+  $('pet').classList.add('talk');
+  for await(const c of ch){out+=c.choices[0]?.delta?.content||'';const vis=clean(out);d.innerHTML=`<span class="who">${esc(S.pet.name)}</span>`+esc(vis);$('log').scrollTop=1e9}
+ }catch(e){out='[sad] '+t('aiFail')}
+ $('pet').classList.remove('talk');
+ const m=out.match(/\[(happy|sad|surprised|love|thinking)\]/i);let vis=clean(out);
+ if(RUDE.test(vis)||!vis){vis=t('kind')}
+ d.innerHTML=`<span class="who">${esc(S.pet.name)}</span>`+esc(vis);
+ S.pet.chat.push({w:'pal',h:esc(vis)});save();
+ ai.hist.push({role:'assistant',content:vis});
+ setEmo(m?m[1].toLowerCase():'happy');say(vis.slice(0,140),null,5000);
+ // немного опыта за разговор (не больше 30 в день)
+ const today=dayKey();if(S.pet.aiDay!==today){S.pet.aiDay=today;S.pet.aiXp=0}if(S.pet.aiXp<30){S.pet.aiXp+=2;addXp(2);feed(2)}
+ ai.busy=false;
+}
+const clean=s=>s.replace(/\[(happy|sad|surprised|love|thinking)\]/gi,'').replace(/^\s+/,'');
+
+/* ---------- наряды ---------- */
+function openOut(){
+ const P=S.pet;$('tOut').textContent=t('outT');$('dOut').querySelector('[data-close]').textContent=t('close');
+ $('gOut').innerHTML=OUTS.map(o=>{const lock=P.lv<o.lv,on=P.wear.includes(o.id);
+  return `<button class="out${on?' on':''}${lock?' lock':''}" data-o="${o.id}" ${lock?'aria-disabled="true"':''}><span class="ic">${lock?'🔒':o.ic}</span>${esc(t('out')[o.id])}<small>${lock?esc(t('locked'))+' '+o.lv:on?esc(t('take')):esc(t('wear'))}</small></button>`}).join('');
+ $('dOut').classList.add('on');
+}
+$('gOut').onclick=e=>{const b=e.target.closest('[data-o]');if(!b)return;const P=S.pet,o=OUTS.find(x=>x.id===b.dataset.o);if(P.lv<o.lv){shake();return}
+ if(P.wear.includes(o.id))P.wear=P.wear.filter(x=>x!==o.id);else{P.wear=P.wear.filter(x=>OUTS.find(y=>y.id===x).slot!==o.slot);P.wear.push(o.id)}
+ save();setEmo('love',2000);fx('✨',4);openOut()};
+
+/* ---------- настройки ---------- */
+let sure=false;
+function openSet(){
+ sure=false;$('tSet').textContent=t('setT');$('dSet').querySelector('[data-close]').textContent=t('close');
+ $('setBody').innerHTML=`<div class="row" style="flex-direction:column"><button class="btn v" id="bSL">🌐 ${esc(t('setLang'))}</button><button class="btn g" id="bMute">🔊 ${esc(t('sound'))}: ${esc(S.mute?t('off'):t('on'))}</button><button class="btn g" id="bRst">🗑️ ${esc(t('setReset'))}</button></div><p class="note" id="rstN"></p>`;
+ $('bSL').onclick=()=>{$('dSet').classList.remove('on');selLearn=S.learn;show('sLang')};
+ $('bMute').onclick=()=>{S.mute=!S.mute;save();openSet()};
+ $('bRst').onclick=()=>{if(!sure){sure=true;$('rstN').textContent=t('setSure');return}try{localStorage.removeItem(KEY)}catch(e){}S={ui:S.ui,learn:null};selLearn=null;$('log').innerHTML='';$('dSet').classList.remove('on');show('sLang')};
+ $('dSet').classList.add('on');
+}
+$('bSet').onclick=openSet;
+document.querySelectorAll('.dlg').forEach(d=>d.addEventListener('click',e=>{if(e.target===d||e.target.hasAttribute('data-close'))d.classList.remove('on')}));
+document.addEventListener('keydown',e=>{if(e.key==='Escape')document.querySelectorAll('.dlg.on').forEach(d=>d.classList.remove('on'))});
+
+/* ---------- запуск ---------- */
+function show(id){document.querySelectorAll('.scr').forEach(s=>s.classList.toggle('on',s.id===id));if(id==='sLang')renderLang();if(id==='sMake')renderMake()}
+function startGame(fresh){
+ applyDir();show('game');const P=S.pet;
+ $('iChat').placeholder=t('chatPh');
+ streakTick();renderPet();hud();quick();
+ $('log').innerHTML='';P.chat.forEach(m=>addMsg(m.w,m.h,false));
+ const away=Date.now()-(P.last||Date.now());P.last=Date.now();save();
+ if(fresh||!P.chat.length){setTimeout(()=>palMsg(fm(t('hello'),{n:P.name,in:IN[S.ui][S.learn]}),'love'),400);setTimeout(()=>{confetti();jump()},500)}
+ else if(energy()<25){setTimeout(()=>palMsg(t('backS'),'sad'),500)}
+ else if(away>6*36e5){setTimeout(()=>palMsg(t('back1'),'surprised'),500)}
+ else setEmo('happy',2500);
+}
+setInterval(()=>{if(S.pet&&$('game').classList.contains('on')){hud();if(energy()<25&&emo==='neutral')setEmo('sad',0)}},60000);
+blinkLoop();
+if(S.pet&&S.learn)startGame();else show('sLang');
+window.VB={S:()=>S,W,botReply,teach,quiz,answer,findWord,drawPet,ai};
+}
+</script>
+<script src="/vp-config.js"></script><script src="/vp-gate.js" defer></script>
+</body>
+</html>
