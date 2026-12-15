@@ -93,6 +93,13 @@
   </url>
 
   <url>
+    <loc>https://org-va.com/igri/buddy/</loc>
+    <lastmod>2026-12-15</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.7</priority>
+  </url>
+
+  <url>
     <loc>https://org-va.com/programi/iptv/</loc>
     <lastmod>2026-12-02</lastmod>
     <changefreq>monthly</changefreq>
