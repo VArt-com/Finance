@@ -61,6 +61,8 @@ h2{margin:18px 0 10px;font-size:19px}
 .stats{display:flex;gap:10px;font-size:13px;font-weight:700;white-space:nowrap}
 .stats b{display:inline-flex;gap:4px;align-items:center}
 .ib{width:40px;height:40px;border-radius:12px;background:#ffffff1f;display:grid;place-items:center;font-size:18px;flex:none}
+.ib.off{opacity:.55}
+@media(max-width:430px){.top{gap:6px;padding-left:8px;padding-right:8px}.ib{width:34px;height:34px;font-size:16px}.stats{gap:6px;font-size:12px}}
 .stage{position:relative;overflow:hidden;display:flex;align-items:flex-end;justify-content:center}
 .bgs{position:absolute;inset:0}
 .bgs svg{width:100%;height:100%;display:block}
@@ -166,7 +168,7 @@ h2{margin:18px 0 10px;font-size:19px}
       <div class="nm" id="hName"></div>
       <div class="xp"><div class="b"><i id="hXp"></i></div><span id="hXpT"></span></div>
       <div class="stats"><b id="hStreak"></b><b id="hEnergy"></b></div>
-      <button class="ib" id="bSet" aria-label="settings">⚙️</button>
+      <button class="ib" id="bVoice" aria-label="voice">🔊</button><button class="ib" id="bSet" aria-label="settings">⚙️</button>
     </header>
     <div class="stage" id="stage">
       <div class="bgs" id="bgs"></div>
@@ -232,7 +234,7 @@ ru:{sub:'Создай друга — и учи язык в разговоре. �
  aiLoad:'Загружаю ИИ',aiReady:'Умный режим включён! Пиши другу что угодно.',aiFail:'Не получилось загрузить ИИ. Проверь интернет и место на устройстве, затем попробуй ещё раз.',
  aiPrev:'В этом предпросмотре загрузка ИИ закрыта. На сайте org-va.com она будет работать.',
  aiOff:'Выключить умный режим',aiOn:'включён',aiWarn:'ИИ иногда ошибается. Проверяй важное.',
- setT:'Настройки',setLang:'Поменять языки',setReset:'Начать заново (удалит друга)',setSure:'Точно удалить друга и весь прогресс? Нажми ещё раз.',sound:'Голос',on:'вкл',off:'выкл',
+ setT:'Настройки',setLang:'Поменять языки',setReset:'Начать заново (удалит друга)',setSure:'Точно удалить друга и весь прогресс? Нажми ещё раз.',sound:'Голос',noVoice:'🔇 На этом устройстве нет голоса для языка «{l}», поэтому эти слова я только пишу. Голос можно добавить в настройках устройства: «Язык» → «Синтез речи».',on:'вкл',off:'выкл',
  hello:'Привет! Я {n} 💛 Я научу тебя говорить {in} и буду расти вместе с тобой. Нажми «Новое слово», и начнём!',
  back1:'Ура, ты вернулся! Я так скучал 🥹',backS:'Я тебя ждал! Давай немного поучимся, и мне станет веселее.',
  newW:['Новое слово!','Смотри, что я знаю!','Запоминай!','Вот ещё одно!'],
@@ -270,7 +272,7 @@ en:{sub:'Create a friend and learn a language by chatting. Your friend grows and
  aiLoad:'Loading AI',aiReady:'Smart mode is on! Write anything to your friend.',aiFail:'Could not load the AI. Check your internet and free space, then try again.',
  aiPrev:'AI download is closed in this preview. It will work on org-va.com.',
  aiOff:'Turn smart mode off',aiOn:'on',aiWarn:'AI sometimes makes mistakes. Double-check important things.',
- setT:'Settings',setLang:'Change languages',setReset:'Start over (deletes your friend)',setSure:'Really delete your friend and all progress? Tap again.',sound:'Voice',on:'on',off:'off',
+ setT:'Settings',setLang:'Change languages',setReset:'Start over (deletes your friend)',setSure:'Really delete your friend and all progress? Tap again.',sound:'Voice',noVoice:'🔇 This device has no voice for {l}, so I can only write those words. You can add a voice in your device settings under Language → Text-to-speech.',on:'on',off:'off',
  hello:"Hi! I'm {n} 💛 I'll teach you words {in} and grow with you. Tap “New word” to begin!",
  back1:"Yay, you're back! I missed you 🥹",backS:"I was waiting for you! Let's learn a little and I'll cheer up.",
  newW:['New word!','Look what I know!','Remember this one!','Here is another!'],
@@ -308,7 +310,7 @@ he:{sub:'צרו חבר ולמדו שפה תוך כדי שיחה. החבר גדל
  aiLoad:'טוען בינה',aiReady:'המצב החכם פועל! כתבו לחבר מה שתרצו.',aiFail:'לא הצלחנו לטעון את הבינה. בדקו את האינטרנט ואת המקום הפנוי ונסו שוב.',
  aiPrev:'בתצוגה המקדימה הזו ההורדה סגורה. באתר org-va.com היא תעבוד.',
  aiOff:'לכבות מצב חכם',aiOn:'פועל',aiWarn:'בינה מלאכותית לפעמים טועה. כדאי לבדוק דברים חשובים.',
- setT:'הגדרות',setLang:'החלפת שפות',setReset:'להתחיל מחדש (ימחק את החבר)',setSure:'בטוח למחוק את החבר ואת כל ההתקדמות? לחצו שוב.',sound:'קול',on:'פועל',off:'כבוי',
+ setT:'הגדרות',setLang:'החלפת שפות',setReset:'להתחיל מחדש (ימחק את החבר)',setSure:'בטוח למחוק את החבר ואת כל ההתקדמות? לחצו שוב.',sound:'קול',noVoice:'🔇 במכשיר הזה אין קול עבור {l}, אז את המילים האלה אני רק כותב. אפשר להוסיף קול בהגדרות המכשיר: שפה ← המרת טקסט לדיבור.',on:'פועל',off:'כבוי',
  hello:'שלום! אני {n} 💛 אלמד אותך מילים {in} ואגדל יחד איתך. לחצו על „מילה חדשה” ונתחיל!',
  back1:'יש, חזרת! התגעגעתי 🥹',backS:'חיכיתי לך! בוא נלמד קצת ומצב הרוח שלי ישתפר.',
  newW:['מילה חדשה!','תראו מה אני יודע!','כדאי לזכור!','הנה עוד אחת!'],
@@ -346,7 +348,7 @@ ar:{sub:'اصنع صديقًا وتعلّم لغة من خلال الحديث. �
  aiLoad:'جارٍ تحميل الذكاء',aiReady:'الوضع الذكي يعمل! اكتب لصديقك ما تشاء.',aiFail:'تعذّر تحميل الذكاء الاصطناعي. تحقق من الإنترنت والمساحة الفارغة ثم حاول مجددًا.',
  aiPrev:'التنزيل مغلق في هذه المعاينة. سيعمل على موقع org-va.com.',
  aiOff:'إيقاف الوضع الذكي',aiOn:'يعمل',aiWarn:'الذكاء الاصطناعي قد يخطئ أحيانًا. تحقّق من الأمور المهمة.',
- setT:'الإعدادات',setLang:'تغيير اللغات',setReset:'البدء من جديد (يحذف صديقك)',setSure:'هل تريد حقًا حذف صديقك وكل التقدم؟ اضغط مرة أخرى.',sound:'الصوت',on:'يعمل',off:'متوقف',
+ setT:'الإعدادات',setLang:'تغيير اللغات',setReset:'البدء من جديد (يحذف صديقك)',setSure:'هل تريد حقًا حذف صديقك وكل التقدم؟ اضغط مرة أخرى.',sound:'الصوت',noVoice:'🔇 لا يوجد في هذا الجهاز صوت للغة {l}، لذلك أكتب هذه الكلمات فقط. يمكنك إضافة صوت من إعدادات الجهاز: اللغة ← تحويل النص إلى كلام.',on:'يعمل',off:'متوقف',
  hello:'مرحبًا! أنا {n} 💛 سأعلّمك كلمات {in} وأكبر معك. اضغط «كلمة جديدة» لنبدأ!',
  back1:'رائع، لقد عدت! اشتقت إليك 🥹',backS:'كنت أنتظرك! لنتعلّم قليلًا وسأصبح أسعد.',
  newW:['كلمة جديدة!','انظر ماذا أعرف!','احفظ هذه!','وهذه كلمة أخرى!'],
@@ -661,7 +663,7 @@ function shake(){const p=$('pet');p.classList.remove('shake');void p.offsetWidth
 function fx(ch,n){const st=$('stage'),r=st.getBoundingClientRect();for(let i=0;i<(n||5);i++){const d=document.createElement('div');d.className='fx';d.textContent=ch;d.style.left=(r.width/2-60+Math.random()*120)+'px';d.style.top=(r.height*.45+Math.random()*40)+'px';d.style.animationDelay=(i*.12)+'s';st.appendChild(d);setTimeout(()=>d.remove(),2200)}}
 function confetti(){const c=['#ff7a59','#7a5cff','#ffd36b','#6fd3a8','#ff8fab'];for(let i=0;i<60;i++){const d=document.createElement('div');d.className='conf';d.style.left=Math.random()*100+'vw';d.style.background=pick(c);d.style.animationDelay=Math.random()*.8+'s';d.style.animationDuration=(1.8+Math.random()*1.4)+'s';document.body.appendChild(d);setTimeout(()=>d.remove(),3600)}}
 let bubT=null;
-function say(txt,e,ms){const b=$('bubble');b.textContent=txt;b.classList.add('on');clearTimeout(bubT);bubT=setTimeout(()=>b.classList.remove('on'),ms||4200);if(e)setEmo(e);talk(Math.min(2600,400+txt.length*35))}
+function say(txt,e,ms,vtxt){const b=$('bubble');b.textContent=txt;b.classList.add('on');clearTimeout(bubT);bubT=setTimeout(()=>b.classList.remove('on'),ms||4200);if(e)setEmo(e);talk(Math.min(2600,400+txt.length*35));if(vtxt!==false)voice(vtxt||txt)}
 let talkT=null;function talk(ms){const p=$('pet');p.classList.add('talk');clearTimeout(talkT);talkT=setTimeout(()=>p.classList.remove('talk'),ms)}
 
 function hud(){
@@ -672,14 +674,15 @@ function hud(){
  $('hStreak').textContent='🔥 '+(P.streak||0)+' '+t('streak');
  const en=Math.round(energy());$('hEnergy').textContent=(en>60?'⚡':en>25?'🔋':'🪫')+' '+en+'%';$('hEnergy').title=t('energy');
  $('lvlBadge').textContent=`⭐ ${t('lvl')} ${P.lv}`;
+ {const b=$('bVoice');if(b){b.textContent=S.mute?'🔇':'🔊';b.classList.toggle('off',!!S.mute);b.title=t('sound')+': '+(S.mute?t('off'):t('on'))}}
 }
 function quick(){
  const items=[['teach',t('teach')],['quiz',t('quiz')],['review',t('review')],['pet',t('pet')],['outfits',t('outfits')],['smart',t('smart')+(ai.ready?' ✓':'')]];
  $('quick').innerHTML=items.map(([k,l])=>`<button data-q="${k}" class="${k==='teach'&&Object.keys(S.pet.learned).length<3?'hl':''}">${esc(l)}</button>`).join('');
 }
-$('quick').onclick=e=>{const b=e.target.closest('[data-q]');if(!b)return;const k=b.dataset.q;
+$('quick').onclick=e=>{const b=e.target.closest('[data-q]');if(!b)return;cutVoice();const k=b.dataset.q;
  if(k==='teach')teach();else if(k==='quiz')quiz(false);else if(k==='review')quiz(true);else if(k==='pet')petMe();else if(k==='outfits')openOut();else if(k==='smart')openAi()};
-$('pet').onclick=()=>petMe();
+$('pet').onclick=()=>{cutVoice();petMe()};
 function petMe(){say(pick(t('petR')),'love',2600);fx(pick(['💖','💕','✨']),6);jump();feed(2)}
 
 /* ---------- чат ---------- */
@@ -690,17 +693,67 @@ function addMsg(who,html,keep){
  if(keep!==false){S.pet.chat.push({w:who,h:html});if(S.pet.chat.length>60)S.pet.chat=S.pet.chat.slice(-60);save()}
  return d;
 }
-function palMsg(txt,e,extra){addMsg('pal',esc(txt)+(extra||''));say(txt,e)}
+function palMsg(txt,e,extra,vtxt){addMsg('pal',esc(txt)+(extra||''));say(txt,e,0,vtxt)}
 function card(w){const l=S.learn,lt=lat(w,l);return `<div class="wc"><span class="em">${w.em}</span><div><div class="tw" dir="auto">${esc(w[l])}</div>${lt?`<div class="tl" dir="ltr">${esc(lt)}</div>`:''}<div class="nw">${esc(w[S.ui])}</div></div><button class="say" data-say="${esc(w[l])}" aria-label="listen">🔊</button></div>`}
 $('log').onclick=e=>{const b=e.target.closest('[data-say]');if(b){speak(b.dataset.say,S.learn);return}
- const q=e.target.closest('[data-qa]');if(q)answer(q.dataset.qa,q)};
+ const q=e.target.closest('[data-qa]');if(q){cutVoice();answer(q.dataset.qa,q)}};
 
 /* ---------- голос ---------- */
-let voices=[];function lv(){try{voices=speechSynthesis.getVoices()}catch(e){}}
+let voices=[];function lv(){try{voices=speechSynthesis.getVoices()||[]}catch(e){}}
 try{lv();speechSynthesis.onvoiceschanged=lv}catch(e){}
-function speak(txt,l){
- if(S.mute)return;try{const u=new SpeechSynthesisUtterance(txt.replace(/…/g,''));u.lang=VOICE[l];const v=voices.find(v=>v.lang&&v.lang.toLowerCase().startsWith(l==='he'?'he':l==='ar'?'ar':l));if(v)u.voice=v;u.rate=.85;speechSynthesis.cancel();speechSynthesis.speak(u)}catch(e){}
+const HAS_TTS=typeof speechSynthesis!=='undefined'&&typeof SpeechSynthesisUtterance!=='undefined';
+// голос под характер друга (высота голоса)
+const PITCH={cat:1.35,fox:1.25,bunny:1.4,panda:1.1,owl:1.15,dragon:.85,girl:1.25,boy:1.05};
+const vLang=v=>String(v.lang||'').toLowerCase().replace('_','-').replace(/^iw\b/,'he');
+function pickVoice(l){
+ const list=voices.filter(v=>vLang(v).split('-')[0]===l);if(!list.length)return null;
+ const sc=v=>(/natural|neural|online|google|premium|enhanced/i.test(v.name)?4:0)+(vLang(v)===VOICE[l].toLowerCase()?2:0)+(v.localService?1:0);
+ return list.sort((a,b)=>sc(b)-sc(a))[0];
 }
+// делим фразу на куски по алфавиту: иврит, арабский, кириллица, латиница
+function segs(txt){
+ txt=String(txt).replace(/\p{Extended_Pictographic}|[\u{1F1E6}-\u{1F1FF}️‍]/gu,' ').replace(/[…•«»„”“"]/g,' ');
+ const out=[];let cur=null;
+ for(const ch of txt){
+  let l=null;
+  if(/[֐-׿יִ-ﭏ]/.test(ch))l='he';else if(/[؀-ۿݐ-ݿﭐ-﷿ﹰ-﻿]/.test(ch))l='ar';
+  else if(/\p{Script=Cyrillic}/u.test(ch))l='ru';else if(/\p{Script=Latin}/u.test(ch))l='en';
+  if(!cur||(l&&l!==cur.l&&cur.l)){if(cur&&!cur.l&&l){cur.l=l;cur.t+=ch;continue}cur={l,t:ch};out.push(cur)}else{cur.t+=ch;if(!cur.l)cur.l=l}
+ }
+ return out.filter(x=>x.l&&/\p{L}/u.test(x.t)).map(x=>({l:x.l,t:x.t.replace(/\s+/g,' ').trim()}));
+}
+const noVoiceShown={};
+function noVoice(l){if(noVoiceShown[l])return;noVoiceShown[l]=1;addMsg('pal',esc(fm(t('noVoice'),{l:LNAME[l]})),false)}
+function voice(txt){
+ if(S.mute||!HAS_TTS||!txt)return;
+ try{
+  const parts=segs(txt);if(!parts.length)return;
+  if(speechSynthesis.resume)speechSynthesis.resume();
+  const p=$('pet'),pitch=PITCH[S.pet&&S.pet.sp]||1.1;let n=0;const us=[];
+  for(const x of parts){
+   const v=voices.length?pickVoice(x.l):null;
+   if(voices.length&&!v){if(x.l===S.ui||x.l===S.learn)noVoice(x.l);continue}
+   const u=new SpeechSynthesisUtterance(x.t);u.lang=VOICE[x.l];if(v)u.voice=v;
+   u.rate=x.l===S.learn&&S.learn!==S.ui?.82:.98;u.pitch=pitch;us.push(u);
+  }
+  us.forEach((u,i)=>{
+   u.onstart=()=>{if(p){p.classList.add('talk');clearTimeout(talkT)}clearTimeout(bubT)};
+   if(i===us.length-1)u.onend=u.onerror=()=>{if(p)p.classList.remove('talk');clearTimeout(bubT);bubT=setTimeout(()=>$('bubble').classList.remove('on'),1500)};
+   speechSynthesis.speak(u);
+  });
+ }catch(e){}
+}
+// новое действие игрока обрывает старую речь, а реплики подряд встают в очередь
+function cutVoice(){try{if(HAS_TTS)speechSynthesis.cancel()}catch(e){}}
+// одно слово (кнопка 🔊 на карточке)
+function speak(txt,l){
+ if(S.mute||!HAS_TTS)return;try{const u=new SpeechSynthesisUtterance(String(txt).replace(/…/g,''));u.lang=VOICE[l];const v=voices.length?pickVoice(l):null;if(voices.length&&!v){noVoice(l);return}if(v)u.voice=v;u.rate=.8;u.pitch=PITCH[S.pet&&S.pet.sp]||1.1;speechSynthesis.cancel();speechSynthesis.speak(u)}catch(e){}
+}
+// iPhone и некоторые браузеры разрешают голос только после первого касания
+function unlockTts(){try{if(HAS_TTS){const u=new SpeechSynthesisUtterance(' ');u.volume=0;speechSynthesis.speak(u)}}catch(e){}}
+document.addEventListener('pointerdown',unlockTts,{once:true});
+function setMute(m){S.mute=m;if(m){try{speechSynthesis.cancel()}catch(e){}}save();hud()}
+$('bVoice').onclick=()=>{setMute(!S.mute);if(!S.mute){cutVoice();say(t('sound')+': '+t('on'),'happy',2000)}};
 
 /* ---------- уроки ---------- */
 function nextNew(){return W.find(w=>!S.pet.learned[w.id])}
@@ -710,7 +763,7 @@ function teach(){
  if(first)addMsg('pal',esc(fm(t('topicNew'),{t:t('topics')[w.tp]})));
  P.learned[w.id]=Date.now();P.box[w.id]=0;P.newCount=(P.newCount||0)+1;
  const line=pick(t('newW'))+' '+fm(t('means'),{w:w[S.ui],in:IN[S.ui][S.learn],t:w[S.learn]});
- addMsg('pal',esc(line)+card(w));say(line,'happy');speak(w[S.learn],S.learn);
+ addMsg('pal',esc(line)+card(w));say(line,'happy');
  feed(8);addXp(5);fx('✨',3);
  if(P.newCount%3===0)setTimeout(()=>palMsg(t('learnMore'),'thinking'),900);
  quick();
@@ -732,7 +785,7 @@ function quiz(review){
  Q={w,ansL,done:false};
  const qtxt=dir==='to'?fm(t('qAsk'),{w:w[S.ui],in:IN[S.ui][S.learn]}):fm(t('qAsk2'),{w:w[S.learn]});
  const d=addMsg('pal',`${esc(w.em+' '+qtxt)}<div class="qopts">${opts.map(o=>`<button data-qa="${esc(o[ansL])}" dir="auto">${esc(o[ansL])}</button>`).join('')}</div>`,false);
- Q.el=d;say(qtxt,'thinking',6000);if(dir==='from')speak(w[S.learn],S.learn);
+ Q.el=d;say(qtxt,'thinking',6000);
 }
 const norm=s=>String(s).toLowerCase().normalize('NFKD').replace(/[֑-ׇً-ٰٟ]/g,'').replace(/[ё]/g,'е').replace(/[^\p{L}\p{N} ]/gu,'').replace(/\s+/g,' ').trim();
 function lev(a,b){const m=a.length,n=b.length;if(!m)return n;if(!n)return m;let p=Array.from({length:n+1},(_,i)=>i);for(let i=1;i<=m;i++){let c=[i];for(let j=1;j<=n;j++)c[j]=Math.min(p[j]+1,c[j-1]+1,p[j-1]+(a[i-1]===b[j-1]?0:1));p=c}return p[n]}
@@ -741,9 +794,9 @@ function answer(val,btn){
  if(!Q||Q.done)return false;Q.done=true;const P=S.pet,w=Q.w,right=w[Q.ansL],ok=close(val,right);
  if(Q.el)Q.el.querySelectorAll('[data-qa]').forEach(b=>{b.disabled=true;if(b.dataset.qa===right)b.classList.add('ok');else if(b===btn)b.classList.add('no')});
  S.pet.chat.push({w:'pal',h:Q.el?Q.el.innerHTML.replace(/<span class="who">.*?<\/span>/,''):''});
- if(ok){P.box[w.id]=Math.min(4,(P.box[w.id]||0)+1);const g=pick(t('good'));palMsg(g,'happy',card(w));fx(pick(['💖','⭐','🎉']),6);jump();addXp(10);feed(6)}
- else{P.box[w.id]=0;palMsg(fm(pick(t('bad')),{a:right}),'surprised',card(w));shake();addXp(1);setTimeout(()=>setEmo('happy',2000),1600)}
- speak(w[S.learn],S.learn);save();Q=null;return true;
+ if(ok){P.box[w.id]=Math.min(4,(P.box[w.id]||0)+1);const g=pick(t('good'));palMsg(g,'happy',card(w),g+' '+w[S.learn]);fx(pick(['💖','⭐','🎉']),6);jump();addXp(10);feed(6)}
+ else{P.box[w.id]=0;const bt=fm(pick(t('bad')),{a:right});palMsg(bt,'surprised',card(w),right===w[S.learn]?bt:bt+' '+w[S.learn]);shake();addXp(1);setTimeout(()=>setEmo('happy',2000),1600)}
+ save();Q=null;return true;
 }
 
 /* ---------- обычный разговор (без ИИ) ---------- */
@@ -770,7 +823,7 @@ function botReply(txt){
  if(RX.who.test(txt)){const k=Object.keys(P.learned).length;palMsg(fm(t('who'),{n:P.name,in:IN[S.ui][S.learn],k,wd:wordsN(k)}),'happy');return}
  const w=findWord(txt);
  if(w){showWord(w);return}
- if(RX.hi.test(txt)){const g=W.find(x=>x.id==='greet0');palMsg(g[S.learn]+'! 👋','happy',card(g));speak(g[S.learn],S.learn);return}
+ if(RX.hi.test(txt)){const g=W.find(x=>x.id==='greet0');palMsg(g[S.learn]+'! 👋','happy',card(g));return}
  if(RX.thx.test(txt)){const g=W.find(x=>x.id==='greet2');palMsg('💛 '+g[S.learn]+'!','love',card(g));return}
  if(RX.love.test(txt)){palMsg('💖💖💖','love');fx('💖',8);return}
  if(RX.bye.test(txt)){const g=W.find(x=>x.id==='greet1');palMsg(g[S.learn]+'! 👋','happy',card(g));return}
@@ -778,9 +831,9 @@ function botReply(txt){
 }
 function showWord(w){const P=S.pet,isNew=!P.learned[w.id];
  if(isNew){P.learned[w.id]=Date.now();P.box[w.id]=0;addXp(3);feed(4)}
- palMsg(fm(t('means'),{w:w[S.ui],in:IN[S.ui][S.learn],t:w[S.learn]}),'happy',card(w));speak(w[S.learn],S.learn);quick()}
+ palMsg(fm(t('means'),{w:w[S.ui],in:IN[S.ui][S.learn],t:w[S.learn]}),'happy',card(w));quick()}
 
-$('fChat').onsubmit=e=>{e.preventDefault();const v=$('iChat').value.trim();if(!v)return;$('iChat').value='';
+$('fChat').onsubmit=e=>{e.preventDefault();const v=$('iChat').value.trim();if(!v)return;$('iChat').value='';cutVoice();
  addMsg('me',esc(v));
  if(RUDE.test(v)){setTimeout(()=>palMsg(t('kind'),'sad'),300);return}
  if(Q&&!Q.done){if(answer(v))return}
@@ -831,7 +884,7 @@ async function aiReply(txt){
  d.innerHTML=`<span class="who">${esc(S.pet.name)}</span>`+esc(vis);
  S.pet.chat.push({w:'pal',h:esc(vis)});save();
  ai.hist.push({role:'assistant',content:vis});
- setEmo(m?m[1].toLowerCase():'happy');say(vis.slice(0,140),null,5000);
+ setEmo(m?m[1].toLowerCase():'happy');say(vis.slice(0,140),null,5000,vis);
  // немного опыта за разговор (не больше 30 в день)
  const today=dayKey();if(S.pet.aiDay!==today){S.pet.aiDay=today;S.pet.aiXp=0}if(S.pet.aiXp<30){S.pet.aiXp+=2;addXp(2);feed(2)}
  ai.busy=false;
@@ -855,7 +908,7 @@ function openSet(){
  sure=false;$('tSet').textContent=t('setT');$('dSet').querySelector('[data-close]').textContent=t('close');
  $('setBody').innerHTML=`<div class="row" style="flex-direction:column"><button class="btn v" id="bSL">🌐 ${esc(t('setLang'))}</button><button class="btn g" id="bMute">🔊 ${esc(t('sound'))}: ${esc(S.mute?t('off'):t('on'))}</button><button class="btn g" id="bRst">🗑️ ${esc(t('setReset'))}</button></div><p class="note" id="rstN"></p>`;
  $('bSL').onclick=()=>{$('dSet').classList.remove('on');selLearn=S.learn;show('sLang')};
- $('bMute').onclick=()=>{S.mute=!S.mute;save();openSet()};
+ $('bMute').onclick=()=>{setMute(!S.mute);openSet()};
  $('bRst').onclick=()=>{if(!sure){sure=true;$('rstN').textContent=t('setSure');return}try{localStorage.removeItem(KEY)}catch(e){}S={ui:S.ui,learn:null};selLearn=null;$('log').innerHTML='';$('dSet').classList.remove('on');show('sLang')};
  $('dSet').classList.add('on');
 }
