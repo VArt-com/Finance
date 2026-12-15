@@ -1,0 +1,1219 @@
+<!DOCTYPE html>
+<html lang="ru" dir="ltr">
+<head>
+<meta charset="utf-8">
+<title>Машина времени — поговори с жителями прошлого</title>
+<meta name="claude:search" content="Машина времени, игра про историю: путешествие по 9 эпохам и разговор с их жителями на русском, английском и иврите, ИИ работает в браузере">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="description" content="Отправляйся в прошлое и поговори с жителями разных эпох: Египет, Иерусалим царя Давида, Греция, Рим, Китай, Багдад, Флоренция, Лондон, полёт на Луну.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Rubik:wght@400;500;700;800&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#1d1230;--bg2:#2a1b3d;--panel:rgba(22,13,36,.78);--line:rgba(255,236,210,.14);--tx:#fff6ea;--mu:#cbb9d6;--ac:#3fd0c9;--co:#ff7a59;--go:#f2c35b;--r:18px}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%}
+body{font-family:Rubik,system-ui,sans-serif;background:var(--bg);color:var(--tx);overflow-x:hidden;-webkit-tap-highlight-color:transparent}
+button,select,input{font:inherit;color:inherit}
+button{cursor:pointer}
+.hide{display:none!important}
+/* header */
+header{position:fixed;inset:0 0 auto 0;height:58px;display:flex;align-items:center;gap:8px;padding:0 14px;z-index:30;background:linear-gradient(to bottom,rgba(20,11,33,.9),rgba(20,11,33,0))}
+.logo{display:flex;align-items:center;gap:9px;background:none;border:0;padding:4px;font-weight:800;font-size:18px;letter-spacing:.2px}
+.logo svg{width:30px;height:30px}
+.sp{flex:1}
+.hb{height:38px;min-width:38px;padding:0 12px;border-radius:999px;border:1px solid var(--line);background:rgba(255,255,255,.06);display:inline-flex;align-items:center;gap:6px;font-size:14px;white-space:nowrap}
+.hb:hover{background:rgba(255,255,255,.12)}
+.hb.on{border-color:var(--ac);color:#062b2a;background:var(--ac)}
+.hb svg{width:18px;height:18px}
+.hb .lb{display:inline}
+#aichip .dot{width:8px;height:8px;border-radius:50%;background:#8a7a96}
+#aichip.ready .dot{background:#5ef08a;box-shadow:0 0 8px #5ef08a}
+#aichip.load .dot{background:var(--go);animation:pul 1s infinite}
+@keyframes pul{50%{opacity:.3}}
+select.hb{appearance:none;-webkit-appearance:none;padding:0 12px;background:rgba(255,255,255,.06)}
+select.hb option{color:#000}
+#back svg{transition:none}
+[dir=rtl] .flip{transform:scaleX(-1)}
+/* home */
+#home{min-height:100%;padding:70px 0 40px;position:relative;overflow:hidden}
+.sky{position:absolute;inset:0;z-index:-1;background:radial-gradient(1200px 600px at 50% -10%,#4b2d6e 0,#2a1b3d 45%,#170e26 100%)}
+.sky i{position:absolute;width:2px;height:2px;border-radius:50%;background:#fff;animation:tw 3s infinite ease-in-out}
+@keyframes tw{50%{opacity:.15}}
+.dial{position:absolute;left:50%;top:40px;width:min(640px,120vw);aspect-ratio:1;transform:translateX(-50%);opacity:.18;pointer-events:none}
+.dial .hh{transform-origin:200px 200px;animation:rev 40s linear infinite}
+.dial .mh{transform-origin:200px 200px;animation:rev 6s linear infinite}
+@keyframes rev{to{transform:rotate(-360deg)}}
+.hero{text-align:center;padding:40px 18px 10px;position:relative}
+.hero h1{margin:0;font-size:clamp(38px,8vw,76px);font-weight:800;line-height:1.02;background:linear-gradient(100deg,#ffe2a8,#ff9a6b 40%,#3fd0c9 80%);-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 6px 26px rgba(255,140,90,.25))}
+.hero p{max-width:620px;margin:14px auto 0;font-size:clamp(16px,2.4vw,19px);color:var(--mu);line-height:1.5}
+.tlw{position:relative;margin-top:26px}
+.tlw:before{content:"";position:absolute;left:0;right:0;top:96px;height:3px;background:linear-gradient(90deg,transparent,var(--go) 8%,var(--ac) 50%,var(--co) 92%,transparent);opacity:.7;box-shadow:0 0 18px rgba(63,208,201,.6)}
+#tl{display:flex;gap:22px;overflow-x:auto;scroll-snap-type:x mandatory;padding:6px max(24px,calc(50vw - 560px)) 26px;scrollbar-width:thin;scrollbar-color:rgba(255,255,255,.25) transparent}
+.portal{flex:0 0 auto;width:190px;scroll-snap-align:center;background:none;border:0;padding:0;text-align:center;display:flex;flex-direction:column;align-items:center;gap:6px}
+.pw{position:relative;width:190px;height:190px;border-radius:50%;overflow:hidden;border:4px solid var(--c);box-shadow:0 0 0 6px rgba(255,255,255,.06),0 14px 40px rgba(0,0,0,.45),0 0 30px color-mix(in srgb,var(--c) 45%,transparent);transition:transform .3s}
+.portal:hover .pw,.portal:focus-visible .pw{transform:translateY(-6px) scale(1.04)}
+.pw .scn{position:absolute;inset:0;width:100%;height:100%}
+.pc{position:absolute;left:12%;right:12%;bottom:-6%;height:82%}
+.pc .chr{width:100%;height:100%}
+.got{position:absolute;top:10px;inset-inline-end:10px;width:40px;height:40px}
+.portal b{font-size:15px;color:var(--go);margin-top:4px}
+.pn{font-weight:700;font-size:16px}
+.pr{font-size:13.5px;color:var(--mu)}
+.pass{max-width:1080px;margin:10px auto 0;padding:18px;border-radius:var(--r);background:rgba(255,255,255,.05);border:1px solid var(--line);display:flex;align-items:center;gap:18px;flex-wrap:wrap}
+.pass h2{margin:0;font-size:18px}
+.pass .cnt{color:var(--go);font-weight:700}
+.slots{display:flex;gap:8px;flex-wrap:wrap}
+.slot{width:54px;height:54px;border-radius:50%;border:2px dashed rgba(255,255,255,.2);display:grid;place-items:center;font-size:10px;color:var(--mu)}
+.slot svg{width:54px;height:54px}
+.how{max-width:1080px;margin:16px auto 0;display:grid;grid-template-columns:repeat(3,1fr);gap:12px;padding:0 0}
+.how div{padding:14px 16px;border-radius:14px;background:rgba(255,255,255,.04);border:1px solid var(--line);color:var(--mu);font-size:14.5px;line-height:1.45}
+.how b{display:block;color:var(--tx);font-size:22px;margin-bottom:2px}
+.wrap{padding:0 18px}
+/* era */
+#era{position:fixed;inset:0;overflow:hidden}
+#scene{position:absolute;inset:0}
+#scene .scn{width:100%;height:100%;display:block}
+#scene:after{content:"";position:absolute;inset:0;background:linear-gradient(to bottom,rgba(20,11,33,.45),transparent 22%,transparent 70%,rgba(20,11,33,.5))}
+.motes{position:absolute;inset:0;pointer-events:none;overflow:hidden}
+.motes i{position:absolute;bottom:-10px;width:6px;height:6px;border-radius:50%;background:var(--mc,#fff);opacity:.0;animation:mote linear infinite}
+@keyframes mote{10%{opacity:.7}90%{opacity:.5}to{transform:translate(var(--dx,20px),-105vh);opacity:0}}
+.ebody{position:absolute;inset:58px 0 0 0;display:grid;grid-template-columns:minmax(0,1fr) minmax(340px,500px);gap:18px;padding:8px 18px 18px}
+#stage{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;min-height:0}
+#who{height:min(76vh,640px);aspect-ratio:300/420;max-width:100%;cursor:pointer;animation:rise .9s cubic-bezier(.2,.9,.3,1.2) both;filter:drop-shadow(0 18px 30px rgba(0,0,0,.35))}
+#who .chr{width:100%;height:100%;display:block}
+@keyframes rise{from{transform:translateY(60px);opacity:0}}
+.plate{position:absolute;top:6px;inset-inline-start:0;padding:10px 16px;border-radius:14px;background:var(--panel);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);border:1px solid var(--line);max-width:min(380px,90%)}
+.plate b{display:block;font-size:20px}
+.plate span{display:block;color:var(--mu);font-size:14px;margin-top:2px}
+.plate .yr{color:var(--go);font-weight:700}
+#chat{display:flex;flex-direction:column;min-height:0;background:var(--panel);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border:1px solid var(--line);border-radius:var(--r);overflow:hidden}
+#log{flex:1;overflow-y:auto;padding:16px;display:flex;flex-direction:column;gap:10px;scroll-behavior:smooth}
+.msg{max-width:88%;padding:10px 14px;border-radius:16px;line-height:1.5;font-size:16px;animation:pop .25s ease-out both;white-space:pre-wrap;overflow-wrap:anywhere}
+@keyframes pop{from{transform:translateY(8px);opacity:0}}
+.msg.bot{background:rgba(255,255,255,.09);border-start-start-radius:4px;align-self:flex-start}
+.msg.me{background:var(--ac);color:#062b2a;align-self:flex-end;border-end-end-radius:4px;font-weight:500}
+.msg.sys{align-self:center;font-size:13px;color:var(--mu);background:rgba(255,255,255,.05);border:1px dashed var(--line);max-width:95%;text-align:center}
+.msg .nm{display:block;font-size:12.5px;color:var(--go);font-weight:700;margin-bottom:2px}
+.msg.typing .tx:after{content:"";display:inline-block;width:28px;height:10px;background:radial-gradient(circle,var(--mu) 2.5px,transparent 3px) 0 50%/9px 10px repeat-x;animation:dots 1s steps(4) infinite;vertical-align:middle}
+@keyframes dots{from{width:0}to{width:36px}}
+#chips{display:flex;gap:8px;overflow-x:auto;padding:10px 12px 4px;scrollbar-width:none}
+#chips::-webkit-scrollbar{display:none}
+.chip{flex:0 0 auto;padding:8px 13px;border-radius:999px;border:1px solid var(--line);background:rgba(255,255,255,.07);font-size:14px;max-width:280px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.chip:hover{background:rgba(255,255,255,.14)}
+.chip.qz{background:var(--go);color:#3a2504;border-color:var(--go);font-weight:700}
+.chip.used{opacity:.55}
+form{display:flex;gap:8px;padding:10px 12px 8px}
+#q{flex:1;min-width:0;height:46px;border-radius:14px;border:1px solid var(--line);background:rgba(0,0,0,.25);padding:0 14px;font-size:16px;outline:none}
+#q:focus{border-color:var(--ac)}
+#send{height:46px;padding:0 18px;border-radius:14px;border:0;background:var(--co);color:#fff;font-weight:700}
+.note{font-size:11.5px;color:var(--mu);padding:0 14px 10px;opacity:.85}
+/* character */
+.chr .m{display:none}
+.chr[data-emo=neutral] .m-neutral,.chr[data-emo=happy] .m-happy,.chr[data-emo=surprised] .m-surprised,.chr[data-emo=sad] .m-sad,.chr[data-emo=thinking] .m-thinking{display:inline}
+.chr.talk .m{display:none!important}
+.chr.talk .m-talk{display:inline!important;transform-box:fill-box;transform-origin:center;animation:talk .16s infinite alternate}
+@keyframes talk{from{transform:scaleY(.25)}to{transform:scaleY(1)}}
+.chr .bd{transform-box:view-box;transform-origin:150px 420px;animation:breathe 4s ease-in-out infinite}
+@keyframes breathe{50%{transform:scale(1.008,1.014)}}
+.chr .hd{transform-box:view-box;transform-origin:150px 235px;animation:sway 7s ease-in-out infinite}
+@keyframes sway{25%{transform:rotate(-1.6deg)}75%{transform:rotate(1.6deg)}}
+.chr .ew{transform-box:fill-box;transform-origin:center;transition:transform .08s}
+.chr.blink .ew{transform:scaleY(.08)!important}
+.chr .pp{transition:transform .25s;transform:translate(calc(var(--px,0px) + var(--ex,0px)),calc(var(--py,0px) + var(--ey,0px)))}
+.chr .br{transition:transform .3s;transform-box:view-box}
+.chr .ck{opacity:.22;transition:opacity .4s}
+.chr[data-emo=happy] .br{transform:translateY(-4px)}
+.chr[data-emo=happy] .ck{opacity:.6}
+.chr[data-emo=happy] .ew{transform:scaleY(.82)}
+.chr[data-emo=surprised] .br{transform:translateY(-10px)}
+.chr[data-emo=surprised] .ew{transform:scale(1.14)}
+.chr[data-emo=sad] .bl{transform-origin:113px 133px;transform:rotate(-14deg)}
+.chr[data-emo=sad] .brr{transform-origin:187px 133px;transform:rotate(14deg)}
+.chr[data-emo=sad]{--ey:3px}
+.chr[data-emo=thinking] .brr{transform:translateY(-7px)}
+.chr[data-emo=thinking]{--ex:4px;--ey:-4px}
+.chr.hop .bd{animation:hop .55s ease-out}
+@keyframes hop{30%{transform:translateY(-16px)}60%{transform:translateY(2px)}}
+.chr .prop{transform-box:view-box;transform-origin:150px 330px;animation:bob 5s ease-in-out infinite}
+@keyframes bob{50%{transform:translateY(-3px) rotate(-1deg)}}
+.mini .ew{animation:mb 5s infinite}
+.portal:nth-child(3n) .mini .ew{animation-delay:1.7s}.portal:nth-child(3n+1) .mini .ew{animation-delay:3.1s}
+@keyframes mb{0%,94%,100%{transform:scaleY(1)}96%{transform:scaleY(.08)}}
+/* warp */
+#warp{position:fixed;inset:0;z-index:60;display:grid;place-items:center;pointer-events:none;opacity:0;transition:opacity .25s;background:radial-gradient(circle at 50% 50%,#fff2 0,#2a1b3d 40%,#0b0614 100%)}
+#warp.on{opacity:1;pointer-events:auto}
+#warp .rg{position:absolute;inset:0;background:repeating-radial-gradient(circle at 50% 50%,transparent 0 38px,rgba(63,208,201,.35) 40px,transparent 44px,transparent 80px,rgba(255,122,89,.3) 82px,transparent 86px);animation:zoom .5s linear infinite}
+@keyframes zoom{from{transform:scale(1)}to{transform:scale(1.22)}}
+#warp .rs{position:absolute;width:140vmax;height:140vmax;background:conic-gradient(from 0deg,transparent,rgba(242,195,91,.25),transparent 30%,rgba(63,208,201,.25),transparent 60%,rgba(255,122,89,.25),transparent);border-radius:50%;animation:spin 1.2s linear infinite;filter:blur(10px)}
+@keyframes spin{to{transform:rotate(-360deg)}}
+#wy{position:relative;font-size:clamp(44px,11vw,110px);font-weight:800;font-variant-numeric:tabular-nums;text-shadow:0 0 30px #3fd0c9,0 0 60px #ff7a59}
+/* modal */
+.mod{position:fixed;inset:0;z-index:50;background:rgba(10,5,18,.65);display:grid;place-items:center;padding:16px;animation:fade .2s}
+@keyframes fade{from{opacity:0}}
+.box{width:min(520px,100%);max-height:calc(100vh - 32px);overflow:auto;background:#2a1b3d;border:1px solid var(--line);border-radius:22px;padding:22px;box-shadow:0 30px 80px rgba(0,0,0,.5);position:relative}
+.box h3{margin:0 0 12px;font-size:21px;line-height:1.3}
+.box p{color:var(--mu);line-height:1.5;margin:8px 0}
+.x{position:absolute;top:12px;inset-inline-end:12px;width:36px;height:36px;border-radius:50%;border:0;background:rgba(255,255,255,.08);font-size:20px;line-height:1}
+.qn{color:var(--go);font-weight:700;font-size:14px;margin-bottom:6px}
+.opts{display:grid;gap:9px;margin-top:6px}
+.opts button,.btn{padding:12px 14px;border-radius:14px;border:1px solid var(--line);background:rgba(255,255,255,.07);text-align:start;font-size:16px;line-height:1.35}
+.opts button:hover:not(:disabled){background:rgba(255,255,255,.14)}
+.opts .ok{background:#1f8a5a;border-color:#3fd08a}
+.opts .bad{background:#8a2f3a;border-color:#e0606f}
+.fb{min-height:24px;margin-top:10px;font-weight:500}
+.row{display:flex;gap:10px;margin-top:14px;flex-wrap:wrap}
+.btn{text-align:center;font-weight:700}
+.btn.pri{background:var(--co);border-color:var(--co);color:#fff}
+.btn.ac{background:var(--ac);border-color:var(--ac);color:#062b2a}
+.big{display:block;width:170px;height:170px;margin:4px auto 10px;animation:stamp .6s cubic-bezier(.2,1.6,.4,1) both}
+@keyframes stamp{from{transform:scale(2.2) rotate(-25deg);opacity:0}}
+.mods{display:grid;gap:10px;margin:12px 0}
+.mopt{display:flex;gap:12px;align-items:center;padding:12px;border-radius:14px;border:1px solid var(--line);background:rgba(255,255,255,.05);text-align:start}
+.mopt.sel{border-color:var(--ac);background:rgba(63,208,201,.12)}
+.mopt b{display:block}
+.mopt small{color:var(--mu)}
+.bar{height:10px;border-radius:5px;background:rgba(255,255,255,.1);overflow:hidden;margin:12px 0 6px}
+.bar i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--ac),var(--go));transition:width .3s}
+.warn{padding:10px 12px;border-radius:12px;background:rgba(255,122,89,.14);color:#ffd2c4;font-size:14.5px;line-height:1.45}
+@media (max-width:820px){
+ header{padding:0 8px;gap:5px}
+ .logo span{display:none}
+ .hb .lb{display:none}
+ .hb{padding:0 10px}
+ .ebody{grid-template-columns:1fr;grid-template-rows:38vh minmax(0,1fr);gap:8px;padding:4px 8px 8px}
+ #who{height:100%}
+ .plate{padding:7px 11px}
+ .plate b{font-size:16px}.plate span{font-size:12.5px}
+ .how{grid-template-columns:1fr}
+ .portal{width:160px}.pw{width:160px;height:160px}
+ .tlw:before{top:82px}
+ .msg{font-size:15.5px}
+}
+@media (prefers-reduced-motion:reduce){*{animation-duration:.001s!important;animation-iteration-count:1!important;transition:none!important}}
+</style>
+</head>
+<body>
+<header>
+ <button class="logo" id="logo" aria-label="home"><svg viewBox="0 0 40 40"><circle cx="20" cy="20" r="17" fill="none" stroke="#f2c35b" stroke-width="3"/><path d="M20 9v11l-7 5" stroke="#3fd0c9" stroke-width="3.2" fill="none" stroke-linecap="round"/><path d="M6 12 2 9M6 12l-1 5" stroke="#ff7a59" stroke-width="2.6" stroke-linecap="round"/></svg><span id="lgt"></span></button>
+ <button class="hb hide" id="back"><svg class="flip" viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7" stroke="currentColor" stroke-width="2.4" fill="none" stroke-linecap="round"/></svg><span class="lb" id="backt"></span></button>
+ <div class="sp"></div>
+ <button class="hb" id="mus"><svg viewBox="0 0 24 24"><path d="M9 18V5l11-2v13" stroke="currentColor" stroke-width="2" fill="none"/><circle cx="6.5" cy="18" r="2.8" fill="currentColor"/><circle cx="17.5" cy="16" r="2.8" fill="currentColor"/></svg><span class="lb" id="must"></span></button>
+ <button class="hb" id="voi"><svg viewBox="0 0 24 24"><path d="M4 9h4l5-4v14l-5-4H4z" fill="currentColor"/><path d="M16 8.5c1.6 2 1.6 5 0 7M18.8 6c3 3.4 3 8.6 0 12" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round"/></svg><span class="lb" id="voit"></span></button>
+ <button class="hb" id="aichip"><span class="dot"></span><span id="ait"></span></button>
+ <select class="hb" id="lang" aria-label="language"><option value="ru">RU</option><option value="en">EN</option><option value="he">HE</option></select>
+</header>
+
+<main id="home">
+ <div class="sky" id="sky"></div>
+ <svg class="dial" viewBox="0 0 400 400" aria-hidden="true"><circle cx="200" cy="200" r="190" fill="none" stroke="#f2c35b" stroke-width="3"/><circle cx="200" cy="200" r="170" fill="none" stroke="#f2c35b" stroke-width="1" stroke-dasharray="2 9"/><g id="ticks"></g><path class="hh" d="M200 200 L200 95" stroke="#3fd0c9" stroke-width="8" stroke-linecap="round"/><path class="mh" d="M200 200 L200 50" stroke="#ff7a59" stroke-width="4" stroke-linecap="round"/><circle cx="200" cy="200" r="10" fill="#f2c35b"/></svg>
+ <div class="hero"><h1 id="ttl"></h1><p id="sub"></p></div>
+ <div class="tlw"><div id="tl"></div></div>
+ <div class="wrap">
+  <div class="pass"><div><h2 id="past"></h2><div class="cnt" id="pcnt"></div></div><div class="slots" id="slots"></div></div>
+  <div class="how" id="how"></div>
+ </div>
+</main>
+
+<section id="era" class="hide">
+ <div id="scene"></div><div class="motes" id="motes"></div>
+ <div class="ebody">
+  <div id="stage"><div class="plate"><b id="pname"></b><span id="prole"></span><span class="yr" id="pyear"></span></div><div id="who" role="button" tabindex="0"></div></div>
+  <div id="chat">
+   <div id="log" aria-live="polite"></div>
+   <div id="chips"></div>
+   <form id="f" autocomplete="off"><input id="q" maxlength="300"><button id="send" type="submit"></button></form>
+   <div class="note" id="note"></div>
+  </div>
+ </div>
+</section>
+
+<div id="warp"><div class="rs"></div><div class="rg"></div><div id="wy"></div></div>
+<div id="modal" class="mod hide"><div class="box" id="box"></div></div>
+
+<script>
+/* ===== Эпохи. Каждый текст: [ru, en, he] ===== */
+const ERAS=[
+{id:'egypt',year:-2560,emo0:'happy',
+ yt:['≈2560 до н. э.','c. 2560 BCE','בערך 2560 לפנה״ס'],
+ place:['Гиза, Древний Египет','Giza, Ancient Egypt','גיזה, מצרים העתיקה'],
+ name:['Сенеб','Seneb','סנב'],
+ role:['строитель пирамиды','pyramid builder','בונה פירמידות'],
+ who:'Seneb, a stone worker building the Great Pyramid of Pharaoh Khufu at Giza, Egypt, around 2560 BCE',
+ hello:['Приветствую тебя, путник! Я Сенеб, я строю великую пирамиду для фараона Хуфу. Осторожно, тут летит каменная пыль! Спрашивай, что хочешь знать.',
+  'Greetings, traveller! I\'m Seneb, and I help build the great pyramid for Pharaoh Khufu. Mind the stone dust! Ask me anything.',
+  'שלום לך, נוסע בזמן! אני סנב, ואני עוזר לבנות את הפירמידה הגדולה בשביל פרעה ח\'ופו. זהירות מאבק האבנים! שאלו אותי מה שתרצו.'],
+ qa:[
+ {q:['Зачем строят пирамиду?','Why are you building a pyramid?','למה בונים פירמידה?'],e:'happy',
+  a:['Это гробница для фараона Хуфу. Мы верим, что после жизни он отправится к богу солнца Ра, и пирамида поможет ему в пути. Она будет высотой почти 147 метров, выше всего, что люди когда-либо строили!',
+   'It\'s a tomb for Pharaoh Khufu. We believe that after his life he will travel to the sun god Ra, and the pyramid helps him on that journey. It will be almost 147 metres tall, higher than anything people have ever built!',
+   'זה קבר בשביל פרעה ח\'ופו. אנחנו מאמינים שאחרי חייו הוא ייצא למסע אל אל השמש רע, והפירמידה עוזרת לו במסע. היא תהיה בגובה של כמעט 147 מטר, גבוהה מכל מה שבני אדם בנו אי פעם!'],
+  k:'pyramid пирамид פירמיד зачем why למה tomb гробниц קבר khufu хуфу פרעה фараон pharaoh'},
+ {q:['Как вы двигаете такие камни?','How do you move such huge stones?','איך מזיזים אבנים כאלה?'],e:'surprised',
+  a:['Ставим блок на деревянные сани и тянем канатами всей бригадой. А перед санями поливаем песок водой: по мокрому песку тянуть намного легче! Наверх камни затаскивают по длинным насыпям.',
+   'We put a block on a wooden sledge and the whole team pulls it with ropes. Someone pours water on the sand in front, because wet sand makes pulling much easier! We drag the stones up long ramps.',
+   'מניחים גוש אבן על מזחלת עץ, וכל הצוות מושך אותה בחבלים. מישהו שופך מים על החול מלפנים, כי על חול רטוב הרבה יותר קל למשוך! את האבנים גוררים למעלה על סוללות ארוכות.'],
+  k:'stone камен камн אבן heavy тяжел כבד move двига тащ להזיז rope канат חבל sledge сан'},
+ {q:['Тебе платят за работу?','Do you get paid?','משלמים לך על העבודה?'],e:'happy',
+  a:['Конечно! Мы не рабы, мы работники фараона. Нам дают хлеб, лук, рыбу и пиво, а живём мы в рабочем посёлке рядом со стройкой. Многие приходят, когда Нил разливается и поля стоят под водой.',
+   'Of course! We are not slaves, we are the pharaoh\'s workers. We get bread, onions, fish and beer, and we live in a workers\' village next to the building site. Many of us come when the Nile floods and the fields are under water.',
+   'בטח! אנחנו לא עבדים, אנחנו פועלים של פרעה. מקבלים לחם, בצל, דגים ובירה, וגרים בכפר פועלים ליד אתר הבנייה. רבים באים כשהנילוס עולה על גדותיו והשדות מכוסים במים.'],
+  k:'pay плат зарплат שכר משלמ slave раб עבד food еда ед кушат אוכל eat village посёлок деревн כפר'},
+ {q:['Что такое иероглифы?','What are hieroglyphs?','מה זה הירוגליפים?'],e:'neutral',
+  a:['Это наше письмо из картинок! Писцы рисуют его на папирусе, бумаге из тростника, что растёт у Нила. Есть знаки-птицы, знаки-глаза, знаки-змейки. Сам я читать не умею, но знаю, как пишется имя Хуфу.',
+   'It\'s our writing made of pictures! Scribes draw it on papyrus, a paper made from reeds that grow by the Nile. There are bird signs, eye signs, snake signs. I can\'t read myself, but I know how Khufu\'s name is written.',
+   'זה הכתב שלנו, עשוי מציורים! סופרים מציירים אותו על פפירוס, נייר שעושים מקנים שגדלים ליד הנילוס. יש סימנים של ציפורים, של עיניים ושל נחשים. אני עצמי לא יודע לקרוא, אבל אני יודע איך כותבים את השם של ח\'ופו.'],
+  k:'hieroglyph иероглиф הירוגליף write пис כתב papyrus папирус פפירוס read чита לקרוא letter букв אות'},
+ {q:['Что такое Нил?','What is the Nile?','מה זה הנילוס?'],e:'happy',
+  a:['Нил — великая река, наша жизнь. Каждый год он разливается и оставляет на полях чёрный жирный ил, и потом там отлично растёт пшеница. Без Нила вокруг была бы только пустыня.',
+   'The Nile is the great river, our life. Every year it floods and leaves rich black mud on the fields, and then wheat grows wonderfully there. Without the Nile there would be only desert around us.',
+   'הנילוס הוא הנהר הגדול, החיים שלנו. בכל שנה הוא עולה על גדותיו ומשאיר בשדות בוץ שחור ופורה, ואז החיטה גדלה שם נהדר. בלי הנילוס היה סביבנו רק מדבר.'],
+  k:'nile нил נילוס river рек נהר flood разли הצפ water вод מים desert пустын מדבר'},
+ {q:['Во что играют дети?','What games do children play?','במה ילדים משחקים?'],e:'happy',
+  a:['Дети играют в кожаный мяч, в куклы и в настольную игру сенет: фигурки ходят по клеточкам, и кто первым дойдёт до конца, тот победил. Я сам люблю сенет после работы!',
+   'Children play with leather balls and dolls, and with a board game called senet: pieces move along squares, and whoever reaches the end first wins. I love playing senet after work myself!',
+   'ילדים משחקים בכדור עור ובבובות, ובמשחק לוח שנקרא סנט: הכלים זזים על משבצות, ומי שמגיע ראשון לסוף מנצח. גם אני אוהב לשחק סנט אחרי העבודה!'],
+  k:'game игр משחק child дет ребён ילד play לשחק senet сенет toy игрушк צעצוע'}],
+ quiz:[
+ {q:['Для кого построили великую пирамиду в Гизе?','Who was the Great Pyramid of Giza built for?','בשביל מי נבנתה הפירמידה הגדולה בגיזה?'],
+  o:[['Для фараона Хуфу','For Pharaoh Khufu','בשביל פרעה ח\'ופו'],['Для Юлия Цезаря','For Julius Caesar','בשביל יוליוס קיסר'],['Для Александра Македонского','For Alexander the Great','בשביל אלכסנדר מוקדון']]},
+ {q:['Что делали с песком перед санями?','What did workers do to the sand in front of the sledge?','מה עשו לחול שלפני המזחלת?'],
+  o:[['Поливали водой','Poured water on it','שפכו עליו מים'],['Посыпали солью','Sprinkled salt on it','פיזרו עליו מלח'],['Покрывали золотом','Covered it with gold','כיסו אותו בזהב']]},
+ {q:['Из чего делали папирус?','What was papyrus made from?','ממה עשו פפירוס?'],
+  o:[['Из тростника','From reeds','מקנים'],['Из шерсти','From wool','מצמר'],['Из глины','From clay','מחימר']]}]},
+
+{id:'david',year:-1000,emo0:'happy',
+ yt:['≈1000 до н. э.','c. 1000 BCE','בערך 1000 לפנה״ס'],
+ place:['Иерусалим, Город Давида','Jerusalem, City of David','ירושלים, עיר דוד'],
+ name:['Йоав','Yoav','יואב'],
+ role:['музыкант, играет на киноре','kinnor player','נגן כינור עתיק'],
+ who:'Yoav, a young musician who plays the kinnor (an ancient lyre) in Jerusalem around 1000 BCE, in the time of King David as told in the Bible. Tell biblical stories as traditions ("so they tell")',
+ hello:['Шалом! Я Йоав, играю на киноре, это такая лира. Рассказывают, что царь Давид сделал Иерусалим своей столицей, и теперь здесь Город Давида. Спрашивай, что хочешь!',
+  'Shalom! I\'m Yoav, and I play the kinnor, a kind of lyre. They say King David has made Jerusalem his capital, and now this is the City of David. Ask me anything!',
+  'שלום! אני יואב, ואני מנגן בכינור, מין לירה עתיקה. מספרים שדוד המלך הפך את ירושלים לבירה שלו, ועכשיו כאן עיר דוד. שאלו אותי מה שתרצו!'],
+ qa:[
+ {q:['Кто такой царь Давид?','Who is King David?','מי זה דוד המלך?'],e:'happy',
+  a:['Так у нас рассказывают: в детстве Давид пас овец своего отца в Вифлееме и прекрасно играл на киноре. Он победил великана Голиафа простой пращой, а потом стал царём. И ещё он сочиняет песни, псалмы!',
+   'This is how we tell it: as a boy, David looked after his father\'s sheep in Bethlehem and played the kinnor beautifully. He beat the giant Goliath with a simple sling, and later became king. And he writes songs too, the psalms!',
+   'ככה מספרים אצלנו: בילדותו דוד רעה את הצאן של אביו בבית לחם וניגן נפלא בכינור. הוא ניצח את הענק גלית בקלע פשוט, ואחר כך נעשה מלך. והוא גם כותב שירים, מזמורי תהילים!'],
+  k:'david давид דוד king цар מלך goliath голиаф גלית shepherd пастух רועה psalm псалм תהילים'},
+ {q:['Что такое кинор?','What is a kinnor?','מה זה כינור עתיק?'],e:'happy',
+  a:['Это лира: деревянная рамка и струны из жил. Я перебираю их пальцами или маленькой палочкой. Кинор звучит на праздниках и свадьбах, а когда у кого-то тяжело на душе, музыка помогает успокоиться.',
+   'It\'s a lyre: a wooden frame with strings made of gut. I pluck them with my fingers or a little pick. The kinnor plays at festivals and weddings, and when someone feels heavy-hearted, the music helps calm them.',
+   'זו לירה: מסגרת עץ ומיתרים מגידים. אני פורט עליהם באצבעות או במפרט קטן. הכינור מנגן בחגים ובחתונות, וכשלמישהו כבד על הלב, המוזיקה עוזרת להירגע.'],
+  k:'kinnor кинор כינור lyre лир לירה music музык מוזיק instrument инструмент כלי play игра נגן song песн שיר'},
+ {q:['Почему столица именно Иерусалим?','Why is Jerusalem the capital?','למה דווקא ירושלים היא הבירה?'],e:'neutral',
+  a:['Город стоит на холмах, его легко защищать, а рядом течёт источник Гихон с водой круглый год. Давид сделал его столицей для всех колен Израиля. Эту часть мы так и зовём: Город Давида.',
+   'The city sits on hills, so it\'s easy to defend, and the Gihon spring nearby gives water all year round. David made it the capital for all the tribes of Israel. That\'s why we call this part the City of David.',
+   'העיר יושבת על גבעות, כך שקל להגן עליה, ומעיין הגיחון שלידה נותן מים כל השנה. דוד הפך אותה לבירה של כל שבטי ישראל. לכן אנחנו קוראים לחלק הזה עיר דוד.'],
+  k:'jerusalem иерусалим ירושלים capital столиц בירה city город עיר gihon гихон גיחון spring источник מעיין why почему למה'},
+ {q:['Что вы едите?','What do you eat?','מה אתם אוכלים?'],e:'happy',
+  a:['Хлеб из ячменя и пшеницы, оливки, финики, гранаты, инжир, мёд и молоко коз и овец. Про нашу землю говорят, что она «течёт молоком и мёдом»!',
+   'Bread made from barley and wheat, olives, dates, pomegranates, figs, honey, and milk from goats and sheep. They say our land "flows with milk and honey"!',
+   'לחם משעורה ומחיטה, זיתים, תמרים, רימונים, תאנים, דבש וחלב של עיזים וכבשים. אומרים על הארץ שלנו שהיא "זבת חלב ודבש"!'],
+  k:'food ед кушат אוכל eat bread хлеб לחם honey мёд мед דבש milk молок חלב'},
+ {q:['Как вы пишете?','How do you write?','איך אתם כותבים?'],e:'neutral',
+  a:['Писцы пишут древними еврейскими буквами, они похожи на финикийские. Пишут на глиняных черепках, на коже и папирусе. Я видел табличку, где ученик записал месяцы года: время сева, время жатвы, время винограда.',
+   'Scribes write with ancient Hebrew letters that look like Phoenician ones. They write on clay shards, leather and papyrus. I once saw a tablet where a student wrote the months of the year: sowing time, harvest time, grape time.',
+   'הסופרים כותבים באותיות עבריות עתיקות, שדומות לאותיות הפיניקיות. כותבים על חרסים, על עור ועל פפירוס. פעם ראיתי לוח שבו תלמיד כתב את חודשי השנה: עת זריעה, עת קציר, עת בציר.'],
+  k:'write пис כתב letter букв אות alphabet алфавит אלפבית scribe писец סופר read чита לקרוא'},
+ {q:['Чем люди здесь занимаются?','What do people do here?','במה אנשים עוסקים כאן?'],e:'neutral',
+  a:['Большинство — земледельцы и пастухи. Осенью собирают оливки и виноград, весной жнут ячмень. Ещё есть гончары, кузнецы и торговцы, которые приходят с караванами верблюдов.',
+   'Most people are farmers and shepherds. In autumn they pick olives and grapes, and in spring they harvest barley. There are also potters, smiths and traders who come with camel caravans.',
+   'רוב האנשים הם חקלאים ורועים. בסתיו מוסקים זיתים ובוצרים ענבים, ובאביב קוצרים שעורה. יש גם קדרים, נפחים וסוחרים שמגיעים עם שיירות גמלים.'],
+  k:'work работ עבוד job профес מקצוע farm пол חקלא people люд אנשים camel верблюд גמל'}],
+ quiz:[
+ {q:['На каком инструменте играл Давид, по рассказам?','What instrument did David play, as the stories tell?','על איזה כלי ניגן דוד, לפי הסיפורים?'],
+  o:[['На киноре (лире)','The kinnor (lyre)','כינור עתיק (לירה)'],['На скрипке','The violin','כינור מודרני'],['На барабане','The drum','תוף']]},
+ {q:['Как называют часть Иерусалима, ставшую столицей Давида?','What is the part of Jerusalem that became David\'s capital called?','איך נקרא החלק בירושלים שנעשה לבירת דוד?'],
+  o:[['Город Давида','City of David','עיר דוד'],['Новый город','New City','העיר החדשה'],['Морской порт','Sea Port','נמל הים']]},
+ {q:['Кем был Давид в детстве, по рассказам?','What was David as a boy, as the stories tell?','מה היה דוד בילדותו, לפי הסיפורים?'],
+  o:[['Пастухом','A shepherd','רועה צאן'],['Моряком','A sailor','מלח בספינה'],['Писцом','A scribe','סופר']]}]},
+
+{id:'greece',year:-432,emo0:'happy',
+ yt:['432 до н. э.','432 BCE','432 לפנה״ס'],
+ place:['Афины, Древняя Греция','Athens, Ancient Greece','אתונה, יוון העתיקה'],
+ name:['Ника','Nika','ניקה'],
+ role:['дочь гончара','potter\'s daughter','בת של קדר'],
+ who:'Nika, a cheerful girl, daughter of a potter in Athens, Greece, in 432 BCE, when the Parthenon has just been finished',
+ hello:['Хайре! Это значит «радуйся», так у нас здороваются. Я Ника, дочь гончара из Афин. Видишь на холме новый храм Парфенон? Спроси меня о нашем городе!',
+  'Chaire! That means "rejoice", it\'s how we say hello. I\'m Nika, a potter\'s daughter from Athens. See the new Parthenon temple on the hill? Ask me about our city!',
+  'חאירה! זה אומר "שמחו", ככה אומרים אצלנו שלום. אני ניקה, בת של קדר מאתונה. רואים את המקדש החדש, הפרתנון, על הגבעה? שאלו אותי על העיר שלנו!'],
+ qa:[
+ {q:['Что такое Парфенон?','What is the Parthenon?','מה זה הפרתנון?'],e:'happy',
+  a:['Это храм богини Афины, покровительницы нашего города. Его строили пятнадцать лет из белого мрамора, а внутри стоит огромная статуя Афины из золота и слоновой кости. Её сделал скульптор Фидий!',
+   'It\'s the temple of the goddess Athena, who protects our city. It took fifteen years to build from white marble, and inside stands a huge statue of Athena made of gold and ivory. The sculptor Phidias made it!',
+   'זה המקדש של האלה אתנה, השומרת על העיר שלנו. בנו אותו חמש עשרה שנה משיש לבן, ובפנים עומד פסל ענק של אתנה מזהב ומשנהב. הפסל פידיאס עשה אותו!'],
+  k:'parthenon парфенон פרתנון temple храм מקדש athena афин אתנה marble мрамор שיש statue стату פסל'},
+ {q:['Что такое демократия?','What is democracy?','מה זו דמוקרטיה?'],e:'neutral',
+  a:['Это значит «власть народа». Граждане Афин собираются на холме Пникс и голосуют за законы, поднимая руки. Правда, голосовать могут только взрослые мужчины-граждане, так что ни я, ни мама пока не можем.',
+   'It means "power of the people". The citizens of Athens gather on the Pnyx hill and vote on laws by raising their hands. But only adult male citizens can vote, so neither my mother nor I can.',
+   'זה אומר "שלטון העם". אזרחי אתונה מתאספים על גבעת הפניקס ומצביעים על חוקים בהרמת ידיים. אבל רק גברים בוגרים שהם אזרחים יכולים להצביע, אז לא אני ולא אמא שלי.'],
+  k:'democra демократ דמוקרט vote голос הצבע law закон חוק power власт שלטון'},
+ {q:['Что такое Олимпийские игры?','What are the Olympic Games?','מה הם המשחקים האולימפיים?'],e:'surprised',
+  a:['Это большие состязания в честь Зевса в городе Олимпия, раз в четыре года. Атлеты бегают, борются, метают диск и копьё. Победитель получает венок из оливковых ветвей, и это огромная честь!',
+   'They are great contests in honour of Zeus in the town of Olympia, every four years. Athletes run, wrestle and throw the discus and the javelin. The winner gets a crown of olive branches, which is a huge honour!',
+   'אלה תחרויות גדולות לכבוד זאוס בעיר אולימפיה, פעם בארבע שנים. אתלטים רצים, נאבקים וזורקים דיסקוס וכידון. המנצח מקבל זר מענפי זית, וזה כבוד עצום!'],
+  k:'olymp олимп אולימפ sport спорт ספורט game игр משחק run бег ריצה zeus зевс זאוס'},
+ {q:['Что делает твой отец?','What does your father do?','מה אבא שלך עושה?'],e:'happy',
+  a:['Он делает амфоры и вазы из глины. Мы рисуем на них сцены из мифов: героев, богов, бегунов. Фигуры остаются красными, а фон покрываем чёрным лаком. Я помогаю ему расписывать узоры!',
+   'He makes amphoras and vases from clay. We paint scenes from myths on them: heroes, gods, runners. The figures stay red and we cover the background with black glaze. I help him paint the patterns!',
+   'הוא עושה אמפורות ואגרטלים מחימר. אנחנו מציירים עליהם סצנות מהמיתוסים: גיבורים, אלים, רצים. הדמויות נשארות אדומות, ואת הרקע מכסים בזיגוג שחור. אני עוזרת לו לצייר את הקישוטים!'],
+  k:'father отец папа אבא vase ваз амфор אגרטל amphora אמפור clay глин חימר pot горш myth миф מיתוס'},
+ {q:['Дети ходят в школу?','Do children go to school?','ילדים הולכים לבית ספר?'],e:'sad',
+  a:['Мальчики ходят к учителю: учатся читать, писать, играть на лире и заниматься гимнастикой. Девочек чаще учат дома прясть, ткать и вести хозяйство. Но я тайком выучила буквы у брата!',
+   'Boys go to a teacher: they learn to read, write, play the lyre and do gymnastics. Girls are mostly taught at home, spinning, weaving and running the house. But I secretly learned my letters from my brother!',
+   'בנים הולכים למורה: לומדים לקרוא, לכתוב, לנגן בליירה ולעשות התעמלות. בנות לומדות בעיקר בבית לטוות, לארוג ולנהל משק בית. אבל אני למדתי את האותיות בסתר מאחי!'],
+  k:'school школ ספר learn учи учат ללמוד teacher учител מורה girl девоч ילדה boy мальчик ילד'},
+ {q:['Что вы едите?','What do you eat?','מה אתם אוכלים?'],e:'happy',
+  a:['Хлеб, оливки, сыр, рыбу, инжир и мёд. Оливки — наше сокровище: из них делают масло для еды, для ламп и даже чтобы натираться после спорта. Оливу нам, по легенде, подарила сама Афина!',
+   'Bread, olives, cheese, fish, figs and honey. Olives are our treasure: we make oil from them for food, for lamps and even for rubbing on our skin after sport. The legend says Athena herself gave us the olive tree!',
+   'לחם, זיתים, גבינה, דגים, תאנים ודבש. הזיתים הם האוצר שלנו: עושים מהם שמן לאוכל, למנורות ואפילו למריחה על העור אחרי ספורט. לפי האגדה, את עץ הזית נתנה לנו אתנה בעצמה!'],
+  k:'food ед кушат אוכל eat olive олив זית cheese сыр גבינ'}],
+ quiz:[
+ {q:['Какой богине посвящён Парфенон?','Which goddess is the Parthenon dedicated to?','לאיזו אלה הוקדש הפרתנון?'],
+  o:[['Афине','Athena','אתנה'],['Гере','Hera','הרה'],['Артемиде','Artemis','ארטמיס']]},
+ {q:['Что получал победитель Олимпийских игр?','What did the winner of the Olympic Games get?','מה קיבל המנצח במשחקים האולימפיים?'],
+  o:[['Венок из оливы','An olive crown','זר מענפי זית'],['Мешок золота','A bag of gold','שק זהב'],['Коня','A horse','סוס']]},
+ {q:['Что значит слово «демократия»?','What does the word "democracy" mean?','מה פירוש המילה "דמוקרטיה"?'],
+  o:[['Власть народа','Power of the people','שלטון העם'],['Власть царя','Power of the king','שלטון המלך'],['Власть богов','Power of the gods','שלטון האלים']]}]},
+
+{id:'rome',year:80,emo0:'happy',
+ yt:['80 год н. э.','80 CE','שנת 80 לספירה'],
+ place:['Рим, Римская империя','Rome, Roman Empire','רומא, האימפריה הרומית'],
+ name:['Луций','Lucius','לוקיוס'],
+ role:['ученик инженера','engineer\'s apprentice','שוליה של מהנדס'],
+ who:'Lucius, an engineer\'s apprentice in Rome in 80 CE, the year Emperor Titus opens the Colosseum',
+ hello:['Salve! Я Луций, ученик инженера в Риме. В этом году император Тит открывает новый огромный амфитеатр, Колизей! Спрашивай, я всё тебе покажу.',
+  'Salve! I\'m Lucius, an engineer\'s apprentice in Rome. This year Emperor Titus is opening a huge new amphitheatre, the Colosseum! Ask away, I\'ll show you around.',
+  'סאלווה! אני לוקיוס, שוליה של מהנדס ברומא. השנה הקיסר טיטוס פותח אמפיתיאטרון חדש וענק, הקולוסיאום! שאלו, אני אראה לכם הכול.'],
+ qa:[
+ {q:['Какой он, Колизей?','What is the Colosseum like?','איך נראה הקולוסיאום?'],e:'surprised',
+  a:['В нём помещается около пятидесяти тысяч зрителей! Открытие празднуют сто дней подряд. Моряки флота натягивают над сиденьями огромный тент от солнца, а входов там целых восемьдесят, чтобы толпа быстро входила и выходила.',
+   'It holds about fifty thousand spectators! The opening is celebrated for a hundred days in a row. Sailors from the fleet stretch a huge awning over the seats against the sun, and there are eighty entrances so the crowd gets in and out quickly.',
+   'יש בו מקום לכחמישים אלף צופים! חוגגים את הפתיחה מאה ימים ברציפות. מלחים מהצי מותחים מעל המושבים יריעה ענקית נגד השמש, ויש שמונים כניסות כדי שהקהל ייכנס ויצא מהר.'],
+  k:'colosse колизе קולוסיא amphithea амфитеатр אמפיתיאטר arena арен זירה'},
+ {q:['Как в Рим попадает вода?','How does water get to Rome?','איך מגיעים מים לרומא?'],e:'happy',
+  a:['По акведукам! Это каменные каналы, которые тянутся с гор на много километров. Они идут под маленьким уклоном, и вода сама течёт в город: к фонтанам, баням и домам. Я как раз учусь рассчитывать этот уклон.',
+   'Through aqueducts! They are stone channels that run for many kilometres from the hills. They slope down very gently, so the water flows into the city by itself, to fountains, baths and houses. I\'m learning to calculate that slope right now.',
+   'דרך אמות מים! אלה תעלות אבן שנמשכות קילומטרים רבים מההרים. הן יורדות בשיפוע קטן מאוד, כך שהמים זורמים לעיר בעצמם: למזרקות, למרחצאות ולבתים. אני בדיוק לומד לחשב את השיפוע הזה.'],
+  k:'water вод מים aqueduct акведук אמת אמות fountain фонтан מזרק'},
+ {q:['Правда, что все дороги ведут в Рим?','Do all roads really lead to Rome?','נכון שכל הדרכים מובילות לרומא?'],e:'happy',
+  a:['Почти правда! Мы строим прямые мощёные дороги по всей империи. Внизу камни и щебень, сверху плотные плиты, а по краям канавки для дождя. Такие дороги простоят очень долго, может, тысячу лет!',
+   'Almost true! We build straight paved roads all over the empire. Stones and gravel at the bottom, tight slabs on top, and ditches at the sides for rain. Roads like that will last a very long time, maybe a thousand years!',
+   'כמעט נכון! אנחנו בונים דרכים ישרות וסלולות בכל האימפריה. למטה אבנים וחצץ, למעלה לוחות צפופים, ובצדדים תעלות לגשם. דרכים כאלה יחזיקו מעמד הרבה מאוד זמן, אולי אלף שנה!'],
+  k:'road дорог כביש דרך way путь street улиц רחוב'},
+ {q:['Что такое термы?','What are the thermae?','מה זה מרחצאות רומיים?'],e:'happy',
+  a:['Это общественные бани, любимое место римлян! Там есть горячий, тёплый и холодный бассейны, спортзал и даже библиотека. Полы греет горячий воздух из печей, он идёт по особым ходам под полом.',
+   'They\'re public baths, the Romans\' favourite place! There are hot, warm and cold pools, a gym and even a library. The floors are heated by hot air from furnaces, which flows through special channels under the floor.',
+   'אלה מרחצאות ציבוריים, המקום האהוב על הרומאים! יש שם בריכה חמה, פושרת וקרה, אולם התעמלות ואפילו ספרייה. את הרצפות מחמם אוויר חם מתנורים, שזורם בתעלות מיוחדות מתחת לרצפה.'],
+  k:'bath бан терм מרחץ pool бассейн בריכ wash мыть לרחוץ'},
+ {q:['Что случилось с Помпеями?','What happened to Pompeii?','מה קרה לפומפיי?'],e:'sad',
+  a:['В прошлом году проснулся вулкан Везувий, и пепел засыпал города Помпеи и Геркуланум. Многие жители успели убежать. Весь Рим говорил об этом, а император Тит сам поехал помогать пострадавшим.',
+   'Last year the volcano Vesuvius woke up and ash covered the towns of Pompeii and Herculaneum. Many people managed to flee. All of Rome talked about it, and Emperor Titus went there himself to help the survivors.',
+   'בשנה שעברה התעורר הר הגעש וזוב, ואפר כיסה את העיירות פומפיי והרקולנאום. אנשים רבים הספיקו לברוח. כל רומא דיברה על זה, והקיסר טיטוס נסע בעצמו לעזור לניצולים.'],
+  k:'pompei помпе פומפי volcano вулкан געש vesuv везув וזוב ash пепел אפר'},
+ {q:['На каком языке вы говорите?','What language do you speak?','באיזו שפה אתם מדברים?'],e:'happy',
+  a:['На латыни! Мы пишем буквами, которые ты, может быть, знаешь: A, B, C. А цифры у нас тоже буквы: I — один, V — пять, X — десять. Попробуй записать по-римски двенадцать: XII!',
+   'In Latin! We write with letters you might know: A, B, C. And our numbers are letters too: I is one, V is five, X is ten. Try writing twelve the Roman way: XII!',
+   'בלטינית! אנחנו כותבים באותיות שאולי אתם מכירים: A, B, C. וגם המספרים שלנו הם אותיות: I זה אחד, V זה חמש, X זה עשר. נסו לכתוב שתים עשרה בדרך הרומית: XII!'],
+  k:'language язык שפה latin латин לטינ number цифр числ מספר speak говор מדבר'}],
+ quiz:[
+ {q:['Сколько зрителей вмещал Колизей?','How many spectators could the Colosseum hold?','כמה צופים נכנסו לקולוסיאום?'],
+  o:[['Около 50 000','About 50,000','כ-50,000'],['Около 500','About 500','כ-500'],['Около 5 миллионов','About 5 million','כ-5 מיליון']]},
+ {q:['Как вода попадала в Рим?','How did water reach Rome?','איך הגיעו מים לרומא?'],
+  o:[['По акведукам','Through aqueducts','באמות מים'],['На верблюдах','On camels','על גמלים'],['По золотым трубам','Through golden pipes','בצינורות זהב']]},
+ {q:['Какое число по-римски записывают как X?','Which number is written X in Roman numerals?','איזה מספר כותבים X בספרות רומיות?'],
+  o:[['10','10','10'],['5','5','5'],['100','100','100']]}]},
+
+{id:'china',year:105,emo0:'happy',
+ yt:['105 год н. э.','105 CE','שנת 105 לספירה'],
+ place:['Лоян, Китай, династия Хань','Luoyang, Han China','לואויאנג, סין של שושלת האן'],
+ name:['Мэй','Mei','מיי'],
+ role:['мастерица бумаги','papermaker','אומנית נייר'],
+ who:'Mei, a young papermaker in Luoyang, the capital of Han dynasty China, in 105 CE, right after the official Cai Lun presented paper to the emperor',
+ hello:['Ни хао! Я Мэй, работаю в мастерской в столице Лоян. Только что чиновник Цай Лунь показал императору новое чудо — бумагу! Хочешь узнать, как её делают?',
+  'Ni hao! I\'m Mei, and I work in a workshop in the capital, Luoyang. The official Cai Lun has just shown the emperor a new wonder: paper! Want to know how it\'s made?',
+  'ני האו! אני מיי, ואני עובדת בבית מלאכה בבירה לואויאנג. הפקיד צאי לון הראה זה עתה לקיסר פלא חדש: נייר! רוצים לדעת איך מכינים אותו?'],
+ qa:[
+ {q:['Как делают бумагу?','How is paper made?','איך מכינים נייר?'],e:'happy',
+  a:['Берём кору шелковицы, коноплю, старые тряпки и даже рыболовные сети. Всё вымачиваем, толчём в кашицу, черпаем ситом тонкий слой и сушим на солнце. Получается лёгкий лист, на нём удобно писать кистью!',
+   'We take mulberry bark, hemp, old rags and even fishing nets. We soak it all, pound it into a pulp, scoop a thin layer with a screen and dry it in the sun. You get a light sheet that\'s easy to write on with a brush!',
+   'לוקחים קליפה של עץ תות, קנבוס, סמרטוטים ישנים ואפילו רשתות דיג. משרים הכול, כותשים לעיסה, אוספים שכבה דקה במסננת ומייבשים בשמש. מקבלים דף קל, שנוח לכתוב עליו במכחול!'],
+  k:'paper бумаг נייר make дела делают להכין cai цай צאי'},
+ {q:['На чём писали раньше?','What did people write on before?','על מה כתבו קודם?'],e:'surprised',
+  a:['На бамбуковых дощечках, связанных шнурком, и одна книга весила как мешок риса! Ещё писали на шёлке, но он очень дорогой. Бумага лёгкая и дешёвая, теперь учёным станет гораздо проще.',
+   'On bamboo strips tied together with string, and one book could weigh as much as a sack of rice! People also wrote on silk, but silk is very expensive. Paper is light and cheap, so scholars\' lives will be much easier now.',
+   'על רצועות במבוק קשורות בחוט, וספר אחד יכול היה לשקול כמו שק אורז! כתבו גם על משי, אבל משי יקר מאוד. נייר קל וזול, אז עכשיו יהיה הרבה יותר קל ללומדים.'],
+  k:'before раньше לפני bamboo бамбук במבוק book книг ספר write пис כתב'},
+ {q:['Что такое шёлк?','What is silk?','מה זה משי?'],e:'happy',
+  a:['Шёлк делают гусеницы шелкопряда: они плетут коконы из тончайшей нити. Мы разматываем коконы и ткём блестящую ткань. Караваны везут наш шёлк через пустыни далеко на запад, говорят, даже в далёкую страну Дацинь, которую вы, кажется, зовёте Римом!',
+   'Silk is made by silkworms: they spin cocoons from the finest thread. We unwind the cocoons and weave shiny cloth. Caravans carry our silk across the deserts far to the west, they say even to the distant land of Daqin, which you may call Rome!',
+   'את המשי מייצרים זחלי תולעת המשי: הם טווים פקעות מחוט דק מאוד. אנחנו פורמים את הפקעות ואורגים בד מבריק. שיירות נושאות את המשי שלנו דרך המדבריות רחוק מערבה, ואומרים שאפילו לארץ הרחוקה דאצ\'ין, שאתם אולי קוראים לה רומא!'],
+  k:'silk шёлк шелк משי road путь דרך caravan караван שייר worm гусениц זחל'},
+ {q:['Ты видела Великую стену?','Have you seen the Great Wall?','ראית את החומה הגדולה?'],e:'neutral',
+  a:['Сама нет, она далеко на севере. Её строят много веков, чтобы защищаться от кочевников, а наша династия Хань продлила её далеко на запад, в пустыню. На башнях стоят дозорные и подают сигналы дымом.',
+   'Not myself, it\'s far to the north. It has been built over many centuries to protect us from nomads, and our Han dynasty extended it far to the west, into the desert. Guards stand on the towers and send smoke signals.',
+   'אני עצמי לא, היא רחוק בצפון. בונים אותה כבר מאות שנים כדי להתגונן מפני נוודים, ושושלת האן שלנו האריכה אותה רחוק מערבה, אל המדבר. על המגדלים עומדים שומרים ושולחים אותות עשן.'],
+  k:'wall стен חומה great велик גדול'},
+ {q:['Кто правит Китаем?','Who rules China?','מי שולט בסין?'],e:'neutral',
+  a:['Император из династии Хань, его называют Сыном Неба. Чтобы стать чиновником, нужно хорошо знать книги мудреца Конфуция. Конфуций учил уважать старших, учиться всю жизнь и быть честным.',
+   'The emperor of the Han dynasty, who is called the Son of Heaven. To become an official you must know the books of the sage Confucius well. Confucius taught us to respect our elders, to keep learning all our lives and to be honest.',
+   'הקיסר משושלת האן, שקוראים לו בן השמיים. כדי להיות פקיד צריך להכיר היטב את הספרים של החכם קונפוציוס. קונפוציוס לימד לכבד מבוגרים, ללמוד כל החיים ולהיות ישרים.'],
+  k:'emperor импера קיסר rule прав правит שולט confuc конфуц קונפוצ king цар מלך'},
+ {q:['Что вы едите?','What do you eat?','מה אתם אוכלים?'],e:'happy',
+  a:['У нас едят просо и пшеницу, а на юге рис. И едим палочками! Их держат двумя пальцами и большим. Ещё любим лапшу, соевые бобы и сладкие булочки на праздники.',
+   'Around here we eat millet and wheat, and in the south they eat rice. And we eat with chopsticks! You hold them with two fingers and your thumb. We also love noodles, soybeans and sweet buns for festivals.',
+   'אצלנו אוכלים דוחן וחיטה, ובדרום אוכלים אורז. ואנחנו אוכלים במקלות! מחזיקים אותם בשתי אצבעות ובאגודל. אנחנו גם אוהבים אטריות, פולי סויה ולחמניות מתוקות בחגים.'],
+  k:'food ед кушат אוכל eat rice рис אורז chopstick палоч מקלות noodle лапш אטרי'}],
+ quiz:[
+ {q:['Что Цай Лунь показал императору в 105 году?','What did Cai Lun present to the emperor in 105 CE?','מה הציג צאי לון לקיסר בשנת 105?'],
+  o:[['Бумагу','Paper','נייר'],['Порох','Gunpowder','אבק שריפה'],['Часы','A clock','שעון']]},
+ {q:['Кто делает шёлк?','Who makes silk?','מי מייצר משי?'],
+  o:[['Гусеницы шелкопряда','Silkworms','תולעי משי'],['Пауки','Spiders','עכבישים'],['Пчёлы','Bees','דבורים']]},
+ {q:['На чём писали в Китае до бумаги?','What did people in China write on before paper?','על מה כתבו בסין לפני הנייר?'],
+  o:[['На бамбуковых дощечках','Bamboo strips','רצועות במבוק'],['На пластике','Plastic','פלסטיק'],['На стекле','Glass','זכוכית']]}]},
+
+{id:'baghdad',year:830,emo0:'happy',
+ yt:['≈830 год','c. 830 CE','בערך שנת 830'],
+ place:['Багдад, Дом мудрости','Baghdad, House of Wisdom','בגדאד, בית החוכמה'],
+ name:['Лейла','Leila','לילה'],
+ role:['дочь переводчика','translator\'s daughter','בת של מתרגם'],
+ who:'Leila, the curious daughter of a translator at the House of Wisdom in Baghdad around 830 CE, under Caliph al-Ma\'mun; she loves astronomy and mathematics',
+ hello:['Мархаба! Я Лейла. Мой отец переводит книги в Доме мудрости в Багдаде. Здесь учёные со всего света изучают звёзды, числа и медицину. Спрашивай!',
+  'Marhaba! I\'m Leila. My father translates books at the House of Wisdom in Baghdad. Scholars from all over the world study the stars, numbers and medicine here. Ask me anything!',
+  'מרחבא! אני לילה. אבא שלי מתרגם ספרים בבית החוכמה בבגדאד. מלומדים מכל העולם חוקרים כאן כוכבים, מספרים ורפואה. שאלו אותי!'],
+ qa:[
+ {q:['Что такое Дом мудрости?','What is the House of Wisdom?','מה זה בית החוכמה?'],e:'happy',
+  a:['Это огромная библиотека и место, где работают учёные. Халиф аль-Мамун собирает книги греков, персов и индийцев, и их переводят на арабский. Мой отец как раз переводит греческую книгу о звёздах.',
+   'It\'s a huge library and a place where scholars work. Caliph al-Ma\'mun collects books by Greeks, Persians and Indians, and they are translated into Arabic. My father is translating a Greek book about the stars right now.',
+   'זו ספרייה ענקית ומקום שבו עובדים מלומדים. הח\'ליף אל-מאמון אוסף ספרים של יוונים, פרסים והודים, ומתרגמים אותם לערבית. אבא שלי מתרגם בדיוק עכשיו ספר יווני על הכוכבים.'],
+  k:'house дом בית wisdom мудр חוכמ library библиот ספרי translat перевод תרגו father отец אבא'},
+ {q:['Кто такой аль-Хорезми?','Who is al-Khwarizmi?','מי זה אל-ח\'וארזמי?'],e:'surprised',
+  a:['Это великий математик, он работает здесь, в Доме мудрости. Он пишет книгу «аль-джабр» о том, как находить неизвестное число. Кто знает, может, когда-нибудь это слово будут учить во всех школах!',
+   'He\'s a great mathematician who works here at the House of Wisdom. He is writing a book called "al-jabr" about how to find an unknown number. Who knows, maybe one day children in every school will learn that word!',
+   'הוא מתמטיקאי גדול שעובד כאן בבית החוכמה. הוא כותב ספר בשם "אל-ג\'בר" על איך מוצאים מספר לא ידוע. מי יודע, אולי יום אחד ילדים בכל בית ספר ילמדו את המילה הזאת!'],
+  k:'khwarizm хорезм וארזמ algebra алгебр אלגבר math математ מתמט'},
+ {q:['Какие у вас цифры?','What numbers do you use?','באילו ספרות אתם משתמשים?'],e:'happy',
+  a:['Мы недавно узнали индийские цифры: всего десять знаков, и среди них есть ноль! С нулём можно записать любое число, и считать стало гораздо проще, чем буквами, как у греков или римлян.',
+   'We recently learned the Indian numerals: just ten signs, and one of them is zero! With zero you can write any number, and counting is much easier than with letters, the way the Greeks and Romans do it.',
+   'לא מזמן למדנו את הספרות ההודיות: רק עשרה סימנים, ואחד מהם הוא אפס! בעזרת האפס אפשר לכתוב כל מספר, ולחשב הרבה יותר קל מאשר באותיות, כמו היוונים והרומאים.'],
+  k:'zero ноль нул אפס number цифр числ מספר ספרות count счит לספור'},
+ {q:['Что у тебя в руках?','What are you holding?','מה את מחזיקה?'],e:'happy',
+  a:['Это астролябия, медный круг с делениями и стрелками. С ней можно узнать время по звёздам и измерить их высоту над горизонтом. Учёные халифа даже построили обсерваторию, чтобы точно измерять небо.',
+   'It\'s an astrolabe, a brass disc with markings and pointers. With it you can tell the time by the stars and measure how high they are above the horizon. The caliph\'s scholars even built an observatory to measure the sky precisely.',
+   'זה אצטרולב, דיסק נחושת עם שנתות ומחוגים. בעזרתו אפשר לדעת את השעה לפי הכוכבים ולמדוד כמה הם גבוהים מעל האופק. המלומדים של הח\'ליף אפילו בנו מצפה כוכבים כדי למדוד את השמיים במדויק.'],
+  k:'astrolab астроляб אצטרולב star звёзд звезд כוכב hand рук יד hold держ מחזיק sky неб שמיים'},
+ {q:['Какой он, Багдад?','What is Baghdad like?','איך נראית בגדאד?'],e:'happy',
+  a:['Наш Багдад построили круглым! В центре дворец, вокруг двойные стены с четырьмя воротами. Это один из самых больших городов мира: базары, каналы, сады и корабли на реке Тигр.',
+   'Our Baghdad was built round! The palace is in the centre, surrounded by double walls with four gates. It\'s one of the biggest cities in the world: markets, canals, gardens and ships on the Tigris river.',
+   'את בגדאד שלנו בנו עגולה! הארמון במרכז, ומסביבו חומות כפולות עם ארבעה שערים. זו אחת הערים הגדולות בעולם: שווקים, תעלות, גנים וספינות על נהר החידקל.'],
+  k:'baghdad багдад בגדאד city город עיר round кругл עגול tigris тигр חידקל'},
+ {q:['Откуда у вас столько книг?','Why do you have so many books?','מאיפה יש לכם כל כך הרבה ספרים?'],e:'neutral',
+  a:['У нас есть мастерские, где делают бумагу! Этому научились у китайских мастеров. Бумага дешевле пергамента, поэтому книги переписывают быстро, а на базаре есть целая улица книжных лавок.',
+   'We have workshops that make paper! People learned it from Chinese craftsmen. Paper is cheaper than parchment, so books are copied quickly, and the market has a whole street of booksellers.',
+   'יש אצלנו בתי מלאכה שמכינים נייר! למדו את זה מאומנים סינים. נייר זול יותר מקלף, אז מעתיקים ספרים מהר, ובשוק יש רחוב שלם של מוכרי ספרים.'],
+  k:'book книг ספר paper бумаг נייר'}],
+ quiz:[
+ {q:['Чем занимались учёные в Доме мудрости?','What did scholars do at the House of Wisdom?','במה עסקו המלומדים בבית החוכמה?'],
+  o:[['Переводили и изучали книги','Translated and studied books','תרגמו וחקרו ספרים'],['Строили корабли','Built ships','בנו ספינות'],['Разводили верблюдов','Raised camels','גידלו גמלים']]},
+ {q:['Какую новую цифру узнали учёные у индийцев?','Which new digit did scholars learn from India?','איזו ספרה חדשה למדו המלומדים מהודו?'],
+  o:[['Ноль','Zero','אפס'],['Сто','One hundred','מאה'],['Миллион','A million','מיליון']]},
+ {q:['Для чего нужна астролябия?','What is an astrolabe for?','בשביל מה צריך אצטרולב?'],
+  o:[['Узнавать время по звёздам','Telling time by the stars','לדעת את השעה לפי הכוכבים'],['Варить кофе','Making coffee','להכין קפה'],['Ловить рыбу','Catching fish','לדוג דגים']]}]},
+
+{id:'florence',year:1505,emo0:'happy',
+ yt:['1505 год','1505','שנת 1505'],
+ place:['Флоренция, Возрождение','Florence, Renaissance','פירנצה, הרנסנס'],
+ name:['Джованни','Giovanni','ג\'ובאני'],
+ role:['подмастерье Леонардо','Leonardo\'s apprentice','שוליה של לאונרדו'],
+ who:'Giovanni, an apprentice in Leonardo da Vinci\'s workshop in Florence in 1505, his hands always covered in paint',
+ hello:['Буонджорно! Я Джованни, подмастерье в мастерской великого Леонардо да Винчи. Руки у меня в краске, извини! Здесь, во Флоренции, сейчас работают лучшие художники мира. Спрашивай!',
+  'Buongiorno! I\'m Giovanni, an apprentice in the workshop of the great Leonardo da Vinci. Sorry, my hands are covered in paint! The best artists in the world are working here in Florence right now. Ask away!',
+  'בונג\'ורנו! אני ג\'ובאני, שוליה בסדנה של לאונרדו דה וינצ\'י הגדול. סליחה, הידיים שלי מלאות צבע! האמנים הטובים בעולם עובדים כאן בפירנצה עכשיו. שאלו!'],
+ qa:[
+ {q:['Какой он, Леонардо?','What is Leonardo like?','איך הוא, לאונרדו?'],e:'surprised',
+  a:['Он всё время что-то придумывает! Рисует птиц, чтобы понять, как они летают, чертит летательные машины и мосты. В тетрадях пишет справа налево, зеркальным почерком, и прочитать их можно только с зеркалом!',
+   'He\'s always inventing something! He draws birds to understand how they fly, and sketches flying machines and bridges. In his notebooks he writes from right to left in mirror writing, so you can only read them with a mirror!',
+   'הוא כל הזמן ממציא משהו! הוא מצייר ציפורים כדי להבין איך הן עפות, ומשרטט מכונות מעופפות וגשרים. במחברות שלו הוא כותב מימין לשמאל בכתב ראי, ואפשר לקרוא אותן רק עם מראה!'],
+  k:'leonardo леонардо לאונרדו vinci винчи וינצ invent изобрет המצא fly лета לעוף'},
+ {q:['Что он сейчас рисует?','What is he painting now?','מה הוא מצייר עכשיו?'],e:'happy',
+  a:['Портрет синьоры Лизы, жены торговца шёлком. Он пишет его уже два года и никак не хочет закончить! Он кладёт очень тонкие слои краски, поэтому её улыбка будто живая и меняется, когда смотришь.',
+   'A portrait of Signora Lisa, the wife of a silk merchant. He\'s been painting it for two years and still doesn\'t want to finish! He puts on very thin layers of paint, so her smile looks alive and seems to change as you look.',
+   'דיוקן של הגברת ליזה, אשתו של סוחר משי. הוא מצייר אותו כבר שנתיים ועדיין לא רוצה לסיים! הוא מורח שכבות צבע דקות מאוד, אז החיוך שלה נראה חי ומשתנה כשמסתכלים.'],
+  k:'paint рису пишет מצייר ציור portrait портрет דיוקן lisa лиз ליזה mona мона smile улыб חיוך'},
+ {q:['Из чего делают краски?','What is paint made from?','ממה עושים צבעים?'],e:'happy',
+  a:['Я сам их растираю! Беру цветные камни и землю, тру в порошок и смешиваю с маслом или яичным желтком. Самая дорогая синяя краска делается из камня лазурита, она стоит дороже золота!',
+   'I grind them myself! I take coloured stones and earth, grind them into powder and mix it with oil or egg yolk. The most expensive blue is made from lapis lazuli stone, and it costs more than gold!',
+   'אני טוחן אותם בעצמי! לוקח אבנים צבעוניות ואדמה, טוחן לאבקה ומערבב עם שמן או עם חלמון ביצה. הכחול היקר ביותר עשוי מאבן לפיס לזולי, והוא עולה יותר מזהב!'],
+  k:'color colour цвет краск צבע pigment пигмент blue син כחול'},
+ {q:['Кто ещё работает во Флоренции?','Who else works in Florence?','מי עוד עובד בפירנצה?'],e:'surprised',
+  a:['Молодой скульптор Микеланджело! Он вырезал из одной глыбы мрамора огромного Давида, выше трёх человек. В прошлом году статую поставили на главной площади. А сейчас он и Леонардо расписывают стены одного зала, настоящее соревнование!',
+   'The young sculptor Michelangelo! He carved a giant David from a single block of marble, taller than three people. Last year the statue was set up in the main square. Now he and Leonardo are painting the walls of the same hall, a real contest!',
+   'הפסל הצעיר מיכלאנג\'לו! הוא חצב מגוש שיש אחד את דוד הענק, גבוה משלושה אנשים. בשנה שעברה העמידו את הפסל בכיכר המרכזית. ועכשיו הוא ולאונרדו מציירים על הקירות של אותו אולם, תחרות של ממש!'],
+  k:'michelang микеландж מיכלאנג david давид דוד sculpt скульпт פסל artist художник אמן'},
+ {q:['Что это за огромный купол?','What is that huge dome?','מה זו הכיפה הענקית?'],e:'happy',
+  a:['Это собор Санта-Мария-дель-Фьоре. Его купол построил мастер Брунеллески без огромных лесов от земли: он придумал кладку «ёлочкой», чтобы кирпичи держали друг друга. Купол видно из любого места города!',
+   'That\'s the cathedral of Santa Maria del Fiore. Master Brunelleschi built its dome without huge scaffolding from the ground: he invented a herringbone brick pattern so the bricks hold each other up. You can see the dome from anywhere in the city!',
+   'זו קתדרלת סנטה מריה דל פיורה. את הכיפה שלה בנה האמן ברונלסקי בלי פיגומים ענקיים מהקרקע: הוא המציא הנחת לבנים בדגם "אדרה", כך שהלבנים מחזיקות זו את זו. רואים את הכיפה מכל מקום בעיר!'],
+  k:'dome купол כיפה cathedral собор קתדר brunell брунелл ברונל church церк כנסי'},
+ {q:['У вас есть книги?','Do you have books?','יש לכם ספרים?'],e:'happy',
+  a:['Да, и всё больше! Не так давно в Европе придумали печатный станок с металлическими буквами. Теперь книгу можно напечатать сотнями копий за то время, за которое писец переписал бы одну.',
+   'Yes, more and more! Not long ago someone in Europe invented the printing press with metal letters. Now you can print hundreds of copies of a book in the time a scribe would copy just one.',
+   'כן, ויותר ויותר! לא מזמן המציאו באירופה מכונת דפוס עם אותיות מתכת. עכשיו אפשר להדפיס מאות עותקים של ספר בזמן שסופר היה מעתיק עותק אחד.'],
+  k:'book книг ספר print печат דפוס read чита קרא'}],
+ quiz:[
+ {q:['Как Леонардо писал в своих тетрадях?','How did Leonardo write in his notebooks?','איך כתב לאונרדו במחברות שלו?'],
+  o:[['Зеркальным почерком','In mirror writing','בכתב ראי'],['Только цифрами','Only in numbers','רק במספרים'],['Иероглифами','In hieroglyphs','בהירוגליפים']]},
+ {q:['Из какого камня делали дорогую синюю краску?','Which stone was the expensive blue paint made from?','מאיזו אבן עשו את הצבע הכחול היקר?'],
+  o:[['Лазурит','Lapis lazuli','לפיס לזולי'],['Гранит','Granite','גרניט'],['Мел','Chalk','גיר']]},
+ {q:['Кто вырезал статую Давида?','Who carved the statue of David?','מי חצב את פסל דוד?'],
+  o:[['Микеланджело','Michelangelo','מיכלאנג\'לו'],['Леонардо','Leonardo','לאונרדו'],['Брунеллески','Brunelleschi','ברונלסקי']]}]},
+
+{id:'london',year:1851,emo0:'happy',
+ yt:['1851 год','1851','שנת 1851'],
+ place:['Лондон, Великая выставка','London, the Great Exhibition','לונדון, התערוכה הגדולה'],
+ name:['Эмма','Emma','אמה'],
+ role:['дочь стекольщика','glazier\'s daughter','בת של זגג'],
+ who:'Emma, a lively girl in London in 1851, daughter of a glazier who fitted glass in the Crystal Palace for the Great Exhibition',
+ hello:['Добрый день! Я Эмма из Лондона. Мой отец вставлял стёкла в Хрустальный дворец, и сюда, на Великую выставку, едут люди со всего мира. Пойдём, я расскажу о чудесах нашего времени!',
+  'Good day! I\'m Emma from London. My father fitted glass panes in the Crystal Palace, and people come from all over the world to the Great Exhibition here. Come, I\'ll tell you about the wonders of our time!',
+  'יום טוב! אני אמה מלונדון. אבא שלי התקין זגוגיות בארמון הבדולח, ואנשים מכל העולם באים לכאן לתערוכה הגדולה. בואו, אספר לכם על הפלאים של התקופה שלנו!'],
+ qa:[
+ {q:['Что такое Хрустальный дворец?','What is the Crystal Palace?','מה זה ארמון הבדולח?'],e:'surprised',
+  a:['Это огромное здание из стекла и чугуна в Гайд-парке, такое длинное, что внутри поместились целые деревья! В нём почти триста тысяч стёкол. Его собрали всего за несколько месяцев из одинаковых деталей, как конструктор.',
+   'It\'s an enormous building of glass and iron in Hyde Park, so long that whole trees fit inside! It has almost three hundred thousand panes of glass. It was put together in just a few months from identical parts, like a building set.',
+   'זה בניין ענק מזכוכית וברזל בהייד פארק, ארוך כל כך שעצים שלמים נכנסו לתוכו! יש בו כמעט שלוש מאות אלף זגוגיות. הרכיבו אותו תוך חודשים ספורים מחלקים זהים, כמו ערכת בנייה.'],
+  k:'crystal хрустал בדולח palace дворец ארמון glass стекл זכוכית'},
+ {q:['Что показывают на выставке?','What is shown at the exhibition?','מה מציגים בתערוכה?'],e:'happy',
+  a:['Изобретения из разных стран! Паровые машины, печатные станки, телескопы, ткацкие станки и огромный алмаз Кохинур. Выставку придумал принц Альберт, муж королевы Виктории. Говорят, её увидят миллионы людей.',
+   'Inventions from many countries! Steam engines, printing presses, telescopes, looms and the huge Koh-i-Noor diamond. Prince Albert, Queen Victoria\'s husband, came up with the idea. They say millions of people will see it.',
+   'המצאות מארצות רבות! מנועי קיטור, מכונות דפוס, טלסקופים, נולים והיהלום הענק קוהינור. הנסיך אלברט, בעלה של המלכה ויקטוריה, הגה את הרעיון. אומרים שמיליוני אנשים יראו אותה.'],
+  k:'exhibit выстав תערוכ show показ מציג invent изобрет המצא albert альберт אלברט victoria виктори ויקטור queen королев מלכה'},
+ {q:['Вы ездите на поездах?','Do you travel by train?','אתם נוסעים ברכבת?'],e:'surprised',
+  a:['Да! Паровозы мчатся по рельсам быстрее любой лошади. На выставку едут поездом даже из далёких городов, и многие впервые в жизни видят Лондон. Паровоз пыхтит, свистит и выпускает облака пара!',
+   'Yes! Steam locomotives race along the rails faster than any horse. People take the train to the exhibition even from faraway towns, and many see London for the first time in their lives. The engine puffs, whistles and blows clouds of steam!',
+   'כן! קטרי קיטור דוהרים על המסילה מהר יותר מכל סוס. אנשים נוסעים ברכבת לתערוכה אפילו מערים רחוקות, ורבים רואים את לונדון לראשונה בחייהם. הקטר מתנשף, שורק ופולט ענני אדים!'],
+  k:'train поезд паровоз רכבת קטר rail рельс מסיל steam пар קיטור travel езд נסיע'},
+ {q:['Как вы передаёте новости?','How do you send news?','איך אתם מעבירים חדשות?'],e:'happy',
+  a:['Письмо можно отправить в любой конец страны за марку в один пенни, на ней портрет королевы! А телеграф передаёт сообщения по проводам почти мгновенно, точками и тире. Это как волшебство!',
+   'You can send a letter anywhere in the country with a one-penny stamp that has the Queen\'s portrait on it! And the telegraph sends messages along wires almost instantly, in dots and dashes. It\'s like magic!',
+   'אפשר לשלוח מכתב לכל מקום בארץ עם בול של פני אחד, ועליו דיוקן המלכה! והטלגרף מעביר הודעות בחוטים כמעט מיד, בנקודות ובקווים. זה כמו קסם!'],
+  k:'news новост חדשות letter письм מכתב telegraph телеграф טלגרף stamp марк בול mail почт דואר'},
+ {q:['Дети ходят в школу?','Do children go to school?','ילדים הולכים לבית ספר?'],e:'sad',
+  a:['Не все. Многие дети из бедных семей работают на фабриках и в мастерских, а не учатся. Это тяжело и несправедливо, и всё больше людей требуют законов, чтобы дети меньше работали и больше учились. Мне повезло, я хожу в школу.',
+   'Not all of them. Many children from poor families work in factories and workshops instead of studying. It\'s hard and unfair, and more and more people are calling for laws so children work less and learn more. I\'m lucky, I go to school.',
+   'לא כולם. ילדים רבים ממשפחות עניות עובדים במפעלים ובבתי מלאכה במקום ללמוד. זה קשה ולא הוגן, ויותר ויותר אנשים דורשים חוקים כדי שילדים יעבדו פחות וילמדו יותר. לי יש מזל, אני הולכת לבית ספר.'],
+  k:'school школ ספר child дет ילד factory фабрик завод מפעל work работ עבוד learn учи ללמוד'},
+ {q:['Как освещают улицы?','How are the streets lit?','איך מאירים את הרחובות?'],e:'neutral',
+  a:['Газовыми фонарями! Каждый вечер фонарщик ходит с длинным шестом и зажигает их по одному. Дома мы читаем при свечах или масляной лампе. Электрического света пока нет, только учёные показывают опыты с искрами.',
+   'With gas lamps! Every evening the lamplighter walks around with a long pole and lights them one by one. At home we read by candles or an oil lamp. Nobody has electric light yet, only scientists show experiments with sparks.',
+   'בפנסי גז! כל ערב מדליק הפנסים מסתובב עם מוט ארוך ומדליק אותם אחד אחד. בבית אנחנו קוראים לאור נרות או מנורת שמן. לאף אחד עוד אין אור חשמלי, רק מדענים מראים ניסויים עם ניצוצות.'],
+  k:'light свет фонар אור פנס lamp ламп מנור street улиц רחוב electric электр חשמל'}],
+ quiz:[
+ {q:['Из чего был построен Хрустальный дворец?','What was the Crystal Palace built from?','ממה נבנה ארמון הבדולח?'],
+  o:[['Из стекла и чугуна','Glass and iron','זכוכית וברזל'],['Из дерева и соломы','Wood and straw','עץ וקש'],['Из мрамора','Marble','שיש']]},
+ {q:['Кто придумал Великую выставку?','Who came up with the Great Exhibition?','מי הגה את התערוכה הגדולה?'],
+  o:[['Принц Альберт','Prince Albert','הנסיך אלברט'],['Наполеон','Napoleon','נפוליאון'],['Леонардо да Винчи','Leonardo da Vinci','לאונרדו דה וינצ\'י']]},
+ {q:['Как телеграф передавал сообщения?','How did the telegraph send messages?','איך העביר הטלגרף הודעות?'],
+  o:[['По проводам','Along wires','בחוטים'],['С голубями','With pigeons','עם יונים'],['Дымом','With smoke','בעשן']]}]},
+
+{id:'apollo',year:1969,emo0:'happy',
+ yt:['21 июля 1969','21 July 1969','21 ביולי 1969'],
+ place:['Хьюстон, Центр управления полётами','Houston, Mission Control','יוסטון, מרכז בקרת המשימה'],
+ name:['Кэти','Katie','קייטי'],
+ role:['инженер полёта к Луне','Moon mission engineer','מהנדסת במשימה לירח'],
+ who:'Katie, a young engineer at Mission Control in Houston on 21 July 1969, the day after Apollo 11 landed on the Moon; the astronauts are still on their way back',
+ hello:['Привет! Я Кэти, инженер в Центре управления полётами в Хьюстоне. Сегодня 21 июля 1969 года, и вчера люди впервые сели на Луну! Тут все прыгают от радости. Спрашивай!',
+  'Hi! I\'m Katie, an engineer at Mission Control in Houston. Today is 21 July 1969, and yesterday people landed on the Moon for the first time! Everyone here is jumping for joy. Ask me anything!',
+  'היי! אני קייטי, מהנדסת במרכז בקרת המשימה ביוסטון. היום 21 ביולי 1969, ואתמול בני אדם נחתו על הירח בפעם הראשונה! כולם כאן קופצים משמחה. שאלו אותי!'],
+ qa:[
+ {q:['Кто полетел на Луну?','Who flew to the Moon?','מי טס לירח?'],e:'happy',
+  a:['Трое астронавтов «Аполлона-11»: Нил Армстронг, Базз Олдрин и Майкл Коллинз. Армстронг и Олдрин спустились на поверхность в лунном модуле «Орёл», а Коллинз ждал их на орбите в модуле «Колумбия».',
+   'The three Apollo 11 astronauts: Neil Armstrong, Buzz Aldrin and Michael Collins. Armstrong and Aldrin went down to the surface in the lunar module Eagle, while Collins waited for them in orbit in the module Columbia.',
+   'שלושת האסטרונאוטים של אפולו 11: ניל ארמסטרונג, באז אולדרין ומייקל קולינס. ארמסטרונג ואולדרין ירדו אל פני הירח ברכב הנחיתה "איגל", וקולינס חיכה להם במסלול בחללית "קולומביה".'],
+  k:'who кто מי astronaut астронавт אסטרונאוט armstrong армстронг ארמסטרונג aldrin олдрин אולדרין collins коллинз קולינס apollo аполлон אפולו'},
+ {q:['Что сказал Армстронг?','What did Armstrong say?','מה אמר ארמסטרונג?'],e:'surprised',
+  a:['Ступив на Луну, он сказал: «Это один маленький шаг для человека и гигантский скачок для человечества». Его слушали по радио и смотрели по телевизору сотни миллионов людей по всему миру, и я тоже, прямо отсюда!',
+   'When he stepped onto the Moon, he said: "That\'s one small step for man, one giant leap for mankind." Hundreds of millions of people around the world listened on the radio and watched on TV, and so did I, right from here!',
+   'כשדרך על הירח, הוא אמר: "זהו צעד קטן לאדם, וקפיצה ענקית לאנושות". מאות מיליוני אנשים בכל העולם הקשיבו ברדיו וצפו בטלוויזיה, וגם אני, ממש מכאן!'],
+  k:'said сказал אמר word слов מילים step шаг צעד'},
+ {q:['Какая ракета их отправила?','Which rocket launched them?','איזה טיל שיגר אותם?'],e:'surprised',
+  a:['«Сатурн-5», самая большая ракета на свете: высотой около 110 метров, как тридцатиэтажный дом! Когда заработали её двигатели, земля дрожала за много километров. У неё три ступени, они отделяются одна за другой.',
+   'The Saturn V, the biggest rocket in the world: about 110 metres tall, like a thirty-storey building! When its engines fired, the ground shook for miles around. It has three stages that drop away one after another.',
+   'סטורן 5, הטיל הגדול ביותר בעולם: בגובה של כ-110 מטר, כמו בניין של שלושים קומות! כשהמנועים שלו הודלקו, האדמה רעדה קילומטרים מסביב. יש לו שלושה שלבים שמתנתקים אחד אחרי השני.'],
+  k:'rocket ракет טיל saturn сатурн סטורן launch запуск שיגור'},
+ {q:['У вас есть компьютеры?','Do you have computers?','יש לכם מחשבים?'],e:'happy',
+  a:['Да, но, наверное, не такие, как у вас. Компьютер на корабле весит больше тридцати килограммов, а памяти в нём совсем мало. Программы для него написала команда Маргарет Гамильтон, и во время посадки они спасли полёт, когда компьютер перегрузился!',
+   'Yes, but probably not like yours. The computer on the spacecraft weighs more than thirty kilograms and has very little memory. Margaret Hamilton\'s team wrote its programs, and during the landing they saved the mission when the computer got overloaded!',
+   'כן, אבל כנראה לא כמו שלכם. המחשב בחללית שוקל יותר משלושים קילו ויש בו מעט מאוד זיכרון. הצוות של מרגרט המילטון כתב לו את התוכנות, ובזמן הנחיתה הן הצילו את המשימה כשהמחשב הועמס יותר מדי!'],
+  k:'computer компьют מחשב program програм תוכנ hamilton гамильтон המילטון'},
+ {q:['Сколько лететь до Луны?','How long does it take to reach the Moon?','כמה זמן טסים לירח?'],e:'neutral',
+  a:['Около трёх дней. До Луны примерно 384 тысячи километров, это как обогнуть Землю почти десять раз. Весь полёт туда и обратно займёт около восьми дней, и 24 июля мы ждём их возвращения в Тихий океан.',
+   'About three days. The Moon is roughly 384 thousand kilometres away, like going around the Earth almost ten times. The whole trip there and back takes about eight days, and on 24 July we expect them to splash down in the Pacific Ocean.',
+   'בערך שלושה ימים. הירח נמצא במרחק של כ-384 אלף קילומטרים, כמו להקיף את כדור הארץ כמעט עשר פעמים. כל הטיסה הלוך ושוב לוקחת בערך שמונה ימים, וב-24 ביולי אנחנו מחכים שינחתו באוקיינוס השקט.'],
+  k:'how long сколько כמה far далек רחוק distance расстоян מרחק day дн ימים time время זמן'},
+ {q:['Что они делали на Луне?','What did they do on the Moon?','מה הם עשו על הירח?'],e:'happy',
+  a:['Они гуляли там около двух с половиной часов: собрали камни и пыль для учёных, поставили флаг и приборы, например зеркало, чтобы измерять расстояние до Луны лазером. Притяжение там слабое, поэтому они передвигались прыжками, как кенгуру!',
+   'They walked there for about two and a half hours: they collected rocks and dust for scientists and set up a flag and instruments, such as a mirror for measuring the distance to the Moon with a laser. Gravity there is weak, so they moved in hops, like kangaroos!',
+   'הם הסתובבו שם כשעתיים וחצי: אספו אבנים ואבק בשביל מדענים, והציבו דגל ומכשירים, למשל מראה למדידת המרחק לירח בלייזר. כוח המשיכה שם חלש, אז הם התקדמו בקפיצות, כמו קנגורו!'],
+  k:'do дела עשו moon лун ירח walk гуля הלכו rock камн אבנ flag флаг דגל'}],
+ quiz:[
+ {q:['Кто первым ступил на Луну?','Who was the first to step on the Moon?','מי דרך ראשון על הירח?'],
+  o:[['Нил Армстронг','Neil Armstrong','ניל ארמסטרונג'],['Юрий Гагарин','Yuri Gagarin','יורי גגארין'],['Майкл Коллинз','Michael Collins','מייקל קולינס']]},
+ {q:['Как называлась ракета «Аполлона-11»?','What was the Apollo 11 rocket called?','איך נקרא הטיל של אפולו 11?'],
+  o:[['Сатурн-5','Saturn V','סטורן 5'],['Восток','Vostok','ווסטוק'],['Шаттл','Shuttle','מעבורת חלל']]},
+ {q:['Сколько примерно дней летели до Луны?','About how many days did the flight to the Moon take?','בערך כמה ימים נמשכה הטיסה לירח?'],
+  o:[['Три дня','Three days','שלושה ימים'],['Тридцать дней','Thirty days','שלושים יום'],['Один час','One hour','שעה אחת']]}]}
+];
+
+</script>
+<script>
+/* ===== Рисунки: жители и фоны эпох (SVG, всё рисуется кодом) ===== */
+const CH={
+egypt:{skin:'#b0703f',sk2:'#8e5530',hair:'#1b1410',eye:'#3a2414',top:'skin',
+ back:'<path d="M92 132 L80 236 L110 244 L108 150Z M208 132 L220 236 L190 244 L192 150Z" fill="#efe6cf"/><path d="M84 200 L110 206 M216 200 L190 206" stroke="#d3c7a6" stroke-width="3"/>',
+ front:'<path d="M88 146 C84 96 116 76 150 76 C184 76 216 96 212 146 C198 118 178 106 150 106 C122 106 102 118 88 146Z" fill="#f4ecd8"/><path d="M90 136 C110 112 190 112 210 136" stroke="#3aa6a0" stroke-width="5" fill="none"/>',
+ deco:'<path d="M96 262 C120 300 180 300 204 262" stroke="#2f9e98" stroke-width="10" fill="none"/><path d="M90 272 C118 318 182 318 210 272" stroke="#e2b23c" stroke-width="8" fill="none"/><path d="M86 284 C116 336 184 336 214 284" stroke="#c4473a" stroke-width="7" fill="none" stroke-dasharray="7 5"/>',
+ prop:'<g transform="rotate(-28 150 330)"><rect x="144" y="282" width="12" height="78" rx="4" fill="#8a5a2b"/><rect x="126" y="270" width="48" height="26" rx="8" fill="#a8743f"/><rect x="126" y="270" width="48" height="8" rx="4" fill="#c38d55"/></g>'},
+david:{skin:'#c98d5e',sk2:'#a46c42',hair:'#2a1a10',eye:'#3b2616',top:'#b34a2e',top2:'#e0a53e',
+ back:'<path d="M90 150 C84 110 96 92 110 88 L190 88 C204 92 216 110 210 150 C214 176 206 190 200 196 L100 196 C94 190 86 176 90 150Z" fill="#2a1a10"/>',
+ front:'<g fill="#2a1a10"><circle cx="104" cy="118" r="17"/><circle cx="124" cy="98" r="18"/><circle cx="150" cy="90" r="19"/><circle cx="176" cy="98" r="18"/><circle cx="196" cy="118" r="17"/><circle cx="96" cy="142" r="12"/><circle cx="204" cy="142" r="12"/></g><g fill="#3d2717"><circle cx="132" cy="94" r="7"/><circle cx="168" cy="96" r="7"/><circle cx="108" cy="114" r="6"/></g>',
+ deco:'<path d="M96 300 L204 300 M90 330 L210 330 M86 360 L214 360 M84 390 L216 390" stroke="#e0a53e" stroke-width="9"/><path d="M128 254 L150 290 L172 254" fill="#7a2c1a"/><rect x="84" y="372" width="132" height="12" fill="#5a3a22"/>',
+ prop:'<g><path d="M124 352 L110 286 M176 352 L192 280" stroke="#7b4a22" stroke-width="9" stroke-linecap="round"/><path d="M106 290 L196 278" stroke="#5e3716" stroke-width="7" stroke-linecap="round"/><rect x="116" y="346" width="68" height="28" rx="8" fill="#9a6331"/><g stroke="#f3e2b8" stroke-width="1.6"><path d="M132 348 L126 288"/><path d="M144 348 L141 286"/><path d="M156 348 L156 284"/><path d="M168 348 L172 283"/></g><circle cx="150" cy="360" r="5" fill="#5e3716"/></g>'},
+greece:{skin:'#efbf98',sk2:'#d39b72',hair:'#4a2a17',eye:'#4a6a2a',top:'#f6f1e6',top2:'#c4572e',
+ back:'<path d="M90 150 C82 104 112 80 150 80 C188 80 218 104 210 150 L214 210 C200 222 184 212 186 196 L114 196 C116 212 100 222 86 210Z" fill="#4a2a17"/><circle cx="150" cy="70" r="26" fill="#4a2a17"/>',
+ front:'<path d="M90 140 C92 100 118 84 150 84 C182 84 208 100 210 140 C196 118 176 108 160 112 C150 104 128 106 116 116 C104 120 96 128 90 140Z" fill="#5a331c"/><path d="M96 118 C120 96 180 96 204 118" stroke="#2f6fb5" stroke-width="7" fill="none"/><circle cx="150" cy="70" r="26" fill="none" stroke="#2f6fb5" stroke-width="4" stroke-dasharray="10 8"/>',
+ deco:'<path d="M110 256 L190 256" stroke="#c4572e" stroke-width="8"/><path d="M110 266 h10 v-8 h10 v8 h10 v-8 h10 v8 h10 v-8 h10 v8 h10 v-8 h10 v8" stroke="#c4572e" stroke-width="3" fill="none"/><circle cx="96" cy="270" r="6" fill="#e2b23c"/><circle cx="204" cy="270" r="6" fill="#e2b23c"/><path d="M110 300 C130 330 170 330 190 300" stroke="#e6ddcb" stroke-width="3" fill="none"/>',
+ prop:'<g><path d="M136 292 C120 300 118 320 122 334 C126 356 140 372 150 374 C160 372 174 356 178 334 C182 320 180 300 164 292 L162 280 L138 280Z" fill="#1d1612"/><rect x="134" y="274" width="32" height="8" rx="3" fill="#1d1612"/><path d="M124 318 C140 312 160 312 176 318 L176 342 C160 336 140 336 124 342Z" fill="#d9763d"/><circle cx="140" cy="328" r="4" fill="#1d1612"/><circle cx="160" cy="328" r="4" fill="#1d1612"/><path d="M136 290 C126 296 122 304 124 312 M164 290 C174 296 178 304 176 312" stroke="#1d1612" stroke-width="5" fill="none"/></g>'},
+rome:{skin:'#dba47b',sk2:'#bb8259',hair:'#5b3a20',eye:'#3e2b1a',top:'#b52b2b',top2:'#e6c45c',
+ back:'',
+ front:'<path d="M90 138 C86 96 116 78 150 78 C184 78 214 96 210 138 C206 124 200 118 196 116 C188 124 176 120 170 114 C160 122 146 120 140 114 C132 122 118 122 112 116 C104 120 96 126 90 138Z" fill="#5b3a20"/><g fill="#6e4828"><circle cx="118" cy="104" r="8"/><circle cx="140" cy="96" r="8"/><circle cx="162" cy="96" r="8"/><circle cx="184" cy="104" r="8"/></g>',
+ deco:'<path d="M128 252 L128 420 M172 252 L172 420" stroke="#e6c45c" stroke-width="7"/><path d="M84 340 L216 340" stroke="#6b4423" stroke-width="12"/><circle cx="150" cy="340" r="9" fill="#e6c45c"/>',
+ prop:'<g><rect x="114" y="292" width="72" height="56" rx="4" fill="#f1e2bf"/><path d="M114 292 c-10 0 -10 56 0 56 M186 292 c10 0 10 56 0 56" fill="#d9c597" stroke="#b79d6a"/><path d="M124 338 L124 318 C124 302 140 302 140 318 L140 338 M146 338 L146 318 C146 302 162 302 162 318 L162 338 M168 338 L168 318 C168 306 178 306 178 318 L178 338" stroke="#7b5a2e" stroke-width="2.4" fill="none"/><path d="M120 312 L182 312" stroke="#7b5a2e" stroke-width="2"/></g>'},
+china:{skin:'#f1c9a2',sk2:'#d7a57c',hair:'#14100e',eye:'#2a1c14',top:'#1f8a7e',top2:'#c8312f',
+ back:'<path d="M88 150 C80 100 112 78 150 78 C188 78 220 100 212 150 L216 232 L196 238 L190 160 L110 160 L104 238 L84 232Z" fill="#14100e"/>',
+ front:'<path d="M88 150 C86 100 116 80 150 80 C184 80 214 100 212 150 C200 120 176 108 150 116 C124 108 100 120 88 150Z" fill="#1d1714"/><ellipse cx="150" cy="70" rx="30" ry="22" fill="#14100e"/><path d="M112 62 L196 50" stroke="#e2b23c" stroke-width="5" stroke-linecap="round"/><circle cx="198" cy="50" r="7" fill="#c8312f"/><circle cx="205" cy="60" r="4" fill="#c8312f"/>',
+ deco:'<path d="M118 252 L178 330 M182 252 L150 290" stroke="#c8312f" stroke-width="12" fill="none"/><path d="M118 252 L178 330" stroke="#f4ead6" stroke-width="4" transform="translate(-8 0)"/><rect x="84" y="336" width="132" height="22" fill="#c8312f"/><rect x="84" y="344" width="132" height="5" fill="#e2b23c"/>',
+ prop:'<g><path d="M110 286 L190 282 L192 350 L108 354Z" fill="#f8f1e0"/><path d="M110 286 L190 282 L192 350 L108 354Z" fill="none" stroke="#d9cdb1" stroke-width="2"/><g stroke="#1d1714" stroke-width="4" stroke-linecap="round" fill="none"><path d="M128 298 L140 298 M134 296 L132 318 M126 310 C130 316 140 316 142 312"/><path d="M158 296 L170 300 M164 296 L162 322 M156 312 L174 310"/><path d="M128 330 L144 328 M136 324 L136 342"/></g><rect x="162" y="330" width="14" height="14" fill="#c8312f" opacity=".85"/></g>'},
+baghdad:{skin:'#c9905f',sk2:'#a87040',hair:'#1f1410',eye:'#2d1d10',top:'#27347a',top2:'#e2b23c',
+ back:'<path d="M80 160 C76 96 112 70 150 70 C188 70 224 96 220 160 L232 262 C200 276 100 276 68 262Z" fill="#e8a33a"/>',
+ front:'<path d="M84 168 C80 100 114 74 150 74 C186 74 220 100 216 168 C206 132 184 104 150 104 C116 104 94 132 84 168Z" fill="#f0b44a"/><path d="M92 120 C116 96 184 96 208 120" stroke="#c97f1f" stroke-width="3" fill="none"/><path d="M98 108 C122 88 178 88 202 108" stroke="#fbd78a" stroke-width="2" fill="none"/><path d="M118 96 C140 86 160 86 182 96" stroke="#27347a" stroke-width="5" fill="none" stroke-dasharray="3 6"/>',
+ deco:'<path d="M108 254 C130 270 170 270 192 254" stroke="#e2b23c" stroke-width="7" fill="none"/><path d="M150 264 L150 420" stroke="#e2b23c" stroke-width="10"/><path d="M150 264 L150 420" stroke="#27347a" stroke-width="3" stroke-dasharray="6 6"/>',
+ prop:'<g><circle cx="150" cy="318" r="38" fill="#c9952e"/><circle cx="150" cy="318" r="31" fill="#e8bc56"/><circle cx="150" cy="318" r="22" fill="none" stroke="#9a6d17" stroke-width="2"/><g stroke="#9a6d17" stroke-width="1.6"><path d="M150 287 L150 293 M150 343 L150 349 M119 318 L125 318 M175 318 L181 318 M128 296 L132 300 M168 336 L172 340 M172 296 L168 300 M128 340 L132 336"/></g><path d="M126 330 L176 304" stroke="#5e3f0d" stroke-width="3.5" stroke-linecap="round"/><circle cx="150" cy="318" r="4" fill="#5e3f0d"/><circle cx="150" cy="278" r="6" fill="none" stroke="#c9952e" stroke-width="4"/><path d="M136 312 C144 300 160 302 166 312" stroke="#9a6d17" stroke-width="1.5" fill="none"/></g>'},
+florence:{skin:'#ecbc96',sk2:'#cf9a72',hair:'#8c3f1c',eye:'#4a6a8a',top:'#2f6b3a',top2:'#f4efe4',
+ back:'<path d="M90 150 C84 110 100 92 116 88 L184 88 C200 92 216 110 210 150 L212 196 C206 208 196 206 194 196 L106 196 C104 206 94 208 88 196Z" fill="#8c3f1c"/>',
+ front:'<path d="M90 146 C88 106 116 88 150 88 C184 88 212 106 210 146 C204 124 186 114 168 120 C158 112 140 112 130 120 C114 114 96 124 90 146Z" fill="#9c4a22"/><ellipse cx="146" cy="88" rx="68" ry="22" fill="#b3202a" transform="rotate(-8 146 88)"/><ellipse cx="140" cy="76" rx="44" ry="20" fill="#cf2b35" transform="rotate(-8 140 76)"/><circle cx="104" cy="94" r="5" fill="#e2b23c"/>',
+ deco:'<path d="M120 252 L150 280 L180 252" fill="#f4efe4"/><path d="M104 300 L196 300 L206 420 L94 420Z" fill="#d8ccb0"/><g fill-opacity=".9"><circle cx="124" cy="340" r="6" fill="#2f5fb5"/><circle cx="176" cy="324" r="5" fill="#d9442a"/><circle cx="160" cy="380" r="7" fill="#e2b23c"/><circle cx="118" cy="392" r="4" fill="#2f6b3a"/></g><path d="M104 300 L196 300" stroke="#b8aa88" stroke-width="4"/>',
+ prop:'<g><path d="M110 312 C110 288 150 280 180 290 C200 298 196 326 176 330 C164 332 166 344 152 348 C126 354 110 338 110 312Z" fill="#c99a62"/><ellipse cx="160" cy="320" rx="7" ry="6" fill="#e8d8b8"/><circle cx="126" cy="306" r="6" fill="#d9442a"/><circle cx="144" cy="296" r="6" fill="#e2b23c"/><circle cx="164" cy="296" r="6" fill="#2f5fb5"/><circle cx="182" cy="308" r="5" fill="#2f6b3a"/><circle cx="130" cy="330" r="6" fill="#f4efe4"/><path d="M176 360 L210 262" stroke="#6b4423" stroke-width="5" stroke-linecap="round"/><path d="M208 266 L214 250" stroke="#2f5fb5" stroke-width="6" stroke-linecap="round"/></g>'},
+london:{skin:'#f4cdae',sk2:'#dda987',hair:'#c2531f',eye:'#3f6a3f',top:'#7d5aa6',top2:'#f8f4ee',
+ back:'<path d="M90 150 C84 104 112 82 150 82 C188 82 216 104 210 150 L206 200 L94 200Z" fill="#c2531f"/><g fill="#c2531f"><circle cx="92" cy="196" r="12"/><circle cx="90" cy="216" r="10"/><circle cx="208" cy="196" r="12"/><circle cx="210" cy="216" r="10"/></g>',
+ front:'<path d="M92 144 C92 108 118 92 150 92 C182 92 208 108 208 144 C196 122 168 114 150 116 C132 114 104 122 92 144Z" fill="#cf6129"/><path d="M78 160 C70 92 110 62 150 62 C190 62 230 92 222 160 C206 112 182 96 150 96 C118 96 94 112 78 160Z" fill="#3e5f9a"/><path d="M80 150 C96 104 204 104 220 150" stroke="#f3d9a6" stroke-width="4" fill="none"/><path d="M98 196 C110 214 124 222 134 222 M202 196 C190 214 176 222 166 222" stroke="#3e5f9a" stroke-width="5" fill="none"/><path d="M134 222 L150 214 L166 222 L150 232Z" fill="#3e5f9a"/>',
+ deco:'<path d="M118 252 C130 276 170 276 182 252 L176 274 C164 290 136 290 124 274Z" fill="#f8f4ee"/><g stroke="#5f3f88" stroke-width="5" opacity=".7"><path d="M70 310 L230 310 M66 350 L234 350 M64 390 L236 390"/><path d="M110 270 L104 420 M150 280 L150 420 M190 270 L196 420"/></g>',
+ prop:'<g><path d="M150 286 L180 344 L120 344Z" fill="#bfe7f3" fill-opacity=".75" stroke="#7fbcd2" stroke-width="2"/><path d="M150 286 L162 344" stroke="#ffffff" stroke-width="2" opacity=".8"/><path d="M182 318 L214 304 M182 326 L216 326 M182 334 L212 346" stroke-width="3" stroke-linecap="round"/><path d="M182 318 L214 304" stroke="#e8553d"/><path d="M182 326 L216 326" stroke="#e2b23c"/><path d="M182 334 L212 346" stroke="#3b8ed6"/></g>'},
+apollo:{skin:'#8c5a3a',sk2:'#6e4228',hair:'#141010',eye:'#2a1a10',top:'#f6f7fb',top2:'#2b4a8a',
+ back:'<circle cx="150" cy="118" r="74" fill="#141010"/>',
+ front:'<path d="M84 140 C78 90 114 66 150 66 C186 66 222 90 216 140 C204 112 180 100 150 104 C120 100 96 112 84 140Z" fill="#1d1717"/><path d="M84 150 C80 92 120 70 150 70 C180 70 220 92 216 150" stroke="#2b2f3a" stroke-width="8" fill="none"/><rect x="74" y="140" width="22" height="34" rx="9" fill="#2b2f3a"/><rect x="204" y="140" width="22" height="34" rx="9" fill="#2b2f3a"/><path d="M86 168 C90 196 112 206 132 204" stroke="#2b2f3a" stroke-width="4" fill="none"/><circle cx="134" cy="204" r="5" fill="#2b2f3a"/>',
+ deco:'<path d="M118 252 L150 290 L182 252" fill="#e6e8f0" stroke="#c9cdd9" stroke-width="2"/><path d="M144 284 L156 284 L160 360 L150 372 L140 360Z" fill="#2b4a8a"/><rect x="176" y="300" width="30" height="38" rx="4" fill="#fff" stroke="#9aa3b8" stroke-width="2"/><rect x="180" y="306" width="22" height="10" fill="#e8553d"/><path d="M180 324 L202 324 M180 330 L196 330" stroke="#9aa3b8" stroke-width="2"/>',
+ prop:'<g><rect x="114" y="288" width="72" height="88" rx="6" fill="#a87a4a"/><rect x="120" y="298" width="60" height="74" fill="#fdfdf8"/><rect x="136" y="282" width="28" height="12" rx="3" fill="#9aa3b8"/><g stroke="#4a5470" stroke-width="2.5" stroke-linecap="round"><path d="M128 312 l4 4 l7 -9 M146 312 L172 312 M128 330 l4 4 l7 -9 M146 330 L170 330 M146 348 L168 348"/></g><rect x="126" y="342" width="11" height="11" fill="none" stroke="#4a5470" stroke-width="2"/></g>'}
+};
+
+function charSVG(id,cls){
+  const c=CH[id], top=c.top==='skin'?c.skin:c.top;
+  const sleeve=c.top==='skin'?c.skin:c.top;
+  return `<svg class="chr ${cls||''}" viewBox="0 0 300 420" data-emo="neutral" aria-hidden="true">
+<defs><radialGradient id="g-${id}-f" cx=".42" cy=".38" r=".75"><stop offset="0" stop-color="#fff" stop-opacity=".28"/><stop offset=".55" stop-color="#fff" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".18"/></radialGradient>
+<linearGradient id="g-${id}-b" x1="0" x2="1"><stop offset="0" stop-color="#000" stop-opacity=".22"/><stop offset=".35" stop-color="#000" stop-opacity="0"/><stop offset=".7" stop-color="#fff" stop-opacity=".1"/><stop offset="1" stop-color="#000" stop-opacity=".25"/></linearGradient></defs>
+<ellipse cx="150" cy="414" rx="110" ry="10" fill="#000" opacity=".25"/>
+<g class="bd">
+${c.back}
+<rect x="131" y="196" width="38" height="62" rx="12" fill="${c.sk2}"/>
+<path d="M56 420 C56 318 82 262 150 252 C218 262 244 318 244 420Z" fill="${top}"/>
+${c.deco}
+<path d="M56 420 C56 318 82 262 150 252 C218 262 244 318 244 420Z" fill="url(#g-${id}-b)"/>
+<g class="arm"><path d="M92 282 C74 330 92 354 126 348" stroke="${sleeve}" stroke-width="30" stroke-linecap="round" fill="none"/><path d="M208 282 C226 330 208 354 174 348" stroke="${sleeve}" stroke-width="30" stroke-linecap="round" fill="none"/></g>
+<g class="prop">${c.prop}</g>
+<circle cx="127" cy="347" r="14" fill="${c.skin}"/><circle cx="173" cy="347" r="14" fill="${c.skin}"/>
+<g class="hd">
+<ellipse cx="91" cy="160" rx="11" ry="15" fill="${c.sk2}"/><ellipse cx="209" cy="160" rx="11" ry="15" fill="${c.sk2}"/>
+<ellipse cx="150" cy="150" rx="59" ry="67" fill="${c.skin}"/>
+<ellipse cx="150" cy="150" rx="59" ry="67" fill="url(#g-${id}-f)"/>
+<ellipse class="ck" cx="115" cy="180" rx="12" ry="7" fill="#ff7c7c"/><ellipse class="ck" cx="185" cy="180" rx="12" ry="7" fill="#ff7c7c"/>
+<g class="eyes"><g class="ew">
+<ellipse cx="127" cy="153" rx="11.5" ry="12.5" fill="#fff"/><ellipse cx="173" cy="153" rx="11.5" ry="12.5" fill="#fff"/>
+<g class="pp"><circle cx="128" cy="154" r="8" fill="${c.eye}"/><circle cx="174" cy="154" r="8" fill="${c.eye}"/><circle cx="128" cy="154" r="4" fill="#0c0806"/><circle cx="174" cy="154" r="4" fill="#0c0806"/><circle cx="131" cy="150.5" r="2.6" fill="#fff"/><circle cx="177" cy="150.5" r="2.6" fill="#fff"/></g>
+<path d="M114 149 Q127 137 140 149 M160 149 Q173 137 186 149" stroke="#1a110c" stroke-width="3.2" fill="none" stroke-linecap="round"/>
+</g></g>
+<path class="br bl" d="M113 133 Q126 124 141 130" stroke="${c.hair}" stroke-width="5" fill="none" stroke-linecap="round"/>
+<path class="br brr" d="M159 130 Q174 124 187 133" stroke="${c.hair}" stroke-width="5" fill="none" stroke-linecap="round"/>
+<path d="M150 160 Q145 174 153 178" stroke="${c.sk2}" stroke-width="3" fill="none" stroke-linecap="round"/>
+<g class="mo">
+<path class="m m-neutral" d="M138 191 Q150 198 162 191" stroke="#6b2a26" stroke-width="3.5" fill="none" stroke-linecap="round"/>
+<g class="m m-happy"><path d="M134 186 Q150 187 166 186 Q164 205 150 206 Q136 205 134 186Z" fill="#6b2228"/><path d="M137 187 L163 187 Q162 193 150 193 Q138 193 137 187Z" fill="#fff"/><ellipse cx="150" cy="201" rx="7" ry="3" fill="#d0646b"/></g>
+<ellipse class="m m-surprised" cx="150" cy="194" rx="7.5" ry="9" fill="#6b2228"/>
+<path class="m m-sad" d="M138 198 Q150 188 162 198" stroke="#6b2a26" stroke-width="3.5" fill="none" stroke-linecap="round"/>
+<path class="m m-thinking" d="M140 195 Q150 196 161 190" stroke="#6b2a26" stroke-width="3.5" fill="none" stroke-linecap="round"/>
+<g class="m m-talk"><ellipse cx="150" cy="193" rx="10" ry="8" fill="#6b2228"/><ellipse cx="150" cy="197" rx="6" ry="3" fill="#d0646b"/></g>
+</g>
+${c.front}
+</g></g></svg>`;
+}
+
+/* ===== Фоны ===== */
+const SC={
+egypt:`<defs><linearGradient id="se1" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f7a64a"/><stop offset=".6" stop-color="#fbd38b"/><stop offset="1" stop-color="#fde9be"/></linearGradient></defs>
+<rect width="800" height="500" fill="url(#se1)"/><circle cx="610" cy="120" r="58" fill="#fff4cf"/><circle cx="610" cy="120" r="90" fill="#fff4cf" opacity=".25"/>
+<path d="M0 330 C140 300 260 320 400 305 C560 290 680 315 800 300 L800 500 L0 500Z" fill="#e9b468"/>
+<path d="M150 330 L330 110 L510 330Z" fill="#e8c27e"/><path d="M330 110 L510 330 L400 330Z" fill="#c9965a"/>
+<path d="M470 330 L590 180 L710 330Z" fill="#e2b874"/><path d="M590 180 L710 330 L640 330Z" fill="#c08c52"/>
+<path d="M40 330 L120 236 L200 330Z" fill="#dfb06a"/><path d="M120 236 L200 330 L150 330Z" fill="#bb8650"/>
+<g stroke="#b88a52" stroke-width="1.4" opacity=".55"><path d="M210 260 L450 260 M240 220 L420 220 M270 182 L390 182 M300 146 L360 146"/></g>
+<path d="M0 380 C200 360 400 392 800 370 L800 410 C500 425 200 400 0 418Z" fill="#3e9ec4"/><path d="M0 395 C220 380 420 405 800 388" stroke="#9fdcf0" stroke-width="3" fill="none" opacity=".7"/>
+<path d="M0 420 C200 405 500 430 800 415 L800 500 L0 500Z" fill="#d9a35c"/>
+<g fill="#3d6b2e"><path d="M60 380 q-4 -40 4 -70 q6 30 2 70Z"/><path d="M72 380 q2 -36 14 -60 q-2 30 -8 60Z"/><path d="M740 372 q-4 -40 4 -70 q6 30 2 70Z"/><path d="M752 372 q2 -36 14 -60 q-2 30 -8 60Z"/></g>
+<g><path d="M700 330 C698 280 704 240 712 210" stroke="#7a5230" stroke-width="7" fill="none"/><g fill="#3f7a35"><path d="M712 210 c-30 -10 -50 4 -62 20 c22 -14 40 -14 62 -20Z"/><path d="M712 210 c26 -14 48 -6 60 10 c-22 -8 -40 -6 -60 -10Z"/><path d="M712 210 c-14 -24 -2 -44 10 -54 c-6 20 -6 36 -10 54Z"/><path d="M712 210 c10 -20 34 -26 50 -22 c-20 6 -34 12 -50 22Z"/></g></g>`,
+david:`<defs><linearGradient id="sd1" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f3a77c"/><stop offset=".55" stop-color="#f8d3a4"/><stop offset="1" stop-color="#fbe9cc"/></linearGradient></defs>
+<rect width="800" height="500" fill="url(#sd1)"/><circle cx="170" cy="140" r="46" fill="#fff1d6" opacity=".9"/>
+<path d="M0 300 C120 260 220 280 320 250 C430 220 560 250 660 230 C720 220 770 230 800 236 L800 500 L0 500Z" fill="#c9a77a"/>
+<path d="M0 360 C150 330 300 350 450 330 C600 312 700 340 800 330 L800 500 L0 500Z" fill="#a8885a"/>
+<g transform="translate(330 150)"><path d="M0 110 L0 40 L30 40 L30 20 L60 20 L60 40 L200 40 L200 20 L230 20 L230 40 L260 40 L260 110Z" fill="#e3cfa6"/><g fill="#cdb488"><rect x="0" y="34" width="14" height="10"/><rect x="40" y="14" width="10" height="8"/><rect x="210" y="14" width="10" height="8"/><rect x="246" y="34" width="14" height="10"/></g><g fill="#f0dfbd"><rect x="40" y="56" width="40" height="30"/><rect x="92" y="48" width="50" height="38"/><rect x="150" y="60" width="36" height="26"/><rect x="196" y="52" width="44" height="34"/></g><g fill="#8a6b45"><rect x="54" y="66" width="8" height="10"/><rect x="108" y="58" width="9" height="12"/><rect x="164" y="68" width="8" height="10"/><rect x="214" y="62" width="9" height="12"/><path d="M118 110 L118 90 Q130 78 142 90 L142 110Z"/></g></g>
+<path d="M0 420 C200 400 500 430 800 410 L800 500 L0 500Z" fill="#8f7349"/>
+<g><path d="M90 390 C88 350 96 330 104 318" stroke="#6b5235" stroke-width="10" fill="none"/><ellipse cx="104" cy="300" rx="52" ry="30" fill="#6f8a4c"/><ellipse cx="80" cy="314" rx="30" ry="18" fill="#7f9b58"/><ellipse cx="128" cy="310" rx="30" ry="18" fill="#5e7a3f"/></g>
+<g><path d="M690 380 C688 346 694 330 702 318" stroke="#6b5235" stroke-width="9" fill="none"/><ellipse cx="702" cy="302" rx="46" ry="26" fill="#6f8a4c"/><ellipse cx="724" cy="314" rx="26" ry="16" fill="#5e7a3f"/></g>
+<g fill="#f6efe1"><ellipse cx="520" cy="430" rx="16" ry="10"/><ellipse cx="560" cy="440" rx="14" ry="9"/><ellipse cx="490" cy="446" rx="13" ry="8"/></g><g fill="#3a2a1a"><circle cx="532" cy="426" r="4"/><circle cx="570" cy="436" r="4"/><circle cx="500" cy="442" r="3.5"/></g>`,
+greece:`<defs><linearGradient id="sg1" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#4fb3ec"/><stop offset=".7" stop-color="#bfe6fb"/><stop offset="1" stop-color="#e8f7ff"/></linearGradient></defs>
+<rect width="800" height="500" fill="url(#sg1)"/><circle cx="660" cy="96" r="40" fill="#fffbe6"/>
+<g fill="#fff" opacity=".85"><ellipse cx="160" cy="90" rx="60" ry="16"/><ellipse cx="200" cy="80" rx="40" ry="16"/><ellipse cx="480" cy="60" rx="50" ry="12"/></g>
+<path d="M0 320 L800 300 L800 400 L0 400Z" fill="#2e86c9"/><path d="M0 330 L800 312" stroke="#8fd0f5" stroke-width="2" opacity=".7"/>
+<path d="M200 330 C260 250 330 230 400 228 C470 230 540 250 600 330Z" fill="#b99a6e"/><path d="M200 330 C260 270 320 254 400 252 C480 254 540 270 600 330Z" fill="#a8875c"/>
+<g transform="translate(300 152)"><path d="M0 40 L100 4 L200 40Z" fill="#fbf7ee"/><path d="M14 36 L100 10 L186 36Z" fill="#ecdfc4"/><rect x="-6" y="40" width="212" height="10" fill="#fbf7ee"/><g fill="#f6efe0">${Array.from({length:8},(_,i)=>`<rect x="${4+i*25}" y="52" width="13" height="44"/>`).join('')}</g><rect x="-10" y="96" width="220" height="8" fill="#fbf7ee"/><rect x="-16" y="104" width="232" height="6" fill="#e9dcc0"/></g>
+<path d="M0 400 C200 380 600 410 800 390 L800 500 L0 500Z" fill="#d7c08f"/>
+<g><path d="M120 440 C118 400 128 370 140 352" stroke="#6b5235" stroke-width="12" fill="none"/><ellipse cx="140" cy="334" rx="62" ry="34" fill="#7b9a5a"/><ellipse cx="110" cy="350" rx="34" ry="18" fill="#8fae6c"/><ellipse cx="172" cy="348" rx="34" ry="20" fill="#6a8a4c"/></g>
+<g fill="#2f5a2c"><path d="M690 430 C676 380 680 320 696 280 C712 320 716 380 702 430Z"/><path d="M730 432 C720 392 724 350 734 320 C746 350 748 392 740 432Z"/></g>`,
+rome:`<defs><linearGradient id="sr1" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f6a35c"/><stop offset=".6" stop-color="#ffd59a"/><stop offset="1" stop-color="#ffe9c9"/></linearGradient></defs>
+<rect width="800" height="500" fill="url(#sr1)"/><circle cx="140" cy="110" r="44" fill="#fff0cc"/>
+<path d="M0 350 C200 320 600 340 800 320 L800 500 L0 500Z" fill="#d9b07a"/>
+<g transform="translate(250 150)"><path d="M0 200 L0 40 C60 0 240 0 300 40 L300 200Z" fill="#e7c08a"/><path d="M0 40 C60 0 240 0 300 40 L300 56 C240 18 60 18 0 56Z" fill="#d4a873"/>${[70,118,166].map(y=>Array.from({length:9},(_,i)=>`<path d="M${12+i*32} ${y+30} L${12+i*32} ${y+6} Q${25+i*32} ${y-8} ${38+i*32} ${y+6} L${38+i*32} ${y+30}Z" fill="#9a6e3e"/>`).join('')).join('')}<path d="M0 100 L300 100 M0 148 L300 148" stroke="#c99a62" stroke-width="5"/><path d="M220 200 L230 10 C260 18 286 28 300 40 L300 200Z" fill="#000" opacity=".12"/></g>
+<g fill="#d6ac72">${Array.from({length:6},(_,i)=>`<path d="M${590+i*36} 360 L${590+i*36} 270 L${626+i*36} 270 L${626+i*36} 360 L${618+i*36} 360 L${618+i*36} 300 Q${608+i*36} 284 ${598+i*36} 300 L${598+i*36} 360Z"/>`).join('')}<rect x="586" y="258" width="222" height="14"/></g>
+<g fill="#2f5129"><path d="M90 420 C76 360 82 290 98 250 C114 290 118 360 104 420Z"/><path d="M190 410 C180 370 184 320 194 290 C206 320 208 370 200 410Z"/><path d="M560 420 C548 370 552 320 562 290 C574 320 576 370 568 420Z"/></g>
+<path d="M0 430 C200 410 600 440 800 420 L800 500 L0 500Z" fill="#c69a63"/>`,
+china:`<defs><linearGradient id="sc1" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#cfe9dc"/><stop offset="1" stop-color="#f4f1e2"/></linearGradient></defs>
+<rect width="800" height="500" fill="url(#sc1)"/><circle cx="600" cy="110" r="40" fill="#f2a07a" opacity=".85"/>
+<path d="M0 260 L80 170 L150 230 L250 120 L360 240 L450 160 L560 250 L660 150 L800 260 L800 500 L0 500Z" fill="#a8c9bb"/>
+<path d="M0 310 L120 220 L230 300 L340 210 L470 310 L590 230 L720 300 L800 260 L800 500 L0 500Z" fill="#7fae9b"/>
+<path d="M0 340 C200 320 600 350 800 330" stroke="#fff" stroke-width="30" opacity=".35" fill="none"/>
+<g transform="translate(470 200)"><path d="M-30 60 Q100 30 230 60 L200 44 Q100 20 0 44Z" fill="#2d3f3a"/><path d="M-20 60 Q100 40 220 60 L210 70 L-10 70Z" fill="#3c524c"/><rect x="10" y="70" width="10" height="90" fill="#c8312f"/><rect x="90" y="70" width="10" height="90" fill="#c8312f"/><rect x="170" y="70" width="10" height="90" fill="#c8312f"/><rect x="0" y="152" width="190" height="16" fill="#8a5a3a"/><path d="M0 10 Q100 -14 200 10 L180 0 Q100 -20 20 0Z" fill="#2d3f3a"/><rect x="40" y="10" width="120" height="34" fill="#e8dcc0"/></g>
+<path d="M0 400 C200 380 600 410 800 390 L800 500 L0 500Z" fill="#6c9a6e"/>
+<g stroke="#4d8a3f" stroke-width="9" stroke-linecap="round">${[40,70,98,130].map((x,i)=>`<path d="M${x} 500 L${x+6} ${200+i*22}"/>`).join('')}</g><g fill="#5fa34c">${[40,70,98,130].map((x,i)=>`<path d="M${x+6} ${240+i*22} q30 -14 50 -6 q-28 2 -50 6Z"/><path d="M${x+4} ${300+i*14} q-30 -12 -46 -2 q26 0 46 2Z"/>`).join('')}</g>
+<g><path d="M330 120 L330 160" stroke="#3a2a1a" stroke-width="2"/><ellipse cx="330" cy="180" rx="16" ry="22" fill="#d8352f"/><rect x="322" y="198" width="16" height="6" fill="#e2b23c"/><path d="M380 100 L380 150" stroke="#3a2a1a" stroke-width="2"/><ellipse cx="380" cy="170" rx="14" ry="19" fill="#d8352f"/><rect x="373" y="186" width="14" height="5" fill="#e2b23c"/></g>`,
+baghdad:`<defs><linearGradient id="sb1" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#151640"/><stop offset=".65" stop-color="#3a2c6e"/><stop offset="1" stop-color="#7a4a7a"/></linearGradient></defs>
+<rect width="800" height="500" fill="url(#sb1)"/><g fill="#fff">${Array.from({length:60},(_,i)=>`<circle cx="${(i*137)%800}" cy="${(i*71)%260}" r="${i%5?1.2:2.2}" opacity="${.4+(i%4)*.15}"/>`).join('')}</g>
+<circle cx="640" cy="100" r="38" fill="#fff6d8"/><circle cx="640" cy="100" r="70" fill="#fff6d8" opacity=".12"/>
+<g stroke="#e8d38a" stroke-width="1.2" opacity=".6" fill="none"><path d="M120 60 L180 90 L230 70 L280 110"/></g><g fill="#ffe9a8"><circle cx="120" cy="60" r="3"/><circle cx="180" cy="90" r="3"/><circle cx="230" cy="70" r="3"/><circle cx="280" cy="110" r="3"/></g>
+<ellipse cx="400" cy="380" rx="420" ry="70" fill="#2b2050"/>
+<g transform="translate(220 230)"><rect x="0" y="60" width="360" height="90" fill="#c9a06a"/><g fill="#b88c55">${Array.from({length:12},(_,i)=>`<rect x="${i*30}" y="50" width="16" height="14"/>`).join('')}</g><path d="M160 150 L160 100 Q180 78 200 100 L200 150Z" fill="#5a3a20"/><path d="M110 60 Q180 -40 250 60Z" fill="#2a9d9a"/><path d="M110 60 Q180 -40 250 60" stroke="#e2b23c" stroke-width="3" fill="none"/><circle cx="180" cy="0" r="6" fill="#e2b23c"/><rect x="30" y="0" width="22" height="60" fill="#d7b27a"/><path d="M26 0 Q41 -26 56 0Z" fill="#2a9d9a"/><rect x="308" y="0" width="22" height="60" fill="#d7b27a"/><path d="M304 0 Q319 -26 334 0Z" fill="#2a9d9a"/><g fill="#ffdb7a" opacity=".9"><rect x="70" y="90" width="10" height="16" rx="5"/><rect x="100" y="90" width="10" height="16" rx="5"/><rect x="250" y="90" width="10" height="16" rx="5"/><rect x="280" y="90" width="10" height="16" rx="5"/></g></g>
+<path d="M0 420 C200 400 600 430 800 410 L800 500 L0 500Z" fill="#1f2a4f"/><path d="M0 440 C200 425 600 450 800 432" stroke="#6f8ad0" stroke-width="2" opacity=".5" fill="none"/>
+<g fill="#10142c"><path d="M80 420 C78 360 86 320 96 290" stroke="#10142c" stroke-width="8"/><path d="M96 290 c-34 -8 -54 6 -64 24 c22 -16 42 -16 64 -24Z M96 290 c30 -14 52 -4 62 12 c-22 -8 -42 -6 -62 -12Z M96 290 c-12 -26 2 -44 14 -52 c-8 20 -8 36 -14 52Z"/><path d="M700 420 C698 370 704 340 712 316" stroke="#10142c" stroke-width="7"/><path d="M712 316 c-30 -8 -48 6 -56 22 c20 -14 36 -14 56 -22Z M712 316 c26 -12 46 -4 54 10 c-20 -6 -36 -4 -54 -10Z"/></g>`,
+florence:`<defs><linearGradient id="sf1" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f28a5c"/><stop offset=".6" stop-color="#ffc89a"/><stop offset="1" stop-color="#ffe3c4"/></linearGradient></defs>
+<rect width="800" height="500" fill="url(#sf1)"/><circle cx="160" cy="210" r="56" fill="#fff0c9" opacity=".9"/>
+<path d="M0 290 C120 240 260 250 400 230 C540 210 660 250 800 240 L800 500 L0 500Z" fill="#9db27a"/>
+<g transform="translate(330 120)"><rect x="-6" y="150" width="152" height="80" fill="#efe2c6"/><path d="M0 150 C0 60 40 20 70 14 C100 20 140 60 140 150Z" fill="#c4512e"/><path d="M70 14 L70 150 M35 40 C24 80 22 120 24 150 M105 40 C116 80 118 120 116 150" stroke="#f6ecd8" stroke-width="4" fill="none"/><rect x="58" y="-10" width="24" height="26" fill="#f6ecd8"/><path d="M58 -10 L70 -26 L82 -10Z" fill="#c4512e"/><rect x="-14" y="146" width="168" height="8" fill="#f6ecd8"/><g fill="#7a8a5a"><circle cx="20" cy="190" r="6"/><circle cx="70" cy="190" r="6"/><circle cx="120" cy="190" r="6"/></g></g>
+<g transform="translate(520 110)"><rect x="0" y="0" width="34" height="240" fill="#f2e6cc"/><g fill="#5d8a6a"><rect x="6" y="20" width="22" height="30"/><rect x="6" y="80" width="22" height="30"/><rect x="6" y="140" width="22" height="30"/></g><path d="M0 0 L34 0" stroke="#c4512e" stroke-width="6"/></g>
+<g>${Array.from({length:11},(_,i)=>`<rect x="${i*76-10}" y="${330-(i%3)*18}" width="70" height="${120+(i%3)*18}" fill="${['#e9c49a','#e2b48a','#efd2ad'][i%3]}"/><path d="M${i*76-16} ${330-(i%3)*18} L${i*76+25} ${300-(i%3)*18} L${i*76+66} ${330-(i%3)*18}Z" fill="#b5532f"/><rect x="${i*76+12}" y="${352-(i%3)*18}" width="12" height="18" fill="#6b4a32"/><rect x="${i*76+36}" y="${352-(i%3)*18}" width="12" height="18" fill="#6b4a32"/>`).join('')}</g>
+<g fill="#2f4e2a"><path d="M40 470 C28 420 32 360 46 320 C60 360 62 420 52 470Z"/><path d="M760 470 C748 420 752 360 766 320 C780 360 782 420 772 470Z"/></g>`,
+london:`<defs><linearGradient id="sl1" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#b9c8e2"/><stop offset=".65" stop-color="#ead8d2"/><stop offset="1" stop-color="#f6e7dc"/></linearGradient><linearGradient id="sl2" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#e6f6fb"/><stop offset="1" stop-color="#9cc9da"/></linearGradient></defs>
+<rect width="800" height="500" fill="url(#sl1)"/><g fill="#fff" opacity=".7"><ellipse cx="200" cy="80" rx="80" ry="18"/><ellipse cx="560" cy="60" rx="70" ry="16"/></g>
+<path d="M0 330 C200 310 600 320 800 310 L800 500 L0 500Z" fill="#8fb07a"/>
+<g transform="translate(90 170)"><rect x="0" y="80" width="620" height="110" fill="url(#sl2)"/><path d="M230 80 L230 40 C230 -40 390 -40 390 40 L390 80Z" fill="url(#sl2)"/><g stroke="#6a9cb4" stroke-width="2" fill="none">${Array.from({length:32},(_,i)=>`<path d="M${i*20} 80 L${i*20} 190"/>`).join('')}<path d="M0 115 L620 115 M0 150 L620 150"/><path d="M250 80 C250 -18 370 -18 370 80 M270 80 C270 0 350 0 350 80 M290 80 C290 18 330 18 330 80 M310 -18 L310 80"/></g><rect x="0" y="76" width="620" height="6" fill="#4f7d94"/><rect x="0" y="186" width="620" height="8" fill="#4f7d94"/><g fill="#2f6b3a" opacity=".8"><ellipse cx="310" cy="160" rx="40" ry="34"/></g><g fill="#c8312f"><path d="M310 -52 L310 -30" stroke="#5a5a5a" stroke-width="2"/><path d="M310 -52 L330 -46 L310 -40Z"/></g></g>
+<g><rect x="60" y="250" width="6" height="190" fill="#2b2b33"/><path d="M48 230 L78 230 L72 256 L54 256Z" fill="#f5d27a" stroke="#2b2b33" stroke-width="3"/><path d="M46 230 L63 214 L80 230Z" fill="#2b2b33"/></g>
+<path d="M0 430 C200 412 600 440 800 422 L800 500 L0 500Z" fill="#a49a8a"/>
+<g fill="#4d7a3c"><circle cx="720" cy="300" r="40"/><circle cx="750" cy="320" r="30"/><circle cx="690" cy="322" r="28"/></g>`,
+apollo:`<defs><linearGradient id="sa1" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#050822"/><stop offset=".7" stop-color="#16244f"/><stop offset="1" stop-color="#2c3d70"/></linearGradient></defs>
+<rect width="800" height="500" fill="url(#sa1)"/><g fill="#fff">${Array.from({length:80},(_,i)=>`<circle cx="${(i*151)%800}" cy="${(i*83)%330}" r="${i%7?1.1:2}" opacity="${.35+(i%5)*.13}"/>`).join('')}</g>
+<circle cx="620" cy="130" r="74" fill="#e9e6dc"/><g fill="#cfcabd"><circle cx="596" cy="110" r="14"/><circle cx="646" cy="150" r="18"/><circle cx="640" cy="98" r="8"/><circle cx="592" cy="160" r="9"/></g><circle cx="620" cy="130" r="110" fill="#e9e6dc" opacity=".08"/>
+<path d="M0 400 C200 385 600 405 800 390 L800 500 L0 500Z" fill="#1a2238"/>
+<g transform="translate(160 120)"><g stroke="#c85a3a" stroke-width="5" fill="none"><path d="M-40 290 L-40 -10 M-10 290 L-10 -10"/>${Array.from({length:10},(_,i)=>`<path d="M-40 ${280-i*30} L-10 ${250-i*30} M-10 ${280-i*30} L-40 ${250-i*30}"/>`).join('')}</g><rect x="-10" y="40" width="36" height="8" fill="#c85a3a"/><rect x="20" y="20" width="44" height="270" fill="#f4f4f0"/><path d="M20 20 L42 -50 L64 20Z" fill="#f4f4f0"/><path d="M42 -50 L42 -80" stroke="#f4f4f0" stroke-width="3"/><g fill="#111"><rect x="20" y="100" width="44" height="10"/><rect x="20" y="200" width="44" height="12"/><rect x="20" y="40" width="22" height="18"/><rect x="42" y="150" width="22" height="20"/></g><path d="M14 290 L20 250 L20 290Z M70 290 L64 250 L64 290Z" fill="#d9d9d4"/><rect x="0" y="288" width="84" height="10" fill="#555"/></g>
+<g fill="#e8553d" opacity=".9"><circle cx="420" cy="440" r="3"/><circle cx="520" cy="452" r="3"/><circle cx="700" cy="446" r="3"/></g>`
+};
+function sceneSVG(id){return `<svg class="scn" viewBox="0 0 800 500" preserveAspectRatio="xMidYMax slice" aria-hidden="true">${SC[id]}</svg>`;}
+
+</script>
+<script>
+/* ===== Логика игры ===== */
+const T={
+title:['Машина времени','Time Machine','מכונת הזמן'],
+sub:['Выбери эпоху, отправляйся в прошлое и поговори с тем, кто там живёт. Спрашивай что угодно, как у живого человека!','Pick an era, travel back in time and talk to someone who lives there. Ask anything, just like talking to a real person!','בחרו תקופה, חזרו בזמן ושוחחו עם מי שחי בה. שאלו כל מה שתרצו, כמו בשיחה עם אדם אמיתי!'],
+back:['Эпохи','Eras','תקופות'],
+music:['Музыка','Music','מוזיקה'],
+voice:['Голос','Voice','קול'],
+passport:['Паспорт путешественника','Traveller\'s passport','דרכון נוסע בזמן'],
+stamps:['Печатей: ','Stamps: ','חותמות: '],
+how:[['Выбери эпоху на ленте времени и нажми на неё.','Choose an era on the timeline and tap it.','בחרו תקופה על ציר הזמן ולחצו עליה.'],['Задавай жителю вопросы: нажми на подсказку или напиши свой.','Ask the resident questions: tap a suggestion or type your own.','שאלו את התושב שאלות: לחצו על הצעה או כתבו שאלה משלכם.'],['Пройди испытание из 3 вопросов и получи печать в паспорт.','Pass a 3-question challenge to earn a stamp in your passport.','עברו אתגר של 3 שאלות וקבלו חותמת בדרכון.']],
+ph:['Спроси что-нибудь…','Ask something…','שאלו משהו…'],
+send:['Спросить','Ask','לשאול'],
+quiz:['Испытание','Challenge','אתגר'],
+quizIntro:['Ответь на 3 вопроса о том, что узнал. Два верных ответа, и печать твоя!','Answer 3 questions about what you learned. Get two right and the stamp is yours!','ענו על 3 שאלות על מה שלמדתם. שתי תשובות נכונות והחותמת שלכם!'],
+start:['Начать','Start','להתחיל'],
+next:['Дальше','Next','הבא'],
+right:['Верно!','Correct!','נכון!'],
+wrong:['Не совсем. Правильный ответ: ','Not quite. The answer is: ','לא בדיוק. התשובה הנכונה: '],
+won:['Печать получена!','Stamp earned!','קיבלתם חותמת!'],
+lost:['Почти! Поговори с жителем ещё и попробуй снова.','Almost! Chat a bit more and try again.','כמעט! שוחחו עוד קצת ונסו שוב.'],
+score:['Верных ответов: ','Correct answers: ','תשובות נכונות: '],
+again:['Ещё раз','Try again','שוב'],
+close:['Закрыть','Close','סגירה'],
+toEras:['К другим эпохам','Other eras','לתקופות אחרות'],
+stay:['Остаться и поговорить','Stay and chat','להישאר ולשוחח'],
+dunno:['Хм, об этом я ничего не знаю… В моё время об этом не говорили. Спроси меня лучше о чём-нибудь из подсказок!','Hmm, I don\'t know anything about that… Nobody talked about it in my time. Try asking me one of the suggestions!','הממ, על זה אני לא יודע כלום… בזמני לא דיברו על זה. נסו לשאול אותי משהו מההצעות!'],
+aiHint:['(Включи ИИ кнопкой вверху, и я смогу отвечать на любые вопросы.)','(Turn on the AI with the button at the top, and I\'ll answer any question.)','(הפעילו את הבינה המלאכותית בכפתור למעלה, ואוכל לענות על כל שאלה.)'],
+note:['Жители — персонажи игры. Готовые ответы проверены, а ИИ может ошибаться.','The residents are game characters. Prepared answers are checked; the AI can make mistakes.','התושבים הם דמויות במשחק. התשובות המוכנות נבדקו, והבינה המלאכותית עלולה לטעות.'],
+aiOff:['ИИ: выкл','AI: off','AI: כבוי'],
+aiOn:['ИИ: вкл','AI: on','AI: פועל'],
+aiT:['ИИ-собеседник','AI conversation','שיחה עם AI'],
+aiText:['С ИИ житель понимает любые вопросы и отвечает своими словами. Модель работает прямо в твоём браузере, бесплатно: ответы считаются на твоём устройстве.','With the AI on, the resident understands any question and answers in their own words. The model runs right in your browser, for free: answers are computed on your device.','כשה-AI פועל, התושב מבין כל שאלה ועונה במילים שלו. המודל רץ בדפדפן שלכם בחינם: התשובות מחושבות במכשיר שלכם.'],
+aiSize:['Один раз нужно скачать модель, потом она хранится в браузере:','You download the model once, then the browser keeps it:','צריך להוריד את המודל פעם אחת, ואחר כך הוא נשמר בדפדפן:'],
+m0:['Обычная · ≈1 ГБ','Standard · ≈1 GB','רגיל · ‎≈1 GB'],
+m0d:['Быстрее, подходит большинству компьютеров','Faster, works on most computers','מהיר יותר, מתאים לרוב המחשבים'],
+m1:['Умнее · ≈2 ГБ','Smarter · ≈2 GB','חכם יותר · ‎≈2 GB'],
+m1d:['Лучше говорит на иврите, нужен компьютер помощнее','Better Hebrew, needs a stronger computer','עברית טובה יותר, צריך מחשב חזק יותר'],
+aiReq:['Лучше всего работает в Chrome или Edge на компьютере. На телефоне может не запуститься.','Works best in Chrome or Edge on a computer. It may not start on a phone.','עובד הכי טוב ב-Chrome או Edge במחשב. בטלפון ייתכן שלא יפעל.'],
+noVoice:['На этом устройстве нет голоса для этого языка, поэтому житель только пишет. Голос можно добавить в настройках системы (речь / озвучивание текста).','This device has no voice for this language, so the resident will only write. You can add a voice in your system settings (speech / text-to-speech).','במכשיר הזה אין קול לשפה הזו, ולכן התושב רק כותב. אפשר להוסיף קול בהגדרות המערכת (דיבור / הקראת טקסט).'],
+noTts:['Этот браузер не умеет говорить вслух, поэтому житель только пишет.','This browser can\'t speak aloud, so the resident will only write.','הדפדפן הזה לא יודע לדבר בקול, ולכן התושב רק כותב.'],
+aiPrev:['Это пробная версия: здесь ИИ не скачивается. Он заработает, когда игра будет на org-va.com. Готовые ответы работают уже сейчас.','This is a preview: the AI can\'t be downloaded here. It will work once the game is on org-va.com. Prepared answers already work.','זו גרסת ניסיון: כאן אי אפשר להוריד את ה-AI. הוא יפעל כשהמשחק יעלה ל-org-va.com. התשובות המוכנות כבר עובדות.'],
+aiNo:['Этот браузер не умеет запускать ИИ (нет WebGPU). Готовые ответы работают как обычно. Попробуй Chrome или Edge на компьютере.','This browser can\'t run the AI (no WebGPU). Prepared answers still work. Try Chrome or Edge on a computer.','הדפדפן הזה לא יכול להריץ AI (אין WebGPU). התשובות המוכנות עובדות כרגיל. נסו Chrome או Edge במחשב.'],
+aiGo:['Скачать и включить','Download and turn on','להוריד ולהפעיל'],
+aiStop:['Выключить ИИ','Turn the AI off','לכבות את ה-AI'],
+aiReady:['ИИ включён. Теперь можно спрашивать что угодно!','The AI is on. Ask anything now!','ה-AI פועל. עכשיו אפשר לשאול כל דבר!'],
+aiLoading:['Загружаю модель… ','Loading the model… ','טוען את המודל… '],
+aiErr:['Не удалось загрузить модель. Проверь интернет и свободное место на диске. Готовые ответы работают как обычно.','Couldn\'t load the model. Check your internet and free disk space. Prepared answers still work.','לא הצלחנו לטעון את המודל. בדקו את האינטרנט ואת המקום הפנוי בדיסק. התשובות המוכנות עובדות כרגיל.'],
+bce:['до н. э.','BCE','לפנה״ס'],
+ce:['н. э.','CE','לספירה'],
+tap:[['Ой! Ты правда из будущего?','Oh! Are you really from the future?','אוי! אתם באמת מהעתיד?'],['Хи-хи, щекотно!','Hee hee, that tickles!','חי חי, זה מדגדג!'],['Какая у тебя необычная одежда!','What unusual clothes you have!','איזה בגדים מיוחדים יש לכם!'],['Не стесняйся, спрашивай!','Don\'t be shy, ask away!','אל תתביישו, תשאלו!']]
+};
+const COL={egypt:'#e2a640',david:'#c9774a',greece:'#3b8ed6',rome:'#c0392b',china:'#1f8a7e',baghdad:'#6a5ad0',florence:'#d0602e',london:'#8d68b8',apollo:'#4a7ad0'};
+const MOTE={egypt:'#fff1c9',david:'#fff3dc',greece:'#ffffff',rome:'#ffe0b0',china:'#ffd0d6',baghdad:'#ffe9a8',florence:'#ffe1c4',london:'#ffffff',apollo:'#cfe0ff'};
+const FEM={greece:1,china:1,baghdad:1,london:1,apollo:1};
+const ERA={};ERAS.forEach(e=>ERA[e.id]=e);
+const $=s=>document.querySelector(s);
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+let S={};try{S=JSON.parse(localStorage.getItem('tm_v1')||'{}')||{}}catch(e){S={}}
+if(!S.stamps)S.stamps={};if(S.music===undefined)S.music=true;if(S.vv!==1){S.voice=true;S.vv=1}
+function save(){try{localStorage.setItem('tm_v1',JSON.stringify(S))}catch(e){}}
+const LANGS=['ru','en','he'];
+let lang=(()=>{let q='';try{q=new URLSearchParams(location.search).get('lang')||''}catch(e){}
+ if(LANGS.includes(q))return q;if(LANGS.includes(S.lang))return S.lang;
+ const n=(navigator.language||'').toLowerCase();return n.startsWith('he')||n.startsWith('iw')?'he':n.startsWith('ru')?'ru':'en'})();
+let L=LANGS.indexOf(lang);
+const t=k=>T[k][L], tx=a=>a[L];
+let uid=0;
+function uniq(svg){const p='u'+(++uid)+'_';return svg.replace(/id="([^"]+)"/g,'id="'+p+'$1"').replace(/url\(#([^)]+)\)/g,'url(#'+p+'$1)')}
+function fmtYear(y){return y<0?(-y)+' '+t('bce'):(y||1)+' '+t('ce')}
+function shuffle(a){a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
+
+/* ---------- язык ---------- */
+function applyLang(){
+ document.documentElement.lang=lang;document.documentElement.dir=lang==='he'?'rtl':'ltr';
+ $('#lang').value=lang;document.title=t('title')+(L===0?' — поговори с жителями прошлого':L===1?' — talk to people of the past':' — שיחה עם אנשי העבר');
+ $('#lgt').textContent=t('title');$('#backt').textContent=t('back');$('#must').textContent=t('music');$('#voit').textContent=t('voice');
+ $('#ttl').textContent=t('title');$('#sub').textContent=t('sub');$('#past').textContent=t('passport');
+ $('#q').placeholder=t('ph');$('#send').textContent=t('send');$('#note').textContent=t('note');
+ $('#how').innerHTML=T.how.map((h,i)=>`<div><b>${i+1}</b>${esc(h[L])}</div>`).join('');
+ renderHome();updAI();updToggles();
+ if(cur)renderPlate(),renderChips();
+}
+$('#lang').onchange=e=>{lang=e.target.value;L=LANGS.indexOf(lang);S.lang=lang;save();applyLang();
+ if(cur){stopSpeak();hist=[];$('#log').innerHTML='';say(tx(cur.hello),'happy')}};
+
+/* ---------- главный экран ---------- */
+function stampSVG(e,big){const c=COL[e.id];return `<svg viewBox="0 0 120 120" ${big?'class="big"':''}><g transform="rotate(-12 60 60)"><circle cx="60" cy="60" r="55" fill="${c}" fill-opacity=".16" stroke="${c}" stroke-width="5"/><circle cx="60" cy="60" r="44" fill="none" stroke="${c}" stroke-width="2" stroke-dasharray="3 4"/><text x="60" y="56" text-anchor="middle" font-family="Rubik" font-weight="800" font-size="${big?17:20}" fill="${c}">${esc(tx(e.name))}</text><text x="60" y="78" text-anchor="middle" font-family="Rubik" font-weight="700" font-size="13" fill="${c}">${e.year<0?'−'+(-e.year):e.year}</text><path d="M30 88 L90 88" stroke="${c}" stroke-width="2"/></g></svg>`}
+function renderHome(){
+ $('#tl').innerHTML=ERAS.map(e=>`<button class="portal" data-id="${e.id}" style="--c:${COL[e.id]}"><span class="pw">${uniq(sceneSVG(e.id))}<span class="pc">${uniq(charSVG(e.id,'mini')).replace('viewBox="0 0 300 420"','viewBox="40 30 220 300"')}</span>${S.stamps[e.id]?'<span class="got">'+stampSVG(e)+'</span>':''}</span><b>${esc(tx(e.yt))}</b><span class="pn">${esc(tx(e.place))}</span><span class="pr">${esc(tx(e.name))}, ${esc(tx(e.role))}</span></button>`).join('');
+ const n=ERAS.filter(e=>S.stamps[e.id]).length;
+ $('#pcnt').textContent=t('stamps')+n+' / '+ERAS.length;
+ $('#slots').innerHTML=ERAS.map(e=>`<div class="slot" title="${esc(tx(e.place))}">${S.stamps[e.id]?stampSVG(e):(e.year<0?'−'+(-e.year):e.year)}</div>`).join('');
+}
+$('#tl').addEventListener('click',e=>{const b=e.target.closest('.portal');if(b){unlockSpeech();openEra(b.dataset.id)}});
+(function sky(){let h='';for(let i=0;i<90;i++)h+=`<i style="left:${Math.random()*100}%;top:${Math.random()*100}%;animation-delay:${(Math.random()*3).toFixed(2)}s;opacity:${(.3+Math.random()*.7).toFixed(2)}"></i>`;$('#sky').innerHTML=h;
+ let k='';for(let i=0;i<12;i++){const a=i*30*Math.PI/180;k+=`<path d="M${200+150*Math.sin(a)} ${200-150*Math.cos(a)} L${200+175*Math.sin(a)} ${200-175*Math.cos(a)}" stroke="#f2c35b" stroke-width="${i%3?3:6}"/>`}$('#ticks').innerHTML=k})();
+
+/* ---------- переходы ---------- */
+let cur=null,hist=[],asked=new Set(),busy=false,aiBusy=false,qT=null,lastYear=2026;
+function warp(from,to,cb){
+ const w=$('#warp');w.classList.add('on');sfx('whoosh');
+ const D=matchMedia('(prefers-reduced-motion: reduce)').matches?300:1700,t0=performance.now();
+ (function f(now){const p=Math.min(1,(now-t0)/D),ez=p<.5?2*p*p:1-Math.pow(-2*p+2,2)/2;
+  $('#wy').textContent=fmtYear(Math.round(from+(to-from)*ez));
+  if(p<1)requestAnimationFrame(f);else{cb();setTimeout(()=>w.classList.remove('on'),220)}})(t0);
+}
+function openEra(id){
+ const e=ERA[id];if(!e)return;ac();
+ warp(cur?cur.year:lastYear,e.year,()=>{
+  stopSpeak();cur=e;hist=[];asked=new Set();busy=false;aiBusy=false;clearTimeout(qT);
+  $('#home').classList.add('hide');$('#era').classList.remove('hide');$('#back').classList.remove('hide');
+  $('#scene').innerHTML=uniq(sceneSVG(id));
+  $('#who').innerHTML=uniq(charSVG(id,'big'));
+  $('#who').style.animation='none';void $('#who').offsetWidth;$('#who').style.animation='';
+  let m='';for(let i=0;i<16;i++)m+=`<i style="left:${Math.random()*100}%;--mc:${MOTE[id]};--dx:${Math.round(Math.random()*80-40)}px;animation-duration:${(9+Math.random()*10).toFixed(1)}s;animation-delay:${(-Math.random()*15).toFixed(1)}s;width:${(3+Math.random()*5).toFixed(1)}px;height:${(3+Math.random()*5).toFixed(1)}px"></i>`;$('#motes').innerHTML=m;
+  renderPlate();$('#log').innerHTML='';renderChips();
+  musicStart(id);
+  setTimeout(()=>say(tx(e.hello),e.emo0||'happy'),700);
+ });
+}
+function goHome(){if(!cur)return;lastYear=cur.year;stopSpeak();
+ warp(cur.year,2026,()=>{cur=null;$('#era').classList.add('hide');$('#home').classList.remove('hide');$('#back').classList.add('hide');renderHome();musicStop();window.scrollTo(0,0)})}
+$('#back').onclick=goHome;$('#logo').onclick=goHome;
+function renderPlate(){$('#pname').textContent=tx(cur.name)+' · '+tx(cur.role);$('#prole').textContent=tx(cur.place);$('#pyear').textContent=tx(cur.yt)}
+
+/* ---------- живой персонаж ---------- */
+const chr=()=>$('#who .chr');
+let emoT;
+function setEmo(e,hold){const c=chr();if(!c)return;c.dataset.emo=e;clearTimeout(emoT);if(hold)emoT=setTimeout(()=>{const c2=chr();if(c2)c2.dataset.emo='neutral'},hold)}
+function hop(){const c=chr();if(!c)return;c.classList.remove('hop');void c.getBoundingClientRect();c.classList.add('hop')}
+(function blink(){const c=chr();if(c&&!document.hidden){c.classList.add('blink');setTimeout(()=>c.classList.remove('blink'),140);
+ if(Math.random()<.22)setTimeout(()=>{c.classList.add('blink');setTimeout(()=>c.classList.remove('blink'),120)},300)}
+ setTimeout(blink,2000+Math.random()*3800)})();
+window.addEventListener('pointermove',ev=>{const c=chr();if(!c)return;const r=c.getBoundingClientRect();
+ const cx=r.left+r.width/2,cy=r.top+r.height*.36,dx=ev.clientX-cx,dy=ev.clientY-cy,d=Math.hypot(dx,dy)||1,k=Math.min(1,d/400)*4;
+ c.style.setProperty('--px',(dx/d*k).toFixed(2)+'px');c.style.setProperty('--py',(dy/d*k*.8).toFixed(2)+'px')});
+function tapChar(){if(!cur)return;hop();sfx('pop');if(busy){setEmo('surprised',1200);return}
+ const l=T.tap[Math.floor(Math.random()*T.tap.length)];say(l[L],'surprised',true)}
+$('#who').addEventListener('click',tapChar);
+$('#who').addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();tapChar()}});
+
+/* ---------- чат ---------- */
+const log=()=>$('#log');
+function addMsg(who,text){const d=document.createElement('div');d.className='msg '+who;
+ d.innerHTML=(who==='bot'?`<span class="nm">${esc(tx(cur.name))}</span>`:'')+'<span class="tx"></span>';
+ d.querySelector('.tx').textContent=text;log().appendChild(d);log().scrollTop=log().scrollHeight;return d}
+let skip=false;
+function say(text,emo,short){
+ busy=true;setEmo('thinking');const d=addMsg('bot','');d.classList.add('typing');
+ setTimeout(()=>{d.classList.remove('typing');const c=chr();if(c)c.classList.add('talk');typingNow=true;
+  const el=d.querySelector('.tx');let i=0;skip=false;speak(text);
+  const iv=setInterval(()=>{i=skip?text.length:Math.min(text.length,i+2);el.textContent=text.slice(0,i);log().scrollTop=log().scrollHeight;
+   if(i>=text.length){clearInterval(iv);typingNow=false;talkEnd();setEmo(emo||'neutral',3800);if(emo==='happy'||emo==='surprised')hop();busy=false}},26);
+ },short?250:550+Math.random()*450);
+}
+$('#log').addEventListener('click',()=>{skip=true});
+function norm(s){return s.toLowerCase().replace(/ё/g,'е').replace(/[^\p{L}\p{N}\s]/gu,' ').replace(/\s+/g,' ').trim()}
+function match(text){const n=norm(text);let best=null,bs=0;
+ cur.qa.forEach(q=>{let s=0;q.k.split(/\s+/).forEach(w=>{w=norm(w);if(w.length>=3&&n.includes(w))s+=w.length>=5?2:1});
+  q.q.forEach(qq=>{if(norm(qq)===n)s+=10});if(s>bs){bs=s;best=q}});
+ return bs>=2?best:null}
+function moodFromUser(s){const n=norm(s);
+ if(/спасиб|благодар|thank|תודה/.test(n))return 'happy';
+ if(/вау|ого|круто|ничего себе|wow|cool|amazing|awesome|מדהים|וואו|אחלה|מגניב/.test(n))return 'surprised';
+ if(/грустн|печал|жаль|плохо|sad|sorry|עצוב|חבל/.test(n))return 'sad';
+ if(/привет|здравств|hello|hi |hey|שלום|היי/.test(n+' '))return 'happy';
+ return null}
+function ask(text,idx){
+ if(!cur)return;text=(text||'').trim();if(!text)return;
+ if(busy){if(!aiBusy){skip=true;clearTimeout(qT);qT=setTimeout(()=>ask(text,idx),120)}return}
+ stopSpeak();addMsg('me',text);$('#q').value='';
+ const um=moodFromUser(text);if(um){setEmo(um);if(um!=='sad')hop()}
+ let q=idx!=null?cur.qa[idx]:null;
+ if(q||!AI.ready){
+  if(!q)q=match(text);
+  if(q){asked.add(cur.qa.indexOf(q));const a=tx(q.a);hist.push({role:'user',content:text},{role:'assistant',content:a});setTimeout(()=>say(a,q.e),um?500:0)}
+  else{let a=t('dunno');if(AI.supported!==false&&!AI.ready&&!window.TM_PREVIEW)a+=' '+t('aiHint');setTimeout(()=>say(a,'thinking'),um?500:0)}
+  renderChips();return}
+ aiAnswer(text);
+}
+function renderChips(){if(!cur)return;
+ const idx=cur.qa.map((q,i)=>i),fresh=idx.filter(i=>!asked.has(i)),used=idx.filter(i=>asked.has(i));
+ let h='';if(asked.size>=3)h+=`<button class="chip qz" data-qz="1">✦ ${esc(t('quiz'))}</button>`;
+ h+=fresh.concat(used).map(i=>`<button class="chip${asked.has(i)?' used':''}" data-i="${i}">${esc(tx(cur.qa[i].q))}</button>`).join('');
+ if(asked.size<3)h+=`<button class="chip qz" data-qz="1">✦ ${esc(t('quiz'))}</button>`;
+ $('#chips').innerHTML=h;$('#chips').scrollLeft=0}
+$('#chips').addEventListener('click',e=>{const b=e.target.closest('.chip');if(!b)return;sfx('pop');
+ if(b.dataset.qz)return openQuiz();const i=+b.dataset.i;ask(tx(cur.qa[i].q),i)});
+$('#f').addEventListener('submit',e=>{e.preventDefault();ask($('#q').value)});
+
+/* ---------- испытание ---------- */
+function modal(html){$('#box').dataset.k='';$('#box').innerHTML='<button class="x" aria-label="close">×</button>'+html;$('#modal').classList.remove('hide');$('#box .x').onclick=closeModal}
+function closeModal(){$('#modal').classList.add('hide')}
+$('#modal').addEventListener('click',e=>{if(e.target.id==='modal')closeModal()});
+document.addEventListener('keydown',e=>{if(e.key==='Escape')closeModal()});
+function openQuiz(){
+ const e=cur;if(!e)return;let qi=0,score=0;const qs=e.quiz.map(q=>({q,o:shuffle([0,1,2])}));
+ modal(`<h3>✦ ${esc(t('quiz'))}: ${esc(tx(e.place))}</h3><p>${esc(t('quizIntro'))}</p><div class="row"><button class="btn pri" id="qgo">${esc(t('start'))}</button></div>`);
+ $('#qgo').onclick=step;
+ function step(){
+  if(qi>=qs.length)return result();
+  const {q,o}=qs[qi];
+  modal(`<div class="qn">${qi+1} / ${qs.length}</div><h3>${esc(tx(q.q))}</h3><div class="opts">${o.map(k=>`<button data-k="${k}">${esc(tx(q.o[k]))}</button>`).join('')}</div><div class="fb" id="fb"></div><div class="row hide" id="nx"><button class="btn pri">${esc(t('next'))}</button></div>`);
+  $('#box .opts').onclick=ev=>{const b=ev.target.closest('button');if(!b||b.disabled)return;
+   const all=[...$('#box .opts').children];all.forEach(x=>x.disabled=true);
+   if(b.dataset.k==='0'){b.classList.add('ok');score++;$('#fb').textContent=t('right');sfx('ok')}
+   else{b.classList.add('bad');all.find(x=>x.dataset.k==='0').classList.add('ok');$('#fb').textContent=t('wrong')+tx(q.o[0]);sfx('no')}
+   $('#nx').classList.remove('hide');$('#nx button').onclick=()=>{qi++;step()};$('#nx button').focus()};
+ }
+ function result(){
+  if(score>=2){S.stamps[e.id]=1;save();sfx('stamp');
+   modal(`${stampSVG(e,true)}<h3 style="text-align:center">${esc(t('won'))}</h3><p style="text-align:center">${esc(t('score'))+score} / ${qs.length}</p><div class="row" style="justify-content:center"><button class="btn ac" id="qh">${esc(t('toEras'))}</button><button class="btn" id="qs">${esc(t('stay'))}</button></div>`);
+   setEmo('happy',3000);hop();
+   $('#qh').onclick=()=>{closeModal();goHome()};$('#qs').onclick=closeModal;
+  }else{
+   modal(`<h3>${esc(t('lost'))}</h3><p>${esc(t('score'))+score} / ${qs.length}</p><div class="row"><button class="btn pri" id="qa">${esc(t('again'))}</button><button class="btn" id="qc">${esc(t('close'))}</button></div>`);
+   setEmo('sad',2500);
+   $('#qa').onclick=openQuiz;$('#qc').onclick=closeModal;
+  }
+ }
+}
+
+/* ---------- звук: музыка эпох (генерируется на лету) ---------- */
+const MUS={
+ egypt:{r:220,s:[0,1,4,5,7,8,10],bpm:88,w:'triangle',cut:1800,dr:1,pc:[1,0,0,1,0,0,1,0],dens:.6},
+ david:{r:196,s:[0,2,3,5,7,8,10],bpm:80,w:'triangle',cut:2600,dr:1,dens:.55,lyre:1},
+ greece:{r:220,s:[0,2,3,5,7,9,10],bpm:92,w:'triangle',cut:2800,dens:.6,lyre:1},
+ rome:{r:196,s:[0,2,4,5,7,9,10],bpm:100,w:'sawtooth',cut:1200,dens:.55,pc:[1,0,0,0,1,0,1,0],sus:1.6},
+ china:{r:262,s:[0,2,4,7,9],bpm:70,w:'sine',cut:5000,dens:.42,sus:4,bell:1},
+ baghdad:{r:247,s:[0,1,4,5,7,8,10],bpm:90,w:'sawtooth',cut:1500,dr:1,pc:[1,0,1,1,0,1,0,0],dens:.6,sus:1.4},
+ florence:{r:262,s:[0,2,4,5,7,9,11],bpm:88,w:'triangle',cut:2400,arp:[0,2,4,7,4,2],dens:.9},
+ london:{r:330,s:[0,2,4,5,7,9,11],bpm:126,w:'sine',cut:6000,bar:3,dens:.6,bell:1,sus:2},
+ apollo:{r:196,s:[0,3,5,7,10],bpm:108,w:'square',cut:1400,arp:[0,2,4,5,4,2,1,3],dens:1,pad:1,sus:1.2}
+};
+let AC=null,master=null,bus=null,musT=null,musNext=0,musStep=0,musM=null,mel=7,drone=null;
+function ac(){try{if(!AC){const C=window.AudioContext||window.webkitAudioContext;if(!C)return null;AC=new C();master=AC.createGain();master.gain.value=.55;
+ const dl=AC.createDelay(),fb=AC.createGain(),wet=AC.createGain();dl.delayTime.value=.28;fb.gain.value=.3;wet.gain.value=.22;
+ master.connect(AC.destination);master.connect(dl);dl.connect(fb);fb.connect(dl);dl.connect(wet);wet.connect(AC.destination)}
+ if(AC.state==='suspended')AC.resume();return AC}catch(e){return null}}
+function freq(m,i){const n=m.s.length,o=Math.floor(i/n),d=((i%n)+n)%n;return m.r*Math.pow(2,(m.s[d]+12*o)/12)}
+function tone(f,at,d,w,v,cut,out){const o=AC.createOscillator(),g=AC.createGain(),lp=AC.createBiquadFilter();lp.type='lowpass';lp.frequency.value=cut||2400;o.type=w;o.frequency.value=f;
+ g.gain.setValueAtTime(0,at);g.gain.linearRampToValueAtTime(v,at+.008);g.gain.exponentialRampToValueAtTime(.0006,at+d);o.connect(lp);lp.connect(g);g.connect(out||bus||master);o.start(at);o.stop(at+d+.05)}
+let noiseBuf=null;
+function noise(at,d,v,f,q,out){if(!noiseBuf){noiseBuf=AC.createBuffer(1,AC.sampleRate,AC.sampleRate);const a=noiseBuf.getChannelData(0);for(let i=0;i<a.length;i++)a[i]=Math.random()*2-1}
+ const s=AC.createBufferSource(),bp=AC.createBiquadFilter(),g=AC.createGain();s.buffer=noiseBuf;bp.type='bandpass';bp.frequency.value=f;bp.Q.value=q||1;
+ g.gain.setValueAtTime(v,at);g.gain.exponentialRampToValueAtTime(.0006,at+d);s.connect(bp);bp.connect(g);g.connect(out||bus||master);s.start(at);s.stop(at+d+.05)}
+function musicStart(id){musicStop();if(!S.music||!ac())return;const m=MUS[id];if(!m)return;musM=m;musStep=0;mel=m.s.length;
+ bus=AC.createGain();bus.gain.setValueAtTime(0,AC.currentTime);bus.gain.linearRampToValueAtTime(.34,AC.currentTime+1.8);bus.connect(master);
+ if(m.dr||m.pad){drone=AC.createOscillator();const g=AC.createGain(),lp=AC.createBiquadFilter();drone.type=m.pad?'sawtooth':'sine';drone.frequency.value=m.r/2;lp.type='lowpass';lp.frequency.value=m.pad?500:300;g.gain.value=m.pad?.035:.06;drone.connect(lp);lp.connect(g);g.connect(bus);drone.start();drone._g=g}
+ musNext=AC.currentTime+.15;musT=setInterval(tick,90)}
+function tick(){const m=musM;if(!m||!AC)return;const sp=60/m.bpm/2,bar=(m.bar||4)*2;
+ while(musNext<AC.currentTime+.35){const p=musStep%bar,barN=Math.floor(musStep/bar);
+  if(p===0)tone(m.r/2*(barN%4===3&&!m.dr?Math.pow(2,m.s[Math.min(4,m.s.length-1)]/12):1),musNext,sp*bar*.95,'sine',.2,700);
+  if(m.bar===3&&(p===2||p===4)){tone(freq(m,2),musNext,sp*1.4,'sine',.06,4000);tone(freq(m,4),musNext,sp*1.4,'sine',.05,4000)}
+  if(m.arp){const shift=[0,3,4,2][barN%4];const i=m.arp[musStep%m.arp.length]+shift+m.s.length;tone(freq(m,i),musNext,sp*(m.sus||2.2),m.w,.1,m.cut);
+   if(m.lyre||m.w==='triangle')tone(freq(m,i)*2,musNext,sp*1.2,'sine',.025,6000)}
+  else if(Math.random()<(p===bar-1?m.dens*.4:m.dens)){mel+=[-2,-1,-1,0,1,1,2,-3,3][Math.floor(Math.random()*9)];mel=Math.max(2,Math.min(m.s.length*2+2,mel));
+   const f=freq(m,mel);tone(f,musNext,sp*(m.sus||2.6),m.w,m.w==='sawtooth'?.07:.12,m.cut);
+   if(m.bell)tone(f*2,musNext,sp*2,'sine',.03,8000);if(m.lyre)tone(f*2,musNext,sp*1.2,'sine',.03,6000)}
+  if(m.pc&&m.pc[p%8]){noise(musNext,.12,.25,p===0?180:900,1.4);tone(p===0?90:180,musNext,.12,'sine',.18,500)}
+  musStep++;musNext+=sp}}
+function musicStop(){clearInterval(musT);musT=null;musM=null;if(!AC)return;const b=bus,d=drone,now=AC.currentTime;
+ if(b){b.gain.cancelScheduledValues(now);b.gain.setValueAtTime(b.gain.value,now);b.gain.linearRampToValueAtTime(0,now+.6);setTimeout(()=>{try{d&&d.stop();b.disconnect()}catch(e){}},800)}bus=null;drone=null}
+function sfx(k){if(!S.music||!ac())return;const n=AC.currentTime;
+ if(k==='whoosh'){const s=AC.createBufferSource();noise(n,0.01,0.0001,500);/* init buffer */s.buffer=noiseBuf;const bp=AC.createBiquadFilter(),g=AC.createGain();bp.type='bandpass';bp.Q.value=2;bp.frequency.setValueAtTime(200,n);bp.frequency.exponentialRampToValueAtTime(3000,n+.9);bp.frequency.exponentialRampToValueAtTime(300,n+1.7);g.gain.setValueAtTime(0,n);g.gain.linearRampToValueAtTime(.35,n+.5);g.gain.linearRampToValueAtTime(0,n+1.8);s.connect(bp);bp.connect(g);g.connect(master);s.start(n);s.stop(n+1.9)}
+ else if(k==='pop')tone(660,n,.12,'sine',.12,4000,master);
+ else if(k==='ok'){tone(523,n,.25,'triangle',.14,5000,master);tone(784,n+.1,.35,'triangle',.14,5000,master)}
+ else if(k==='no')tone(196,n,.35,'triangle',.12,1500,master);
+ else if(k==='stamp'){noise(n,.25,.6,150,1,master);tone(80,n,.3,'sine',.4,400,master);[523,659,784,1046].forEach((f,i)=>tone(f,n+.25+i*.09,.5,'triangle',.11,5000,master))}}
+function updToggles(){$('#mus').classList.toggle('on',!!S.music);$('#voi').classList.toggle('on',!!S.voice);
+ $('#mus').setAttribute('aria-pressed',!!S.music);$('#voi').setAttribute('aria-pressed',!!S.voice)}
+$('#mus').onclick=()=>{S.music=!S.music;save();updToggles();if(S.music&&cur)musicStart(cur.id);else musicStop()};
+$('#voi').onclick=()=>{S.voice=!S.voice;save();updToggles();if(!S.voice)stopSpeak();else{unlockSpeech();const m=[...log().querySelectorAll('.msg.bot .tx')].pop();if(cur&&m&&!busy)speak(m.textContent)}};
+/* ---------- голос: жители говорят вслух (бесплатно, голосами устройства) ---------- */
+const HAS_TTS='speechSynthesis' in window&&typeof SpeechSynthesisUtterance!=='undefined';
+let VOICES=[],speaking=false,spkGen=0,noVoiceSaid={},typingNow=false;
+function loadVoices(){try{VOICES=speechSynthesis.getVoices()||[]}catch(e){VOICES=[]}}
+if(HAS_TTS){loadVoices();try{speechSynthesis.addEventListener('voiceschanged',loadVoices)}catch(e){try{speechSynthesis.onvoiceschanged=loadVoices}catch(e2){}}}
+const VPRE=[['ru'],['en'],['he','iw']];
+const FNAMES=/svetlana|dariya|irina|milena|katya|alena|ekaterina|aria|jenny|zira|samantha|karen|moira|tessa|libby|sonia|michelle|ana\b|emma|ava|allison|susan|hila|carmit|female|женск/i;
+const MNAMES=/dmitry|pavel|yuri|maxim|guy|david|mark|daniel|alex|fred|tom|ryan|eric|andrew|christopher|brian|avri|asaf|male|мужск/i;
+function pickVoice(){const pre=VPRE[L];const vs=VOICES.filter(v=>pre.some(p=>(v.lang||'').toLowerCase().replace('_','-').startsWith(p)));
+ if(!vs.length)return null;const fem=!!FEM[cur&&cur.id];
+ const score=v=>{let s=0;const n=v.name||'';if(/natural|online|neural|premium|enhanced|google/i.test(n))s+=2;if(fem&&FNAMES.test(n))s+=4;if(!fem&&MNAMES.test(n))s+=4;if(fem&&MNAMES.test(n))s-=3;if(!fem&&FNAMES.test(n))s-=3;if(v.localService===false)s+=1;return s};
+ return vs.slice().sort((a,b)=>score(b)-score(a))[0]}
+function duck(on){if(!AC||!bus)return;try{const n=AC.currentTime;bus.gain.cancelScheduledValues(n);bus.gain.setTargetAtTime(on?.07:.34,n,on?.15:.6)}catch(e){}}
+function talkEnd(){const c=chr();if(c&&!typingNow&&!speaking)c.classList.remove('talk')}
+function stopSpeak(){spkGen++;speaking=false;try{if(HAS_TTS)speechSynthesis.cancel()}catch(e){}duck(false);talkEnd()}
+function unlockSpeech(){if(!HAS_TTS||!S.voice)return;try{const u=new SpeechSynthesisUtterance(' ');u.volume=0;speechSynthesis.speak(u)}catch(e){}}
+function sysNote(text){const d=document.createElement('div');d.className='msg sys';d.textContent=text;log().appendChild(d);log().scrollTop=log().scrollHeight}
+function chunks(text){const parts=(text.match(/[^.!?…。]+[.!?…。]*\s*/g)||[text]).map(x=>x.trim()).filter(Boolean);const out=[];let b='';
+ parts.forEach(p=>{if((b+' '+p).length>180&&b){out.push(b);b=p}else b=b?b+' '+p:p});if(b)out.push(b);return out}
+function speak(text){
+ if(!S.voice||!cur||!text)return;
+ if(!HAS_TTS){if(!noVoiceSaid.all){noVoiceSaid.all=1;sysNote(t('noTts'))}return}
+ loadVoices();const v=pickVoice();
+ if(VOICES.length&&!v){if(!noVoiceSaid[lang]){noVoiceSaid[lang]=1;sysNote(t('noVoice'))}return}
+ try{speechSynthesis.cancel()}catch(e){}
+ const g=++spkGen,list=chunks(text);speaking=true;duck(true);const c=chr();if(c)c.classList.add('talk');
+ let left=list.length;
+ const done=()=>{if(g!==spkGen)return;if(--left<=0){speaking=false;duck(false);talkEnd()}};
+ list.forEach(part=>{try{const u=new SpeechSynthesisUtterance(part);u.lang=['ru-RU','en-US','he-IL'][L];if(v)u.voice=v;
+  u.pitch=FEM[cur.id]?1.15:.92;u.rate=L===2?.95:1;u.onend=done;u.onerror=done;speechSynthesis.speak(u)}catch(e){done()}});
+ // запасной таймер: если браузер так и не сообщил о конце речи
+ const guard=g;setTimeout(()=>{if(guard===spkGen&&speaking){speaking=false;duck(false);talkEnd()}},Math.max(4000,text.length*110));
+}
+
+/* ---------- ИИ в браузере (WebLLM) ---------- */
+const AI={ready:false,loading:false,engine:null,supported:null,pct:0,err:false,sel:0};
+const MODELS=['Qwen2.5-1.5B-Instruct-q4f16_1-MLC','Qwen2.5-3B-Instruct-q4f16_1-MLC'];
+const LNAME=['Russian (русский язык)','English','Hebrew (עברית)'];
+async function aiCheck(){if(AI.supported!==null)return AI.supported;
+ if(!navigator.gpu){AI.supported=false;return false}
+ try{AI.supported=!!(await navigator.gpu.requestAdapter())}catch(e){AI.supported=false}return AI.supported}
+async function aiLoad(mi){if(AI.loading||AI.ready)return;AI.loading=true;AI.err=false;AI.pct=0;updAI();
+ try{const wl=await import('https://cdn.jsdelivr.net/npm/@mlc-ai/web-llm@0.2/+esm');
+  let id=MODELS[mi];const list=((wl.prebuiltAppConfig||{}).model_list||[]).map(m=>m.model_id);
+  if(list.length&&!list.includes(id))id=list.find(x=>x.startsWith(mi?'Qwen2.5-3B-Instruct':'Qwen2.5-1.5B-Instruct')&&x.includes('q4f16'))||list.find(x=>x.startsWith('Qwen2.5'))||id;
+  AI.engine=await wl.CreateMLCEngine(id,{initProgressCallback:p=>{AI.pct=Math.round((p.progress||0)*100);updAI()}});
+  AI.ready=true;S.ai=mi;save()}
+ catch(e){console.warn('AI load failed',e);AI.err=true;AI.engine=null}
+ AI.loading=false;updAI()}
+async function aiStop(){try{if(AI.engine)await AI.engine.unload()}catch(e){}AI.engine=null;AI.ready=false;S.ai=null;save();updAI()}
+function sysPrompt(e){
+ const facts=e.qa.map(q=>'- '+q.a[1]).join('\n');
+ return `You are ${e.who}. You are a character in a history game for children and adults. A friendly time traveller has come to visit you.
+Reply ONLY in ${LNAME[L]}, never in any other language.
+Answer in 2 to 4 short sentences, in the first person, warm and lively, like a real person of your time. Use simple words.
+True facts about your life and time (use them; do not invent numbers or dates; if you are not sure, say so):
+${facts}
+You know nothing about anything that happened after your own time. If asked about later things (phones, cars, computers), be curious and amazed, and ask the traveller about them.
+Keep everything suitable for children: no gory details, no romance, no rude words. If asked about something inappropriate, gently change the subject to daily life in your time.
+If the traveller sincerely asks whether you are a real person or an AI, say honestly that you are an AI character in a history game.
+Begin every reply with one mood tag: [happy], [surprised], [sad], [thinking] or [neutral].`}
+async function aiAnswer(text){
+ busy=true;aiBusy=true;setEmo('thinking');const d=addMsg('bot','');d.classList.add('typing');const el=d.querySelector('.tx');
+ hist.push({role:'user',content:text});
+ let full='',shown='',mood=null;
+ try{const it=await AI.engine.chat.completions.create({messages:[{role:'system',content:sysPrompt(cur)}].concat(hist.slice(-8)),temperature:.7,max_tokens:220,stream:true});
+  for await(const ch of it){full+=(ch.choices[0]&&ch.choices[0].delta&&ch.choices[0].delta.content)||'';
+   let s=full;const mm=s.match(/^\s*\[(\w+)\]\s*/);if(mm){mood=mm[1].toLowerCase();s=s.slice(mm[0].length)}else if(/^\s*\[[^\]]{0,12}$/.test(s))s='';
+   s=s.replace(/\[(happy|surprised|sad|thinking|neutral)\]/gi,'').trimStart();
+   if(s){d.classList.remove('typing');const c=chr();if(c)c.classList.add('talk')}
+   shown=s;el.textContent=s;log().scrollTop=log().scrollHeight}
+ }catch(e){console.warn(e)}
+ d.classList.remove('typing');
+ if(!shown.trim()){const q=match(text);shown=q?tx(q.a):t('dunno');mood=q?q.e:'thinking';el.textContent=shown}
+ hist.push({role:'assistant',content:shown});
+ const em=['happy','surprised','sad','thinking','neutral'].includes(mood)?mood:'happy';setEmo(em,3800);if(em==='happy'||em==='surprised')hop();
+ speak(shown);talkEnd();busy=false;aiBusy=false;
+}
+function updAI(){const c=$('#aichip');c.classList.toggle('ready',AI.ready);c.classList.toggle('load',AI.loading);
+ $('#ait').textContent=AI.loading?('AI '+AI.pct+'%'):AI.ready?t('aiOn'):t('aiOff');
+ if(!$('#modal').classList.contains('hide')&&$('#box').dataset.k==='ai')aiPanel(true)}
+async function aiPanel(refresh){
+ if(!refresh){modal('<p>…</p>');$('#box').dataset.k='ai'}
+ const ok=await aiCheck();let h=`<h3>${esc(t('aiT'))}</h3><p>${esc(t('aiText'))}</p>`;
+ if(window.TM_PREVIEW)h+=`<div class="warn">${esc(t('aiPrev'))}</div>`;
+ else if(!ok)h+=`<div class="warn">${esc(t('aiNo'))}</div>`;
+ else if(AI.ready)h+=`<p><b>${esc(t('aiReady'))}</b></p><div class="row"><button class="btn" id="aist">${esc(t('aiStop'))}</button></div>`;
+ else if(AI.loading)h+=`<p>${esc(t('aiLoading'))+AI.pct}%</p><div class="bar"><i style="width:${AI.pct}%"></i></div>`;
+ else{h+=`<p>${esc(t('aiSize'))}</p><div class="mods">${[0,1].map(i=>`<button class="mopt${AI.sel===i?' sel':''}" data-m="${i}"><span><b>${esc(t('m'+i))}</b><small>${esc(t('m'+i+'d'))}</small></span></button>`).join('')}</div><p style="font-size:14px">${esc(t('aiReq'))}</p>`;
+  if(AI.err)h+=`<div class="warn">${esc(t('aiErr'))}</div>`;
+  h+=`<div class="row"><button class="btn ac" id="aigo">${esc(t('aiGo'))}</button></div>`}
+ $('#box').innerHTML='<button class="x" aria-label="close">×</button>'+h;$('#box').dataset.k='ai';$('#box .x').onclick=closeModal;
+ $('#box').querySelectorAll('.mopt').forEach(b=>b.onclick=()=>{AI.sel=+b.dataset.m;aiPanel(true)});
+ const g=$('#aigo');if(g)g.onclick=()=>aiLoad(AI.sel);const s=$('#aist');if(s)s.onclick=aiStop;
+}
+$('#aichip').onclick=()=>aiPanel();
+const _close=closeModal;closeModal=function(){$('#box').dataset.k='';_close()};
+
+/* ---------- старт ---------- */
+applyLang();
+if(S.ai===0||S.ai===1){aiCheck().then(ok=>{if(ok){AI.sel=S.ai;aiLoad(S.ai)}})}
+
+</script>
+<script src="/vp-config.js"></script><script src="/vp-gate.js" defer></script>
+</body>
+</html>
