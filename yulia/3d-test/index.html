@@ -99,11 +99,11 @@ const ERR={
 };
 /* Хват: руки держат гриф на верху спины (подобрано так, чтобы кисти сходились на грифе) */
 const FIX={
-  squat:{A:{ua:94,fa:-99}}
+  squat:{A:{ua:94,fa:-109,t:-79},B:{t:-50,sh:118,th:8.5}}
 };
 /* Хват: куда смотрит ладонь. s- — к передней стороне тела у поднятой руки и к ногам у опущенной (присед, тяга: прямой хват), s+ — ладонь вперёд/к плечу (бицепс), med — ладони к телу (выпады, планка) */
 const GRIP={squat:'s-',rdl:'s-',lunge:'med',plank:'med',biceps:'s+'};
-window.YANATV=8;
+window.YANATV=9;
 for(const id in FIX){const e=FigO.EXD[id];if(FIX[id].A)e.A=Object.assign({},e.A,FIX[id].A);if(FIX[id].B)e.B=Object.assign({},e.B,FIX[id].B)}
 function lerpObj(a,b,k){const o={};new Set([...Object.keys(a),...Object.keys(b)]).forEach(x=>{
   const va=a[x]!==undefined?a[x]:b[x],vb=b[x]!==undefined?b[x]:a[x];o[x]=(typeof va==='number'&&typeof vb==='number')?va+(vb-va)*k:vb});return o}
@@ -115,9 +115,15 @@ function withPose(id,fn){
   ex.B=lerpObj(Bf,Object.assign({},Bf,er.B||{}),MIX);
   try{return fn()}finally{ex.A=A0;ex.B=B0}
 }
-window.Fig=Object.assign({},FigO,{poseAt:(id,k)=>withPose(id,()=>FigO.poseAt(id,k))});
+/* Румынская тяга: прямые руки, угол подобран для каждого момента движения так, чтобы гриф шёл вплотную перед ногами (≈1,5 см), а не через них */
+const RDL_ARM={ok:[78.75, 83, 87, 90.75, 94, 96.75, 99.5, 101.5, 103.5, 103.25, 104],err:[78.75, 80, 81, 81.25, 81.5, 80.25, 79.75, 77, 75.5, 78.5, 83.5]};
+function armRdl(P,k){const f=t=>{const x=Math.max(0,Math.min(1,k))*10,i=Math.min(9,Math.floor(x)),u=x-i;return t[i]+(t[i+1]-t[i])*u};
+  const th=f(RDL_ARM.ok)*(1-MIX)+f(RDL_ARM.err)*MIX;P.ua=P.fa=P.fua=P.ffa=th;return P}
+const SQ_T=[0,1.9,3.6,5.2,6.4,7.2,7.4,6.9,5.6,3.3,0];
+function sqLean(P,k){const x=Math.max(0,Math.min(1,k))*10,i=Math.min(9,Math.floor(x)),u=x-i;P.t+=(SQ_T[i]+(SQ_T[i+1]-SQ_T[i])*u)*(1-MIX);return P}
+window.Fig=Object.assign({},FigO,{poseAt:(id,k)=>{const P=withPose(id,()=>FigO.poseAt(id,k));return id==='rdl'?armRdl(P,k):id==='squat'?sqLean(P,k):P}});
 </script>
-<script src="figure3d.js?v=8"></script>
+<script src="figure3d.js?v=9"></script>
 <script>
 const IDS=['squat','rdl','lunge','plank','biceps'];
 const TX={
