@@ -97,6 +97,11 @@ const ERR={
   plank:{A:{t:-34,th:178,sh:178},B:{t:-35,th:179,sh:179}},  // таз провисает
   biceps:{A:{t:-83},B:{t:-108,th:84,sh:96}}                 // раскачивание корпусом
 };
+/* Хват: руки держат гриф на верху спины (подобрано так, чтобы кисти сходились на грифе) */
+const FIX={
+  squat:{A:{ua:90,fa:-96}}
+};
+for(const id in FIX){const e=FigO.EXD[id];if(FIX[id].A)e.A=Object.assign({},e.A,FIX[id].A);if(FIX[id].B)e.B=Object.assign({},e.B,FIX[id].B)}
 function lerpObj(a,b,k){const o={};new Set([...Object.keys(a),...Object.keys(b)]).forEach(x=>{
   const va=a[x]!==undefined?a[x]:b[x],vb=b[x]!==undefined?b[x]:a[x];o[x]=(typeof va==='number'&&typeof vb==='number')?va+(vb-va)*k:vb});return o}
 function withPose(id,fn){
@@ -109,7 +114,7 @@ function withPose(id,fn){
 }
 window.Fig=Object.assign({},FigO,{poseAt:(id,k)=>withPose(id,()=>FigO.poseAt(id,k))});
 </script>
-<script src="../app/figure3d.js"></script>
+<script src="figure3d.js"></script>
 <script>
 const IDS=['squat','rdl','lunge','plank','biceps'];
 const TX={
