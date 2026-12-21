@@ -1,6 +1,6 @@
 /* Yulia Fit — service worker: работа без интернета. Меняйте VERSION при обновлении файлов. */
-const VERSION='yfit-v10';
-const CORE=['./','index.html','app.css','app.js','figure.js','musclemap.js','breath.js','../textsize.js','data.js','fix3d.js?v=10','figure3d.js?v=10','manifest.webmanifest',
+const VERSION='yfit-v11';
+const CORE=['./','index.html','app.css','app.js','figure.js','musclemap.js','breath.js','../textsize.js','data.js','fix3d.js?v=11','figure3d.js?v=11','manifest.webmanifest',
  'icons/favicon.svg','icons/icon-192.png','icons/icon-512.png','icons/apple-touch-icon.png','../img/hero.jpg','../img/about.jpg'];
 self.addEventListener('install',e=>{
   e.waitUntil(caches.open(VERSION).then(c=>Promise.all(CORE.map(u=>c.add(u).catch(()=>{})))).then(()=>self.skipWaiting()));
