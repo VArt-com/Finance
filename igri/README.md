@@ -10,3 +10,5 @@
 | VArt Buddy 2D — старая версия, запасная (скрыта) | `igri/buddy2d/` | https://org-va.com/igri/buddy2d/ |
 | Старый адрес 3D-версии, теперь ведёт на `igri/buddy/` | `igri/buddy3d/` | https://org-va.com/igri/buddy3d/ |
 | VArt Buddy 3D — тест скорости (скрыт) | `igri/buddy3d/speed.html` | https://org-va.com/igri/buddy3d/speed.html |
+| Машина времени в 3D (9 эпох, жители говорят вслух на RU/EN/HE) | `timemachine/` | https://org-va.com/timemachine/ |
+| Машина времени 2D — старая версия, запасная (скрыта) | `timemachine2d/` | https://org-va.com/timemachine2d/ |
