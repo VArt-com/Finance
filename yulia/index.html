@@ -296,6 +296,8 @@ footer{border-top:1px solid var(--line);padding:34px 0;background:var(--bg2)}
 .ba figcaption{position:absolute;top:8px;inset-inline-start:8px;background:rgba(0,0,0,.6);color:#fff;font-size:12px;font-weight:600;padding:3px 9px;border-radius:99px}
 .ba .cap{padding:12px 16px;color:var(--text2);font-size:calc(14px*var(--fs,1))}
 .book-fab{position:fixed;z-index:60;bottom:calc(18px + env(safe-area-inset-bottom));inset-inline-end:18px;display:inline-flex;align-items:center;gap:8px;padding:14px 20px;border-radius:100px;background:#25d366;color:#06240f;font-weight:700;font-size:calc(15px*var(--fs,1));text-decoration:none;box-shadow:0 10px 28px rgba(0,0,0,.35)}
+html.no-wa [data-wa],html.no-wa #contactForm,html.no-wa-join [data-join]{display:none!important}
+html.no-wa .contact-grid{grid-template-columns:1fr}
 .book-fab[hidden],#reviews[hidden],#revList[hidden],#baWrap[hidden]{display:none!important}
 #toast{position:fixed;bottom:24px;left:50%;transform:translate(-50%,30px);background:var(--card);border:1px solid var(--gold);color:var(--text);padding:12px 22px;border-radius:100px;font-size:calc(14px*var(--fs,1));opacity:0;pointer-events:none;transition:all .3s;z-index:3000;max-width:92vw;text-align:center}
 #toast.show{opacity:1;transform:translate(-50%,0)}
@@ -674,6 +676,10 @@ const CFG = {
 };
 const FEAT={...CFG.FEATURES};
 if(!FEAT.accounts){FEAT.lessons=false;FEAT.community=false}
+/* Пока в CFG.WA стоит 972000000000 (номера нет), все кнопки WhatsApp и форма заявки скрыты. Впиши настоящий номер — они появятся сами */
+const WA_OK=/^\d{9,15}$/.test(CFG.WA||'')&&!/^9720+$/.test(CFG.WA);
+document.documentElement.classList.toggle('no-wa',!WA_OK);
+document.documentElement.classList.toggle('no-wa-join',!WA_OK&&!FEAT.accounts);
 
 /* ═══════════ TEXTS ═══════════ */
 const T = {
@@ -1172,7 +1178,7 @@ async function loadPhotos(){
 const cssUrl=s=>esc(encodeURI(String(s)).replace(/'/g,'%27'));
 function renderReviews(){
   const R=CFG.REVIEWS||[],B=CFG.BEFORE_AFTER||[],sec=$('#reviews');
-  const fab=$('#bookFab');if(fab)fab.hidden=!/^\d{9,15}$/.test(CFG.WA||'')||/^9720+$/.test(CFG.WA);
+  const fab=$('#bookFab');if(fab)fab.hidden=!WA_OK;
   if(!sec)return;const was=sec.hidden;sec.hidden=!R.length&&!B.length;if(was!==sec.hidden)altSections();if(sec.hidden)return;
   const L2=o=>esc((lang==='he'?o.he:o.ru)||o.ru||o.he||'');
   $('#revList').innerHTML=R.map(r=>`<div class="rev"><p>«${L2(r)}»</p><b>${esc(r.name||'')}</b></div>`).join('');
