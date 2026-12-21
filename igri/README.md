@@ -4,7 +4,8 @@
 
 | Игра | Где лежит | Адрес |
 |---|---|---|
-| Anime World (RPG с открытым миром) | `game/` | https://org-va.com/game/ |
+| Anime World в 3D (RPG с открытым миром, бои, боссы, арена, питомцы, дом) | `game/` | https://org-va.com/game/ |
+| Anime World 2D — старая версия, запасная (скрыта) | `game2d/` | https://org-va.com/game2d/ |
 | Puzzle Hub (головоломки и мини-игры) | `puzzle/` | https://org-va.com/puzzle/ |
 | VArt Buddy в 3D (друг, который учит языкам: RU/EN/HE/AR, говорит вслух) | `igri/buddy/` | https://org-va.com/igri/buddy/ |
 | VArt Buddy 2D — старая версия, запасная (скрыта) | `igri/buddy2d/` | https://org-va.com/igri/buddy2d/ |
