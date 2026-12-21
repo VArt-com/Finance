@@ -201,7 +201,7 @@ function mountFig(){
   if(window.Fig3D&&Fig3D.supported()&&!/[?&]2d/.test(location.search)){
     try{
       is3d=true;
-      inner=Fig3D.mount(el,cur,{speed:slow?.5:1,view:view,onError:()=>{is3d=false;mount2D()}});
+      inner=Fig3D.mount(el,cur,{base:'./',speed:slow?.5:1,view:view,onError:()=>{is3d=false;mount2D()}});
       // скрыть «Загрузка» после первых кадров с моделью
       const t0=performance.now();(function w(){if(!is3d)return;if(el.querySelector('canvas')&&performance.now()-t0>900){loaded=true;$('load').textContent='';return}requestAnimationFrame(w)})();
     }catch(e){is3d=false;mount2D()}
