@@ -282,6 +282,21 @@ footer{border-top:1px solid var(--line);padding:34px 0;background:var(--bg2)}
 [data-theme="light"] .msgbar.err{color:#a3162a}
 [data-theme="light"] .msgbar.ok{color:#0f7a37}
 .linkbtn{background:none;border:none;color:var(--gold);cursor:pointer;font-size:calc(13px*var(--fs,1));text-decoration:underline;padding:4px 0}
+/* ───── отзывы, до/после, кнопка записи ───── */
+.revs{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:16px}
+.rev{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:22px}
+.rev p{color:var(--text2);font-size:calc(15px*var(--fs,1));margin-bottom:12px}
+.rev b{color:var(--gold2);font-size:calc(14px*var(--fs,1))}
+.ba-h{font-family:'Cormorant Garamond','Heebo',serif;font-size:calc(26px*var(--fs,1));margin:34px 0 16px}
+.bas{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:16px}
+.ba{background:var(--card);border:1px solid var(--line);border-radius:var(--r);overflow:hidden}
+.ba .pair{display:grid;grid-template-columns:1fr 1fr;gap:2px}
+.ba figure{position:relative;margin:0;aspect-ratio:3/4;background:#111}
+.ba img{width:100%;height:100%;object-fit:cover;display:block}
+.ba figcaption{position:absolute;top:8px;inset-inline-start:8px;background:rgba(0,0,0,.6);color:#fff;font-size:12px;font-weight:600;padding:3px 9px;border-radius:99px}
+.ba .cap{padding:12px 16px;color:var(--text2);font-size:calc(14px*var(--fs,1))}
+.book-fab{position:fixed;z-index:60;bottom:calc(18px + env(safe-area-inset-bottom));inset-inline-end:18px;display:inline-flex;align-items:center;gap:8px;padding:14px 20px;border-radius:100px;background:#25d366;color:#06240f;font-weight:700;font-size:calc(15px*var(--fs,1));text-decoration:none;box-shadow:0 10px 28px rgba(0,0,0,.35)}
+.book-fab[hidden],#reviews[hidden],#revList[hidden],#baWrap[hidden]{display:none!important}
 #toast{position:fixed;bottom:24px;left:50%;transform:translate(-50%,30px);background:var(--card);border:1px solid var(--gold);color:var(--text);padding:12px 22px;border-radius:100px;font-size:calc(14px*var(--fs,1));opacity:0;pointer-events:none;transition:all .3s;z-index:3000;max-width:92vw;text-align:center}
 #toast.show{opacity:1;transform:translate(-50%,0)}
 
@@ -572,6 +587,19 @@ body{overflow-wrap:break-word}
   </div>
 </section>
 
+<!-- ═════ REVIEWS / BEFORE-AFTER (скрыт, пока в CFG нет настоящих отзывов и фото) ═════ -->
+<section id="reviews" hidden>
+  <div class="wrap">
+    <div class="sec-head reveal">
+      <div class="eyebrow" data-i18n="rEye">Отзывы</div>
+      <h2 class="h2" data-i18n-html="rH">Что говорят <em>клиенты</em></h2>
+      <p class="lead" data-i18n="rLead">Настоящие истории тех, кто тренируется с Юлей.</p>
+    </div>
+    <div class="revs" id="revList"></div>
+    <div id="baWrap"><h3 class="ba-h" data-i18n="baT">До и после</h3><div class="bas" id="baList"></div></div>
+  </div>
+</section>
+
 <!-- ═════ CONTACT ═════ -->
 <section class="alt" id="contact">
   <div class="wrap contact-grid">
@@ -620,6 +648,7 @@ body{overflow-wrap:break-word}
     <div id="authView"></div>
   </div>
 </div>
+<a class="book-fab" id="bookFab" data-wa data-msg="waBook" href="#" target="_blank" rel="noopener" hidden><svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2zm5.3 14.1c-.2.6-1.3 1.2-1.8 1.2-.5.1-1 .2-3.3-.7-2.8-1.1-4.6-4-4.7-4.1-.1-.2-1.1-1.5-1.1-2.9s.7-2.1 1-2.4c.3-.3.6-.3.8-.3h.6c.2 0 .4 0 .6.5l.9 2.1c.1.2.1.4 0 .5l-.4.6-.4.4c-.1.1-.3.3-.1.6.2.3.8 1.3 1.7 2.1 1.2 1 2.1 1.3 2.4 1.5.3.1.5.1.6-.1l.9-1.1c.2-.3.4-.2.6-.1l2 1c.3.1.5.2.5.3.1.2.1.7-.1 1.3z"/></svg><span data-i18n="book">Записаться к Юле</span></a>
 <div id="toast" role="status"></div>
 
 <script>
@@ -632,7 +661,12 @@ const CFG = {
   SUPABASE_URL: 'https://nlksyftconptpefeevrp.supabase.co',
   SUPABASE_KEY: 'sb_publishable_34X7G5besCp0eQ3M6vihMg_fQfmRCnp',
   PHOTOS_FUNC: 'https://nlksyftconptpefeevrp.supabase.co/functions/v1/cloudinary-photos',
-  WA: '972000000000',          // номер WhatsApp без «+»
+  WA: '972000000000',          // номер WhatsApp без «+». Пока стоит 972000000000, кнопка «Записаться» скрыта; впиши настоящий номер (например 972501234567) — и она появится
+  // Отзывы и фото «до и после». Блок на сайте скрыт, пока оба списка пустые. Добавляй только настоящие, с согласия клиента. Пример:
+  //   REVIEWS: [ {name:'Анна', ru:'Текст отзыва', he:'טקסט הביקורת'} ],
+  //   BEFORE_AFTER: [ {before:'img/ba/anna-1.jpg', after:'img/ba/anna-2.jpg', ru:'4 месяца', he:'4 חודשים'} ],
+  REVIEWS: [],
+  BEFORE_AFTER: [],
   IG: 'yulia_yulson',          // Instagram (без @)
   JITSI_PREFIX: 'YuliaFitClub', // префикс видеокомнат
   // Включай и выключай блоки сайта. Уроки и чат работают только при accounts:true
@@ -697,6 +731,7 @@ prFree:'Первая консультация — бесплатно',prCta:'З�
 prNote:'Цены указаны в шекелях и являются ориентировочными. Рекомендации по питанию носят общий характер и не заменяют консультацию клинического диетолога.',
 waJoin:'Здравствуйте! Хочу онлайн-тренировки',
 goalOpt:['Похудение и рельеф','Набор мышечной массы','Онлайн-тренировки','Питание и план'],
+rEye:'Отзывы',rH:'Что говорят <em>клиенты</em>',rLead:'Настоящие истории тех, кто тренируется с Юлей.',baT:'До и после',baB:'До',baA:'После',book:'Записаться к Юле',waBook:'на тренировку',
 waHello:'Здравствуйте! Хочу записаться:',waName:'Имя',waPhone:'Телефон',waGoal:'Цель',waMsg:'Сообщение'
 },
 he:{
@@ -753,6 +788,7 @@ prFree:'הייעוץ הראשון — חינם',prCta:'לקביעת ייעוץ',
 prNote:'המחירים בשקלים והם להערכה בלבד. המלצות התזונה כלליות ואינן מחליפות ייעוץ של דיאטנית קלינית.',
 waJoin:'שלום! אני רוצה אימוני אונליין',
 goalOpt:['ירידה במשקל וחיטוב','עלייה במסת שריר','אימוני אונליין','תזונה ותוכנית'],
+rEye:'ביקורות',rH:'מה אומרים <em>המתאמנים</em>',rLead:'סיפורים אמיתיים של מי שמתאמנים עם יוליה.',baT:'לפני ואחרי',baB:'לפני',baA:'אחרי',book:'להירשם אצל יוליה',waBook:'לאימון',
 waHello:'שלום! אני רוצה להירשם:',waName:'שם',waPhone:'טלפון',waGoal:'מטרה',waMsg:'הודעה'
 }};
 
@@ -826,18 +862,19 @@ function applyLang(){
   $('#btnLang').textContent=lang==='he'?'РУС':'עב';
   document.title=lang==='he'?'יוליה — מאמנת לבודיבילדינג טבעי | אימוני אונליין ותזונה':'Yulia — тренер по натуральному бодибилдингу | Онлайн-тренировки и питание';
   localStorage.setItem('yulia_lang',lang);
-  buildSelects();renderPrices();renderPrograms();renderMeals();renderTips();renderCalc();renderLessons();renderCommunity();renderGallery();renderAuthBtn();
+  buildSelects();renderPrices();renderPrograms();renderMeals();renderTips();renderCalc();renderLessons();renderCommunity();renderGallery();renderReviews();renderAuthBtn();
   $$('[data-wa]').forEach(a=>{const k=a.dataset.msg;a.href=waUrl(k?`${t('waHello')} ${t(k)}`:'')});
   $$('[data-join]').forEach(a=>{
     if(FEAT.accounts){a.href='#';a.removeAttribute('target');a.onclick=ev=>{ev.preventDefault();openAuth('register')}}
     else{a.href=waUrl(t('waJoin'));a.onclick=null}
   });
 }
+function altSections(){$$('body > section').filter(x=>!x.hidden).forEach((sec,i)=>sec.classList.toggle('alt',i%2===1))}
 function applyFeatures(){
   $$('[data-feature]').forEach(el=>{if(!FEAT[el.dataset.feature])el.remove()});
   $$('[data-nofeature]').forEach(el=>{if(FEAT[el.dataset.nofeature])el.remove()});
   if(!FEAT.accounts)$$('[data-join]').forEach(a=>{a.dataset.i18n=a.dataset.i18n==='heroCta1'?'heroCta1b':'signup'});
-  $$('body > section').forEach((sec,i)=>sec.classList.toggle('alt',i%2===1));
+  altSections();
 }
 function setTheme(th){document.documentElement.dataset.theme=th;$('#btnTheme').textContent=th==='dark'?'☀️':'🌙';localStorage.setItem('yulia_theme',th);document.querySelector('meta[name=theme-color]').content=th==='dark'?'#0d0c0b':'#f7f2e9'}
 
@@ -1133,6 +1170,15 @@ async function loadPhotos(){
   photosLoaded=true;renderGallery();
 }
 const cssUrl=s=>esc(encodeURI(String(s)).replace(/'/g,'%27'));
+function renderReviews(){
+  const R=CFG.REVIEWS||[],B=CFG.BEFORE_AFTER||[],sec=$('#reviews');
+  const fab=$('#bookFab');if(fab)fab.hidden=!/^\d{9,15}$/.test(CFG.WA||'')||/^9720+$/.test(CFG.WA);
+  if(!sec)return;const was=sec.hidden;sec.hidden=!R.length&&!B.length;if(was!==sec.hidden)altSections();if(sec.hidden)return;
+  const L2=o=>esc((lang==='he'?o.he:o.ru)||o.ru||o.he||'');
+  $('#revList').innerHTML=R.map(r=>`<div class="rev"><p>«${L2(r)}»</p><b>${esc(r.name||'')}</b></div>`).join('');
+  $('#revList').hidden=!R.length;$('#baWrap').hidden=!B.length;
+  $('#baList').innerHTML=B.map(b=>`<div class="ba"><div class="pair"><figure><img src="${esc(b.before)}" alt="" loading="lazy"/><figcaption>${esc(t('baB'))}</figcaption></figure><figure><img src="${esc(b.after)}" alt="" loading="lazy"/><figcaption>${esc(t('baA'))}</figcaption></figure></div>${L2(b)?`<div class="cap">${L2(b)}</div>`:''}</div>`).join('');
+}
 function renderGallery(){
   $('#carousel').innerHTML=photos.map((p,i)=>`<button class="citem" data-i="${i}"><div class="im" style="background-image:url('${cssUrl(p.thumb||p.url)}')"></div><div class="cap"><b>${esc(GMETA[i]?li(GMETA[i]):'')}</b></div></button>`).join('');
 }

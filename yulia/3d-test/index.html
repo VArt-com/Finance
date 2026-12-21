@@ -54,6 +54,29 @@ html[lang="he"] body{font-family:'Heebo','Jost',sans-serif}
 .lbl{font-size:12px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);margin-top:10px}
 .txt{font-size:15.5px;color:var(--text)}
 .note{color:var(--muted);font-size:12px;text-align:center;margin-top:6px}
+.play{display:flex;gap:8px;align-items:center;margin-bottom:10px}
+.play .pb{flex:none;width:46px;height:40px;border-radius:12px;border:1px solid var(--line);background:var(--card);font-size:17px}
+.spd{display:flex;flex:1;border:1px solid var(--line);border-radius:12px;overflow:hidden}
+.spd button{flex:1;height:40px;font-size:14px;font-weight:600;color:var(--text2);background:var(--card)}
+.spd button+button{border-inline-start:1px solid var(--line)}
+.spd button.on{background:linear-gradient(135deg,var(--gold),var(--gold2));color:#17120a}
+.scrub{display:flex;align-items:center;gap:10px;margin:-2px 0 12px;font-size:12.5px;color:var(--muted)}
+.scrub input{flex:1;accent-color:var(--gold)}
+.wk{background:var(--card2);border:1px solid var(--line);border-radius:18px;padding:14px 16px;margin-bottom:12px}
+.wk .hd{display:flex;align-items:baseline;gap:8px;margin-bottom:10px}
+.wk .hd b{font-size:16px;font-weight:600}
+.wk .hd span{color:var(--muted);font-size:13px}
+.wk .hd .rs{margin-inline-start:auto;color:var(--gold);font-size:13px;font-weight:600}
+.dots{display:flex;gap:7px;margin-bottom:12px}
+.dots i{flex:1;height:8px;border-radius:99px;background:rgba(255,255,255,.1)}
+.dots i.d{background:var(--ok)}.dots i.c{background:var(--gold)}
+.big{width:100%;padding:15px 10px;border-radius:14px;font-weight:700;font-size:17px;background:linear-gradient(135deg,var(--gold),var(--gold2));color:#17120a}
+.big.rest{background:rgba(255,255,255,.06);color:var(--text);border:1px solid var(--line)}
+.tmr{font-size:46px;font-weight:600;text-align:center;letter-spacing:.02em;line-height:1.1;font-variant-numeric:tabular-nums}
+.tmr.go{color:var(--ok)}
+.tsub{text-align:center;color:var(--muted);font-size:13.5px;margin:2px 0 10px}
+.wrow{display:flex;gap:8px;margin-top:8px}
+.wrow button{flex:1;padding:10px 6px;border-radius:12px;border:1px solid var(--line);background:var(--card);font-size:14px;color:var(--text2)}
 </style>
 </head>
 <body>
@@ -78,6 +101,9 @@ html[lang="he"] body{font-family:'Heebo','Jost',sans-serif}
     <button class="bErr" id="bErr"></button>
   </div>
   <div class="row" id="ctrl"></div>
+  <div class="play" id="play"></div>
+  <div class="scrub" id="scrub"></div>
+  <div class="wk" id="wk"></div>
 
   <div class="card" id="info"></div>
   <p class="note" id="note"></p>
@@ -172,6 +198,11 @@ const UI={
  hint2:['Анимация техники (3D недоступно на этом устройстве)','אנימציית טכניקה (3D לא זמין במכשיר זה)'],
  load:['Загрузка 3D…','טוען 3D…'],
  auto:['⇄ Сравнивать по очереди','⇄ השוואה לסירוגין'],slow:['🐢 Медленно','🐢 לאט'],
+ frame:['Кадр','פריים'],pause:['Пауза','השהיה'],
+ wk:['Подходы и отдых','סטים ומנוחה'],setOf:['Подход {a} из {b}','סט {a} מתוך {b}'],reps:['повт.','חזרות'],perLeg:['на каждую ногу','לכל רגל'],sec:['сек','שנ׳'],
+ restL:['Отдых','מנוחה'],done:['✓ Подход сделан','✓ סיימתי סט'],hold:['▶ Держать {s} сек','▶ להחזיק {s} שנ׳'],holding:['Держите!','להחזיק!'],
+ resting:['Отдыхайте','מנוחה'],restEnd:['Отдых окончен, следующий подход','המנוחה נגמרה, לסט הבא'],skip:['Пропустить','לדלג'],stop:['Стоп','עצור'],
+ allDone:['Все подходы сделаны. Отлично!','כל הסטים בוצעו. כל הכבוד!'],again:['Сначала','מההתחלה'],
  v3:['3/4','3/4'],vS:['Сбоку','צד'],vF:['Спереди','מלפנים'],vB:['Сзади','מאחור'],
  main:['Работают:','שרירים:'],how:['Как правильно','איך נכון'],
  why:['Чем опасно','למה זה מסוכן'],fix:['Как исправить','איך לתקן'],
@@ -183,6 +214,11 @@ const L=a=>lang==='he'?a[1]:a[0];
 const $=s=>document.getElementById(s);
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 let cur=IDS[0],mode='ok',view='three',slow=false,auto=false,autoT=0,inner=null,is3d=false,raf2d=0;
+let spd=1,paused=false,scrubV=0;
+/* Подходы × повторы — как в программах Юли (data.js); отдых — из карточки упражнения */
+const WK={squat:{n:4,r:8},rdl:{n:3,r:10},lunge:{n:3,r:12,leg:1},plank:{n:3,hold:45},biceps:{n:3,r:12}};
+const WS={};const ws=id=>WS[id]||(WS[id]={done:0,phase:'idle',end:0});
+const restOf=id=>(EXI[id]&&EXI[id].rest)||60;
 
 function errName(id){const x=TX[id];return x.err?L(x.err):L(EXI[id].err[x.ei])}
 
@@ -199,7 +235,11 @@ function render(){
   $('load').textContent=is3d&&!loaded?L(UI.load):'';
   const views=[['three',UI.v3],['side',UI.vS],['front',UI.vF],['back',UI.vB]];
   $('ctrl').innerHTML=(is3d?views.map(([v,t])=>`<button data-v="${v}" class="${v===view?'on':''}">${L(t)}</button>`).join(''):'')+
-    `<button id="bSlow" class="${slow?'on':''}">${L(UI.slow)}</button><button id="bAuto" class="${auto?'on':''}">${L(UI.auto)}</button>`;
+    `<button id="bAuto" class="${auto?'on':''}">${L(UI.auto)}</button>`;
+  $('play').innerHTML=`<button class="pb" id="bPlay" aria-label="${L(UI.pause)}">${paused?'▶':'❚❚'}</button><div class="spd">`+
+    [[1,'1×'],[.5,'½×'],[.25,'¼×']].map(([v,t])=>`<button data-s="${v}" class="${spd===v?'on':''}">${v===1?t:'🐢 '+t}</button>`).join('')+`</div>`;
+  $('scrub').innerHTML=`<span>${L(UI.frame)}</span><input type="range" id="rng" min="0" max="1000" value="${Math.round(scrubV*1000)}"/>`;
+  renderWk();
   const x=TX[cur],ex=EXI[cur];
   let h=`<h2>${esc(L(ex.name))}</h2><div class="mus">${L(UI.main)} ${esc(L(ex.mus))}</div>`;
   if(mode==='ok'){
@@ -221,7 +261,7 @@ function mountFig(){
   if(window.Fig3D&&Fig3D.supported()&&!/[?&]2d/.test(location.search)){
     try{
       is3d=true;window.YGRIP_CUR=GRIP[cur];
-      inner=Fig3D.mount(el,cur,{base:'./',speed:slow?.5:1,view:view,onError:()=>{is3d=false;mount2D()}});
+      inner=Fig3D.mount(el,cur,{base:'./',speed:spd,view:view,onError:()=>{is3d=false;mount2D()}});
       // скрыть «Загрузка» после первых кадров с моделью
       const t0=performance.now();(function w(){if(!is3d)return;if(el.querySelector('canvas')&&performance.now()-t0>900){loaded=true;$('load').textContent='';return}requestAnimationFrame(w)})();
     }catch(e){is3d=false;mount2D()}
@@ -234,8 +274,8 @@ function mount2D(){
   let acc=0,last=performance.now();const cyc=4200;
   (function draw(now){
     raf2d=requestAnimationFrame(draw);
-    if(now-last<40)return;acc+=(now-last)*(slow?.5:1);last=now;
-    const ph=FigO.phase((acc%cyc)/cyc);
+    if(now-last<40)return;acc+=paused?0:(now-last)*spd;last=now;
+    const ph=FigO.phase(paused?scrubV:(acc%cyc)/cyc);
     el.innerHTML=withPose(cur,()=>FigO.frame(cur,ph,now/1000,{uid:'t'}));
   })(last);
   render();
@@ -246,7 +286,7 @@ let lt=performance.now();
 (function tick(now){
   requestAnimationFrame(tick);
   const dt=Math.min(100,now-lt);lt=now;
-  if(auto){autoT+=dt*(slow?.5:1);if(autoT>8400){autoT=0;setMode(mode==='ok'?'err':'ok',true)}}
+  wkTick(now);if(auto&&!paused){autoT+=dt*spd;if(autoT>8400){autoT=0;setMode(mode==='ok'?'err':'ok',true)}}
   if(MIX!==MIX_T){const s=dt/650;MIX=MIX<MIX_T?Math.min(MIX_T,MIX+s):Math.max(MIX_T,MIX-s)}
 })(lt);
 
@@ -254,14 +294,51 @@ function setMode(m,fromAuto){mode=m;MIX_T=m==='err'?1:0;if(!fromAuto){autoT=0}re
 
 document.addEventListener('click',e=>{
   const c=e.target.closest('button');if(!c)return;
-  if(c.dataset.id&&c.dataset.id!==cur){cur=c.dataset.id;MIX=MIX_T=0;mode='ok';autoT=0;mountFig();return}
+  if(c.dataset.id&&c.dataset.id!==cur){cur=c.dataset.id;MIX=MIX_T=0;mode='ok';autoT=0;paused=false;mountFig();return}
   if(c.id==='bOk')setMode('ok');
   else if(c.id==='bErr')setMode('err');
   else if(c.dataset.v){view=c.dataset.v;inner&&inner.setView&&inner.setView(view);render()}
-  else if(c.id==='bSlow'){slow=!slow;inner&&inner.setSpeed&&inner.setSpeed(slow?.5:1);render()}
+  else if(c.dataset.s){spd=+c.dataset.s;inner&&inner.setSpeed&&inner.setSpeed(spd);if(paused){paused=false;inner&&inner.play&&inner.play()}render()}
+  else if(c.id==='bPlay'){paused=!paused;if(inner){paused?inner.pause():inner.play()}render()}
+  else if(c.id==='wMain')wkMain();
+  else if(c.id==='wSkip')wkSkip();
+  else if(c.id==='wAgain'){WS[cur]={done:0,phase:'idle',end:0};renderWk()}
+  else if(c.id==='wMinus'||c.id==='wPlus'){const st=ws(cur);st.end+=(c.id==='wPlus'?15000:-15000);renderWk()}
   else if(c.id==='bAuto'){auto=!auto;autoT=0;render()}
   else if(c.id==='btnLang'){lang=lang==='he'?'ru':'he';localStorage.setItem('yulia_lang',lang);render()}
 });
+document.addEventListener('input',e=>{if(e.target.id!=='rng')return;scrubV=e.target.value/1000;
+  if(!paused){paused=true;inner&&inner.pause();const b=$('bPlay');if(b)b.textContent='▶'}inner&&inner.setPhase&&inner.setPhase(FigO.phase(scrubV))});
+
+/* Счётчик подходов и таймер отдыха */
+const fmt=ms=>{const t=Math.max(0,Math.ceil(ms/1000));return Math.floor(t/60)+':'+String(t%60).padStart(2,'0')};
+let actx=null;
+function beep(){try{actx=actx||new (window.AudioContext||window.webkitAudioContext)();[0,.22,.44].forEach(d=>{const o=actx.createOscillator(),g=actx.createGain();o.frequency.value=880;g.gain.setValueAtTime(.0001,actx.currentTime+d);g.gain.exponentialRampToValueAtTime(.3,actx.currentTime+d+.02);g.gain.exponentialRampToValueAtTime(.0001,actx.currentTime+d+.18);o.connect(g).connect(actx.destination);o.start(actx.currentTime+d);o.stop(actx.currentTime+d+.2)})}catch(e){}
+  try{navigator.vibrate&&navigator.vibrate([200,100,200])}catch(e){}}
+function wkMain(){const w=WK[cur],st=ws(cur);
+  try{actx=actx||new (window.AudioContext||window.webkitAudioContext)();actx.resume&&actx.resume()}catch(e){}
+  if(st.done>=w.n)return;
+  if(w.hold&&st.phase!=='hold'){st.phase='hold';st.end=performance.now()+w.hold*1000;renderWk();return}
+  wkSetDone()}
+function wkSetDone(){const w=WK[cur],st=ws(cur);st.done++;
+  if(st.done>=w.n){st.phase='fin';st.end=0}else{st.phase='rest';st.end=performance.now()+restOf(cur)*1000}renderWk()}
+function wkSkip(){const st=ws(cur);if(st.phase==='hold'){st.phase='idle'}else if(st.phase==='rest'){st.phase='ready'}st.end=0;renderWk()}
+function wkTick(now){const st=WS[cur];if(!st||!st.end)return;const left=st.end-now;
+  if(left<=0){if(st.phase==='hold'){beep();wkSetDone();return}if(st.phase==='rest'){st.phase='ready';st.end=0;beep();renderWk();return}}
+  const t=$('wT');if(t)t.textContent=fmt(left)}
+function renderWk(){const w=WK[cur],st=ws(cur),el=$('wk');if(!w||!el){if(el)el.innerHTML='';return}
+  const amt=w.hold?`${w.n} × ${w.hold} ${L(UI.sec)}`:`${w.n} × ${w.r} ${L(UI.reps)}${w.leg?' '+L(UI.perLeg):''}`;
+  let h=`<div class="hd"><b>${L(UI.wk)}</b><span>${amt}</span><span class="rs">${L(UI.restL)} ${fmt(restOf(cur)*1000)}</span></div>`;
+  h+=`<div class="dots">`+Array.from({length:w.n},(_,i)=>`<i class="${i<st.done?'d':(i===st.done&&st.phase!=='fin'?'c':'')}"></i>`).join('')+`</div>`;
+  const left=st.end?st.end-performance.now():0;
+  if(st.phase==='fin'){h+=`<div class="tsub" style="color:var(--ok);font-size:15.5px">${L(UI.allDone)}</div><div class="wrow"><button id="wAgain">${L(UI.again)}</button></div>`}
+  else if(st.phase==='rest'){h+=`<div class="tmr" id="wT">${fmt(left)}</div><div class="tsub">${L(UI.resting)} · ${L(UI.setOf).replace('{a}',st.done+1).replace('{b}',w.n)}</div>`+
+    `<div class="wrow"><button id="wMinus">−15 ${L(UI.sec)}</button><button id="wSkip">${L(UI.skip)}</button><button id="wPlus">+15 ${L(UI.sec)}</button></div>`}
+  else if(st.phase==='hold'){h+=`<div class="tmr go" id="wT">${fmt(left)}</div><div class="tsub">${L(UI.holding)} · ${L(UI.setOf).replace('{a}',st.done+1).replace('{b}',w.n)}</div><div class="wrow"><button id="wSkip">${L(UI.stop)}</button></div>`}
+  else{h+=(st.phase==='ready'?`<div class="tsub" style="color:var(--ok)">${L(UI.restEnd)}</div>`:'')+
+    `<div class="tsub">${L(UI.setOf).replace('{a}',st.done+1).replace('{b}',w.n)}</div><button class="big" id="wMain">${w.hold?L(UI.hold).replace('{s}',w.hold):L(UI.done)}</button>`+
+    (st.done?`<div class="wrow"><button id="wAgain">${L(UI.again)}</button></div>`:'')}
+  el.innerHTML=h}
 mountFig();
 </script>
 </body>
