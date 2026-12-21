@@ -178,7 +178,10 @@ function setup(){
  if(renderer){renderer.dispose();renderer.domElement.remove();for(const g of geoCache.values())g.dispose();for(const m of matCache.values())m.dispose();geoCache.clear();matCache.clear()}
  if(blobGeo){blobGeo.dispose();blobMat.map.dispose();blobMat.dispose();blobGeo=null}
  try{renderer=new THREE.WebGLRenderer({antialias:Q==='high',alpha:true,powerPreference:'high-performance'})}
- catch(e){$('loadT').textContent='Этот браузер не поддерживает 3D (WebGL).';throw e}
+ catch(e){try{renderer=new THREE.WebGLRenderer({alpha:true})}catch(e2){
+  const has=t=>{try{return !!document.createElement('canvas').getContext(t)}catch(x){return false}};
+  $('loadT').innerHTML='Этот браузер не смог включить 3D.<br><small>WebGL 2: '+(has('webgl2')?'есть':'нет')+' · WebGL 1: '+(has('webgl')?'есть':'нет')+'</small>';
+  const sp=$('load').querySelector('.sp');if(sp)sp.remove();throw e2}}
  renderer.setPixelRatio(Q==='high'?Math.min(devicePixelRatio||1,2):1);
  renderer.shadowMap.enabled=Q==='high';renderer.shadowMap.type=THREE.PCFSoftShadowMap;
  $('stage').appendChild(renderer.domElement);
