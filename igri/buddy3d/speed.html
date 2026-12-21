@@ -1,0 +1,337 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#8fc7ff">
+<title>VArt Buddy 3D — тест скорости</title>
+<style>
+html,body{margin:0;height:100%;overflow:hidden;font-family:system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;color:#2a1f3d;-webkit-tap-highlight-color:transparent;-webkit-user-select:none;user-select:none}
+#sky{position:fixed;inset:0;background:linear-gradient(#8fc7ff 0%,#c9e6ff 55%,#ffe9c9 100%)}
+#stage{position:fixed;inset:0}
+#stage canvas{display:block;width:100%;height:100%;touch-action:none}
+.box{background:rgba(32,22,52,.82);color:#fff;border-radius:14px;box-shadow:0 4px 14px rgba(0,0,0,.18)}
+#fps{position:fixed;top:calc(8px + env(safe-area-inset-top));left:8px;padding:7px 11px;font:600 12px/1.4 ui-monospace,Menlo,Consolas,monospace;min-width:150px;z-index:5}
+#fps .big{font-size:24px;line-height:1.1}
+#fps .sm{opacity:.85;font-weight:500}
+.g{color:#6fe39a}.y{color:#ffd36b}.r{color:#ff7b7b}
+#top{position:fixed;top:calc(8px + env(safe-area-inset-top));right:8px;display:flex;flex-direction:column;gap:6px;align-items:flex-end;z-index:5}
+button,.lnk{font:600 15px/1 inherit;font-family:inherit;border:0;border-radius:999px;padding:11px 15px;background:#fff;color:#2a1f3d;box-shadow:0 3px 10px rgba(42,31,61,.18);cursor:pointer;text-decoration:none;display:inline-block}
+button:active{transform:scale(.96)}
+#top button,#top .lnk{font-size:13px;padding:8px 12px}
+.dark{background:rgba(32,22,52,.82);color:#fff}
+#bubble{position:fixed;left:50%;top:calc(17% + env(safe-area-inset-top));transform:translate(-50%,8px);max-width:min(86vw,440px);background:#fff;padding:11px 16px;border-radius:20px;font-size:17px;line-height:1.35;text-align:center;box-shadow:0 6px 18px rgba(42,31,61,.18);opacity:0;transition:opacity .25s,transform .25s;pointer-events:none;z-index:4}
+#bubble.on{opacity:1;transform:translate(-50%,0)}
+#bubble .w{color:#c8324a;font-weight:700;unicode-bidi:isolate}
+#bar{position:fixed;left:0;right:0;bottom:calc(10px + env(safe-area-inset-bottom));display:flex;flex-direction:column;gap:8px;align-items:center;padding:0 8px;z-index:5}
+.row{display:flex;flex-wrap:wrap;gap:8px;justify-content:center}
+#sps button{font-size:22px;padding:7px 9px;line-height:1}
+#sps button.sel{outline:3px solid #ff7a59}
+#info{position:fixed;left:8px;top:calc(98px + env(safe-area-inset-top));padding:8px 11px;font:500 11px/1.45 ui-monospace,Menlo,Consolas,monospace;max-width:min(70vw,320px);display:none;z-index:5;word-break:break-word}
+#info.on{display:block}
+#load{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;flex-direction:column;gap:10px;font-size:18px;font-weight:600;z-index:9;text-align:center;padding:20px}
+#load .sp{width:42px;height:42px;border-radius:50%;border:5px solid rgba(42,31,61,.15);border-top-color:#ff7a59;animation:r 0.9s linear infinite}
+@keyframes r{to{transform:rotate(360deg)}}
+</style>
+</head>
+<body>
+<div id="sky"></div>
+<div id="stage"></div>
+<div id="bubble"></div>
+<div id="fps" class="box"><div class="big">FPS …</div><div class="sm">измеряю…</div></div>
+<div id="info" class="box"></div>
+<div id="top">
+  <button id="bQ" class="dark" type="button">Качество: высокое</button>
+  <button id="bN" class="dark" type="button">Друзей: 1</button>
+  <button id="bI" class="dark" type="button">ℹ️ Детали</button>
+  <a class="lnk dark" href="/igri/buddy/">← 2D-версия</a>
+</div>
+<div id="bar">
+  <div class="row" id="sps"></div>
+  <div class="row">
+    <button id="bSay" type="button">🗣 Скажи что-нибудь</button>
+    <button id="bWave" type="button">👋 Помаши</button>
+    <button id="bPet" type="button">🤗 Погладить</button>
+  </div>
+</div>
+<div id="load"><div class="sp"></div><div id="loadT">Загружаю 3D…</div></div>
+
+<script type="module">
+/* VArt Buddy 3D — тестовая страница: тот же друг, что в 2D-игре, но в 3D.
+   Нужна, чтобы проверить на телефоне, тормозит ли 3D. Движок three.js с CDN. */
+const $=id=>document.getElementById(id);
+const SRC=['https://cdn.jsdelivr.net/npm/three@0.187.0/+esm','https://unpkg.com/three@0.187.0/build/three.module.js'];
+let THREE=null;
+for(const u of SRC){try{THREE=await import(u);break}catch(e){console.warn('three load failed',u,e)}}
+if(!THREE){$('loadT').textContent='Не получилось загрузить 3D-движок. Проверь интернет и обнови страницу.';$('load').querySelector('.sp').remove();throw new Error('three not loaded')}
+
+/* ---------- друг: те же виды и цвета, что в 2D ---------- */
+const SPS=['cat','fox','bunny','panda','owl','dragon','girl','boy'];
+const EMO={cat:'🐱',fox:'🦊',bunny:'🐰',panda:'🐼',owl:'🦉',dragon:'🐲',girl:'👧',boy:'👦'};
+const SPN={cat:'Котик',fox:'Лисёнок',bunny:'Зайка',panda:'Панда',owl:'Совёнок',dragon:'Дракончик',girl:'Девочка',boy:'Мальчик'};
+const COLS=['#f4a24c','#f7a1c4','#7fb8f5','#b79cf2','#6fd3a8','#c9c2d6','#e86b5a','#8a6a52'];
+const PITCH={cat:1.35,fox:1.25,bunny:1.4,panda:1.1,owl:1.15,dragon:.85,girl:1.25,boy:1.05};
+function mix(h,t,a){const p=x=>parseInt(h.slice(x,x+2),16),q=x=>parseInt(t.slice(x,x+2),16);return'#'+[1,3,5].map(i=>Math.round(p(i)*(1-a)+q(i)*a).toString(16).padStart(2,'0')).join('')}
+
+// если на этом сайте уже создан друг в 2D-игре, берём его вид, цвет и имя
+let cur={sp:'cat',col:COLS[0],name:''};
+try{const s=JSON.parse(localStorage.getItem('vb_save_v1'));const p=s&&s.pet;
+ if(p&&SPS.includes(p.sp))cur.sp=p.sp;
+ if(p&&/^#[0-9a-f]{6}$/i.test(p.col||''))cur.col=p.col;
+ if(p&&typeof p.name==='string')cur.name=p.name.slice(0,24);
+}catch(e){}
+
+let Q='high';try{if(localStorage.getItem('vb3d_q')==='low')Q='low'}catch(e){}
+let COUNT=1;
+
+/* ---------- рендер ---------- */
+let renderer,scene,camera,ground,blob,sun,gradTex;
+const geoCache=new Map(),matCache=new Map();
+function G(k,make){let g=geoCache.get(k);if(!g){g=make();geoCache.set(k,g)}return g}
+function segs(){return Q==='high'?[28,18]:[16,10]}
+function sph(){const[a,b]=segs();return G('s',()=>new THREE.SphereGeometry(1,a,b))}
+function M(col,op){const k=col+'|'+(op||1);let m=matCache.get(k);if(m)return m;
+ const o={color:col};if(op){o.transparent=true;o.opacity=op;o.depthWrite=false}
+ m=Q==='high'?new THREE.MeshToonMaterial({...o,gradientMap:gradTex}):new THREE.MeshLambertMaterial(o);
+ matCache.set(k,m);return m}
+function add(par,geo,col,pos,sc,rot,op){const m=new THREE.Mesh(geo,M(col,op));m.position.set(pos[0],pos[1],pos[2]);
+ if(sc!=null){if(typeof sc==='number')m.scale.setScalar(sc);else m.scale.set(sc[0],sc[1],sc[2])}
+ if(rot)m.rotation.set(rot[0],rot[1],rot[2]);m.castShadow=Q==='high'&&!op;par.add(m);return m}
+const ball=(par,col,pos,sc,rot,op)=>add(par,sph(),col,pos,sc,rot,op);
+function cone(par,col,pos,r,h,rot){const[a]=segs();return add(par,G('c'+r+'_'+h,()=>{const g=new THREE.ConeGeometry(r,h,Math.max(8,a>>1));g.translate(0,h/2,0);return g}),col,pos,null,rot)}
+function grp(par,pos,rot){const g=new THREE.Group();g.position.set(pos[0],pos[1],pos[2]);if(rot)g.rotation.set(rot[0],rot[1],rot[2]);par.add(g);return g}
+
+function buildPet(sp,m){
+ const lt=mix(m,'#ffffff',.55),dk=mix(m,'#2a1f3d',.45),ink='#2a1f3d';
+ const isH=sp==='girl'||sp==='boy',skin='#ffdcc4',hair=dk;
+ const headC=isH?skin:(sp==='panda'?'#fbfaf7':m),bodyC=sp==='panda'?'#fbfaf7':m;
+ const limb=sp==='panda'?mix(m,'#1d1730',.7):m;
+ const R={sp,ears:[],eyes:[],wings:[]};
+ const root=new THREE.Group();R.root=root;
+ const bodyG=grp(root,[0,0,0]);R.bodyG=bodyG;
+ // ножки и тело
+ for(const s of[-1,1])ball(bodyG,isH?'#4a3a66':limb,[s*.36,.13,.12],[.27,.15,.32]);
+ R.body=ball(bodyG,bodyC,[0,.76,0],[.75,.7,.66]);
+ if(isH)add(bodyG,G('collar',()=>new THREE.TorusGeometry(.42,.06,8,24)),'#ffffff',[0,1.27,0],null,[Math.PI/2,0,0]);
+ else ball(bodyG,sp==='panda'?'#ffffff':lt,[0,.68,.34],[.46,.45,.36]);
+ // ручки (поворот в плече)
+ R.armL=grp(bodyG,[-.6,1.12,0],[0,0,-.35]);R.armR=grp(bodyG,[.6,1.12,0],[0,0,.35]);
+ for(const a of[R.armL,R.armR]){ball(a,limb,[0,-.28,0],[.19,.32,.19]);if(isH)ball(a,skin,[0,-.58,0],.13)}
+ // хвост и крылья
+ R.tail=grp(bodyG,[0,.55,-.55]);
+ if(sp==='cat'){const c=new THREE.CatmullRomCurve3([new THREE.Vector3(0,0,0),new THREE.Vector3(.12,.12,-.32),new THREE.Vector3(.32,.55,-.38),new THREE.Vector3(.22,.98,-.2)]);
+  add(R.tail,G('ctail'+Q,()=>new THREE.TubeGeometry(c,Q==='high'?24:12,.1,Q==='high'?10:6,false)),m,[0,0,0]);ball(R.tail,m,[.22,.98,-.2],.1)}
+ if(sp==='fox'){const t=grp(R.tail,[0,0,0],[-.7,0,0]);ball(t,m,[0,.48,0],[.28,.55,.28]);ball(t,'#ffffff',[0,.95,0],[.18,.2,.18])}
+ if(sp==='bunny')ball(R.tail,'#ffffff',[0,-.05,0],.18);
+ if(sp==='panda')ball(R.tail,limb,[0,-.05,0],.14);
+ if(sp==='dragon'){cone(R.tail,m,[0,-.25,0],.2,.8,[-Math.PI/2-.35,0,0]);
+  for(const s of[-1,1]){const w=grp(bodyG,[s*.38,1.15,-.45],[0,s*.6,0]);ball(w,lt,[s*.38,.1,0],[.42,.3,.05],[0,0,s*.5]);R.wings.push(w)}}
+ if(sp==='owl')for(const s of[-1,1]){const w=grp(bodyG,[s*.7,1.05,0]);ball(w,dk,[0,-.3,0],[.17,.42,.34]);R.wings.push(w)}
+ // голова (поворот в шее)
+ const head=grp(bodyG,[0,1.35,0]);R.headG=head;
+ ball(head,headC,[0,.88,0],[1,.95,.95]);
+ // уши, рожки, волосы
+ if(sp==='cat'||sp==='fox'){const big=sp==='fox';
+  for(const s of[-1,1]){const e=grp(head,[s*.55,1.6,0],[0,0,-s*(big?.3:.38)]);cone(e,m,[0,-.05,0],big?.33:.29,big?.8:.58);
+   const inner=cone(e,big?'#ffffff':'#ffb3c7',[0,0,.1],big?.2:.17,big?.56:.4);inner.castShadow=false;R.ears.push(e)}}
+ if(sp==='bunny')for(const s of[-1,1]){const e=grp(head,[s*.36,1.62,-.05],[0,0,-s*.2]);ball(e,m,[0,.6,0],[.2,.66,.13]);ball(e,'#ffc4d4',[0,.6,.07],[.11,.5,.07]);R.ears.push(e)}
+ if(sp==='panda')for(const s of[-1,1]){const e=grp(head,[s*.76,1.56,0]);ball(e,limb,[0,0,0],[.32,.32,.2]);R.ears.push(e)}
+ if(sp==='owl')for(const s of[-1,1]){const e=grp(head,[s*.6,1.58,0],[0,0,-s*.5]);cone(e,dk,[0,-.05,0],.2,.5);R.ears.push(e)}
+ if(sp==='dragon')for(const s of[-1,1]){const e=grp(head,[s*.4,1.7,-.05],[-.3,0,-s*.3]);cone(e,'#fff1c9',[0,-.05,0],.12,.55);R.ears.push(e);
+  cone(head,lt,[s*.95,.92,0],.14,.42,[0,0,-s*1.35])}
+ if(isH){const[a,b]=segs();
+  add(head,G('cap',()=>new THREE.SphereGeometry(1,a,b,0,Math.PI*2,0,Math.PI*.52)),hair,[0,.92,-.02],[1.07,1.02,1.02],[-.38,0,0]);
+  ball(head,hair,[0,.86,-.22],[1.03,.97,.86]);
+  if(sp==='girl')for(const s of[-1,1]){const e=grp(head,[s*1.02,.62,-.1]);ball(e,hair,[0,0,0],.33);ball(e,m,[-s*.18,.24,.12],.1);R.ears.push(e)}}
+ // мордочка
+ if(sp==='fox')ball(head,'#ffffff',[0,.44,.5],[.72,.44,.48]);
+ if(sp==='cat'||sp==='bunny')ball(head,lt,[0,.45,.74],[.38,.26,.2]);
+ if(sp==='owl')for(const s of[-1,1])ball(head,lt,[s*.37,.84,.8],[.38,.38,.12],[0,s*.38,0]);
+ if(sp==='panda')for(const s of[-1,1])ball(head,limb,[s*.36,.8,.82],[.24,.31,.1],[0,s*.38,s*.5]);
+ // глаза (с бликами); моргают через scale.y
+ for(const s of[-1,1]){const e=grp(head,[s*.34,.81,.87],[0,s*.36,0]);
+  ball(e,ink,[0,0,0],[.14,.18,.08]);const h1=ball(e,'#ffffff',[.045,.065,.06],.055);const h2=ball(e,'#ffffff',[-.035,-.06,.06],.028);h1.castShadow=h2.castShadow=false;R.eyes.push(e)}
+ // нос
+ if(sp==='owl')cone(head,'#f2a33a',[0,.66,.9],.1,.24,[Math.PI*.62,0,0]);
+ else if(isH)ball(head,'#e8b49a',[0,.58,.92],[.05,.04,.04]);
+ else ball(head,sp==='panda'?'#1d1730':'#5a3a4a',[0,.6,.93],[.1,.065,.06]);
+ if(sp==='cat'){const pts=[];for(const s of[-1,1])for(const dy of[.06,-.05])pts.push(s*.32,.5,.82,s*.85,.5+dy*2.2,.6);
+  const g=G('whisk',()=>{const b=new THREE.BufferGeometry();b.setAttribute('position',new THREE.Float32BufferAttribute(pts,3));return b});
+  const L=matCache.get('line'+dk)||new THREE.LineBasicMaterial({color:dk});matCache.set('line'+dk,L);head.add(new THREE.LineSegments(g,L))}
+ // щёчки
+ for(const s of[-1,1])ball(head,'#ff8fab',[s*.56,.43,.67],[.16,.09,.06],[0,s*.62,0],.75);
+ // рот: улыбка + открытый рот для разговора
+ const my=sp==='owl'?.33:.4,mz=.95*Math.sqrt(1-((my-.88)/.95)**2);
+ R.smile=add(head,G('smile',()=>new THREE.TorusGeometry(.1,.024,6,14,Math.PI)),ink,[0,my+.04,mz+.02],null,[-.45,0,Math.PI]);
+ R.mouth=grp(head,[0,my,mz+.01],[-.45,0,0]);ball(R.mouth,'#7a2a3d',[0,0,0],[.1,.12,.05]);ball(R.mouth,'#ff8fab',[0,-.05,.025],[.06,.04,.03]);
+ R.mouth.scale.y=.05;R.mouth.visible=false;
+ return R;
+}
+
+/* ---------- сцена ---------- */
+const pets=[];
+function makeGrad(){const t=new THREE.DataTexture(new Uint8Array([110,180,255]),3,1,THREE.RedFormat);t.minFilter=t.magFilter=THREE.NearestFilter;t.generateMipmaps=false;t.needsUpdate=true;return t}
+function blobTex(){const c=document.createElement('canvas');c.width=c.height=64;const x=c.getContext('2d');const g=x.createRadialGradient(32,32,2,32,32,32);g.addColorStop(0,'rgba(0,0,0,.35)');g.addColorStop(1,'rgba(0,0,0,0)');x.fillStyle=g;x.fillRect(0,0,64,64);return new THREE.CanvasTexture(c)}
+let blobGeo,blobMat;
+function setup(){
+ if(renderer){renderer.dispose();renderer.domElement.remove();for(const g of geoCache.values())g.dispose();for(const m of matCache.values())m.dispose();geoCache.clear();matCache.clear()}
+ if(blobGeo){blobGeo.dispose();blobMat.map.dispose();blobMat.dispose();blobGeo=null}
+ try{renderer=new THREE.WebGLRenderer({antialias:Q==='high',alpha:true,powerPreference:'high-performance'})}
+ catch(e){try{renderer=new THREE.WebGLRenderer({alpha:true})}catch(e2){
+  const has=t=>{try{return !!document.createElement('canvas').getContext(t)}catch(x){return false}};
+  $('loadT').innerHTML='Этот браузер не смог включить 3D.<br><small>WebGL 2: '+(has('webgl2')?'есть':'нет')+' · WebGL 1: '+(has('webgl')?'есть':'нет')+'</small>';
+  const sp=$('load').querySelector('.sp');if(sp)sp.remove();throw e2}}
+ renderer.setPixelRatio(Q==='high'?Math.min(devicePixelRatio||1,2):1);
+ renderer.shadowMap.enabled=Q==='high';renderer.shadowMap.type=THREE.PCFSoftShadowMap;
+ $('stage').appendChild(renderer.domElement);
+ gradTex=gradTex||makeGrad();
+ scene=new THREE.Scene();
+ camera=new THREE.PerspectiveCamera(35,1,.1,100);
+ scene.add(new THREE.HemisphereLight('#ffffff','#b9a6d8',Q==='high'?1.5:1.9));
+ sun=new THREE.DirectionalLight('#fff4e0',Q==='high'?2.2:1.6);sun.position.set(3,7,5);
+ if(Q==='high'){sun.castShadow=true;sun.shadow.mapSize.set(1024,1024);const c=sun.shadow.camera;c.left=-7;c.right=7;c.top=7;c.bottom=-3;c.near=1;c.far=20;sun.shadow.bias=-.002;sun.shadow.normalBias=.02}
+ scene.add(sun);
+ ground=new THREE.Mesh(new THREE.CircleGeometry(9,Q==='high'?48:24),new THREE.MeshLambertMaterial({color:'#a8dd93'}));
+ ground.rotation.x=-Math.PI/2;ground.receiveShadow=Q==='high';scene.add(ground);
+ blobGeo=new THREE.PlaneGeometry(1,1);blobMat=new THREE.MeshBasicMaterial({map:blobTex(),transparent:true,depthWrite:false});
+ buildPets();resize();
+}
+function clearPets(){for(const p of pets)scene.remove(p.R.root);pets.length=0}
+function buildPets(){clearPets();
+ const pos=[[0,0]];const ring=[[-2.6,-1.6],[2.6,-1.6],[-1.4,-3.2],[1.4,-3.2],[-3.8,-3.6],[3.8,-3.6],[0,-4.6],[-2.6,-5.6],[2.6,-5.6]];
+ for(let i=0;i<COUNT;i++){
+  const sp=i?SPS[(SPS.indexOf(cur.sp)+i)%SPS.length]:cur.sp,col=i?COLS[(COLS.indexOf(cur.col)+i*3+8)%8]:cur.col;
+  const R=buildPet(sp,col);const[x,z]=i?ring[i-1]:pos[0];R.root.position.set(x,0,z);scene.add(R.root);
+  if(Q!=='high'){const b=new THREE.Mesh(blobGeo,blobMat);b.rotation.x=-Math.PI/2;b.scale.set(2.2,1.6,1);b.position.set(x,.01,z);scene.add(b);R.extra=b}
+  pets.push({R,ph:i*1.7,blink:1+Math.random()*3,blinkT:0,wave:-1,jump:-1,ear:2+Math.random()*4,earT:-1,yaw:0})}
+ const fl=$('bN');fl.textContent='Друзей: '+COUNT;
+ for(const b of document.querySelectorAll('#sps button'))b.classList.toggle('sel',b.dataset.s===cur.sp);
+}
+function clearExtras(){scene.children.filter(o=>o.geometry===blobGeo).forEach(o=>scene.remove(o))}
+function resize(){const w=innerWidth,h=innerHeight,a=w/h;renderer.setSize(w,h,false);camera.aspect=a;
+ const far=COUNT>1?1.6:1;const d=Math.max(8,3.6/(.63*Math.min(a,1.2)))*far;
+ camera.position.set(0,2.6+(far-1)*3,d);camera.lookAt(0,COUNT>1?1.2:1.75,COUNT>1?-2:0);camera.updateProjectionMatrix()}
+addEventListener('resize',()=>renderer&&resize());
+
+/* ---------- речь ---------- */
+const HAS_TTS='speechSynthesis' in window&&'SpeechSynthesisUtterance' in window;
+let voices=[];function lv(){try{voices=speechSynthesis.getVoices()||[]}catch(e){}}
+if(HAS_TTS){lv();try{speechSynthesis.onvoiceschanged=lv}catch(e){}}
+const VL={ru:'ru-RU',en:'en-US',he:'he-IL',ar:'ar-SA'};
+function pickVoice(l){const L=l.toLowerCase();return voices.find(v=>(v.lang||'').toLowerCase().replace('_','-').startsWith(L+'-')&&v.localService)||voices.find(v=>(v.lang||'').toLowerCase().replace('_','-').startsWith(L))}
+let talking=false,talkUntil=0,pulse=0,bubT=0;
+const LINES=()=>[
+ [['ru',`Привет! Я ${cur.name||SPN[cur.sp]}, твой друг. Теперь я в 3D!`]],
+ [['ru','По-английски «кошка» будет'],['en','cat']],
+ [['ru','Потяни меня пальцем, и я повернусь!']],
+ [['ru','На иврите «спасибо» —'],['he','תודה']],
+ [['ru','Посмотри на счётчик сверху: я не торможу?']],
+ [['ru','А по-арабски «привет» —'],['ar','مرحبا']],
+ [['ru','По-английски «друг» будет'],['en','friend']],
+];
+let li=0;
+function esc(s){return s.replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]))}
+function say(segsArr,silent){
+ const b=$('bubble');b.innerHTML=segsArr.map(([l,t])=>l==='ru'?esc(t):`<span class="w" dir="auto">${esc(t)}</span>`).join(' ');b.classList.add('on');
+ const len=segsArr.reduce((n,s)=>n+s[1].length,0);talkUntil=performance.now()+600+len*65;bubT=talkUntil+2500;
+ if(silent){talkUntil=0;bubT=performance.now()+6000;return}
+ if(!HAS_TTS)return;
+ try{speechSynthesis.cancel();lv();let last=null;
+  for(const[l,t]of segsArr){const v=voices.length?pickVoice(l):null;if(voices.length&&!v)continue;
+   const u=new SpeechSynthesisUtterance(t);u.lang=VL[l];if(v)u.voice=v;u.rate=l==='ru'?.95:.75;u.pitch=PITCH[cur.sp]||1.1;
+   u.onstart=()=>{talking=true};u.onboundary=()=>{pulse=1};u.onerror=()=>{talking=false};last=u;speechSynthesis.speak(u)}
+  if(last)last.onend=()=>{talking=false;talkUntil=0;bubT=performance.now()+2000};
+ }catch(e){}
+}
+
+/* ---------- управление ---------- */
+$('sps').innerHTML=SPS.map(s=>`<button type="button" data-s="${s}" aria-label="${SPN[s]}">${EMO[s]}</button>`).join('')+`<button type="button" id="bCol" aria-label="Цвет">🎨</button>`;
+$('sps').onclick=e=>{const b=e.target.closest('button');if(!b)return;
+ if(b.id==='bCol')cur.col=COLS[(COLS.indexOf(cur.col)+1)%COLS.length];else{cur.sp=b.dataset.s;cur.name=''}
+ clearExtras();buildPets();pets[0].jump=0};
+$('bSay').onclick=()=>{say(LINES()[li++%LINES().length]);pets[0].jump=0};
+$('bWave').onclick=()=>{for(const p of pets)p.wave=0;say([['ru','Привет-привет!']])};
+$('bPet').onclick=()=>petMe();
+$('bQ').onclick=()=>{Q=Q==='high'?'low':'high';try{localStorage.setItem('vb3d_q',Q)}catch(e){}setup();resetStats();qLabel()};
+$('bN').onclick=()=>{COUNT=COUNT===1?5:COUNT===5?10:1;clearExtras();buildPets();resize();resetStats()};
+$('bI').onclick=()=>$('info').classList.toggle('on');
+function qLabel(){$('bQ').textContent='Качество: '+(Q==='high'?'высокое':'низкое')}
+qLabel();
+
+const hearts=[];
+function petMe(){const p=pets[0];p.jump=0;p.happy=2.2;
+ for(let i=0;i<6;i++){const h=ball(scene,'#ff5c8a',[p.R.root.position.x+(Math.random()-.5)*1.6,2.4+Math.random()*.6,p.R.root.position.z+.6],.09);h.castShadow=false;hearts.push({m:h,t:0,v:.8+Math.random()*.6})}
+ say([['ru',['Ой, приятно!','Мур-р! Спасибо!','Я тебя тоже люблю!'][Math.floor(Math.random()*3)]]])}
+
+// вращение пальцем и тап по другу
+let drag=null,yawV=0,idleT=0;const ray=new THREE.Raycaster(),pv=new THREE.Vector2();
+addEventListener('pointerdown',e=>{if(e.target!==renderer.domElement)return;drag={x:e.clientX,y:e.clientY,t:performance.now(),moved:0};renderer.domElement.setPointerCapture?.(e.pointerId)});
+addEventListener('pointermove',e=>{if(!drag)return;const dx=e.clientX-drag.x;drag.x=e.clientX;drag.moved+=Math.abs(dx);pets[0].yaw+=dx*.012;yawV=dx*.012;idleT=0});
+addEventListener('pointerup',e=>{if(!drag)return;const tap=drag.moved<8&&performance.now()-drag.t<450;drag=null;
+ if(tap){pv.set(e.clientX/innerWidth*2-1,-(e.clientY/innerHeight)*2+1);ray.setFromCamera(pv,camera);if(ray.intersectObject(pets[0].R.root,true).length)petMe()}});
+addEventListener('pointercancel',()=>{drag=null});
+
+/* ---------- счётчик FPS ---------- */
+let fr=0,acc=0,worst=0,hist=[],minF=999;
+function resetStats(){fr=0;acc=0;worst=0;hist=[];minF=999}
+function cls(f){return f>=50?'g':f>=30?'y':'r'}
+let gpu='неизвестно';
+function readGpu(){try{const gl=renderer.getContext();const ext=gl.getExtension('WEBGL_debug_renderer_info');gpu=ext?gl.getParameter(ext.UNMASKED_RENDERER_WEBGL):gl.getParameter(gl.RENDERER)}catch(e){}}
+function stats(dtMs){fr++;acc+=dtMs;if(dtMs>worst)worst=dtMs;
+ if(acc>=1000){const f=Math.round(fr*1000/acc);hist.push(f);if(hist.length>10)hist.shift();if(hist.length>1)minF=Math.min(...hist.slice(1));
+  const avg=Math.round(hist.reduce((a,b)=>a+b,0)/hist.length);
+  $('fps').innerHTML=`<div class="big ${cls(f)}">FPS ${f}</div><div class="sm">средн. ${avg} · мин ${minF===999?'—':minF}</div><div class="sm">худший кадр ${Math.round(worst)} мс</div><div class="sm">${Q==='high'?'высокое':'низкое'} · друзей ${COUNT}</div>`;
+  const ri=renderer.info.render;
+  $('info').innerHTML=`Видеочип: ${esc(String(gpu))}<br>Экран: ${innerWidth}×${innerHeight}, плотность ${(devicePixelRatio||1).toFixed(2)}<br>Рисую в ${renderer.domElement.width}×${renderer.domElement.height}<br>Треугольников: ${ri.triangles.toLocaleString('ru')}<br>Вызовов отрисовки: ${ri.calls}<br>Тени: ${Q==='high'?'да':'нет'}, сглаживание: ${Q==='high'?'да':'нет'}<br>Голос: ${HAS_TTS?'есть':'нет в этом браузере'}`;
+  window.__b3d={fps:f,avg,min:minF,worst:Math.round(worst),q:Q,count:COUNT,tris:ri.triangles,calls:ri.calls,gpu};
+  fr=0;acc=0;worst=0}}
+
+/* ---------- анимация ---------- */
+let last=performance.now(),T=0;
+function anim(now){requestAnimationFrame(anim);
+ const dtMs=now-last;last=now;const dt=Math.min(dtMs/1000,.05);T+=dt;stats(dtMs);
+ if(!drag){idleT+=dt;yawV*=.92;pets[0].yaw+=yawV;if(idleT>2.5)pets[0].yaw*=.96}
+ const tk=talking||now<talkUntil;pulse*=.85;
+ if(bubT&&now>bubT&&!talking){$('bubble').classList.remove('on');bubT=0}
+ for(let i=0;i<pets.length;i++){const p=pets[i],R=p.R,t=T+p.ph,main=i===0;
+  const happy=p.happy>0;if(happy)p.happy-=dt;
+  // дыхание и покачивание
+  R.body.scale.y=.7*(1+Math.sin(t*2.2)*.025);R.headG.position.y=1.35+Math.sin(t*2.2)*.025;
+  R.headG.rotation.y=Math.sin(t*.55)*.28+(main&&tk?Math.sin(t*3)*.06:0);
+  R.headG.rotation.z=Math.sin(t*.8)*.06;R.headG.rotation.x=main&&tk?Math.sin(t*9)*.05-.04:Math.sin(t*.9)*.03;
+  R.root.rotation.y=main?p.yaw:Math.sin(t*.3)*.4;
+  // хвост, крылья
+  const wag=happy?9:3.2;R.tail.rotation.y=Math.sin(t*wag)*(happy?.6:.35);R.tail.rotation.z=Math.sin(t*wag*.5)*.12;
+  for(let k=0;k<R.wings.length;k++)R.wings[k].rotation.z=(k?1:-1)*(Math.sin(t*(happy?14:3))*(happy?.5:.15));
+  // уши дёргаются
+  p.ear-=dt;if(p.ear<0){p.earT=0;p.ear=2+Math.random()*5}
+  if(p.earT>=0){p.earT+=dt;const e=Math.sin(Math.min(p.earT/.35,1)*Math.PI)*.25;R.ears.forEach((g,k)=>g.rotation.x=-e*(k?1:.4));if(p.earT>.35)p.earT=-1}
+  // моргание
+  p.blink-=dt;if(p.blink<0){p.blinkT=0;p.blink=2+Math.random()*3.5}
+  let ey=1;if(p.blinkT>=0){p.blinkT+=dt;ey=p.blinkT<.07?1-p.blinkT/.07*.92:p.blinkT<.15?.08+(p.blinkT-.07)/.08*.92:1;if(p.blinkT>.15)p.blinkT=-1}
+  if(happy)ey=Math.min(ey,.35);
+  for(const e of R.eyes)e.scale.y=ey;
+  // рот
+  if(main&&tk){const o=.35+.65*Math.abs(Math.sin(t*13+Math.sin(t*4.7)*2))+pulse*.4;R.mouth.visible=true;R.mouth.scale.y=Math.min(1.2,o);R.smile.visible=false}
+  else{R.mouth.visible=happy;R.mouth.scale.y=happy?.8:.05;R.smile.visible=!happy}
+  // помахать
+  if(p.wave>=0){p.wave+=dt;const w=p.wave,up=Math.min(w/.3,1)*(w>1.6?Math.max(0,1-(w-1.6)/.3):1);R.armR.rotation.z=.35+up*(2.3+Math.sin(w*14)*.35);if(w>1.9){p.wave=-1;R.armR.rotation.z=.35}}
+  else R.armR.rotation.z=.35+Math.sin(t*2.2)*.04;
+  R.armL.rotation.z=-.35-Math.sin(t*2.2)*.04-(happy?Math.abs(Math.sin(t*10))*.6:0);
+  // прыжок
+  if(p.jump>=0){p.jump+=dt;const j=p.jump/.55;if(j>=1){p.jump=-1;R.bodyG.position.y=0;R.bodyG.scale.set(1,1,1)}
+   else{R.bodyG.position.y=Math.sin(j*Math.PI)*.6;const sq=j<.15?1-j*1.2:1;R.bodyG.scale.set(2-sq,sq,2-sq)}}
+  if(R.extra)R.extra.scale.set(2.2-R.bodyG.position.y,1.6-R.bodyG.position.y*.6,1);
+ }
+ for(let k=hearts.length-1;k>=0;k--){const h=hearts[k];h.t+=dt;h.m.position.y+=h.v*dt;h.m.position.x+=Math.sin(h.t*6+k)*dt*.3;const s=.09*(1-h.t/1.6);h.m.scale.setScalar(Math.max(s,.001));if(h.t>1.6){scene.remove(h.m);hearts.splice(k,1)}}
+ renderer.render(scene,camera);
+}
+setup();readGpu();
+$('load').remove();
+document.addEventListener('visibilitychange',()=>{last=performance.now();resetStats()});
+say([['ru',cur.name?`Привет! Это я, ${cur.name}, только в 3D. Нажми «Скажи что-нибудь».`:'Привет! Я твой друг в 3D. Нажми «Скажи что-нибудь».']],true);
+requestAnimationFrame(t=>{last=t;anim(t)});
+</script>
+</body>
+</html>
