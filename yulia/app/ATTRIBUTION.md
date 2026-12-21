@@ -1,9 +1,10 @@
-# 3D anatomy attribution
+# 3D anatomy attribution (test page)
 
-3D muscle/anatomy geometry: BodyParts3D, © The Database Center for Life Science, licensed under CC Attribution 4.0 International
-(https://dbarchive.biosciencedbc.jp/en/bodyparts3d/lic.html, https://creativecommons.org/licenses/by/4.0/).
-Dataset: https://dbarchive.biosciencedbc.jp/en/bodyparts3d/download.html (BodyParts3D 4.0, via the simplified packaging in github.com/ashemag/human-atlas, CC BY 4.0).
+Same model as ../app (BodyParts3D, © The Database Center for Life Science, CC BY 4.0 —
+https://dbarchive.biosciencedbc.jp/en/bodyparts3d/lic.html). Change in this copy: skinning weights
+recomputed so every muscle, bone and tendon follows its own limb (forearm and hand muscles were bound
+to the thighs/torso); several lower-leg muscles relabeled from "bone"/"forearm" to "muscle"/"calf".
+Also in this copy: closed-fist hand geometry (fingers curled) and figure3d.js patched locally so the barbell and
+dumbbells are placed in the fists every frame (app/figure3d.js unchanged).
 
-Adaptations: selected muscle, tendon, bone and skin meshes; coordinate transform and uniform scaling; further mesh simplification;
-skinning weights added; two muscles missing from the dataset (rectus abdominis, latissimus dorsi) were synthesized to fit the skin surface.
-Rendered with three.js (MIT).
+Hands: the anatomical one-piece hands are collapsed in this copy and replaced by a jointed procedural hand (palm, 3-segment fingers, thumb) built in figure3d.js, closed around the bar/handle; palm direction set per exercise.

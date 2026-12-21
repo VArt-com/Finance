@@ -45,7 +45,7 @@ function mountFig(holder,id,o){
   const to2D=()=>{if(dead)return;try{if(inner&&inner.destroy)inner.destroy()}catch(e){}holder.innerHTML='';
     if(o.phase!==undefined){holder.innerHTML=Fig.frame(id,o.phase,0,{uid:o.uid});Breath.hide(holder);inner={destroy(){},setSpeed(){},setView(){}}}
     else inner=Fig.mount(holder,id,{speed:o.speed,uid:o.uid,autoplay:o.autoplay,onTick:Breath.ticker(holder,id,lang)})};
-  if(window.Fig3D&&Fig3D.supported()&&!window.__no3d){
+  if(window.Fig3D&&Fig3D.supported()&&!window.__no3d&&(!window.Y3D_OK||window.Y3D_OK[id])){
     try{inner=Fig3D.mount(holder,id,Object.assign({},o,{onError:to2D}));holder.classList.add('is3d')}catch(e){to2D()}
   }else to2D();
   return {setSpeed(s){inner.setSpeed&&inner.setSpeed(s)},setView(v){inner.setView&&inner.setView(v)},destroy(){dead=true;Breath.stop();try{inner.destroy()}catch(e){}}};
@@ -189,7 +189,7 @@ function drawSheet(){
   <div class="ctrl"><div class="seg" id="modeSeg"><button data-mode="anim" class="on">▶ ${t('play')}</button><button data-mode="A">${t('poseA')}</button><button data-mode="B">${t('poseB')}</button></div>
    <div class="seg"><button data-speed="1" class="on">${t('normal')}</button><button data-speed="0.45">${t('slow')}</button></div></div>
   ${Breath.canSpeak?`<div class="ctrl">${Breath.voiceBtn(lang)}</div>`:''}
-  <div class="ctrl" id="viewRow" ${(window.Fig3D&&Fig3D.supported())?'':'hidden'}><div class="seg" id="viewSeg"><button data-view="three" class="on">${t('v34')}</button><button data-view="side">${t('vSide')}</button><button data-view="front">${t('vFront')}</button><button data-view="back">${t('vBack')}</button></div></div>
+  <div class="ctrl" id="viewRow" ${(window.Fig3D&&Fig3D.supported()&&(!window.Y3D_OK||window.Y3D_OK[id]))?'':'hidden'}><div class="seg" id="viewSeg"><button data-view="three" class="on">${t('v34')}</button><button data-view="side">${t('vSide')}</button><button data-view="front">${t('vFront')}</button><button data-view="back">${t('vBack')}</button></div></div>
   ${window.MuscleMap?MuscleMap.html(id,lang):''}
   <div class="sbody"><h2>${exName(id)}</h2>
    <div class="kv"><div class="it"><b>${t('muscles')}</b><span>${li(e.mus)}</span></div>
