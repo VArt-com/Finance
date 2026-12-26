@@ -7,6 +7,7 @@
 <title>Yulia Fit — программа тренировок</title>
 <meta name="description" content="Авторская программа тренировок Юлии: упражнения с анимацией техники, таймер отдыха и прогресс. Работает без интернета."/>
 <meta name="theme-color" content="#0d0c0b"/>
+<meta name="copyright" content="© 2025-2026 VArt Tools. All rights reserved."/>
 <meta name="color-scheme" content="dark light"/>
 <link rel="manifest" href="manifest.webmanifest"/>
 <link rel="icon" href="icons/favicon.svg" type="image/svg+xml"/>
@@ -24,6 +25,7 @@
 <link rel="stylesheet" href="app.css"/>
 </head>
 <body>
+<a class="skip" href="#view" id="skip"></a>
 <header class="top"><div class="in">
   <div class="logo">
     <span id="logoMark"></span>
@@ -35,20 +37,21 @@
   <button class="ibtn" id="btnLang"></button>
 </div></header>
 
-<main class="wrap" id="view"></main>
+<main class="wrap" id="view" tabindex="-1"></main>
 
-<nav class="tabs"><div class="in" id="tabs"></div></nav>
+<nav class="tabs" id="nav"><div class="in" id="tabs"></div></nav>
 
-<div class="ov" id="ovSheet"><div class="sheet" id="sheet"></div></div>
-<div class="player" id="player"></div>
-<div class="ov center" id="ovInst"><div class="instbox" id="inst"></div></div>
-<div class="toast" id="toast"></div>
+<div class="ov" id="ovSheet" role="dialog" aria-modal="true"><div class="sheet" id="sheet"></div></div>
+<div class="player" id="player" role="dialog" aria-modal="true"></div>
+<div class="ov center" id="ovInst" role="dialog" aria-modal="true"><div class="instbox" id="inst"></div></div>
+<div class="ov center" id="ovOk" role="dialog" aria-modal="true"><div class="instbox okbox" id="okBox"></div></div>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
 
 <noscript><p style="padding:30px;text-align:center">Для работы приложения включите JavaScript.</p></noscript>
 <script src="figure.js"></script>
 <script>window.Fig=Fig</script>
-<script src="fix3d.js?v=14"></script>
-<script src="figure3d.js?v=14" defer></script>
+<script src="fix3d.js?v=15"></script>
+<script src="figure3d.js?v=15" defer></script>
 <script src="breath.js"></script>
 <script src="musclemap.js"></script>
 <script src="data.js"></script>

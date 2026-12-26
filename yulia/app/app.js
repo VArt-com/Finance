@@ -1,3 +1,4 @@
+/*! Yulia Fit © 2025-2026 VArt Tools, org-va.com. Все права защищены / כל הזכויות שמורות. Копирование, продажа и публикация без письменного разрешения запрещены. Сторонние материалы (BodyParts3D, three.js, шрифты) — по своим лицензиям, см. ../legal.html */
 /* Yulia Fit — приложение (PWA). Без фреймворков. */
 (function(){
 'use strict';
@@ -48,11 +49,11 @@ function mountFig(holder,id,o){
     else inner=Fig.mount(holder,id,{speed:o.speed,uid:o.uid,autoplay:o.autoplay,onTick:Breath.ticker(holder,id,lang)})};
   if(window.Fig3D&&Fig3D.supported()&&!window.__no3d&&(!window.Y3D_OK||window.Y3D_OK[id])){
     try{let tick=null;if(o.phase===undefined)tick=Breath.ticker(holder,id,lang);else Breath.hide(holder);
-      inner=Fig3D.mount(holder,id,Object.assign({},o,{onError:to2D,onTick:u=>{if(tick)tick(u);if(o.onTick)o.onTick(u)}}));holder.classList.add('is3d')}catch(e){to2D()}
+      inner=Fig3D.mount(holder,id,Object.assign({},o,{onError:to2D,onTick:u=>{if(tick)tick(u);if(o.onTick)o.onTick(u)}}));holder.classList.add('is3d');const cv=holder.querySelector('canvas');if(cv){cv.setAttribute('role','img');cv.setAttribute('aria-label',t('figL')+exName(id)+'. '+t('rotL'))}}catch(e){to2D()}
   }else to2D();
-  return {setPhase(v){inner.setPhase&&inner.setPhase(v)},setSpeed(s){inner.setSpeed&&inner.setSpeed(s)},setView(v){inner.setView&&inner.setView(v)},destroy(){dead=true;Breath.stop();try{inner.destroy()}catch(e){}}};
+  return {pause(p){inner[p?'pause':'play']&&inner[p?'pause':'play']()},setPhase(v){inner.setPhase&&inner.setPhase(v)},setSpeed(s){inner.setSpeed&&inner.setSpeed(s)},setView(v){inner.setView&&inner.setView(v)},destroy(){dead=true;Breath.stop();try{inner.destroy()}catch(e){}}};
 }
-function thumb(id){return Fig.frame(id,1,0,{uid:'u'+(++uidN)})}
+function thumb(id){return Fig.frame(id,1,0,{uid:'u'+(++uidN)}).replace('role="img" aria-label=""','aria-hidden="true"')}
 function toast(m){const el=$('#toast');el.textContent=m;el.classList.add('show');clearTimeout(toast._t);toast._t=setTimeout(()=>el.classList.remove('show'),2800)}
 
 /* ───────── состояние и история ───────── */
@@ -98,7 +99,14 @@ const Votes=(()=>{
 
 /* ───────── модальные окна + кнопка «назад» ───────── */
 const modals=[];
-function pushModal(close){modals.push(close);history.pushState({m:modals.length},'')}
+/* окна доступны с клавиатуры и для экранного диктора: фокус внутри окна, остальное неактивно, Esc закрывает, фокус возвращается */
+const dlg=[];
+function dlgSync(){const top=dlg.length?dlg[dlg.length-1].el:null;
+  ['.skip','header.top','#view','#nav','#ovSheet','#player','#ovInst','#ovOk'].forEach(q=>{const el=$(q);if(el)el.inert=!!top&&el!==top})}
+function dlgOpen(q,label){const el=$(q);dlg.push({el,back:document.activeElement});el.setAttribute('aria-label',label);dlgSync();
+  setTimeout(()=>{const f=el.querySelector('.xbtn')||el.querySelector('button,a,input');if(f)f.focus({preventScroll:true})},30)}
+function dlgClose(){const d=dlg.pop();dlgSync();if(d&&d.back&&d.back.isConnected)d.back.focus({preventScroll:true})}
+function pushModal(close,q,label){modals.push(()=>{close();dlgClose()});dlgOpen(q,label);history.pushState({m:modals.length},'')}
 function popModal(){if(modals.length)history.back()}
 window.addEventListener('popstate',()=>{const c=modals.pop();if(c)c()});
 
@@ -115,6 +123,9 @@ function renderChrome(){
   $('#btnTheme').innerHTML=ic(theme==='light'?'moon':'sun',2);
   const bi=$('#btnInstall');bi.innerHTML=ic('dl',2.2)+'<span>'+t('install')+'</span>';
   $('#tabs').innerHTML=TABS.map(([k,l,i])=>`<button class="tab ${S.tab===k?'on':''}" data-go="${k}">${ic(i,1.9)}<span>${t(l)}</span></button>`).join('');
+  bi.setAttribute('aria-label',t('install'));$('#btnTheme').setAttribute('aria-label',t('themeL'));$('#btnFs').setAttribute('aria-label',t('fsL'));
+  $('#btnLang').setAttribute('aria-label',lang==='he'?'РУС, Русский':'עב, עברית');$('#btnLang').lang=lang==='he'?'ru':'he';$('#skip').textContent=t('skipL');$('#nav').setAttribute('aria-label',t('secL'));
+  $$('#tabs .tab').forEach(b=>{if(b.dataset.go===S.tab)b.setAttribute('aria-current','page')});
   updateInstallBtn();
 }
 
@@ -136,7 +147,7 @@ function viewHome(){
   <div class="pgrid">${pc}</div>
   <div class="sec"><h2>${t('rulesTitle')}</h2></div>
   <div class="rules">${RULES.map(r=>`<div class="rule"><b>${lang==='he'?r[1]:r[0]}</b><span>${lang==='he'?r[3]:r[2]}</span></div>`).join('')}</div>
-  <p class="disc">${t('disclaimer')}</p><p class="foot">${t('copyright')}</p><p class="foot" style="font-size:calc(11px*var(--fs,1));opacity:.7">${t('anatCredit')}</p></section>`;
+  <p class="disc">${t('disclaimer')}</p><p class="foot" style="font-size:calc(11px*var(--fs,1))">${t('anatCredit')}</p></section>`;
 }
 function progCard(p,i){
   const ids=[];p.plan.forEach(d=>d.ex.forEach(e=>{if(ids.indexOf(e[0])<0)ids.push(e[0])}));
@@ -166,7 +177,7 @@ function viewLib(){
   const q=S.q.trim().toLowerCase();
   const ids=Object.keys(EXI).filter(id=>(S.group==='all'||EXI[id].g===S.group)&&(!q||EXI[id].name.join('|').toLowerCase().indexOf(q)>=0));
   return `<section class="view"><div class="sec"><h2>${t('homeLib')}</h2></div>
-  <input class="search" id="q" type="search" placeholder="${t('search')}" value="${esc(S.q)}" autocomplete="off"/>
+  <input class="search" id="q" type="search" placeholder="${t('search')}" aria-label="${t('search')}" value="${esc(S.q)}" autocomplete="off"/>
   <div class="chips" style="margin-bottom:14px"><button class="chip ${S.group==='all'?'on':''}" data-group="all">${t('all')}</button>${gk.map(k=>`<button class="chip ${S.group===k?'on':''}" data-group="${k}">${li(GROUPS[k])}</button>`).join('')}</div>
   <div id="voteTop">${Votes.top()}</div>
   <div class="lgrid" id="lgrid">${libCards(ids)}</div></section>`;
@@ -185,7 +196,7 @@ function viewProgress(){
 }
 function viewContact(){
   return `<section class="view"><div class="sec"><h2>${t('contactTitle')}</h2></div>
-  <div class="cwrap"><div class="card"><div class="coach"><img src="../img/about.jpg" alt="Yulia"/><div><h3 style="font-size:calc(26px*var(--fs,1));color:var(--gold2)">Yulia</h3><p class="muted" style="font-size:calc(14px*var(--fs,1))">${t('coachRole')}</p></div></div>
+  <div class="cwrap"><div class="card"><div class="coach"><img src="../img/about.jpg" alt="Yulia"/><div><h3 style="font-size:calc(26px*var(--fs,1));color:var(--gold2)">Yulia</h3><p class="muted" style="font-size:calc(14px*var(--fs,1))">${t(APP_CFG.DIPLOMA?'coachRole':'coachStudy')}</p></div></div>
    <p style="margin:14px 0;font-size:calc(14.5px*var(--fs,1))">${t('contactText')}</p>
    <div style="display:grid;gap:10px"><a class="btn wa block" target="_blank" rel="noopener" href="${waUrl(t('waText'))}">${ic('wa')} ${t('contactWA')}</a>
    <a class="btn ig block" target="_blank" rel="noopener" href="${igUrl}">${ic('ig')} ${t('contactIG')} @${esc(APP_CFG.IG)}</a>
@@ -194,12 +205,28 @@ function viewContact(){
   <div class="card"><h3 style="font-size:calc(24px*var(--fs,1));margin-bottom:8px">${t('installTitle')}</h3><p style="font-size:calc(14.5px*var(--fs,1));color:var(--text2);margin-bottom:12px">${t('installText')}</p>
    <div style="display:grid;gap:10px"><button class="btn gold block" data-act="install" id="btnInstall2">${ic('dl')} ${t('install')}</button><button class="btn block" data-act="share">${ic('share')} ${t('share')}</button></div>
    <p class="muted" style="font-size:calc(12.5px*var(--fs,1));margin-top:12px">${ic('check',2.4).replace('<svg','<svg width="14" height="14" style="vertical-align:-2px"')} ${t('offline')}</p></div></div>
-  <p class="disc">${t('disclaimer')}</p><p class="foot">${t('copyright')} · v${APP_CFG.VERSION}</p><p class="foot" style="font-size:calc(11px*var(--fs,1));opacity:.7">${t('anatCredit')}</p></section>`;
+  <p class="disc">${t('disclaimer')}</p><p class="foot">Yulia Fit v${APP_CFG.VERSION}</p><p class="foot" style="font-size:calc(11px*var(--fs,1))">${t('anatCredit')}</p></section>`;
 }
+/* нажатые переключатели озвучиваются диктором */
+function press(){$$('.chip[data-group],.dtab,.seg button').forEach(b=>b.setAttribute('aria-pressed',b.classList.contains('on')))}
+const LEGAL=()=>'../legal.html?l='+lang;
+function legalFoot(){return `<footer class="lfoot"><p>${t('rights')}</p><p><a href="${LEGAL()}">${t('legal')}</a><a href="${LEGAL()}#privacy">${t('privacyL')}</a><a href="${LEGAL()}#accessibility">${t('a11y')}</a></p></footer>`}
+/* согласие перед первым запуском: здоровье, возраст, условия */
+const OK_V=1;
+function okShow(){
+  const o=LS.get('yfit_ok',null);if(o&&o.v>=OK_V)return;
+  $('#okBox').innerHTML=`<button class="ibtn oklang" data-act="okLang" lang="${lang==='he'?'ru':'he'}">${lang==='he'?'Русский':'עברית'}</button><h2>${t('okT')}</h2><p>${t('okP')}</p><p><b>${t('okQ')}</b></p><ul>${t('okL').map(x=>`<li>${x}</li>`).join('')}</ul>
+   <label class="okc"><input type="checkbox" id="ok1"/><span>${t('okC1')}</span></label>
+   <label class="okc"><input type="checkbox" id="ok2"/><span>${t('okC2')}<a href="${LEGAL()}" target="_blank" rel="noopener">${t('okC2l')}</a></span></label>
+   <p class="okstop">${t('okStop')}</p><p class="okerr" id="okErr" role="alert"></p><button class="btn gold block" data-act="okGo">${t('okB')}</button><p class="okpr">${t('okPriv')}</p>`;
+  const el=$('#ovOk');if(!el.classList.contains('show')){el.classList.add('show');document.body.style.overflow='hidden';dlgOpen('#ovOk',t('okT'))}else el.setAttribute('aria-label',t('okT'))}
+function okGo(){if(!$('#ok1').checked||!$('#ok2').checked){$('#okErr').textContent=t('okE');$(!$('#ok1').checked?'#ok1':'#ok2').focus();return}
+  LS.set('yfit_ok',{v:OK_V,t:new Date().toISOString()});$('#ovOk').classList.remove('show');$('#okBox').innerHTML='';document.body.style.overflow='';dlgClose()}
 function render(){
   const v=$('#view');
   const views={home:viewHome,programs:viewPrograms,lib:viewLib,progress:viewProgress,contact:viewContact};
-  v.innerHTML=(views[S.tab]||viewHome)();
+  v.innerHTML=(S.tab==='home'?'':`<h1 class="sr">Yulia Fit · ${t(TABS.find(x=>x[0]===S.tab)[1])}</h1>`)+(views[S.tab]||viewHome)()+legalFoot();
+  press();
   renderChrome();
   if(S.tab==='lib'){const q=$('#q');q.addEventListener('input',()=>{S.q=q.value;const ids=Object.keys(EXI).filter(id=>(S.group==='all'||EXI[id].g===S.group)&&(!S.q.trim()||EXI[id].name.join('|').toLowerCase().indexOf(S.q.trim().toLowerCase())>=0));$('#lgrid').innerHTML=libCards(ids)})}
 }
@@ -242,7 +269,7 @@ function openSheet(id,ctx,idx){
   const first=!$('#ovSheet').classList.contains('show');
   drawSheet();
   $('#ovSheet').classList.add('show');
-  if(first){pushModal(closeSheetUI)}
+  if(first){pushModal(closeSheetUI,'#ovSheet',exName(id))}else $('#ovSheet').setAttribute('aria-label',exName(id))
 }
 function closeSheetUI(){techReset();if(anim){anim.destroy();anim=null}$('#ovSheet').classList.remove('show');$('#sheet').innerHTML='';sheetState=null}
 function drawSheet(){
@@ -289,6 +316,7 @@ function startFig(){
   $$('#viewSeg button').forEach(b=>b.classList.toggle('on',b.dataset.view===vw));
   $$('#modeSeg button').forEach(b=>b.classList.toggle('on',b.dataset.mode===mode));
   $$('[data-speed]').forEach(b=>b.classList.toggle('on',+b.dataset.speed===speed));
+  press();
 }
 
 /* ───────── тренировка ───────── */
@@ -299,7 +327,7 @@ function startWorkout(){
    dn:[p.n[0]+' · '+d.n[0],p.n[1]+' · '+d.n[1]],
    items:d.ex.map(e=>{const ps=parseSets(e[1]);const w=[];for(let i=0;i<ps.sets;i++)w.push(lw[e[0]]!==undefined?String(lw[e[0]]):'');
      return {id:e[0],sets:ps.sets,reps:ps.reps,rest:EXI[e[0]].rest,done:new Array(ps.sets).fill(false),w}})};
-  $('#player').classList.add('show');pushModal(()=>{closePlayerUI()});
+  $('#player').classList.add('show');pushModal(()=>{closePlayerUI()},'#player',li(p.n)+' · '+li(d.n));
   try{if(navigator.wakeLock)navigator.wakeLock.request('screen').then(l=>{wake=l}).catch(()=>{})}catch(e){}
   drawPlayer();
 }
@@ -318,7 +346,7 @@ function drawPlayer(){
   $('#player').innerHTML=`<div class="ph"><button class="xbtn" data-act="closePlayer" aria-label="${t('close')}">×</button><div class="pt"><b>${esc(lang==='he'?W.dn[1]:W.dn[0])}</b><small>${W.idx+1} / ${W.items.length}</small></div><button class="ibtn" data-act="playerInfo">${t('technique')}</button>${Breath.voiceBtn(lang)}</div>
   <div class="pbar"><i id="pbar" style="width:${doneSets()/totalSets()*100}%"></i></div>
   <div class="pscroll"><div class="figbox" id="pfig" style="margin:0 auto;width:min(100%,calc(46vh*1.3334))"><span class="ybadge">Yulia Fit</span></div>
-   <div class="pname"><h2>${exName(it.id)}</h2></div>
+   <div class="pname"><h2>${exName(it.id)}</h2><button class="ibtn" data-act="figPause" aria-pressed="false">❚❚ ${t('pause')}</button></div>
    <div class="pmeta2">${it.sets}×${esc(it.reps)}${it.rest?` · ${t('rest')} ${it.rest} ${SEC[lang]}`:''} · ${li(e.mus)}</div>
    <div id="psets"></div></div>
   <div class="rest" id="rest"><div class="ring"><svg viewBox="0 0 64 64"><circle class="bg" cx="32" cy="32" r="27"/><circle class="fg" id="rfg" cx="32" cy="32" r="27" stroke-dasharray="169.6" stroke-dashoffset="0"/></svg><b id="rnum">0</b></div><div class="rt"><b>${t('restTimer')}</b><span id="rtxt"></span></div><button class="btn" data-act="restAdd" style="padding:10px 12px">${t('addTime')}</button><button class="btn" data-act="restSkip" style="padding:10px 12px">${t('skip')}</button></div>
@@ -396,7 +424,7 @@ async function doInstall(){
   if(deferred){deferred.prompt();try{await deferred.userChoice}catch(e){}deferred=null;return}
   const ins=isIOS()?t('installIOS'):(isMac()?t('installMac'):t('installOther'));
   $('#inst').innerHTML=`${LOGO.replace('width="38" height="38"','width="72" height="72"')}<h3>${t('installTitle')}</h3><p>${t('installText')}</p><p style="color:var(--gold2)">${ins}</p><button class="btn gold block" data-act="closeInst">OK</button>`;
-  $('#ovInst').classList.add('show');pushModal(()=>$('#ovInst').classList.remove('show'));
+  $('#ovInst').classList.add('show');pushModal(()=>$('#ovInst').classList.remove('show'),'#ovInst',t('installTitle'));
 }
 async function doShare(){
   const url=location.origin+location.pathname.replace(/index\.html$/,'');
@@ -423,9 +451,9 @@ document.addEventListener('click',ev=>{
     const st=sheetState,m=el.dataset.tech;st.touched=true;techView();
     if(m==='cmp'){st.cmp=!st.cmp;if(st.cmp&&st.mode!=='anim'){st.mode='anim';startFig()}setTech(st.cmp?'err':'ok',true)}else setTech(m);
     if(el.dataset.top)$('#sheet').scrollTo({top:0,behavior:reduceMotion?'auto':'smooth'});return}
-  if(el.dataset.view){sheetState.viewSet=true;sheetState.view=el.dataset.view;if(anim)anim.setView(el.dataset.view);$$('#viewSeg button').forEach(b=>b.classList.toggle('on',b===el));return}
+  if(el.dataset.view){sheetState.viewSet=true;sheetState.view=el.dataset.view;if(anim)anim.setView(el.dataset.view);$$('#viewSeg button').forEach(b=>b.classList.toggle('on',b===el));press();return}
   if(el.dataset.mode){sheetState.mode=el.dataset.mode;startFig();return}
-  if(el.dataset.speed){sheetState.speed=+el.dataset.speed;if(anim)anim.setSpeed(sheetState.speed);$$('[data-speed]').forEach(b=>b.classList.toggle('on',b===el));return}
+  if(el.dataset.speed){sheetState.speed=+el.dataset.speed;if(anim)anim.setSpeed(sheetState.speed);$$('[data-speed]').forEach(b=>b.classList.toggle('on',b===el));press();return}
   if(el.dataset.set!==undefined){toggleSet(+el.dataset.set);return}
   switch(el.dataset.act){
     case 'progBack':S.prog=null;render();break;
@@ -436,6 +464,9 @@ document.addEventListener('click',ev=>{
     case 'closePlayer':
       if(W&&!W.finished&&doneSets()>0){if(!confirm(lang==='he'?'לסיים את האימון בלי לשמור?':'Выйти без сохранения тренировки?'))break}
       popModal();break;
+    case 'figPause':{const p=el.getAttribute('aria-pressed')!=='true';if(pAnim)pAnim.pause(p);el.setAttribute('aria-pressed',p);el.textContent=p?'▶ '+t('play'):'❚❚ '+t('pause');break}
+    case 'okGo':okGo();break;
+    case 'okLang':$('#btnLang').click();okShow();break;
     case 'vote':Votes.toggle(sheetState.id);break;
     case 'voice':Breath.toggle(lang);break;
     case 'playerInfo':openSheet(W.items[W.idx].id,[W.items[W.idx].id],0);break;
@@ -469,7 +500,7 @@ function route(){
   if(h[0]==='ex'&&EXI[h[1]])openSheet(h[1],[h[1]],0);
 }
 window.addEventListener('hashchange',()=>{if(!modals.length)route()});
-route();
+route();okShow();
 setTimeout(Votes.sync,1200);window.addEventListener('online',Votes.sync);
 
 /* офлайн-режим: service worker */

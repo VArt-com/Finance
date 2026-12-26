@@ -1,14 +1,15 @@
+/*! Yulia Fit © 2025-2026 VArt Tools, org-va.com. Все права защищены / כל הזכויות שמורות. Копирование, продажа и публикация без письменного разрешения запрещены. Сторонние материалы (BodyParts3D, three.js, шрифты) — по своим лицензиям, см. ../legal.html */
 :root{
   --bg:#0d0c0b;--bg2:#141210;--card:#1a1713;--card2:#211d18;--line:rgba(255,255,255,.09);
-  --text:#f3ede2;--text2:#c9bda5;--muted:#8d8170;--gold:#d2ae55;--gold2:#ecd08a;--on-gold:#17120a;
+  --text:#f3ede2;--text2:#c9bda5;--muted:#a89b87;--gold:#d2ae55;--gold2:#ecd08a;--on-gold:#17120a;
   --red:#ff4d63;--ok:#34d399;--shadow:0 18px 50px rgba(0,0,0,.45);--r:18px;
   --safe-t:env(safe-area-inset-top,0px);--safe-b:env(safe-area-inset-bottom,0px);
   --tabh:64px;
 }
 [data-theme="light"]{
   --bg:#f7f2e9;--bg2:#efe7d8;--card:#fffdf8;--card2:#f3ecdd;--line:rgba(0,0,0,.1);
-  --text:#1c1814;--text2:#5b4a38;--muted:#8a7a66;--gold:#9a7424;--gold2:#7d5d16;--on-gold:#fffdf8;
-  --red:#d6304a;--ok:#16a34a;--shadow:0 18px 40px rgba(60,40,10,.14);
+  --text:#1c1814;--text2:#5b4a38;--muted:#66583f;--gold:#7a5a14;--gold2:#7d5d16;--on-gold:#fffdf8;
+  --red:#b01c36;--ok:#16a34a;--shadow:0 18px 40px rgba(60,40,10,.14);
 }
 *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
 html{scroll-behavior:smooth}
@@ -269,8 +270,8 @@ body{overflow-wrap:break-word}
 .breath.off{visibility:hidden}
 .breath span{display:inline-flex;align-items:center;gap:8px;padding:7px 16px;border-radius:99px;font-size:calc(14px*var(--fs,1));font-weight:700;letter-spacing:.08em;color:#fff;background:rgba(40,36,32,.82);border:1px solid rgba(255,255,255,.25);backdrop-filter:blur(4px)}
 .breath i{width:12px;height:12px;border-radius:50%;background:#fff;display:inline-block;transition:transform 1.4s ease-in-out}
-.breath.in span{background:rgba(37,99,176,.92)}.breath.in i{transform:scale(1.6)}
-.breath.out span{background:rgba(214,98,32,.94)}.breath.out i{transform:scale(.6)}
+.breath.in span{background:#1f5597}.breath.in i{transform:scale(1.6)}
+.breath.out span{background:#a8470f}.breath.out i{transform:scale(.6)}
 .breath.even span{letter-spacing:.02em;font-weight:600}
 .brcard{margin:0 0 14px;padding:12px 14px;border-radius:16px;background:var(--card);border:1px solid var(--line);display:flex;flex-direction:column;gap:4px}
 .brcard b{color:var(--gold);font-size:calc(12px*var(--fs,1));letter-spacing:.12em;text-transform:uppercase}
@@ -317,3 +318,22 @@ body{overflow-wrap:break-word}
 .vrow{display:flex;justify-content:space-between;align-items:center;gap:12px;width:100%;min-height:44px;padding:8px 2px;text-align:start;font-size:calc(15px*var(--fs,1));color:var(--text)}
 .vrow+.vrow{border-top:1px solid var(--line)}
 .vrow b{flex:none;min-width:34px;text-align:center;color:var(--gold)}
+
+/* доступность */
+:focus-visible{outline:3px solid var(--gold2)!important;outline-offset:2px;border-radius:8px}
+#view:focus{outline:none!important}
+.skip{position:fixed;inset-inline-start:12px;top:-80px;z-index:200;padding:12px 18px;border-radius:12px;background:var(--gold);color:var(--on-gold);font-weight:700}
+.skip:focus{top:calc(var(--safe-t) + 10px)}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+.lfoot{margin-top:22px;padding:16px 0 6px;border-top:1px solid var(--line);text-align:center;font-size:calc(13px*var(--fs,1));color:var(--text2)}
+.lfoot a{display:inline-block;padding:10px;color:var(--gold);text-decoration:underline}
+.okbox{text-align:start;max-width:480px;max-height:92vh;overflow:auto}
+.okbox h2{font-size:calc(26px*var(--fs,1));color:var(--gold2);margin-bottom:8px}
+.okbox p,.okbox li{font-size:calc(15px*var(--fs,1));line-height:1.45;color:var(--text)}
+.okbox ul{margin:6px 0 10px;padding-inline-start:20px}.okbox li{margin:3px 0}
+.okc{display:flex;gap:12px;align-items:flex-start;padding:11px 12px;margin-top:8px;border-radius:12px;border:1px solid var(--muted);font-size:calc(15px*var(--fs,1));line-height:1.4;cursor:pointer}
+.okc input{flex:none;width:24px;height:24px;accent-color:#23804e}.okc a{color:var(--gold);text-decoration:underline}
+.okbox .okstop{margin-top:10px;font-weight:600}.okbox .okerr{color:var(--red);font-weight:600;min-height:1.4em}.okbox .okpr{margin-top:10px;font-size:calc(13px*var(--fs,1));color:var(--text2)}
+.oklang{float:inline-end;margin-inline-start:10px}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}html{scroll-behavior:auto}}
+.pname{display:flex;align-items:center;justify-content:center;gap:12px;flex-wrap:wrap}
