@@ -299,3 +299,6 @@ body{overflow-wrap:break-word}
 .tcard .fx{margin-top:6px}
 .errs li>span{flex:1}
 .show3d{flex:none;align-self:center;padding:6px 11px;border-radius:9px;border:1px solid var(--line);background:var(--card);font-size:calc(12.5px*var(--fs,1));font-weight:600;color:var(--gold)}
+.srcs{margin-top:10px;font-size:calc(12.5px*var(--fs,1));color:var(--text2)}
+.srcs a{color:var(--gold);text-decoration:underline}
+.no-wa a.wa{display:none}

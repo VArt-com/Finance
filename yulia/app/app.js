@@ -32,6 +32,7 @@ const ic=(n,w)=>`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stro
 const LOGO=`<svg viewBox="0 0 64 64" width="38" height="38" aria-hidden="true" style="border-radius:11px"><defs><linearGradient id="lg1" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ecd08a"/><stop offset="1" stop-color="#c39a3d"/></linearGradient></defs><rect width="64" height="64" rx="15" fill="#14110e"/><rect x="1.5" y="1.5" width="61" height="61" rx="13.5" fill="none" stroke="url(#lg1)" stroke-width="1.4" opacity=".55"/><path d="M19 17L32 37L45 17M32 37V53" stroke="url(#lg1)" stroke-width="7" fill="none" stroke-linecap="round" stroke-linejoin="round"/><path d="M12 15H52" stroke="#d2ae55" stroke-width="3" stroke-linecap="round"/><rect x="6" y="8" width="5" height="14" rx="2" fill="url(#lg1)"/><rect x="53" y="8" width="5" height="14" rx="2" fill="url(#lg1)"/><rect x="11" y="10" width="3.5" height="10" rx="1.5" fill="#a98532"/><rect x="49.5" y="10" width="3.5" height="10" rx="1.5" fill="#a98532"/></svg>`;
 
 const NOWEIGHT=['plank','crunch','legRaise','cardio','backExt','chairStand','wallPush','calfChair','seatMarch','legExtChair','bridge','balance','sideLegRaise','lyingBreath'];
+if(/^9720+$/.test(APP_CFG.WA))document.documentElement.classList.add('no-wa');  /* номер ещё не задан: кнопки WhatsApp скрыты */
 const waUrl=txt=>`https://wa.me/${APP_CFG.WA}`+(txt?`?text=${encodeURIComponent(txt)}`:'');
 const igUrl=`https://www.instagram.com/${APP_CFG.IG}/`;
 const exName=id=>li(EXI[id].name);
@@ -227,6 +228,7 @@ function drawSheet(){
    ${Breath.card(id,lang)}
    <h3>${t('technique')}</h3><ol class="steps">${e.steps.map(s=>`<li>${li(s)}</li>`).join('')}</ol>
    <h3>${t('mistakes')}</h3><ul class="errs">${e.err.map((s,i)=>`<li><span>${li(s)}</span>${ed&&ERR3D[id].n===i?`<button class="show3d" data-tech="err" data-top="1">${t('tShow')}</button>`:''}</li>`).join('')}</ul>
+   ${SRC[id]?`<p class="srcs">${t('tSrc')}: ${SRC[id].map(k=>`<a href="${SRC_L[k][1]}" target="_blank" rel="noopener">${SRC_L[k][0]}</a>`).join(', ')}</p>`:''}
    <div class="tip"><b>${t('coachTip')}</b>${li(e.tip)}</div>
    <div class="askrow"><a class="btn wa" target="_blank" rel="noopener" href="${waUrl(t('waEx')+exName(id))}">${ic('wa')} ${t('askWA')}</a><a class="btn ig" target="_blank" rel="noopener" href="${igUrl}">${ic('ig')} ${t('askIG')}</a></div></div>
   ${multi?`<div class="nav2"><button class="btn" data-act="exPrev" ${idx===0?'disabled style="opacity:.4"':''}>${lang==='he'?'→':'←'} ${t('prev')}</button><button class="btn gold" data-act="exNext" ${idx>=ctx.length-1?'disabled style="opacity:.4"':''}>${t('next')} ${lang==='he'?'←':'→'}</button></div>`:''}`;
@@ -241,7 +243,7 @@ function startFig(){
   const holder=document.createElement('div');holder.style.cssText='position:absolute;inset:0';
   const old=$('#figInner');if(old)old.remove();
   holder.id='figInner';box.appendChild(holder);
-  const vw=sheetState.view||(EXD_FRONT(id)?'front':'three');
+  const vw=sheetState.view||(id==='sideLegRaise'?'back':EXD_FRONT(id)?'front':'three');
   let pu=0;
   const onTick=u=>{if(u<pu&&sheetState&&sheetState.cmp)setTech(sheetState.tech==='err'?'ok':'err',true);pu=u};
   if(mode==='anim')anim=mountFig(holder,id,{speed,uid:'sh',autoplay:!reduceMotion,view:vw,onTick});
