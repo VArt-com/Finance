@@ -19,13 +19,16 @@ const FIX={squat:{A:{ua:94,fa:-109,t:-79},B:{t:-50,sh:118,th:8.5}},legPress:{A:{
   /* сверено с источниками (NASM, NSCA, ACE, NHS): */
   calf:{A:{ft:8}},                                             // пятки ниже ступеньки
   triceps:{A:{t:-76,ua:88},B:{ua:86,fa:80}},                    // рукоять перед бёдрами
-  row:{B:{ua:138,fa:10}},                                       // рукоять к низу живота
+  row:{A:{t:-84},B:{t:-90,ua:138,fa:10}},                                       // рукоять к низу живота
   dbBench:{A:{th:8,sh:107,ft:5}},incline:{A:{th:8,sh:100,ft:5}},        // стопы стоят на полу
-  crunch:{B:{t:192}},                                           // отрываются только лопатки
-  legExtChair:{A:{fth:2,fsh:92,fft:5}},                         // работает одна нога
+  crunch:{A:{sh:58},B:{t:192}},lyingBreath:{A:{sh:58}},          // колени согнуты примерно под прямым углом
+  legExt:{B:{sh:10}},rdl:{B:{th:67,sh:96}},                    // колено без «замка»; в тяге колени согнуты слегка
+                                            // отрываются только лопатки
+  legExtChair:{A:{fth:2,fsh:92,fft:5},B:{sh:11}},                         // работает одна нога
   lateral:{A:{arm:15,bend:3}},
   goblet:{B:{t:-62}}};                                          // вес над серединой стопы
-FIX.rowWide={B:{ua:138,fa:10}};
+['pulldown','pulldownClose','pulldownReverse'].forEach(id=>FIX[id]={A:{t:-100},B:{t:-100}});              // ACE: корпус слегка отклонён и не двигается
+FIX.rowWide={A:{t:-84},B:{t:-90,ua:138,fa:10}};
 for(const id in FIX){const e=F.EXD[id];if(!e)continue;if(FIX[id].A)e.A=Object.assign({},e.A,FIX[id].A);if(FIX[id].B)e.B=Object.assign({},e.B,FIX[id].B)}
 const tab=(t,k)=>{const x=Math.max(0,Math.min(1,k))*(t.length-1),i=Math.min(t.length-2,Math.floor(x)),u=x-i;return Array.isArray(t[0])?t[i].map((v,j)=>v+(t[i+1][j]-v)*u):t[i]+(t[i+1]-t[i])*u};
 /* Румынская тяга: прямые руки, гриф скользит в 1–2 см перед ногами */
@@ -142,7 +145,10 @@ const put=(s,R,W,pole)=>{const r=ik3(s['sh'+R],W,pole,LUa,LFa);Object.assign(s['
 const sides=f=>{f('N',1);f('F',-1)};
 const shift=(s,names,x,y,z)=>names.forEach(n=>{const p=s[n];if(p){p.x+=x;p.y+=y;p.z+=z||0}});
 const HIPS=['hipN','hipF','hipC'],TOPS=['shN','shF','shC','head'],ARMS=['elbowN','elbowF','wristN','wristF'],LEGS=['kneeN','kneeF','ankleN','ankleF','toeN','toeF'];
-function press(s,k,dirOf){sides((R,g)=>{const S=s['sh'+R],d=nz(dirOf(g)),A=add(add(S,d,LUa),UPV,LFa),B=V(S.x,S.y+LUa+LFa-.012,S.z-g*.03);put(s,R,lerp3(A,B,k),d)})}
+function press(s,k,dirOf){sides((R,g)=>{const S=s['sh'+R],d=nz(dirOf(g)),T=nz(V(d.x*.12,1,g*.10)),c=Math.acos(Math.max(-1,Math.min(1,d.x*T.x+d.y*T.y+d.z*T.z))),p=Math.sin((1-k)*c)/Math.sin(c),q=Math.sin(k*c)/Math.sin(c),E=add(S,V(d.x*p+T.x*q,d.y*p+T.y*q,d.z*p+T.z*q),LUa);   // локоть идёт по дуге, кисть всегда над локтем
+    Object.assign(s['elbow'+R],E);Object.assign(s['wrist'+R],add(E,UPV,LFa))})}
+function gripPt(s,id,R){const g=R==='N'?1:-1,m=window.YGRIP[id]||'s+',e=s['elbow'+R],w=s['wrist'+R],H=nz(sub(w,e));let D=m==='med'?V(0,0,-g):m==='s-'?V(H.y,-H.x,0):V(-H.y,H.x,0);
+  const d=D.x*H.x+D.y*H.y+D.z*H.z;D=nz(V(D.x-H.x*d,D.y-H.y*d,D.z-H.z*d));return V(w.x+H.x*.072+D.x*.029,w.y+H.y*.072+D.y*.029,w.z+H.z*.072+D.z*.029)}
 /* кисть ставится так, чтобы ось рукояти прошла ровно через точку G */
 function gripAt(s,id,R,G,pole){const g=R==='N'?1:-1,m=window.YGRIP[id]||'s+';let W=V(G.x,G.y,G.z);
   for(let i=0;i<7;i++){put(s,R,W,pole);const e=s['elbow'+R],w=s['wrist'+R],H=nz(sub(w,e));let D=m==='med'?V(0,0,-g):m==='s-'?V(H.y,-H.x,0):V(-H.y,H.x,0);
@@ -150,6 +156,17 @@ function gripAt(s,id,R,G,pole){const g=R==='N'?1:-1,m=window.YGRIP[id]||'s+';let
     const q=V(w.x+H.x*.072+D.x*.029,w.y+H.y*.072+D.y*.029,w.z+H.z*.072+D.z*.029);W=V(W.x+G.x-q.x,W.y+G.y-q.y,W.z+(G.z-q.z))}}
 const at3=(s,a,b,z)=>{const {u,f}=face(s);return V(s.shC.x+u.x*a+f.x*b,s.shC.y+u.y*a+f.y*b,z)};
 const pullTo=(s,id,k,A,B,pole,z0,z1)=>sides((R,g)=>{const z=g*(z0+(z1-z0)*k);const P=lerp3(A,B,k);gripAt(s,id,R,V(P.x,P.y,z),pole(g))});
+/* Тяга верхнего блока: рукоять идёт строго вертикально и останавливается чуть ниже подбородка, предплечья сбоку вертикальны, локти под рукоятью.
+   m — ошибка: корпус уже отклонён, рукоять тянут низко к груди */
+function vert(s,id,k,m,dx,z,lo=0,hi=9,low=0){sides((R,g)=>{const S=s['sh'+R],x=S.x+dx,dz=z*g-S.z,end=S.y-Math.sqrt(Math.max(.01,LUa*LUa-dx*dx-dz*dz))+LFa+.072,G=V(x,S.y+.675+(end-low-S.y-.675)*k,z*g);let W=V(G.x,G.y-.072,G.z);
+  for(let i=0;i<9;i++){let u=sub(W,S),d=Math.min(LUa+LFa-1e-3,len(u));u=nz(u);const a=(LUa*LUa+d*d-LFa*LFa)/(2*d),h=Math.sqrt(Math.max(0,LUa*LUa-a*a)),c=add(S,u,a);let w=nz(V(-u.y*u.x,1-u.y*u.y,-u.y*u.z)),q=V(u.y*w.z-u.z*w.y,u.z*w.x-u.x*w.z,u.x*w.y-u.y*w.x),best=null,bv=1e9;
+    for(let t=0;t<120;t++){const f=t*Math.PI/60,E=add(add(c,w,h*Math.cos(f)),q,h*Math.sin(f));const v=Math.abs(E.x-W.x)*4+(E.y-c.y)*.5-(E.z*g)*.15+Math.max(0,lo-E.z*g)*9+Math.max(0,E.z*g-hi)*9;if(v<bv){bv=v;best=f}}
+    for(let st=.03;st>1e-5;st/=2)for(const e of[-st,st]){const f=best+e,E=add(add(c,w,h*Math.cos(f)),q,h*Math.sin(f)),v=Math.abs(E.x-W.x)*4+(E.y-c.y)*.5-(E.z*g)*.15+Math.max(0,lo-E.z*g)*9+Math.max(0,E.z*g-hi)*9;if(v<bv){bv=v;best=f}}
+    Object.assign(s['elbow'+R],add(add(c,w,h*Math.cos(best)),q,h*Math.sin(best)));Object.assign(s['wrist'+R],add(S,u,d));
+    const p=gripPt(s,id,R);W=V(W.x+G.x-p.x,W.y+G.y-p.y,W.z+G.z-p.z)}})}
+/* ошибка: корпус отклоняется, рукоять тянут низко к груди */
+function lean(s,id,k,m,z,ok){ok();if(!(m>0))return;const Q={};ARMS.forEach(n=>Q[n]=V(s[n].x,s[n].y,s[n].z));const S=s.shC;
+  pullTo(s,id,k,V(S.x+.13,S.y+.62,0),at3(s,-.13,.20,0),g=>V(-.35,-1,g*.9),z,z);ARMS.forEach(n=>Object.assign(s[n],lerp3(Q[n],s[n],m)))}
 const benchDir=(s,ab)=>{const u=nz(sub(s.hipC,s.shC)),a=ab*Math.PI/180;return g=>V(u.x*Math.cos(a),u.y*Math.cos(a)-.2,g*Math.sin(a))};
 const mid=(a,b)=>lerp3(a,b,.5);
 const face=s=>{const u=nz(sub(s.shC,s.hipC));return {u,f:V(u.y,-u.x,0)}};
@@ -172,11 +189,11 @@ const H3={
   incline:(s,m,k)=>{shift(s,HIPS,.03*m,.13*m);press(s,k,benchDir(s,52))},
   shoulder:(s,m,k)=>{shift(s,HIPS.concat(LEGS),.15*m,0);press(s,k,g=>V(.4,-.6,g*.75))},
   /* рукоять идёт перед лицом и касается верха груди, а не проходит сквозь неё */
-  pulldown:(s,m,k)=>{const S=s.shC;pullTo(s,'pulldown',k,V(S.x+.13,S.y+.60,0),at3(s,-.085,.185,0),g=>V(-.35,-1,g*.9),.36,.36)},
+pulldown:(s,m,k)=>lean(s,'pulldown',k,m,.30,()=>vert(s,'pulldown',k,m,.15,.30)),
   row:(s,m,k)=>{const S=s.shC,H=s.hipC,{u,f}=face(s);pullTo(s,'row',k,V(S.x+.66,S.y-.10,0),V(H.x+u.x*.24+f.x*.2,H.y+u.y*.24+f.y*.2,0),g=>V(-.6,-.7,g*(.45+.5*m)),.075,.075)},
   /* другие рукояти: узкая (ладони друг к другу), обратный хват, широкая к груди, прямые руки */
-  pulldownClose:(s,m,k)=>{const S=s.shC;pullTo(s,'pulldownClose',k,V(S.x+.15,S.y+.60,0),at3(s,-.10,.20,0),g=>V(.25,-1,g*.55),.075,.075)},
-  pulldownReverse:(s,m,k)=>{shift(s,['shN','shF'],0,.07*m*k);const S=s.shC;pullTo(s,'pulldownReverse',k,V(S.x+.14,S.y+.60,0),at3(s,-.09+.05*m,.19,0),g=>V(-.1,-1,g*.25),.2,.2)},
+  pulldownClose:(s,m,k)=>lean(s,'pulldownClose',k,m,.075,()=>vert(s,'pulldownClose',k,m,.205,.075,.185,.26,.05)),
+  pulldownReverse:(s,m,k)=>{shift(s,['shN','shF'],0,.07*m*k);vert(s,'pulldownReverse',k,0,.18,.19,.17,.235)},
   rowWide:(s,m,k)=>{const S=s.shC,H=s.hipC,{u,f}=face(s);pullTo(s,'rowWide',k,V(S.x+.62,S.y-.10,0),V(H.x+u.x*.36+f.x*.2,H.y+u.y*.36+f.y*.2,0),g=>V(-.6,-.35,g*1.1),.34,.34)},
   straightPull:(s,m,k)=>{const S=s.shC,a=(34-126*k)*Math.PI/180,R=.70-m*(.30*(1-k)+.03);sides((r,g)=>gripAt(s,'straightPull',r,V(S.x+R*Math.cos(a),S.y+R*Math.sin(a),g*.22),V(-.5-.3*m,-.35-.6*m,g*(1-.7*m))))},
   /* локоть неподвижен у бока, предплечье описывает дугу, гантель не касается бедра и плеча */
@@ -191,7 +208,7 @@ const H3={
     const u=face(s).u,v=nz(sub(mid(s.kneeN,s.kneeF),s.hipC)),n1=V(u.y,-u.x,0),n2=V(-v.y,v.x,0),b=nz(V(n1.x+n2.x,n1.y+n2.y,0)),d=.155+.075*(1-k);
     sides((R,g)=>gripAt(s,'hipThrust',R,V(s.hipC.x+b.x*d,s.hipC.y+b.y*d,g*.33),V(-.2,-.5,g)))},
   crunch:(s,m,k)=>{const {u}=face(s);sides((R,g)=>{const H=s.head;put(s,R,V(H.x-u.x*.02,H.y-u.y*.02+.015,g*.185),V(-u.x*.1,-u.y*.1,g))})},
-  facePull:(s,m,k)=>sides((R,g)=>{const S=s['sh'+R],P=lerp3(V(S.x+.63,S.y,g*.16),V(S.x+.10,S.y+.155,g*.245),k);put(s,R,P,V(-.25,.12,g*1.1))}),
+  facePull:(s,m,k)=>sides((R,g)=>{const S=s['sh'+R],P=lerp3(V(S.x+.63,S.y,g*.16),V(S.x+.10,S.y+.235,g*.355),k);put(s,R,P,V(-.25,.0,g*1.1))}),
   cardio:(s,m,k)=>{const w=walkU===null?k*.5:(walkU*3)%1,hy=.985,x=s.hipC.x;const dy=hy-s.hipC.y+.012*Math.cos(4*Math.PI*w);shift(s,HIPS.concat(TOPS),0,dy);
     sides((R,g)=>{const p=(w+(g<0?.5:0))%1,st=p<.58;let fx,fy=0,pt;               // опора 58% шага, затем перенос
       if(st){const q=p/.58;fx=.27-.56*q;pt=q<.12?-14*(1-q/.12):q>.62?46*(q-.62)/.38:0}else{const q=(p-.58)/.42,e=q*q*(3-2*q);fx=-.29+.56*e;fy=.06*Math.sin(Math.PI*q);pt=46*(1-q)*(1-q)-14*q*q}
