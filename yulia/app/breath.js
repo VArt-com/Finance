@@ -1,7 +1,7 @@
 /* Yulia Fit — подсказки по дыханию: живой индикатор «вдох/выдох» на анимации, текст и необязательный голос. */
 var Breath=(()=>{
 /* какая половина движения — усилие: AB = от позы A к B, BA = от B к A; S = статика, R = ритм (кардио) */
-const DIR={squat:'BA',goblet:'BA',rdl:'BA',lunge:'BA',legPress:'AB',hipThrust:'AB',legCurl:'AB',legExt:'AB',calf:'AB',dbBench:'AB',incline:'AB',
+const DIR={squat:'BA',goblet:'BA',rdl:'BA',lunge:'BA',legPress:'BA',hipThrust:'AB',legCurl:'AB',legExt:'AB',calf:'AB',dbBench:'AB',incline:'AB',
  shoulder:'AB',lateral:'AB',pulldown:'AB',row:'AB',dbRow:'AB',facePull:'AB',biceps:'AB',triceps:'AB',plank:'S',crunch:'AB',legRaise:'AB',
  abductor:'AB',backExt:'AB',cardio:'R',chairStand:'AB',wallPush:'AB',calfChair:'AB',seatMarch:'R',legExtChair:'AB',bridge:'AB',balance:'S',sideLegRaise:'AB',lyingBreath:'S'};
 const T={

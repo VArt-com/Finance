@@ -46,9 +46,10 @@ function mountFig(holder,id,o){
     if(o.phase!==undefined){holder.innerHTML=Fig.frame(id,o.phase,0,{uid:o.uid});Breath.hide(holder);inner={destroy(){},setSpeed(){},setView(){}}}
     else inner=Fig.mount(holder,id,{speed:o.speed,uid:o.uid,autoplay:o.autoplay,onTick:Breath.ticker(holder,id,lang)})};
   if(window.Fig3D&&Fig3D.supported()&&!window.__no3d&&(!window.Y3D_OK||window.Y3D_OK[id])){
-    try{inner=Fig3D.mount(holder,id,Object.assign({},o,{onError:to2D}));holder.classList.add('is3d')}catch(e){to2D()}
+    try{let tick=null;if(o.phase===undefined)tick=Breath.ticker(holder,id,lang);else Breath.hide(holder);
+      inner=Fig3D.mount(holder,id,Object.assign({},o,{onError:to2D,onTick:u=>{if(tick)tick(u);if(o.onTick)o.onTick(u)}}));holder.classList.add('is3d')}catch(e){to2D()}
   }else to2D();
-  return {setSpeed(s){inner.setSpeed&&inner.setSpeed(s)},setView(v){inner.setView&&inner.setView(v)},destroy(){dead=true;Breath.stop();try{inner.destroy()}catch(e){}}};
+  return {setPhase(v){inner.setPhase&&inner.setPhase(v)},setSpeed(s){inner.setSpeed&&inner.setSpeed(s)},setView(v){inner.setView&&inner.setView(v)},destroy(){dead=true;Breath.stop();try{inner.destroy()}catch(e){}}};
 }
 function thumb(id){return Fig.frame(id,1,0,{uid:'u'+(++uidN)})}
 function toast(m){const el=$('#toast');el.textContent=m;el.classList.add('show');clearTimeout(toast._t);toast._t=setTimeout(()=>el.classList.remove('show'),2800)}
@@ -173,6 +174,31 @@ function go(tab,prog){
 
 /* ───────── карточка упражнения ───────── */
 let anim=null,sheetState=null;
+/* «Правильно / Ошибка» в 3D */
+const can3D=id=>!!(window.Fig3D&&Fig3D.supported()&&!window.__no3d&&(!window.Y3D_OK||window.Y3D_OK[id]));
+const hasErr=id=>!!(ERR3D[id]&&window.Y3DERR&&Y3DERR.has(id)&&can3D(id));
+const errName=id=>{const n=ERR3D[id].n;return li(typeof n==='number'?EXI[id].err[n]:n)};
+let techT=0,techRaf=0;
+function techReset(id){cancelAnimationFrame(techRaf);techT=0;if(window.Y3DERR){Y3DERR.id=id||null;Y3DERR.mix=0}}
+function techTo(v){techT=v;cancelAnimationFrame(techRaf);let last=performance.now();
+  const step=now=>{const d=reduceMotion?1:Math.min(100,now-last)/650;last=now;const m=Y3DERR.mix;Y3DERR.mix=m<techT?Math.min(techT,m+d):Math.max(techT,m-d);
+    if(anim&&sheetState&&sheetState.mode!=='anim')anim.setPhase(sheetState.mode==='A'?0:1);
+    if(Y3DERR.mix!==techT)techRaf=requestAnimationFrame(step)};
+  techRaf=requestAnimationFrame(step)}
+function setTech(m,auto){
+  const st=sheetState;if(!st||!hasErr(st.id))return;
+  if(!auto)st.cmp=false;
+  st.tech=m;techTo(m==='err'?1:0);drawTech();
+}
+function techView(){const st=sheetState,v=ERR3D[st.id].view;if(st.viewSet||st.view===v)return;st.view=v;if(anim)anim.setView(v);$$('#viewSeg button').forEach(b=>b.classList.toggle('on',b.dataset.view===v))}
+function drawTech(){
+  const st=sheetState,er=st.tech==='err',id=st.id,x=ERR3D[id];
+  $('#figBox').classList.toggle('t-err',er);$('#figBox').classList.toggle('t-ok',!er&&(st.cmp||st.touched));
+  $$('#techSeg button').forEach(b=>{const on=b.dataset.tech==='cmp'?!!st.cmp:b.dataset.tech===st.tech;b.classList.toggle('on',on);b.setAttribute('aria-pressed',on)});
+  const l=$('#techLbl');l.textContent=er?t('tErr'):t('tOk');l.hidden=!er&&!st.cmp&&!st.touched;
+  $('#techCard').hidden=!(er||st.cmp);
+  $('#techCard').innerHTML=`<b class="tn">✗ ${errName(id)}</b><p><b>${t('tWhy')}:</b> ${li(x.why)}</p><p class="fx"><b>${t('tFix')}:</b> ${li(x.fix)}</p>`;
+}
 function openSheet(id,ctx,idx){
   sheetState={id,ctx:ctx||[id],idx:idx||0,mode:'anim',speed:1};
   const first=!$('#ovSheet').classList.contains('show');
@@ -180,12 +206,14 @@ function openSheet(id,ctx,idx){
   $('#ovSheet').classList.add('show');
   if(first){pushModal(closeSheetUI)}
 }
-function closeSheetUI(){if(anim){anim.destroy();anim=null}$('#ovSheet').classList.remove('show');$('#sheet').innerHTML='';sheetState=null}
+function closeSheetUI(){techReset();if(anim){anim.destroy();anim=null}$('#ovSheet').classList.remove('show');$('#sheet').innerHTML='';sheetState=null}
 function drawSheet(){
-  const {id,ctx,idx}=sheetState,e=EXI[id];
+  const {id,ctx,idx}=sheetState,e=EXI[id],ed=hasErr(id);
+  techReset(id);Object.assign(sheetState,{tech:'ok',cmp:false,touched:false,viewSet:false,view:undefined});
   const multi=ctx.length>1;
   $('#sheet').innerHTML=`<div class="bar"><span class="chip sm">${li(GROUPS[e.g])}</span><button class="xbtn" data-act="closeSheet" aria-label="${t('close')}">×</button></div>
-  <div class="figbox" id="figBox"><span class="ybadge">Yulia Fit</span></div>
+  <div class="figbox" id="figBox"><span class="ybadge">Yulia Fit</span><span class="tlbl" id="techLbl" hidden></span></div>
+  ${ed?`<div class="ctrl"><div class="seg tech" id="techSeg"><button data-tech="ok" class="on">${t('tOk')}</button><button data-tech="err">${t('tErr')}</button><button data-tech="cmp">${t('tCmp')}</button></div></div><div class="tcard" id="techCard" hidden></div>`:''}
   <div class="ctrl"><div class="seg" id="modeSeg"><button data-mode="anim" class="on">▶ ${t('play')}</button><button data-mode="A">${t('poseA')}</button><button data-mode="B">${t('poseB')}</button></div>
    <div class="seg"><button data-speed="1" class="on">${t('normal')}</button><button data-speed="0.45">${t('slow')}</button></div></div>
   ${Breath.canSpeak?`<div class="ctrl">${Breath.voiceBtn(lang)}</div>`:''}
@@ -198,7 +226,7 @@ function drawSheet(){
    <div class="it"><b>${t('level')}</b><span>${lvlDots(e.lvl)}</span></div></div>
    ${Breath.card(id,lang)}
    <h3>${t('technique')}</h3><ol class="steps">${e.steps.map(s=>`<li>${li(s)}</li>`).join('')}</ol>
-   <h3>${t('mistakes')}</h3><ul class="errs">${e.err.map(s=>`<li>${li(s)}</li>`).join('')}</ul>
+   <h3>${t('mistakes')}</h3><ul class="errs">${e.err.map((s,i)=>`<li><span>${li(s)}</span>${ed&&ERR3D[id].n===i?`<button class="show3d" data-tech="err" data-top="1">${t('tShow')}</button>`:''}</li>`).join('')}</ul>
    <div class="tip"><b>${t('coachTip')}</b>${li(e.tip)}</div>
    <div class="askrow"><a class="btn wa" target="_blank" rel="noopener" href="${waUrl(t('waEx')+exName(id))}">${ic('wa')} ${t('askWA')}</a><a class="btn ig" target="_blank" rel="noopener" href="${igUrl}">${ic('ig')} ${t('askIG')}</a></div></div>
   ${multi?`<div class="nav2"><button class="btn" data-act="exPrev" ${idx===0?'disabled style="opacity:.4"':''}>${lang==='he'?'→':'←'} ${t('prev')}</button><button class="btn gold" data-act="exNext" ${idx>=ctx.length-1?'disabled style="opacity:.4"':''}>${t('next')} ${lang==='he'?'←':'→'}</button></div>`:''}`;
@@ -214,7 +242,9 @@ function startFig(){
   const old=$('#figInner');if(old)old.remove();
   holder.id='figInner';box.appendChild(holder);
   const vw=sheetState.view||(EXD_FRONT(id)?'front':'three');
-  if(mode==='anim')anim=mountFig(holder,id,{speed,uid:'sh',autoplay:!reduceMotion,view:vw});
+  let pu=0;
+  const onTick=u=>{if(u<pu&&sheetState&&sheetState.cmp)setTech(sheetState.tech==='err'?'ok':'err',true);pu=u};
+  if(mode==='anim')anim=mountFig(holder,id,{speed,uid:'sh',autoplay:!reduceMotion,view:vw,onTick});
   else anim=mountFig(holder,id,{speed,uid:'sh',autoplay:false,phase:mode==='A'?0:1,view:vw});
   $$('#viewSeg button').forEach(b=>b.classList.toggle('on',b.dataset.view===vw));
   $$('#modeSeg button').forEach(b=>b.classList.toggle('on',b.dataset.mode===mode));
@@ -336,7 +366,7 @@ async function doShare(){
 
 /* ───────── события ───────── */
 document.addEventListener('click',ev=>{
-  const el=ev.target.closest('[data-go],[data-prog],[data-day],[data-ex],[data-group],[data-act],[data-mode],[data-speed],[data-view],[data-set]');
+  const el=ev.target.closest('[data-go],[data-prog],[data-day],[data-ex],[data-group],[data-act],[data-mode],[data-speed],[data-view],[data-set],[data-tech]');
   if(!el)return;
   if(el.dataset.go){go(el.dataset.go);return}
   if(el.dataset.prog){go('programs',el.dataset.prog);return}
@@ -349,7 +379,11 @@ document.addEventListener('click',ev=>{
     else ctx=[id];
     openSheet(id,ctx,Math.max(0,ctx.indexOf(id)));return;
   }
-  if(el.dataset.view){sheetState.view=el.dataset.view;if(anim)anim.setView(el.dataset.view);$$('#viewSeg button').forEach(b=>b.classList.toggle('on',b===el));return}
+  if(el.dataset.tech){
+    const st=sheetState,m=el.dataset.tech;st.touched=true;techView();
+    if(m==='cmp'){st.cmp=!st.cmp;if(st.cmp&&st.mode!=='anim'){st.mode='anim';startFig()}setTech(st.cmp?'err':'ok',true)}else setTech(m);
+    if(el.dataset.top)$('#sheet').scrollTo({top:0,behavior:reduceMotion?'auto':'smooth'});return}
+  if(el.dataset.view){sheetState.viewSet=true;sheetState.view=el.dataset.view;if(anim)anim.setView(el.dataset.view);$$('#viewSeg button').forEach(b=>b.classList.toggle('on',b===el));return}
   if(el.dataset.mode){sheetState.mode=el.dataset.mode;startFig();return}
   if(el.dataset.speed){sheetState.speed=+el.dataset.speed;if(anim)anim.setSpeed(sheetState.speed);$$('[data-speed]').forEach(b=>b.classList.toggle('on',b===el));return}
   if(el.dataset.set!==undefined){toggleSet(+el.dataset.set);return}

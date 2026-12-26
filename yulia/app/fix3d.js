@@ -13,7 +13,8 @@ window.Y3DX={legCurl:{handles:1},legExt:{handles:1},abductor:{handles:1},legPres
   chairStand:{chair:'seat'},seatMarch:{chair:'seat'},legExtChair:{chair:'seat'},calfChair:{chair:'front'},balance:{chair:'front'}};
 window.YOPEN={wallPush:1};
 /* Присед: гриф на верху спины, наклон корпуса для ровного пути штанги */
-const FIX={squat:{A:{ua:94,fa:-109,t:-79},B:{t:-50,sh:118,th:8.5}}};
+/* Жим ногами: вверху колени остаются чуть согнутыми, без «замка» */
+const FIX={squat:{A:{ua:94,fa:-109,t:-79},B:{t:-50,sh:118,th:8.5}},legPress:{A:{th:-62,sh:-38,ft:-107},B:{ft:-107}}};
 for(const id in FIX){const e=F.EXD[id];if(!e)continue;if(FIX[id].A)e.A=Object.assign({},e.A,FIX[id].A);if(FIX[id].B)e.B=Object.assign({},e.B,FIX[id].B)}
 const tab=(t,k)=>{const x=Math.max(0,Math.min(1,k))*(t.length-1),i=Math.min(t.length-2,Math.floor(x)),u=x-i;return Array.isArray(t[0])?t[i].map((v,j)=>v+(t[i+1][j]-v)*u):t[i]+(t[i+1]-t[i])*u};
 /* Румынская тяга: прямые руки, гриф скользит в 1–2 см перед ногами */
@@ -69,7 +70,31 @@ function setArms(P,ex,fn){P.rel=0;const J=F.solve(P,ex);const o=fn(J);const a=ar
 (function(){const ex=F.EXD.hipThrust;if(!ex)return;POSE.hipThrust=(P,k)=>setArms(P,ex,J=>{const u=nrm(J.hip,J.sh),n=up(u);return {N:[J.hip[0]+n[0]*15-u[0]*9,J.hip[1]+n[1]*15-u[1]*9],side:1}})})();
 window.YPOSE=POSE;
 const EXD3=Object.assign({},F.EXD);if(EXD3.legRaise)EXD3.legRaise=Object.assign({},EXD3.legRaise,{anchor:{type:'wrist',p:[200,-28]}});
-window.Fig=Object.assign({},F,{EXD:EXD3,poseAt:(id,k)=>{const P=F.poseAt(id,k);if(POSE[id])POSE[id](P,k);return P}});
+/* ───── Режим «ошибка»: те же суставы, но с изменёнными углами. Y3DERR.mix: 0 = правильно, 1 = ошибка (плавный переход).
+   A/B — углы ошибочной позы, post — поправка после расчёта, knees — на сколько колени сходятся внутрь (3D) */
+const RDL_ERR=[78.75,80,81,81.25,81.5,80.25,79.75,77,75.5,78.5,83.5];
+const ERR={
+  squat:{B:{t:-30,th:14}},
+  rdl:{B:{t:-46,th:22,sh:124},post:(P,k)=>{const a=tab(RDL_ERR,k);P.ua=P.fa=P.fua=P.ffa=a}},
+  lunge:{B:{t:-50},post:POSE.lunge},
+  plank:{A:{t:-34,th:178,sh:178},B:{t:-35,th:179,sh:179}},
+  biceps:{A:{t:-83},B:{t:-108,th:84,sh:96}},
+  goblet:{knees:.15},
+  chairStand:{knees:.07},
+  legPress:{A:{th:-44,sh:-58}},
+  row:{A:{t:-48},B:{t:-116}},
+  pulldown:{B:{t:-138,ua:95,fa:-60}},
+  wallPush:{A:{t:-84,th:133,sh:122},B:{t:-92,th:116,sh:108},post:POSE.wallPush}
+};
+const ES=window.Y3DERR={id:null,mix:0,has:id=>!!ERR[id]};
+function errPose(id,k){const e=ERR[id],ex=F.EXD[id],A0=ex.A,B0=ex.B;
+  ex.B=Object.assign({},A0,B0,e.B||{});ex.A=Object.assign({},A0,e.A||{});
+  let P;try{P=F.poseAt(id,k)}finally{ex.A=A0;ex.B=B0}
+  if(e.post)e.post(P,k);return P}
+const mixOf=id=>ES.id===id&&ERR[id]?ES.mix:0;
+window.Fig=Object.assign({},F,{EXD:EXD3,poseAt:(id,k)=>{const P=F.poseAt(id,k);if(POSE[id])POSE[id](P,k);
+  const m=mixOf(id);if(m>.001){const Q=errPose(id,k);for(const n in P)if(typeof P[n]==='number'&&typeof Q[n]==='number')P[n]+=(Q[n]-P[n])*m}
+  return P}});
 /* Стойка: стопы на ширине плеч, носки наружу, колени по линии носков */
 const STANCE={squat:1,goblet:1};
 /* Поправки прямо в 3D: тяга к лицу — кисти по прямой к ушам, локти разводятся в стороны на уровне плеч */
@@ -89,6 +114,10 @@ const HOOK3={
   facePull:s=>{const k=s.k||0;[['N',1],['F',-1]].forEach(([R,m])=>{const S=s['sh'+R],W0=V(S.x+.64,S.y,m*.265),W1=V(S.x-.02,S.y+.15,m*.15);
   const W=V(W0.x+(W1.x-W0.x)*k,W0.y+(W1.y-W0.y)*k,W0.z+(W1.z-W0.z)*k),r=ik3(S,W,V(-.2,.25,m),44/130,40/130);
   Object.assign(s['elbow'+R],r.E);Object.assign(s['wrist'+R],r.W)})}};
-window.YLEGS=(id,s)=>{if(HOOK3[id])HOOK3[id](s);if(!STANCE[id])return;[['N',1],['F',-1]].forEach(([R,m])=>{const h=s['hip'+R],k=s['knee'+R],a=s['ankle'+R],t=s['toe'+R];a.z+=m*.065;t.z+=m*.1;
+/* Ошибка «колени внутрь»: чем глубже сгиб, тем сильнее колени уходят друг к другу */
+const kneesIn=(id,s)=>{const m=mixOf(id),e=ERR[id];if(!(m>0)||!e.knees)return;[['N',1],['F',-1]].forEach(([R,g])=>{const h=s['hip'+R],k=s['knee'+R],a=s['ankle'+R];
+  k.z-=g*e.knees*m*Math.min(1,2*Math.max(0,1-(h.y-a.y)/.938))})};
+window.YLEGS=(id,s)=>{legs(id,s);kneesIn(id,s)};
+const legs=(id,s)=>{if(HOOK3[id])HOOK3[id](s);if(!STANCE[id])return;[['N',1],['F',-1]].forEach(([R,m])=>{const h=s['hip'+R],k=s['knee'+R],a=s['ankle'+R],t=s['toe'+R];a.z+=m*.065;t.z+=m*.1;
   const line=a.z+(k.x-a.x)*(t.z-a.z)/(t.x-a.x),mid=(h.z+a.z)/2,b=Math.min(1,2*Math.max(0,1-(h.y-a.y)/.938));k.z=mid+(line-mid)*b})};
 })();

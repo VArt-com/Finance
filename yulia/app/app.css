@@ -283,3 +283,19 @@ body{overflow-wrap:break-word}
 .safe ul{margin:0;padding-inline-start:20px;display:flex;flex-direction:column;gap:6px;font-size:calc(14px*var(--fs,1));line-height:1.5}
 .safe small{display:block;margin-top:8px;opacity:.75;font-size:calc(12px*var(--fs,1))}
 .badge-care{display:inline-block;margin-inline-start:6px;padding:2px 9px;border-radius:99px;font-size:calc(11px*var(--fs,1));font-weight:700;background:rgba(80,160,220,.18);color:#8cc8f0;border:1px solid rgba(80,160,220,.45)}
+
+/* «Правильно / Ошибка» */
+.figbox{transition:border-color .3s,box-shadow .3s}
+.figbox.t-ok{border-color:#2f9e62;box-shadow:0 0 0 3px rgba(47,158,98,.35)}
+.figbox.t-err{border-color:#d63d42;box-shadow:0 0 0 3px rgba(214,61,66,.4)}
+.tlbl{position:absolute;top:10px;inset-inline-end:10px;z-index:3;padding:5px 12px;border-radius:10px;font-size:calc(13px*var(--fs,1));line-height:1.3;font-weight:700;color:#fff;background:#23804e;text-align:center;pointer-events:none}
+.t-err .tlbl{background:#c22f34}
+.tlbl[hidden],.tcard[hidden]{display:none}
+.seg.tech button{font-weight:600}
+.seg.tech button[data-tech=ok].on{background:#23804e;color:#fff}
+.seg.tech button[data-tech=err].on{background:#c22f34;color:#fff}
+.tcard{margin:12px 14px 0;padding:12px 14px;border-radius:14px;font-size:calc(14.5px*var(--fs,1));line-height:1.5;background:color-mix(in srgb,var(--red) 10%,var(--card));border:1px solid color-mix(in srgb,var(--red) 28%,transparent)}
+.tcard .tn{display:block;color:var(--red);font-size:calc(15.5px*var(--fs,1));margin-bottom:4px}
+.tcard .fx{margin-top:6px}
+.errs li>span{flex:1}
+.show3d{flex:none;align-self:center;padding:6px 11px;border-radius:9px;border:1px solid var(--line);background:var(--card);font-size:calc(12.5px*var(--fs,1));font-weight:600;color:var(--gold)}
