@@ -302,3 +302,18 @@ body{overflow-wrap:break-word}
 .srcs{margin-top:10px;font-size:calc(12.5px*var(--fs,1));color:var(--text2)}
 .srcs a{color:var(--gold);text-decoration:underline}
 .no-wa a.wa{display:none}
+
+/* «Хочу увидеть вживую» */
+.vask{display:flex;align-items:center;gap:12px;width:100%;margin-top:16px;padding:14px;border-radius:16px;border:1.5px solid var(--gold);background:var(--card);text-align:start;color:var(--text)}
+.vask .vi{flex:none;width:40px;height:40px;border-radius:50%;display:grid;place-items:center;font-size:19px;background:color-mix(in srgb,var(--gold) 20%,transparent)}
+.vask .vt{flex:1;min-width:0}.vask .vt b{display:block;font-size:calc(16px*var(--fs,1));line-height:1.3}
+.vask small{display:block;margin-top:3px;font-size:calc(13px*var(--fs,1));line-height:1.4;color:var(--text2)}
+.vask .vn{flex:none;min-width:40px;padding:6px 10px;border-radius:12px;text-align:center;background:var(--gold);color:var(--on-gold);font-size:calc(17px*var(--fs,1))}
+.vask.on{border-color:#2f9e62}.vask.on .vi{background:#23804e;color:#fff;font-weight:700}
+.vwatch{margin-top:16px}
+.vtop{margin-bottom:16px;padding:14px;border-radius:16px;border:1px solid var(--line);background:var(--card)}
+.vtop.ok{border-color:#2f9e62}
+.vtop h3{font-size:calc(19px*var(--fs,1));color:var(--gold2);margin-bottom:6px}
+.vrow{display:flex;justify-content:space-between;align-items:center;gap:12px;width:100%;min-height:44px;padding:8px 2px;text-align:start;font-size:calc(15px*var(--fs,1));color:var(--text)}
+.vrow+.vrow{border-top:1px solid var(--line)}
+.vrow b{flex:none;min-width:34px;text-align:center;color:var(--gold)}

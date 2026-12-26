@@ -60,6 +60,42 @@ const S={tab:'home',prog:null,day:0,group:'all',q:''};
 const hist=()=>LS.get('yfit_hist',[]);
 const lastW=()=>LS.get('yfit_w',{});
 
+/* ───────── «хочу увидеть вживую» ───────── */
+const Votes=(()=>{
+  let counts=LS.get('yfit_vcounts',{}),busy={};
+  const mine=()=>LS.get('yfit_votes',{});            // {упражнение: 1 — отправлен, 0 — ждёт отправки, -1 — ждёт отмены}
+  const setMine=(id,v)=>{const m=mine();if(v===null)delete m[id];else m[id]=v;LS.set('yfit_votes',m)};
+  const voter=()=>{let v=LS.get('yfit_voter',null);if(!v){const b=crypto.getRandomValues(new Uint8Array(16));b[6]=b[6]&15|64;b[8]=b[8]&63|128;
+    v=[...b].map(x=>x.toString(16).padStart(2,'0')).join('').replace(/^(.{8})(.{4})(.{4})(.{4})(.{12})$/,'$1-$2-$3-$4-$5');LS.set('yfit_voter',v)}return v};
+  const rpc=async(fn,body)=>{const c=new AbortController(),tm=setTimeout(()=>c.abort(),9000);
+    try{const r=await fetch(VOTE_CFG.URL+'/rest/v1/rpc/'+fn,{method:'POST',signal:c.signal,headers:{apikey:VOTE_CFG.KEY,'Content-Type':'application/json'},body:JSON.stringify(body||{})});if(!r.ok)throw new Error(r.status);return await r.json()}finally{clearTimeout(tm)}};
+  const save=()=>LS.set('yfit_vcounts',counts);
+  const on=id=>mine()[id]>=0;
+  const count=id=>{const n=+counts[id]||0;return on(id)?Math.max(1,n):n};
+  async function send(id){const want=on(id);const n=await rpc('yulia_vote',{p_exercise:id,p_voter:voter(),p_on:want});counts[id]=n;save();if(on(id)===want)setMine(id,want?1:null)}
+  async function toggle(id){
+    if(busy[id])return;busy[id]=1;const was=on(id),base=+counts[id]||0;
+    if(was){setMine(id,-1);counts[id]=Math.max(0,base-1)}else{setMine(id,0);counts[id]=base+1}
+    draw(id);
+    try{await send(id);toast(t(was?'vOff':'vThanks'))}catch(e){toast(t(was?'vOff':'vErr'))}
+    busy[id]=0;draw(id)}
+  function html(id){
+    if(VIDEOS[id])return `<a class="btn gold block vwatch" target="_blank" rel="noopener" href="${esc(VIDEOS[id])}">${ic('play',2)} ${t('vWatch')}</a>`;
+    const y=on(id),n=count(id);
+    return `<button class="vask ${y?'on':''}" data-act="vote" aria-pressed="${y}"><span class="vi" aria-hidden="true">${y?'✓':'🎥'}</span><span class="vt"><b>${t(y?'vDone':'vAsk')}</b><small>${t(y?'vDoneSub':'vAskSub')}</small></span>${n?`<span class="vn" aria-label="${t('vCnt')}${n}"><b>${n}</b></span>`:''}</button>`}
+  function draw(id){const el=$('#voteBox');if(el&&sheetState&&sheetState.id===id)el.innerHTML=html(id);const p=$('#voteTop');if(p)p.innerHTML=top()}
+  function top(){
+    const ready=Object.keys(mine()).filter(id=>on(id)&&VIDEOS[id]&&EXI[id]);
+    const l=Object.keys(EXI).filter(id=>!VIDEOS[id]&&count(id)>0).sort((a,b)=>count(b)-count(a)).slice(0,5);
+    const row=(id,r)=>`<button class="vrow" data-ex="${id}" data-ctx="one"><span>${exName(id)}</span>${r}</button>`;
+    return (ready.length?`<div class="vtop ok"><h3>${t('vNew')}</h3>${ready.map(id=>row(id,'<b>▶</b>')).join('')}</div>`:'')+(l.length?`<div class="vtop"><h3>${t('vTop')}</h3>${l.map(id=>row(id,`<b>${count(id)}</b>`)).join('')}</div>`:'')}
+  async function sync(){
+    for(const id in mine())if(mine()[id]!==1&&EXI[id])try{await send(id)}catch(e){break}
+    try{counts=await rpc('yulia_votes')||{};save()}catch(e){}
+    draw(sheetState&&sheetState.id)}
+  return{toggle,html,top,sync};
+})();
+
 /* ───────── модальные окна + кнопка «назад» ───────── */
 const modals=[];
 function pushModal(close){modals.push(close);history.pushState({m:modals.length},'')}
@@ -132,6 +168,7 @@ function viewLib(){
   return `<section class="view"><div class="sec"><h2>${t('homeLib')}</h2></div>
   <input class="search" id="q" type="search" placeholder="${t('search')}" value="${esc(S.q)}" autocomplete="off"/>
   <div class="chips" style="margin-bottom:14px"><button class="chip ${S.group==='all'?'on':''}" data-group="all">${t('all')}</button>${gk.map(k=>`<button class="chip ${S.group===k?'on':''}" data-group="${k}">${li(GROUPS[k])}</button>`).join('')}</div>
+  <div id="voteTop">${Votes.top()}</div>
   <div class="lgrid" id="lgrid">${libCards(ids)}</div></section>`;
 }
 function libCards(ids){return ids.map(id=>`<button class="lcard" data-ex="${id}" data-ctx="lib"><div class="im">${thumb(id)}</div><div class="bd"><div class="nm">${exName(id)}</div><div class="sub">${li(GROUPS[EXI[id].g])} ${lvlDots(EXI[id].lvl)}</div></div></button>`).join('')}
@@ -228,6 +265,7 @@ function drawSheet(){
    ${Breath.card(id,lang)}
    <h3>${t('technique')}</h3><ol class="steps">${e.steps.map(s=>`<li>${li(s)}</li>`).join('')}</ol>
    <h3>${t('mistakes')}</h3><ul class="errs">${e.err.map((s,i)=>`<li><span>${li(s)}</span>${ed&&ERR3D[id].n===i?`<button class="show3d" data-tech="err" data-top="1">${t('tShow')}</button>`:''}</li>`).join('')}</ul>
+   <div id="voteBox">${Votes.html(id)}</div>
    ${SRC[id]?`<p class="srcs">${t('tSrc')}: ${SRC[id].map(k=>`<a href="${SRC_L[k][1]}" target="_blank" rel="noopener">${SRC_L[k][0]}</a>`).join(', ')}</p>`:''}
    <div class="tip"><b>${t('coachTip')}</b>${li(e.tip)}</div>
    <div class="askrow"><a class="btn wa" target="_blank" rel="noopener" href="${waUrl(t('waEx')+exName(id))}">${ic('wa')} ${t('askWA')}</a><a class="btn ig" target="_blank" rel="noopener" href="${igUrl}">${ic('ig')} ${t('askIG')}</a></div></div>
@@ -398,6 +436,7 @@ document.addEventListener('click',ev=>{
     case 'closePlayer':
       if(W&&!W.finished&&doneSets()>0){if(!confirm(lang==='he'?'לסיים את האימון בלי לשמור?':'Выйти без сохранения тренировки?'))break}
       popModal();break;
+    case 'vote':Votes.toggle(sheetState.id);break;
     case 'voice':Breath.toggle(lang);break;
     case 'playerInfo':openSheet(W.items[W.idx].id,[W.items[W.idx].id],0);break;
     case 'pNext':if(W.idx<W.items.length-1){W.idx++;clearRest();drawPlayer()}break;
@@ -431,6 +470,7 @@ function route(){
 }
 window.addEventListener('hashchange',()=>{if(!modals.length)route()});
 route();
+setTimeout(Votes.sync,1200);window.addEventListener('online',Votes.sync);
 
 /* офлайн-режим: service worker */
 if('serviceWorker' in navigator&&location.protocol!=='file:'){
