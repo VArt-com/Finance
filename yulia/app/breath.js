@@ -3,7 +3,7 @@
 var Breath=(()=>{
 /* какая половина движения — усилие: AB = от позы A к B, BA = от B к A; S = статика, R = ритм (кардио) */
 const DIR={squat:'BA',goblet:'BA',rdl:'BA',lunge:'BA',legPress:'BA',hipThrust:'AB',legCurl:'AB',legExt:'AB',calf:'AB',dbBench:'AB',incline:'AB',
- shoulder:'AB',lateral:'AB',pulldown:'AB',row:'AB',dbRow:'AB',facePull:'AB',biceps:'AB',triceps:'AB',plank:'S',crunch:'AB',legRaise:'AB',
+ shoulder:'AB',lateral:'AB',pulldown:'AB',row:'AB',pulldownClose:'AB',pulldownReverse:'AB',rowWide:'AB',straightPull:'AB',dbRow:'AB',facePull:'AB',biceps:'AB',triceps:'AB',plank:'S',crunch:'AB',legRaise:'AB',
  abductor:'AB',backExt:'AB',cardio:'R',chairStand:'AB',wallPush:'AB',calfChair:'AB',seatMarch:'R',legExtChair:'AB',bridge:'AB',balance:'S',sideLegRaise:'AB',lyingBreath:'S'};
 const T={
  AB:['Выдох — на усилии (когда давите, тянете или поднимаете). Вдох — на возврате в исходное положение. Не задерживайте дыхание.',

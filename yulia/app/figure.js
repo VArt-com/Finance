@@ -489,9 +489,13 @@ function poseAt(id,k){
 const DEFS=`<defs><radialGradient id="hlg"><stop offset="0" stop-color="#ff6a3a" stop-opacity=".9"/><stop offset=".6" stop-color="#ff6a3a" stop-opacity=".4"/><stop offset="1" stop-color="#ff6a3a" stop-opacity="0"/></radialGradient>
 <linearGradient id="flr" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#6b6e77" stop-opacity=".22"/><stop offset="1" stop-color="#6b6e77" stop-opacity="0"/></linearGradient>
 <radialGradient id="bgg" cx=".5" cy=".42" r=".85"><stop offset="0" stop-color="#fcfcfb"/><stop offset="1" stop-color="#dfdfdc"/></radialGradient></defs>`;
+/* спина с разными рукоятями: та же механика, другой хват (точный хват задан в fix3d.js) */
+EXD.pulldownClose=EXD.pulldownReverse=EXD.pulldown;EXD.rowWide=EXD.row;
+EXD.straightPull={anchor:{type:'toe',p:[176,FLOOR]},hl:['back'],A:{t:-62,th:74,sh:102,ua:-35,fa:-25},B:{ua:88,fa:80}};
+SC.pulldownClose=SC.pulldownReverse=SC.pulldown;SC.rowWide=SC.row;SC.straightPull=SC.triceps;
 /* дополнительные (вторичные) мышцы — оранжевым */
 const HL2={squat:['ham','abs','lowback'],goblet:['abs'],legPress:['calf'],rdl:['back','forearm'],hipThrust:['quad','abs'],lunge:['ham','calf'],
- legCurl:['calf'],legExt:[],calf:[],dbBench:[],incline:[],shoulder:['back'],lateral:['forearm'],pulldown:['forearm','delt'],row:['forearm','lowback'],
+ legCurl:['calf'],legExt:[],calf:[],dbBench:[],incline:[],shoulder:['back'],lateral:['forearm'],pulldown:['forearm','delt'],row:['forearm','lowback'],pulldownClose:['forearm','delt'],pulldownReverse:['forearm','delt'],rowWide:['forearm','lowback'],straightPull:['triceps','abs'],
  dbRow:['forearm','lowback'],facePull:['triceps'],biceps:['forearm'],triceps:['forearm'],plank:['glute','chest'],crunch:[],legRaise:['forearm','quad'],
  abductor:[],backExt:[],cardio:['ham','glute'],chairStand:['abs'],wallPush:['triceps'],calfChair:[],seatMarch:[],legExtChair:[],bridge:['abs'],balance:['quad'],sideLegRaise:['glute'],lyingBreath:[]};
 
