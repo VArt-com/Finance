@@ -29,24 +29,25 @@ button.dng{background:var(--danger);color:#fff}
 .ev b.them{color:#ff8a8d}.ev b.me{color:#8fb3ff}.ev b.other{color:#cdd5e8}
 .acts{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
 .err{color:#ff8a8d;margin-top:8px;min-height:1em}
+.langs{display:flex;gap:4px}.langs button{padding:5px 9px;font-size:13px}.langs button.on{background:var(--acc);color:#fff}
 .bar{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:14px}
 </style>
 </head>
 <body>
 <div class="wrap">
   <div id="login">
-    <h1>🛡 VArt Chat — жалобы</h1>
-    <p class="mu">Вход только для администратора. Пароль задаётся в настройках сервера (секрет ADMIN_PASSWORD).</p>
-    <input type="password" id="pw" placeholder="Пароль" autocomplete="current-password">
-    <div style="margin-top:10px"><button class="pri" id="bIn">Войти</button></div>
+    <div style="display:flex;justify-content:space-between;align-items:center;gap:8px"><h1 data-i="h1">🛡 VArt Chat — жалобы</h1><div class="langs"><button data-lang="ru">RU</button><button data-lang="he">עב</button><button data-lang="en">EN</button></div></div>
+    <p class="mu" data-i="only"></p>
+    <input type="password" id="pw" placeholder="Пароль" data-ip="pw" autocomplete="current-password">
+    <div style="margin-top:10px"><button class="pri" id="bIn" data-i="in"></button></div>
     <div class="err" id="err"></div>
   </div>
   <div id="main" hidden>
-    <h1>🛡 Жалобы VArt Chat</h1>
-    <div class="bar"><button id="bRe">🔄 Обновить</button><button id="bMail">✉️ Проверить письма</button><button id="bOut">Выйти</button></div>
+    <div style="display:flex;justify-content:space-between;align-items:center;gap:8px"><h1 data-i="h1b"></h1><div class="langs"><button data-lang="ru">RU</button><button data-lang="he">עב</button><button data-lang="en">EN</button></div></div>
+    <div class="bar"><button id="bRe" data-i="re"></button><button id="bMail" data-i="mail"></button><button id="bOut" data-i="out"></button></div>
     <p class="mu" id="sum"></p>
     <div id="list"></div>
-    <h2 style="font-size:17px;margin-top:22px">⛔ Заблокированные (30 дней)</h2>
+    <h2 style="font-size:17px;margin-top:22px" data-i="bansH"></h2>
     <div id="bans" class="mu"></div>
   </div>
 </div>
@@ -57,10 +58,23 @@ const LOCAL = /^(localhost|127\.0\.0\.1)$/.test(location.hostname);
 const SIG = (LOCAL && new URLSearchParams(location.search).get('sig')) || SIGNAL_URL;
 const API = SIG.replace(/^ws/, 'http');
 let PW = ''; // kept in memory only
+const I18N = {"ru": {"title": "VArt Chat — жалобы", "h1": "🛡 VArt Chat — жалобы", "only": "Вход только для администратора. Пароль задаётся в настройках сервера (секрет ADMIN_PASSWORD).", "pw": "Пароль", "in": "Войти", "h1b": "🛡 Жалобы VArt Chat", "re": "🔄 Обновить", "mail": "✉️ Проверить письма", "out": "Выйти", "bansH": "⛔ Заблокированные (30 дней)", "badPw": "Неверный пароль", "down": "Сервер недоступен", "mailOk": "Письмо отправлено. Проверь почту.", "mailNo": "Письмо не ушло: проверь секреты RESEND_API_KEY и ALERT_EMAIL.", "count": "Жалоб: {0}", "urgentN": ", срочных: {0}", "none": "Жалоб нет 🎉", "mailOff": " Письма пока выключены: нужны секреты RESEND_API_KEY и ALERT_EMAIL.", "urgent": "СРОЧНО", "high": "Важно", "normal": "Обычная", "roomL": "Комната", "more": " · ещё жалоб на него: {0}", "reason": "Причина:", "found": "Помощник нашёл:", "target": " (на кого жалоба)", "noEv": "Сообщения не приложены.", "done": "✅ Проверено, удалить", "ban": "⛔ Забанить на 30 дней", "banQ": "Забанить «{0}» во всех комнатах на 30 дней?", "nobody": "Никого.", "until": " — до {0} ", "unban": "Разбанить", "r_threat": "Угрозы, насилие", "r_child": "Дети", "r_scam": "Мошенничество", "r_harass": "Оскорбления", "r_spam": "Спам", "r_selfharm": "Хочет навредить себе", "r_drugs": "Наркотики", "r_other": "Другое", "c_Дети": "Дети", "c_Угрозы и насилие": "Угрозы и насилие", "c_Самоповреждение": "Самоповреждение", "c_Мошенничество": "Мошенничество", "c_Наркотики": "Наркотики", "c_Оскорбления, травля": "Оскорбления, травля", "c_Спам": "Спам"}, "en": {"title": "VArt Chat — reports", "h1": "🛡 VArt Chat — reports", "only": "Admin only. The password is set in the server settings (secret ADMIN_PASSWORD).", "pw": "Password", "in": "Sign in", "h1b": "🛡 VArt Chat reports", "re": "🔄 Refresh", "mail": "✉️ Test email", "out": "Sign out", "bansH": "⛔ Banned (30 days)", "badPw": "Wrong password", "down": "Server unavailable", "mailOk": "Email sent. Check your inbox.", "mailNo": "The email wasn’t sent: check the RESEND_API_KEY and ALERT_EMAIL secrets.", "count": "Reports: {0}", "urgentN": ", urgent: {0}", "none": "No reports 🎉", "mailOff": " Emails are off for now: the RESEND_API_KEY and ALERT_EMAIL secrets are needed.", "urgent": "URGENT", "high": "Important", "normal": "Normal", "roomL": "Room", "more": " · other reports on them: {0}", "reason": "Reason:", "found": "Checker found:", "target": " (reported)", "noEv": "No messages attached.", "done": "✅ Reviewed, delete", "ban": "⛔ Ban for 30 days", "banQ": "Ban “{0}” from all rooms for 30 days?", "nobody": "Nobody.", "until": " — until {0} ", "unban": "Unban", "r_threat": "Threats, violence", "r_child": "Children", "r_scam": "Scam", "r_harass": "Insults", "r_spam": "Spam", "r_selfharm": "Wants to self-harm", "r_drugs": "Drugs", "r_other": "Other", "c_Дети": "Children", "c_Угрозы и насилие": "Threats and violence", "c_Самоповреждение": "Self-harm", "c_Мошенничество": "Scam", "c_Наркотики": "Drugs", "c_Оскорбления, травля": "Insults, harassment", "c_Спам": "Spam"}, "he": {"title": "VArt Chat — דיווחים", "h1": "🛡 VArt Chat — דיווחים", "only": "כניסה למנהל בלבד. הסיסמה מוגדרת בהגדרות השרת (סוד ADMIN_PASSWORD).", "pw": "סיסמה", "in": "כניסה", "h1b": "🛡 דיווחים ב-VArt Chat", "re": "🔄 רענון", "mail": "✉️ בדיקת מייל", "out": "יציאה", "bansH": "⛔ חסומים (30 יום)", "badPw": "סיסמה שגויה", "down": "השרת לא זמין", "mailOk": "המייל נשלח. בדקו את התיבה.", "mailNo": "המייל לא נשלח: בדקו את הסודות RESEND_API_KEY ו-ALERT_EMAIL.", "count": "דיווחים: {0}", "urgentN": ", דחופים: {0}", "none": "אין דיווחים 🎉", "mailOff": " המיילים כבויים כרגע: צריך את הסודות RESEND_API_KEY ו-ALERT_EMAIL.", "urgent": "דחוף", "high": "חשוב", "normal": "רגיל", "roomL": "חדר", "more": " · דיווחים נוספים עליו/ה: {0}", "reason": "סיבה:", "found": "הבודק מצא:", "target": " (מדווח/ת)", "noEv": "לא צורפו הודעות.", "done": "✅ נבדק, למחוק", "ban": "⛔ חסימה ל-30 יום", "banQ": "לחסום את „{0}” בכל החדרים ל-30 יום?", "nobody": "אף אחד.", "until": " — עד {0} ", "unban": "ביטול חסימה", "r_threat": "איומים, אלימות", "r_child": "ילדים", "r_scam": "הונאה", "r_harass": "קללות", "r_spam": "ספאם", "r_selfharm": "רוצה לפגוע בעצמו", "r_drugs": "סמים", "r_other": "אחר", "c_Дети": "ילדים", "c_Угрозы и насилие": "איומים ואלימות", "c_Самоповреждение": "פגיעה עצמית", "c_Мошенничество": "הונאה", "c_Наркотики": "סמים", "c_Оскорбления, травля": "קללות, הטרדה", "c_Спам": "ספאם"}};
+const LOC = { ru: 'ru-RU', en: 'en-GB', he: 'he-IL' };
+let LANG = (() => { const q = new URLSearchParams(location.search).get('lang'); if (I18N[q]) return q; const n = (navigator.language || '').slice(0, 2).toLowerCase(); return n === 'he' || n === 'iw' ? 'he' : n === 'en' ? 'en' : 'ru'; })();
+function t(key, a) { const v = (I18N[LANG] && I18N[LANG][key]) || I18N.ru[key] || key; return a === undefined ? v : v.split('{0}').join(String(a)); }
+let lastData = null;
+function applyLang(l) {
+  if (l) LANG = l;
+  document.documentElement.lang = LANG; document.documentElement.dir = LANG === 'he' ? 'rtl' : 'ltr'; document.title = t('title');
+  document.querySelectorAll('[data-i]').forEach((el) => { el.innerHTML = t(el.dataset.i); });
+  document.querySelectorAll('[data-ip]').forEach((el) => { el.placeholder = t(el.dataset.ip); });
+  document.querySelectorAll('[data-lang]').forEach((b) => b.classList.toggle('on', b.dataset.lang === LANG));
+  if (PW && !document.getElementById('main').hidden) load().catch(() => {});
+}
+
 const $ = (id) => document.getElementById(id);
 const esc = (s) => String(s == null ? '' : s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
-const REASON = { threat: 'Угрозы, насилие', child: 'Дети', scam: 'Мошенничество', harass: 'Оскорбления', spam: 'Спам', selfharm: 'Хочет навредить себе', drugs: 'Наркотики', other: 'Другое' };
-const LVL = { urgent: 'СРОЧНО', high: 'Важно', normal: 'Обычная' };
+
 async function api(path, body) {
   const r = await fetch(API + '/admin' + path, { method: body ? 'POST' : 'GET', headers: { Authorization: 'Bearer ' + PW, 'Content-Type': 'application/json' }, body: body ? JSON.stringify(body) : undefined });
   if (r.status === 401) throw new Error('password');
@@ -69,36 +83,38 @@ async function api(path, body) {
 $('bIn').onclick = async () => {
   PW = $('pw').value; $('err').textContent = '';
   try { await load(); $('login').hidden = true; $('main').hidden = false; $('pw').value = ''; }
-  catch (e) { $('err').textContent = e.message === 'password' ? 'Неверный пароль' : 'Сервер недоступен'; PW = ''; }
+  catch (e) { $('err').textContent = e.message === 'password' ? t('badPw') : t('down'); PW = ''; }
 };
+document.querySelectorAll('[data-lang]').forEach((b) => { b.onclick = () => applyLang(b.dataset.lang); });
+applyLang();
 $('pw').onkeydown = (e) => { if (e.key === 'Enter') $('bIn').click(); };
 $('bOut').onclick = () => { PW = ''; $('list').innerHTML = ''; $('main').hidden = true; $('login').hidden = false; };
 $('bRe').onclick = () => load().catch(() => {});
-$('bMail').onclick = async () => { const r = await api('/action', { action: 'test-mail' }); alert(r.ok ? 'Письмо отправлено. Проверь почту.' : 'Письмо не ушло: проверь секреты RESEND_API_KEY и ALERT_EMAIL.'); };
+$('bMail').onclick = async () => { const r = await api('/action', { action: 'test-mail' }); alert(r.ok ? t('mailOk') : t('mailNo')); };
 async function load() {
   const d = await api('/list');
   const u = d.reports.filter((r) => r.level === 'urgent').length;
-  $('sum').textContent = d.reports.length ? ('Жалоб: ' + d.reports.length + (u ? ', срочных: ' + u : '') + '.') : 'Жалоб нет 🎉';
-  if (!d.mail) $('sum').textContent += ' Письма пока выключены: нужны секреты RESEND_API_KEY и ALERT_EMAIL.';
+  $('sum').textContent = d.reports.length ? (t('count', d.reports.length) + (u ? t('urgentN', u) : '') + '.') : t('none');
+  if (!d.mail) $('sum').textContent += t('mailOff');
   $('list').innerHTML = '';
   for (const r of d.reports) {
     const c = document.createElement('div'); c.className = 'card ' + r.level;
-    c.innerHTML = '<div class="top"><div><b style="font-size:17px">' + esc(r.nick) + '</b> <span class="lvl ' + r.level + '">' + LVL[r.level] + ' · ' + r.score + '</span>' +
-      '<div class="mu">Комната ' + esc(r.room) + ' · ' + new Date(r.at).toLocaleString('ru-RU') + (r.repeats ? ' · ещё жалоб на него: ' + r.repeats : '') + '</div></div></div>' +
-      '<div style="margin-top:6px">Причина: <b>' + esc(REASON[r.reason] || r.reason) + '</b>' + (r.note ? ' — ' + esc(r.note) : '') + '</div>' +
-      (r.cats.length ? '<div class="cats">Помощник нашёл: ' + r.cats.map((x) => '<span>' + esc(x) + '</span>').join('') + '</div>' : '') +
-      (r.evidence.length ? '<div class="ev">' + r.evidence.map((e) => '<div><b class="' + e.from + '">' + esc(e.who) + (e.from === 'them' ? ' (на кого жалоба)' : '') + ':</b> ' + esc(e.text) + '</div>').join('') + '</div>' : '<div class="mu" style="margin-top:6px">Сообщения не приложены.</div>') +
-      '<div class="acts"><button data-a="done">✅ Проверено, удалить</button>' + (r.canBan ? '<button class="dng" data-a="ban">⛔ Забанить на 30 дней</button>' : '') + '</div>';
+    c.innerHTML = '<div class="top"><div><b style="font-size:17px">' + esc(r.nick) + '</b> <span class="lvl ' + r.level + '">' + t(r.level) + ' · ' + r.score + '</span>' +
+      '<div class="mu">' + t('roomL') + ' ' + esc(r.room) + ' · ' + new Date(r.at).toLocaleString(LOC[LANG]) + (r.repeats ? esc(t('more', r.repeats)) : '') + '</div></div></div>' +
+      '<div style="margin-top:6px">' + t('reason') + ' <b>' + esc(t('r_' + r.reason)) + '</b>' + (r.note ? ' — ' + esc(r.note) : '') + '</div>' +
+      (r.cats.length ? '<div class="cats">' + t('found') + ' ' + r.cats.map((x) => '<span>' + esc(t('c_' + x)) + '</span>').join('') + '</div>' : '') +
+      (r.evidence.length ? '<div class="ev">' + r.evidence.map((e) => '<div><b class="' + e.from + '">' + esc(e.who) + (e.from === 'them' ? esc(t('target')) : '') + ':</b> ' + esc(e.text) + '</div>').join('') + '</div>' : '<div class="mu" style="margin-top:6px">' + t('noEv') + '</div>') +
+      '<div class="acts"><button data-a="done">' + t('done') + '</button>' + (r.canBan ? '<button class="dng" data-a="ban">' + t('ban') + '</button>' : '') + '</div>';
     c.querySelectorAll('button[data-a]').forEach((b) => b.onclick = async () => {
-      if (b.dataset.a === 'ban' && !confirm('Забанить «' + r.nick + '» во всех комнатах на 30 дней?')) return;
+      if (b.dataset.a === 'ban' && !confirm(t('banQ', r.nick))) return;
       await api('/action', { id: r.id, action: b.dataset.a }); load();
     });
     $('list').appendChild(c);
   }
-  $('bans').innerHTML = d.bans.length ? '' : 'Никого.';
+  $('bans').innerHTML = d.bans.length ? '' : t('nobody');
   for (const b of d.bans) {
     const el = document.createElement('div'); el.style.margin = '6px 0';
-    el.innerHTML = esc(b.nick) + ' — до ' + new Date(b.until).toLocaleDateString('ru-RU') + ' <button>Разбанить</button>';
+    el.innerHTML = esc(b.nick) + esc(t('until', new Date(b.until).toLocaleDateString(LOC[LANG]))) + '<button>' + t('unban') + '</button>';
     el.querySelector('button').onclick = async () => { await api('/action', { action: 'unban', h: b.h }); load(); };
     $('bans').appendChild(el);
   }
