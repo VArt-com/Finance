@@ -280,6 +280,7 @@ function applyLang(l) {
   document.querySelectorAll('[data-it]').forEach((el) => { el.title = t(el.dataset.it); });
   document.querySelectorAll('[data-lang]').forEach((b) => b.classList.toggle('on', b.dataset.lang === LANG));
   if (typeof renderTabs === 'function' && !$('app').hidden) { renderTabs(); renderMsgs(); renderSide(); updateSub(); if (me.id) $('rTitle').textContent = (me.priv ? '🔐 ' : '') + t('room', room); if (ghostOn) $('txt').placeholder = t('ghostPh'); }
+  if (typeof autoNick === 'function' && $('app').hidden) autoNick();
   if (typeof linkCode !== 'undefined' && linkCode && !$('joinBox').hidden) $('bJoinLink').textContent = linkInv ? t('joinInv') : t('joinRoom', linkCode);
 }
 
@@ -320,7 +321,10 @@ function ask(text, yes = t('yes')) { return new Promise((res) => { $('cfText').t
 /* ============ entry ============ */
 document.querySelectorAll('[data-lang]').forEach((b) => { b.onclick = () => applyLang(b.dataset.lang); });
 const NICKS = { ru: ['Тень', 'Лис', 'Сова', 'Волк', 'Кот', 'Ворон', 'Ёж', 'Рысь', 'Сокол', 'Панда'], en: ['Shadow', 'Fox', 'Owl', 'Wolf', 'Cat', 'Raven', 'Lynx', 'Falcon', 'Panda', 'Ghost'], he: ['צל', 'שועל', 'ינשוף', 'זאב', 'חתול', 'עורב', 'נמר', 'בז', 'פנדה', 'רוח'] };
-$('nick').value = NICKS[LANG][crypto.getRandomValues(new Uint8Array(1))[0] % 10] + rnd(2).toUpperCase();
+let nickAuto = true;
+function autoNick() { if (nickAuto) $('nick').value = NICKS[LANG][crypto.getRandomValues(new Uint8Array(1))[0] % 10] + rnd(2).toUpperCase(); }
+autoNick();
+$('nick').addEventListener('input', () => { nickAuto = false; });
 let linkCode = '', linkInv = '';
 function readLink() {
   const h = (location.hash || '').replace(/^#/, '').toLowerCase().split('.');
