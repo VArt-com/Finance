@@ -20,7 +20,7 @@
   var T = {
     ru: {
       authTitle: 'Вход и регистрация', blockedTitle: 'Бесплатная неделя закончилась',
-      authSub: function (p) { return 'Один аккаунт открывает все инструменты VArt Tools. После регистрации — ' + p.trial + ' дней пробного периода, затем $' + p.m + ' в месяц или $' + p.y + ' в год.'; },
+      authSub: function (p) { return 'Один аккаунт открывает все инструменты VArt Tools. После регистрации — ' + p.trial + ' дней пробного периода, затем ' + (p.m ? '$' + p.m + ' в месяц или ' : '') + '$' + p.y + ' в год.'; },
       blockedSub: 'Войдите или зарегистрируйтесь, чтобы продолжить пользоваться инструментами.',
       email: 'Электронная почта', pass: 'Пароль (минимум 8 символов)', login: 'Войти', signup: 'Зарегистрироваться', forgot: 'Забыли пароль?',
       agree: 'Я принимаю условия и политику конфиденциальности', terms: 'Условия', privacy: 'Конфиденциальность',
@@ -38,7 +38,7 @@
     },
     he: {
       authTitle: 'כניסה והרשמה', blockedTitle: 'שבוע השימוש החינמי הסתיים',
-      authSub: function (p) { return 'חשבון אחד פותח את כל הכלים של VArt Tools. אחרי ההרשמה — ' + p.trial + ' ימי ניסיון, ואז $' + p.m + ' לחודש או $' + p.y + ' לשנה.'; },
+      authSub: function (p) { return 'חשבון אחד פותח את כל הכלים של VArt Tools. אחרי ההרשמה — ' + p.trial + ' ימי ניסיון, ואז ' + (p.m ? '$' + p.m + ' לחודש או ' : '') + '$' + p.y + ' לשנה.'; },
       blockedSub: 'היכנסו או הירשמו כדי להמשיך להשתמש בכלים.',
       email: 'אימייל', pass: 'סיסמה (לפחות 8 תווים)', login: 'כניסה', signup: 'הרשמה', forgot: 'שכחתי סיסמה',
       agree: 'אני מאשר/ת את תנאי השימוש ומדיניות הפרטיות', terms: 'תנאי שימוש', privacy: 'פרטיות',
@@ -56,7 +56,7 @@
     },
     en: {
       authTitle: 'Sign in or register', blockedTitle: 'Your free week has ended',
-      authSub: function (p) { return 'One account opens all VArt Tools. After registration you get a ' + p.trial + '-day trial, then $' + p.m + ' per month or $' + p.y + ' per year.'; },
+      authSub: function (p) { return 'One account opens all VArt Tools. After registration you get a ' + p.trial + '-day trial, then ' + (p.m ? '$' + p.m + ' per month or ' : '') + '$' + p.y + ' per year.'; },
       blockedSub: 'Sign in or register to keep using the tools.',
       email: 'Email', pass: 'Password (at least 8 characters)', login: 'Sign in', signup: 'Register', forgot: 'Forgot password?',
       agree: 'I accept the terms and the privacy policy', terms: 'Terms', privacy: 'Privacy',
@@ -193,8 +193,8 @@
         return h('div', { class: 'vpg-pr' }, h('div', null, h('b', null, label), h('div', { style: 'font-size:.8rem;color:#b9b9d0' }, per)), a);
       }
       put(c, h('h2', null, t('payTitle')), h('p', null, t('paySub')),
-        plan('$' + S.PRICE_MONTH, S.PRICE_MONTH, t('month'), S.KOFI_MONTH_URL), plan('$' + S.PRICE_YEAR + ' ⭐', S.PRICE_YEAR, t('year'), S.KOFI_YEAR_URL),
-        h('p', { style: 'margin-top:12px' }, t('payNote')), h('p', null, t('cancelNote')),
+        S.PRICE_MONTH ? plan('$' + S.PRICE_MONTH, S.PRICE_MONTH, t('month'), S.KOFI_MONTH_URL) : null, plan('$' + S.PRICE_YEAR + ' ⭐', S.PRICE_YEAR, t('year'), S.KOFI_YEAR_URL),
+        h('p', { style: 'margin-top:12px' }, t('payNote')), S.PRICE_MONTH ? h('p', null, t('cancelNote')) : null,
         h('div', { class: 'vpg-r' }, h('button', { class: 'vpg-btn', type: 'button', onclick: function () { say(t('checking')); evaluate(true); } }, t('paid')), logoutBtn()), msg);
     } else if (mode === 'status') {
       put(c, h('h2', null, (extra && extra.title) || t('active')), h('p', null, (extra && extra.email) ? t('signedAs') + ' ' + extra.email : ''),

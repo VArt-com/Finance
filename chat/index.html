@@ -1,0 +1,901 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,interactive-widget=resizes-content">
+<meta name="referrer" content="no-referrer">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#0f1420">
+<title>VArt Chat — анонимный чат</title>
+<style>
+:root{--bg:#0f1420;--panel:#171e2e;--panel2:#1f2840;--line:#2a3550;--text:#e8ecf5;--muted:#8d98b3;--acc:#4f8cff;--acc2:#2f6bea;--mine:#2f5fd0;--danger:#e5484d;--ok:#2fb36d}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;background:var(--bg);color:var(--text);font:15px/1.4 system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;-webkit-tap-highlight-color:transparent}
+button{font:inherit;color:inherit;border:0;cursor:pointer;border-radius:12px;background:var(--panel2);padding:10px 14px}
+button.pri{background:var(--acc);color:#fff;font-weight:600}
+button.pri:active{background:var(--acc2)}
+button.dng{background:var(--danger);color:#fff}
+button.ghost{background:transparent;padding:8px 10px}
+input{font:inherit;color:var(--text);background:var(--panel2);border:1px solid var(--line);border-radius:12px;padding:12px 14px;width:100%;outline:none}
+input:focus{border-color:var(--acc)}
+[hidden]{display:none!important}
+.ico{width:22px;height:22px;display:block}
+
+/* entry */
+#entry{min-height:100%;display:flex;align-items:center;justify-content:center;padding:20px}
+.card{width:100%;max-width:420px;background:var(--panel);border:1px solid var(--line);border-radius:20px;padding:24px}
+.logo{display:flex;align-items:center;gap:10px;font-size:22px;font-weight:700;margin-bottom:6px}
+.logo b{color:var(--acc)}
+.sub{color:var(--muted);margin:0 0 18px}
+.feat{list-style:none;padding:0;margin:0 0 18px;display:grid;gap:8px}
+.feat li{display:flex;gap:10px;align-items:flex-start;color:#cdd5e8}
+.feat li span{flex:none;width:22px;text-align:center}
+label.l{display:block;color:var(--muted);font-size:13px;margin:12px 0 6px}
+.row{display:flex;gap:8px}
+.row>*{flex:1}
+.btns{display:grid;gap:10px;margin-top:16px}
+.or{display:flex;align-items:center;gap:10px;color:var(--muted);font-size:13px;margin:14px 0 2px}
+.or:before,.or:after{content:"";flex:1;height:1px;background:var(--line)}
+.warn{margin-top:16px;font-size:12.5px;color:var(--muted);background:#141a28;border:1px dashed var(--line);border-radius:12px;padding:10px 12px}
+.err{color:#ff8a8d;font-size:13px;margin-top:10px;min-height:1em}
+
+/* app */
+#app{position:fixed;inset:0;display:flex;flex-direction:column}
+header.top{display:flex;align-items:center;gap:6px;padding:8px 10px;padding-top:max(8px,env(safe-area-inset-top));background:var(--panel);border-bottom:1px solid var(--line)}
+.rinfo{flex:1;min-width:0}
+.rinfo .t{font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.rinfo .s{color:var(--muted);font-size:12.5px}
+.tabs{display:flex;gap:6px;overflow-x:auto;padding:8px 10px;background:var(--panel);border-bottom:1px solid var(--line);scrollbar-width:none}
+.tabs::-webkit-scrollbar{display:none}
+.tab{flex:none;padding:6px 12px;border-radius:999px;background:var(--panel2);font-size:14px;display:flex;align-items:center;gap:6px}
+.tab.on{background:var(--acc);color:#fff}
+.tab .n{background:var(--danger);color:#fff;border-radius:999px;font-size:11px;padding:0 6px;min-width:18px;text-align:center}
+.tab .x{opacity:.7;padding:0 0 0 2px}
+.banner{font-size:12px;color:var(--muted);text-align:center;padding:6px 10px;background:#121827;border-bottom:1px solid var(--line)}
+#msgs{flex:1;overflow-y:auto;padding:12px 10px 16px;display:flex;flex-direction:column;gap:6px}
+.m{max-width:80%;align-self:flex-start;background:var(--panel2);border-radius:16px 16px 16px 4px;padding:7px 11px;word-wrap:break-word;white-space:pre-wrap}
+.m.me{align-self:flex-end;background:var(--mine);border-radius:16px 16px 4px 16px}
+.m .who{font-size:12px;font-weight:700;color:#8fb3ff;margin-bottom:2px}
+.m .tm{font-size:11px;color:rgba(255,255,255,.55);text-align:right;margin-top:2px}
+.m img{display:block;max-width:100%;max-height:320px;border-radius:10px;margin-top:2px;cursor:zoom-in;-webkit-touch-callout:none;user-select:none;-webkit-user-select:none}
+.ph{position:relative;margin-top:2px}
+.ph img.blur{filter:blur(22px) saturate(.6);cursor:pointer;transition:filter .12s}
+.ph img.blur.peek{filter:none}
+.ph .hint{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;text-align:center;font-size:13px;font-weight:600;color:#fff;text-shadow:0 1px 3px #000;pointer-events:none;padding:8px}
+.ph img.peek+.hint{display:none}
+.m.ghost{border:1px dashed rgba(255,255,255,.35)}
+.gc{font-weight:700;color:#ffd36a}
+footer.comp button.gh.on{background:#6a4fd8;color:#fff}
+label.chk{display:flex;gap:10px;align-items:flex-start;margin-top:12px;font-size:14px;color:#cdd5e8;cursor:pointer}
+label.chk input{width:18px;height:18px;flex:none;margin-top:1px;padding:0}
+.cbar .vlabel{position:absolute;bottom:96px;left:0;right:0;text-align:center;font-size:13px;color:#cdd5e8;pointer-events:none}
+.m .load{font-size:13px;color:var(--muted)}
+.sys{align-self:center;font-size:12.5px;color:var(--muted);background:#141a28;border-radius:999px;padding:4px 12px;text-align:center;max-width:92%}
+.empty{margin:auto;text-align:center;color:var(--muted);max-width:300px}
+footer.comp{display:flex;align-items:flex-end;gap:8px;padding:8px 10px;padding-bottom:max(8px,env(safe-area-inset-bottom));background:var(--panel);border-top:1px solid var(--line)}
+footer.comp textarea{flex:1;resize:none;font:inherit;color:var(--text);background:var(--panel2);border:1px solid var(--line);border-radius:18px;padding:10px 14px;max-height:120px;outline:none}
+footer.comp button{border-radius:50%;width:44px;height:44px;padding:0;display:grid;place-items:center;flex:none}
+
+/* side panel */
+#side{position:fixed;inset:0;background:rgba(0,0,0,.45);display:flex;justify-content:flex-end;z-index:20}
+#side .box{width:min(360px,92vw);height:100%;background:var(--panel);border-left:1px solid var(--line);display:flex;flex-direction:column}
+#side h3{margin:0;padding:16px;border-bottom:1px solid var(--line);display:flex;justify-content:space-between;align-items:center}
+#plist{overflow-y:auto;padding:8px}
+.p{border:1px solid var(--line);border-radius:14px;padding:10px;margin-bottom:8px}
+.p .nm{font-weight:700;display:flex;align-items:center;gap:6px}
+.p .st{font-size:12px;color:var(--muted)}
+.dot{width:8px;height:8px;border-radius:50%;background:var(--muted);flex:none}
+.dot.on{background:var(--ok)}
+.p .acts{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.p .acts button{padding:6px 10px;font-size:13px;border-radius:10px}
+.badge{font-size:11px;background:#3a3f1c;color:#e8d36a;border-radius:6px;padding:1px 6px;font-weight:600}
+
+/* call */
+#call{position:fixed;inset:0;background:#05070c;z-index:30;display:flex;flex-direction:column}
+#rv{flex:1;width:100%;min-height:0;object-fit:contain;background:#000}
+#lv{position:absolute;right:12px;top:max(12px,env(safe-area-inset-top));width:28vw;max-width:160px;aspect-ratio:3/4;object-fit:cover;border-radius:12px;border:2px solid rgba(255,255,255,.25);background:#111;transform:scaleX(-1)}
+.cinfo{position:absolute;left:0;right:0;top:38%;text-align:center;pointer-events:none}
+.cinfo .av{width:96px;height:96px;border-radius:50%;margin:0 auto 12px;background:var(--acc);display:grid;place-items:center;font-size:40px;font-weight:700}
+.cinfo .cn{font-size:22px;font-weight:700}
+.cinfo .cs{color:var(--muted);margin-top:4px}
+.cbar{display:flex;justify-content:center;gap:18px;padding:18px;padding-bottom:max(18px,env(safe-area-inset-bottom))}
+.cbar button{width:60px;height:60px;border-radius:50%;padding:0;display:grid;place-items:center;background:#2a3145}
+.cbar button.off{background:#fff;color:#111}
+.cbar button.dng{background:var(--danger)}
+
+/* modal */
+.modal{position:fixed;inset:0;background:rgba(0,0,0,.6);z-index:40;display:flex;align-items:center;justify-content:center;padding:20px}
+.modal .card{text-align:center}
+.modal .card .btns{grid-template-columns:1fr 1fr}
+#viewer{position:fixed;inset:0;background:rgba(0,0,0,.92);z-index:35;display:flex;align-items:center;justify-content:center}
+#viewer img{max-width:100%;max-height:100%}
+.gd{max-height:86vh;overflow:auto;text-align:left}
+.gd h4{margin:16px 0 6px;color:#8fb3ff}
+.gd ul,.gd ol{margin:0;padding-left:20px;display:grid;gap:6px;color:#cdd5e8}
+.toast{position:fixed;left:50%;bottom:90px;transform:translateX(-50%);background:#000c;color:#fff;padding:8px 14px;border-radius:999px;font-size:14px;z-index:60}
+
+/* watermark — shows who is looking, so a leaked screenshot shows who took it */
+#wm{position:fixed;inset:0;pointer-events:none;z-index:50;background-repeat:repeat}
+</style>
+</head>
+<body>
+
+<div id="entry">
+  <div class="card">
+    <div class="logo">💬 VArt <b>Chat</b></div>
+    <p class="sub">Анонимный чат без регистрации</p>
+    <ul class="feat">
+      <li><span>🕶</span>Только ник. Ни телефона, ни почты.</li>
+      <li><span>🧹</span>Переписка нигде не хранится. Закрыл страницу — всё исчезло. Хранятся только жалобы, пока их не проверит модератор.</li>
+      <li><span>📷</span>Фото, звонки и видеосвязь идут напрямую между телефонами.</li>
+      <li><span>👻</span>Сообщения-призраки, фото «под пальцем», смена голоса в звонке.</li>
+      <li><span>📳</span>Встряхни телефон — чат мгновенно закроется и всё сотрётся.</li>
+    </ul>
+    <label class="l" for="nick">Твой ник</label>
+    <input id="nick" maxlength="24" autocomplete="off" spellcheck="false">
+    <div id="joinBox" hidden>
+      <div class="btns"><button class="pri" id="bJoinLink">Войти в комнату</button></div>
+    </div>
+    <div id="newBox">
+      <div class="btns"><button class="pri" id="bCreate">Создать комнату</button></div>
+      <label class="chk"><input type="checkbox" id="priv"><span>🔐 Закрытая комната: войти можно только по одноразовой ссылке, каждая сгорает после первого входа</span></label>
+      <div class="or">или войти по коду</div>
+      <div class="row" style="margin-top:8px"><input id="code" placeholder="Код комнаты" autocomplete="off" spellcheck="false" autocapitalize="none"><button id="bJoin" style="flex:none">Войти</button></div>
+    </div>
+    <div class="err" id="err"></div>
+    <div class="btns"><button id="bGuide">📖 Чем этот чат особенный и как им пользоваться</button></div>
+    <div class="warn">⚠️ Запретить скриншоты или съёмку экрана другим телефоном нельзя. Поэтому поверх чата виден твой ник: на любом снимке будет видно, кто его сделал.<br><br>Запрещены угрозы, спам и незаконный контент. Создатель комнаты может выгнать нарушителя. Жалобы проверяет модератор сайта: если ты приложишь к жалобе сообщения, он их увидит. Жалобы удаляются после проверки или через 30 дней.</div>
+  </div>
+</div>
+
+<div id="app" hidden>
+  <header class="top">
+    <div class="rinfo"><div class="t" id="rTitle">Комната</div><div class="s" id="rSub">—</div></div>
+    <button class="ghost" id="bHelp" title="Как пользоваться" style="font-size:19px;line-height:1">❔</button>
+    <button class="ghost" id="bInvite" title="Пригласить"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M19 8v6M22 11h-6"/></svg></button>
+    <button class="ghost" id="bPeople" title="Участники"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75"/></svg></button>
+    <button class="ghost" id="bCallTop" title="Позвонить" hidden><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.8 19.8 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2.12 4.18 2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72c.13.96.36 1.9.7 2.81a2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45c.91.34 1.85.57 2.81.7A2 2 0 0 1 22 16.92z"/></svg></button>
+    <button class="ghost" id="bVideoTop" title="Видеозвонок" hidden><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M23 7l-7 5 7 5V7z"/><rect x="1" y="5" width="15" height="14" rx="2"/></svg></button>
+    <button class="ghost" id="bPanic" title="Экстренный выход: мгновенно стереть всё" style="font-size:19px;line-height:1">🚨</button>
+    <button class="ghost" id="bLeave" title="Выйти и стереть всё" style="color:#ff8a8d"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4M16 17l5-5-5-5M21 12H9"/></svg></button>
+  </header>
+  <div class="tabs" id="tabs"></div>
+  <div class="banner">🧹 Переписка не сохраняется. Выйдешь или закроешь — всё сотрётся.</div>
+  <div id="msgs"></div>
+  <footer class="comp">
+    <button id="bPhoto" title="Фото"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="M21 15l-5-5L5 21"/></svg></button>
+    <input type="file" id="file" accept="image/*" hidden>
+    <button id="bGhost" class="gh" title="Сообщение-призрак: исчезнет через 10 секунд после прочтения" style="font-size:20px">👻</button>
+    <textarea id="txt" rows="1" placeholder="Сообщение" maxlength="4000"></textarea>
+    <button class="pri" id="bSend" title="Отправить"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 2L11 13M22 2l-7 20-4-9-9-4 20-7z"/></svg></button>
+  </footer>
+</div>
+
+<div id="side" hidden>
+  <div class="box">
+    <h3><span>Участники</span><button class="ghost" id="bSideX">✕</button></h3>
+    <div id="plist"></div>
+  </div>
+</div>
+
+<div id="call" hidden>
+  <video id="rv" autoplay playsinline></video>
+  <video id="lv" autoplay playsinline muted></video>
+  <div class="cinfo" id="cinfo"><div class="av" id="cAv">?</div><div class="cn" id="cName"></div><div class="cs" id="cState"></div></div>
+  <div class="vlabel" id="vLabel"></div>
+  <div class="cbar">
+    <button id="bMic" title="Микрофон"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2M12 19v4"/></svg></button>
+    <button id="bCam" title="Камера"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M23 7l-7 5 7 5V7z"/><rect x="1" y="5" width="15" height="14" rx="2"/></svg></button>
+    <button id="bFlip" title="Сменить камеру"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M1 4v6h6M23 20v-6h-6"/><path d="M20.49 9A9 9 0 0 0 5.64 5.64L1 10m22 4l-4.64 4.36A9 9 0 0 1 3.51 15"/></svg></button>
+    <button id="bVoice" title="Изменить голос" style="font-size:24px">🎭</button>
+    <button class="dng" id="bHang" title="Завершить"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="transform:rotate(135deg)"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.8 19.8 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2.12 4.18 2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72c.13.96.36 1.9.7 2.81a2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45c.91.34 1.85.57 2.81.7A2 2 0 0 1 22 16.92z"/></svg></button>
+  </div>
+</div>
+
+<div class="modal" id="incoming" hidden>
+  <div class="card">
+    <div style="font-size:42px">📞</div>
+    <div style="font-size:20px;font-weight:700;margin-top:6px" id="inName"></div>
+    <div style="color:var(--muted);margin-top:4px" id="inKind"></div>
+    <div class="btns"><button class="dng" id="bDecline">Отклонить</button><button class="pri" id="bAccept" style="background:var(--ok)">Принять</button></div>
+  </div>
+</div>
+
+<div class="modal" id="confirm" hidden>
+  <div class="card">
+    <div style="font-size:17px;font-weight:600" id="cfText"></div>
+    <div class="btns"><button id="cfNo">Отмена</button><button class="pri" id="cfYes">Да</button></div>
+  </div>
+</div>
+
+<div class="modal" id="report" hidden>
+  <div class="card" style="text-align:left">
+    <div style="font-size:18px;font-weight:700">🚩 Жалоба на «<span id="rpNick"></span>»</div>
+    <label class="l" for="rpReason">Что случилось</label>
+    <select id="rpReason" style="width:100%;font:inherit;color:var(--text);background:var(--panel2);border:1px solid var(--line);border-radius:12px;padding:11px 12px">
+      <option value="threat">Угрозы, насилие</option><option value="child">Что-то про детей</option><option value="scam">Мошенничество</option>
+      <option value="harass">Оскорбления, травля</option><option value="spam">Спам, реклама</option><option value="selfharm">Человек хочет навредить себе</option>
+      <option value="drugs">Наркотики</option><option value="other">Другое</option>
+    </select>
+    <label class="l" for="rpNote">Коротко, что он сделал (необязательно)</label>
+    <input id="rpNote" maxlength="500" autocomplete="off">
+    <label class="chk"><input type="checkbox" id="rpEv" checked><span>Приложить последние 20 сообщений этого чата как доказательство. Их увидит только модератор, и они удалятся после проверки.</span></label>
+    <div class="btns" style="grid-template-columns:1fr 1fr"><button id="rpNo">Отмена</button><button class="dng" id="rpYes">Отправить</button></div>
+  </div>
+</div>
+
+<div class="modal" id="guide" hidden>
+  <div class="card gd">
+    <div style="display:flex;justify-content:space-between;align-items:center"><div style="font-size:20px;font-weight:700">📖 VArt Chat</div><button class="ghost" id="gdX">✕</button></div>
+    <h4>Чем он отличается от обычных мессенджеров</h4>
+    <ul>
+      <li><b>Без номера телефона и почты.</b> Только ник, который ты придумал сам.</li>
+      <li><b>Переписка нигде не хранится.</b> Ни на сервере, ни в телефоне. Закрыл страницу — всё исчезло у тебя.</li>
+      <li><b>Напрямую.</b> Сообщения, фото и звонки идут прямо между телефонами, а не через чужой сервер.</li>
+      <li><b>Ничего не надо устанавливать.</b> Работает в браузере на телефоне и компьютере.</li>
+    </ul>
+    <h4>Фишки</h4>
+    <ul>
+      <li><b>👻 Сообщение-призрак.</b> Нажми 👻 перед отправкой: сообщение исчезнет через 10 секунд после того, как его увидят.</li>
+      <li><b>👆 Фото под пальцем.</b> Чужие фото размыты. Держи на фото палец, чтобы посмотреть. Отпустил — снова размыто.</li>
+      <li><b>🔐 Одноразовые ссылки.</b> Создай закрытую комнату: каждая ссылка-приглашение пускает одного человека и сгорает.</li>
+      <li><b>🎭 Смена голоса.</b> Во время звонка нажми 🎭: низкий, высокий голос или робот.</li>
+      <li><b>📳 Встряхни телефон</b> или нажми 🚨 — чат мгновенно закроется и всё сотрётся.</li>
+      <li><b>🏷 Водяной знак.</b> Поверх чата виден твой ник. На любом скриншоте видно, кто его сделал.</li>
+    </ul>
+    <h4>Как пользоваться</h4>
+    <ol>
+      <li>Напиши ник и нажми «Создать комнату». Для закрытой комнаты поставь галочку 🔐.</li>
+      <li>Нажми значок «Пригласить» вверху и отправь ссылку другу.</li>
+      <li>Пиши в общий чат. Для личного разговора открой «Участники» и нажми «Лично».</li>
+      <li>Фото — кнопка с картинкой внизу. Звонок и видео — кнопки 📞 и 🎥 у человека в «Участниках».</li>
+      <li>Выйти и стереть всё — красная кнопка вверху справа.</li>
+    </ol>
+    <h4>Безопасность</h4>
+    <ul>
+      <li>Если кто-то пишет плохое, открой «Участники»: «Блок» скрывает человека, «Пожаловаться» отправляет жалобу модератору сайта. Создатель комнаты может выгнать человека.</li>
+      <li>Честно: запретить скриншоты и съёмку экрана другим телефоном нельзя. Поэтому виден твой ник.</li>
+      <li>Если ты приложишь к жалобе сообщения, их увидит модератор. Жалобы удаляются после проверки или через 30 дней.</li>
+    </ul>
+  </div>
+</div>
+
+<div id="viewer" hidden><img id="vImg" alt=""></div>
+<div id="wm"></div>
+
+<script>
+'use strict';
+/* ============ settings ============ */
+// Address of the signaling worker (workers/vart-chat.js). Set after deploying it.
+const SIGNAL_URL = 'wss://vart-chat.artur32-1985.workers.dev';
+const LOCAL = /^(localhost|127\.0\.0\.1)$/.test(location.hostname);
+const qs = new URLSearchParams(location.search);
+const SIG = (LOCAL && qs.get('sig')) || SIGNAL_URL;   // ?sig= works only on a local test page
+const HTTP = SIG.replace(/^ws/, 'http');
+const CHUNK = 12000;                                    // photo piece size (characters)
+
+/* ============ state (memory only, nothing goes to storage) ============ */
+let ws = null, leaving = false, pingT = null, wmT = null, tries = 0, everOpen = false;
+const me = { id: null, nick: '', owner: false, priv: false, rt: '' };
+let room = '';
+let iceServers = [{ urls: ['stun:stun.cloudflare.com:3478', 'stun:stun.l.google.com:19302'] }];
+const peers = new Map();     // id -> peer
+const chats = new Map();     // 'g' or peer id -> {title, items:[], unread}
+let current = 'g';
+const blobs = [];            // photo object URLs, freed on exit
+const parts = new Map();     // incoming photo pieces: mid -> {...}
+const blocked = new Set();
+let call = null;             // {peer, video, local, state, t0}
+let ghostOn = false;         // next messages are ghosts
+let voiceMode = 0;           // voice changer preset, kept for next calls
+let joinOpts = {};           // {priv:true} when creating a closed room, {inv} for a one-time link
+const PANIC_URL = 'https://www.google.com/';
+const GHOST_SEC = 10;
+
+const $ = (id) => document.getElementById(id);
+const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const rnd = (n) => { const a = 'abcdefghijkmnpqrstuvwxyz23456789'; const b = crypto.getRandomValues(new Uint8Array(n)); return [...b].map((x) => a[x % a.length]).join(''); };
+const hhmm = (t) => new Date(t).toLocaleTimeString('ru-RU', { hour: '2-digit', minute: '2-digit' });
+function toast(t) { const d = document.createElement('div'); d.className = 'toast'; d.textContent = t; document.body.appendChild(d); setTimeout(() => d.remove(), 2200); }
+function ask(text, yes = 'Да') { return new Promise((res) => { $('cfText').textContent = text; $('cfYes').textContent = yes; $('confirm').hidden = false; $('cfYes').onclick = () => { $('confirm').hidden = true; res(true); }; $('cfNo').onclick = () => { $('confirm').hidden = true; res(false); }; }); }
+
+/* ============ entry ============ */
+const NICKS = ['Тень', 'Лис', 'Сова', 'Волк', 'Кот', 'Ворон', 'Ёж', 'Рысь', 'Сокол', 'Панда'];
+$('nick').value = NICKS[crypto.getRandomValues(new Uint8Array(1))[0] % NICKS.length] + rnd(2).toUpperCase();
+let linkCode = '', linkInv = '';
+function readLink() {
+  const h = (location.hash || '').replace(/^#/, '').toLowerCase().split('.');
+  if (!h[0] || !$('app').hidden) return;
+  linkCode = (h[0] || '').replace(/[^a-z0-9]/g, '');
+  linkInv = (h[1] || '').replace(/[^a-z0-9]/g, '');
+  history.replaceState(null, '', location.pathname + location.search); // don't keep the room in browser history
+  if (!linkCode) return;
+  $('err').textContent = '';
+  $('joinBox').hidden = false; $('newBox').hidden = true;
+  $('bJoinLink').textContent = linkInv ? 'Войти по приглашению' : 'Войти в комнату ' + linkCode;
+}
+readLink();
+window.addEventListener('hashchange', readLink);
+function nickOk() { const n = $('nick').value.trim(); if (!n) { $('err').textContent = 'Напиши ник'; return null; } return n.slice(0, 24); }
+$('bCreate').onclick = () => { const n = nickOk(); if (n) start(rnd(10), n, { priv: $('priv').checked }); };
+$('bJoin').onclick = () => { const n = nickOk(); const c = $('code').value.trim().toLowerCase().replace(/[^a-z0-9]/g, ''); if (!n) return; if (c.length < 4) { $('err').textContent = 'Код комнаты — минимум 4 знака'; return; } start(c, n); };
+$('bJoinLink').onclick = () => { const n = nickOk(); if (n) start(linkCode, n, { inv: linkInv }); };
+$('code').onkeydown = (e) => { if (e.key === 'Enter') $('bJoin').click(); };
+
+async function start(code, nick, opts) {
+  askMotion(); // must run inside the tap (iPhone asks for permission)
+  room = code; me.nick = nick; leaving = false; tries = 0; joinOpts = opts || {}; me.rt = '';
+  $('err').textContent = '';
+  everOpen = false;
+  chats.clear();
+  chats.set('g', { title: 'Общий чат', items: [], unread: 0 });
+  current = 'g';
+  $('entry').hidden = true; $('app').hidden = false;
+  $('rTitle').textContent = 'Комната ' + room;
+  startWatermark();
+  renderTabs(); renderMsgs();
+  sys('Ты вошёл как «' + me.nick + '». Позови людей кнопкой «Пригласить».');
+  try { const r = await fetch(HTTP + '/ice', { cache: 'no-store' }); const j = await r.json(); if (Array.isArray(j.iceServers)) iceServers = j.iceServers; } catch (e) {}
+  connect();
+}
+
+/* ============ signaling ============ */
+function connect() {
+  let q = '?nick=' + encodeURIComponent(me.nick);
+  if (me.rt) q += '&rt=' + me.rt;
+  else if (joinOpts.inv) q += '&inv=' + joinOpts.inv;
+  else if (joinOpts.priv) q += '&private=1';
+  ws = new WebSocket(SIG + '/room/' + room + q);
+  ws.onopen = () => { tries = 0; everOpen = true; clearInterval(pingT); pingT = setInterval(() => { if (ws && ws.readyState === 1) ws.send('ping'); }, 25000); };
+  ws.onmessage = (e) => { if (e.data === 'pong') return; let m; try { m = JSON.parse(e.data); } catch (x) { return; } onSignal(m); };
+  ws.onclose = () => {
+    clearInterval(pingT);
+    if (leaving) return;
+    if (tries++ < 5) { updateSub('переподключение…'); setTimeout(() => { if (!leaving) connect(); }, 1500 * tries); }
+    else { sys(everOpen ? 'Связь с сервером пропала. Выйди и зайди снова.' : 'Сервер чата сейчас недоступен. Попробуй чуть позже.'); updateSub('нет связи'); }
+  };
+}
+function wsSend(o) { if (ws && ws.readyState === 1) { ws.send(JSON.stringify(o)); return true; } return false; }
+function sig(id, d) { wsSend({ t: 'to', to: id, d: { rtc: d } }); }
+
+function onSignal(m) {
+  if (m.t === 'welcome') {
+    for (const p of peers.values()) closePeer(p, true); // after reconnect: start clean
+    me.id = m.id; me.owner = m.owner; me.priv = !!m.priv; if (m.rt) me.rt = m.rt;
+    $('rTitle').textContent = (me.priv ? '🔐 ' : '') + 'Комната ' + room;
+    for (const x of m.peers) { const p = addPeer(x); p.pc.createDataChannel && setupDC(p, p.pc.createDataChannel('chat')); }
+    updateSub(); renderSide();
+    if (me.owner && !m.peers.length) sys(me.priv ? 'Закрытая комната. Кнопка «Пригласить» даёт одноразовую ссылку: она сработает для одного человека.' : 'Ты создатель комнаты: можешь выгонять нарушителей.');
+  } else if (m.t === 'join') {
+    addPeer(m); sys(m.nick + ' вошёл'); updateSub(); renderSide();
+  } else if (m.t === 'leave') {
+    const p = peers.get(m.id); if (!p) return;
+    if (!blocked.has(p.id)) sys(p.nick + ' вышел');
+    closePeer(p); updateSub(); renderSide(); renderTabs();
+  } else if (m.t === 'owner') {
+    if (m.id === me.id) { me.owner = true; sys('Теперь ты управляешь комнатой.'); }
+    const p = peers.get(m.id); if (p) p.owner = true;
+    renderSide();
+  } else if (m.t === 'invite') {
+    shareLink(location.origin + location.pathname + '#' + room + '.' + m.tok, 'Одноразовая ссылка готова: по ней войдёт только один человек');
+  } else if (m.t === 'from') {
+    const p = peers.get(m.from); if (!p) return;
+    if (m.d && m.d.rtc) onRtc(p, m.d.rtc);
+    else if (m.d && m.d.relay) onData(p, m.d.relay);
+  } else if (m.t === 'error') {
+    leaving = true;
+    const t = { banned: 'Тебя удалили из этой комнаты.', kicked: 'Создатель комнаты удалил тебя.', full: 'Комната заполнена (максимум 16 человек).', invite: 'Эта ссылка уже использована или устарела. Попроси новую у создателя комнаты.' }[m.code] || 'Ошибка входа.';
+    wipe(); $('err').textContent = t;
+  }
+}
+
+/* ============ direct connections (WebRTC) ============ */
+function addPeer(x) {
+  let p = peers.get(x.id);
+  if (p) return p;
+  p = { id: x.id, nick: x.nick, owner: !!x.owner, dc: null, makingOffer: false, ignoreOffer: false, polite: false, stream: null };
+  p.polite = me.id < p.id;
+  const pc = new RTCPeerConnection({ iceServers });
+  p.pc = pc;
+  pc.onicecandidate = (e) => sig(p.id, { ice: e.candidate ? e.candidate.toJSON() : null });
+  pc.onnegotiationneeded = async () => {
+    try { p.makingOffer = true; await pc.setLocalDescription(); sig(p.id, { sdp: pc.localDescription.toJSON() }); }
+    catch (e) { console.warn(e); } finally { p.makingOffer = false; }
+  };
+  pc.ondatachannel = (e) => setupDC(p, e.channel);
+  pc.ontrack = (e) => {
+    p.stream = e.streams[0] || new MediaStream([e.track]);
+    if (call && call.peer === p.id) { $('rv').srcObject = p.stream; $('rv').play().catch(() => {}); }
+  };
+  pc.onconnectionstatechange = () => { if (pc.connectionState === 'failed') { try { pc.restartIce(); } catch (e) {} } renderSide(); };
+  peers.set(p.id, p);
+  return p;
+}
+async function onRtc(p, d) {
+  const pc = p.pc;
+  try {
+    if (d.sdp) {
+      const collision = d.sdp.type === 'offer' && (p.makingOffer || pc.signalingState !== 'stable');
+      p.ignoreOffer = !p.polite && collision;
+      if (p.ignoreOffer) return;
+      await pc.setRemoteDescription(d.sdp);
+      if (d.sdp.type === 'offer') { await pc.setLocalDescription(); sig(p.id, { sdp: pc.localDescription.toJSON() }); }
+    } else if ('ice' in d) {
+      try { await pc.addIceCandidate(d.ice || undefined); } catch (e) { if (!p.ignoreOffer) console.warn(e); }
+    }
+  } catch (e) { console.warn(e); }
+}
+function setupDC(p, dc) {
+  p.dc = dc;
+  dc.onopen = () => renderSide();
+  dc.onclose = () => renderSide();
+  dc.onmessage = (e) => { let o; try { o = JSON.parse(e.data); } catch (x) { return; } onData(p, o); };
+}
+function closePeer(p, quiet) {
+  if (call && call.peer === p.id) endCall(false, quiet ? null : 'Звонок прерван');
+  try { p.dc && p.dc.close(); } catch (e) {}
+  try { p.pc.close(); } catch (e) {}
+  peers.delete(p.id);
+  const c = chats.get(p.id); if (c) c.gone = true;
+}
+// send to one person: directly if possible, otherwise passed through the server (not saved there)
+async function sendTo(p, o) {
+  if (blocked.has(p.id)) return;
+  const s = JSON.stringify(o);
+  if (p.dc && p.dc.readyState === 'open') {
+    if (p.dc.bufferedAmount > 1e6) await new Promise((r) => { p.dc.bufferedAmountLowThreshold = 256e3; p.dc.onbufferedamountlow = () => { p.dc.onbufferedamountlow = null; r(); }; setTimeout(r, 3000); });
+    try { p.dc.send(s); return; } catch (e) {}
+  }
+  wsSend({ t: 'to', to: p.id, d: { relay: o } });
+}
+function targets(scope) { return scope === 'g' ? [...peers.values()] : [peers.get(scope)].filter(Boolean); }
+
+/* ============ incoming data ============ */
+function onData(p, o) {
+  if (blocked.has(p.id) || !o || typeof o.k !== 'string') return;
+  const key = o.s === 'd' ? p.id : 'g';
+  if (o.k === 'msg') {
+    ensureChat(key, p);
+    push(key, { who: p.nick, from: p.id, text: String(o.text || '').slice(0, 4000), ts: Date.now(), ghost: !!o.g });
+  } else if (o.k === 'img') {
+    ensureChat(key, p);
+    const it = { who: p.nick, from: p.id, img: null, loading: true, ts: Date.now(), mid: o.mid, ghost: !!o.g };
+    parts.set(p.id + o.mid, { n: Math.min(+o.n || 0, 400), got: 0, arr: [], it, key });
+    push(key, it);
+  } else if (o.k === 'part') {
+    const x = parts.get(p.id + o.mid); if (!x) return;
+    if (typeof o.data !== 'string' || x.arr[o.i] !== undefined) return;
+    x.arr[o.i] = o.data; x.got++;
+    if (x.got >= x.n) {
+      parts.delete(p.id + o.mid);
+      const url = dataToBlobUrl(x.arr.join(''));
+      x.it.loading = false; x.it.img = url; x.it.bad = !url;
+      if (current === x.key) renderMsgs();
+    }
+  } else if (o.k === 'call') onCallOffer(p, !!o.video);
+  else if (o.k === 'call-ok') onCallOk(p);
+  else if (o.k === 'call-no') { if (call && call.peer === p.id) endCall(false, p.nick + ' не может ответить'); }
+  else if (o.k === 'busy') { if (call && call.peer === p.id) endCall(false, p.nick + ' сейчас говорит с кем-то'); }
+  else if (o.k === 'hang') { if (call && call.peer === p.id) endCall(false, 'Звонок завершён'); }
+  else if (o.k === 'report') {
+    if (!me.owner) return;
+    const bad = peers.get(o.who);
+    if (bad) sys('Жалоба на «' + bad.nick + '». Открой «Участники», чтобы выгнать.');
+  }
+}
+function dataToBlobUrl(d) {
+  const m = /^data:(image\/(jpeg|png|webp|gif));base64,([A-Za-z0-9+/=]+)$/.exec(d);
+  if (!m) return null;
+  const bin = atob(m[3]); const u = new Uint8Array(bin.length);
+  for (let i = 0; i < bin.length; i++) u[i] = bin.charCodeAt(i);
+  const url = URL.createObjectURL(new Blob([u], { type: m[1] }));
+  blobs.push(url); return url;
+}
+
+/* ============ chats UI ============ */
+function ensureChat(key, p) {
+  if (!chats.has(key)) chats.set(key, { title: p ? p.nick : key, items: [], unread: 0 });
+  if (key !== 'g' && p) { const c = chats.get(key); c.title = p.nick; c.gone = false; }
+  renderTabs();
+}
+function push(key, it) {
+  const c = chats.get(key); if (!c) return;
+  c.items.push(it);
+  if (c.items.length > 500) c.items.splice(0, c.items.length - 500);
+  if (key === current) renderMsgs(); else { c.unread++; renderTabs(); if (navigator.vibrate) try { navigator.vibrate(30); } catch (e) {} }
+}
+function sys(text, key = 'g') { const c = chats.get(key); if (!c) return; c.items.push({ sys: true, text, ts: Date.now() }); if (key === current) renderMsgs(); }
+function openChat(key) { current = key; const c = chats.get(key); if (c) c.unread = 0; renderTabs(); renderMsgs(); updateTop(); }
+function renderTabs() {
+  const box = $('tabs'); box.innerHTML = '';
+  for (const [k, c] of chats) {
+    const b = document.createElement('button');
+    b.className = 'tab' + (k === current ? ' on' : '');
+    b.innerHTML = (k === 'g' ? '👥 ' : '🔒 ') + esc(c.title) + (c.gone ? ' (вышел)' : '') + (c.unread ? ' <span class="n">' + c.unread + '</span>' : '') + (k !== 'g' ? ' <span class="x" data-x="1">✕</span>' : '');
+    b.onclick = (e) => {
+      if (e.target.dataset.x) { chats.delete(k); if (current === k) current = 'g'; openChat(current); return; }
+      openChat(k);
+    };
+    box.appendChild(b);
+  }
+}
+function renderMsgs() {
+  const box = $('msgs'); const c = chats.get(current); box.innerHTML = '';
+  if (!c) return;
+  if (current !== 'g') {
+    const s = document.createElement('div'); s.className = 'sys';
+    s.textContent = '🔒 Личный чат с «' + c.title + '». Его видите только вы двое.'; box.appendChild(s);
+  }
+  if (!c.items.length && current === 'g') { const e = document.createElement('div'); e.className = 'empty'; e.textContent = 'Пока тихо. Напиши первым.'; box.appendChild(e); }
+  for (const it of c.items) {
+    if (blocked.has(it.from)) continue;
+    const d = document.createElement('div');
+    if (it.sys) { d.className = 'sys'; d.textContent = it.text; box.appendChild(d); continue; }
+    d.className = 'm' + (it.mine ? ' me' : '') + (it.ghost ? ' ghost' : '');
+    let h = '';
+    if (!it.mine && current === 'g') h += '<div class="who">' + esc(it.who) + '</div>';
+    if (it.text) h += esc(it.text);
+    if (it.loading) h += '<div class="load">📷 Фото загружается…</div>';
+    if (it.bad) h += '<div class="load">Фото не открылось</div>';
+    if (it.img) h += it.mine ? '<img src="' + it.img + '" alt="фото" draggable="false">' : '<div class="ph"><img class="blur" src="' + it.img + '" alt="фото" draggable="false"><div class="hint">👆 Держи палец, чтобы посмотреть</div></div>';
+    if (it.ghost && !it.loading) ghostStart(it);
+    h += '<div class="tm">' + (it.ghost ? '👻 <span class="gc" data-g="' + it.gid + '">' + ghostLeft(it) + '</span> · ' : '') + hhmm(it.ts) + '</div>';
+    d.innerHTML = h;
+    const im = d.querySelector('img');
+    if (im) {
+      im.oncontextmenu = (e) => e.preventDefault();
+      if (it.mine) im.onclick = () => { $('vImg').src = it.img; $('viewer').hidden = false; };
+      else {
+        const on = (e) => { e.preventDefault(); im.classList.add('peek'); };
+        const off = () => im.classList.remove('peek');
+        im.addEventListener('pointerdown', on); im.addEventListener('pointerup', off); im.addEventListener('pointercancel', off); im.addEventListener('pointerleave', off);
+        im.addEventListener('touchstart', (e) => e.preventDefault(), { passive: false });
+      }
+    }
+    box.appendChild(d);
+  }
+  box.scrollTop = box.scrollHeight;
+}
+$('viewer').onclick = () => { $('viewer').hidden = true; $('vImg').removeAttribute('src'); };
+function updateSub(extra) {
+  const n = peers.size + 1;
+  $('rSub').textContent = extra || (n === 1 ? 'только ты' : 'в комнате: ' + n);
+  updateTop();
+}
+function updateTop() { const dm = current !== 'g' && peers.has(current); $('bCallTop').hidden = !dm; $('bVideoTop').hidden = !dm; }
+
+/* ============ sending ============ */
+$('txt').addEventListener('input', () => { const t = $('txt'); t.style.height = 'auto'; t.style.height = Math.min(t.scrollHeight, 120) + 'px'; });
+$('txt').addEventListener('keydown', (e) => { if (e.key === 'Enter' && !e.shiftKey && !('ontouchstart' in window)) { e.preventDefault(); sendText(); } });
+$('bSend').onclick = sendText;
+function sendText() {
+  const t = $('txt').value.trim(); if (!t) return;
+  const scope = current;
+  if (scope !== 'g' && !peers.has(scope)) { toast('Этот человек уже вышел'); return; }
+  const o = { k: 'msg', s: scope === 'g' ? 'g' : 'd', mid: rnd(8), text: t };
+  if (ghostOn) o.g = 1;
+  for (const p of targets(scope)) sendTo(p, o);
+  push(scope, { mine: true, who: me.nick, text: t, ts: Date.now(), ghost: ghostOn });
+  $('txt').value = ''; $('txt').style.height = 'auto'; $('txt').focus();
+}
+$('bPhoto').onclick = () => $('file').click();
+$('file').onchange = async () => {
+  const f = $('file').files[0]; $('file').value = '';
+  if (!f) return;
+  const scope = current;
+  if (scope !== 'g' && !peers.has(scope)) { toast('Этот человек уже вышел'); return; }
+  let data;
+  try { data = await shrink(f); } catch (e) { toast('Не получилось открыть фото'); return; }
+  const url = dataToBlobUrl(data);
+  push(scope, { mine: true, who: me.nick, img: url, ts: Date.now(), ghost: ghostOn });
+  const mid = rnd(8), n = Math.ceil(data.length / CHUNK);
+  const head = { k: 'img', s: scope === 'g' ? 'g' : 'd', mid, n };
+  if (ghostOn) head.g = 1;
+  for (const p of targets(scope)) {
+    (async () => { await sendTo(p, head); for (let i = 0; i < n; i++) await sendTo(p, { k: 'part', mid, i, data: data.slice(i * CHUNK, (i + 1) * CHUNK) }); })();
+  }
+};
+// make photos smaller and strip their hidden data (location, phone model) by redrawing them
+async function shrink(file) {
+  const bmp = await createImageBitmap(file);
+  const max = 1280, k = Math.min(1, max / Math.max(bmp.width, bmp.height));
+  const c = document.createElement('canvas'); c.width = Math.round(bmp.width * k); c.height = Math.round(bmp.height * k);
+  c.getContext('2d').drawImage(bmp, 0, 0, c.width, c.height);
+  return c.toDataURL('image/jpeg', 0.78);
+}
+
+/* ============ people panel ============ */
+$('bPeople').onclick = () => { renderSide(); $('side').hidden = false; };
+$('bSideX').onclick = () => { $('side').hidden = true; };
+$('side').onclick = (e) => { if (e.target.id === 'side') $('side').hidden = true; };
+function renderSide() {
+  const box = $('plist'); if (!box) return; box.innerHTML = '';
+  const meEl = document.createElement('div'); meEl.className = 'p';
+  meEl.innerHTML = '<div class="nm"><span class="dot on"></span>' + esc(me.nick) + ' (ты)' + (me.owner ? ' <span class="badge">создатель</span>' : '') + '</div>';
+  box.appendChild(meEl);
+  for (const p of peers.values()) {
+    const d = document.createElement('div'); d.className = 'p';
+    const direct = p.dc && p.dc.readyState === 'open';
+    const isB = blocked.has(p.id);
+    d.innerHTML = '<div class="nm"><span class="dot' + (direct ? ' on' : '') + '"></span>' + esc(p.nick) + (p.owner ? ' <span class="badge">создатель</span>' : '') + '</div>' +
+      '<div class="st">' + (isB ? 'заблокирован тобой' : direct ? 'прямая связь' : 'соединяемся…') + '</div><div class="acts"></div>';
+    const acts = d.querySelector('.acts');
+    const add = (t, fn, cls) => { const b = document.createElement('button'); b.textContent = t; if (cls) b.className = cls; b.onclick = fn; acts.appendChild(b); };
+    if (!isB) {
+      add('💬 Лично', () => { ensureChat(p.id, p); openChat(p.id); $('side').hidden = true; });
+      add('📞', () => { $('side').hidden = true; startCall(p, false); });
+      add('🎥', () => { $('side').hidden = true; startCall(p, true); });
+      add('🚩 Пожаловаться', () => openReport(p));
+      add('🚫 Блок', async () => { if (await ask('Заблокировать «' + p.nick + '»? Ты перестанешь видеть его сообщения.', 'Заблокировать')) blockPeer(p); });
+    } else add('Разблокировать', () => { blocked.delete(p.id); renderSide(); renderMsgs(); });
+    if (me.owner) add('⛔ Выгнать', async () => { if (await ask('Выгнать «' + p.nick + '» из комнаты? Вернуться он не сможет.', 'Выгнать')) { wsSend({ t: 'kick', id: p.id }); } }, 'dng');
+    box.appendChild(d);
+  }
+}
+function openReport(p) {
+  $('side').hidden = true; $('rpNick').textContent = p.nick; $('rpNote').value = ''; $('rpReason').value = 'threat'; $('rpEv').checked = true; $('report').hidden = false;
+  $('rpNo').onclick = () => { $('report').hidden = true; };
+  $('rpYes').onclick = async () => {
+    $('report').hidden = true;
+    const key = chats.has(p.id) && chats.get(p.id).items.some((i) => i.from === p.id) ? p.id : 'g';
+    const ev = $('rpEv').checked ? chats.get(key).items.filter((i) => !i.sys && (i.text || i.img)).slice(-20)
+      .map((i) => ({ who: i.mine ? me.nick : i.who, from: i.from === p.id ? 'them' : i.mine ? 'me' : 'other', text: i.text || '[фото]', img: !!i.img, ts: i.ts })) : [];
+    for (const o of peers.values()) if (o.owner && o.id !== p.id) sendTo(o, { k: 'report', who: p.id });
+    let ok = false;
+    try { const r = await fetch(HTTP + '/report', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ room, who: p.id, nick: p.nick, reason: $('rpReason').value, note: $('rpNote').value.slice(0, 500), evidence: ev }) }); ok = r.ok; } catch (e) {}
+    blockPeer(p);
+    toast(ok ? 'Жалоба отправлена модератору. Ты больше не видишь этого человека.' : 'Не получилось отправить жалобу. Человек заблокирован у тебя.');
+  };
+}
+function blockPeer(p) { blocked.add(p.id); if (call && call.peer === p.id) hangUp(); renderSide(); renderMsgs(); }
+
+/* ============ invite ============ */
+$('bInvite').onclick = () => {
+  if (me.priv) {
+    if (!me.owner) { toast('Приглашать в закрытую комнату может только её создатель'); return; }
+    wsSend({ t: 'invite' }); return; // the server answers with a one-time link
+  }
+  shareLink(location.origin + location.pathname + '#' + room, 'Ссылка скопирована');
+};
+let lastLink = '';
+async function shareLink(link, note) {
+  lastLink = link;
+  if (navigator.share) { try { await navigator.share({ title: 'VArt Chat', text: 'Заходи в анонимный чат', url: link }); toast(note); return; } catch (e) { if (e && e.name === 'AbortError') return; } }
+  try { await navigator.clipboard.writeText(link); toast(note); } catch (e) { prompt(note, link); }
+}
+
+/* ============ calls (1 on 1) ============ */
+$('bCallTop').onclick = () => { const p = peers.get(current); if (p) startCall(p, false); };
+$('bVideoTop').onclick = () => { const p = peers.get(current); if (p) startCall(p, true); };
+async function getMedia(video, facing = 'user') {
+  return navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: true, noiseSuppression: true }, video: video ? { facingMode: facing, width: { ideal: 640 }, height: { ideal: 480 } } : false });
+}
+async function startCall(p, video) {
+  if (call) { toast('Ты уже в звонке'); return; }
+  if (blocked.has(p.id)) return;
+  let local;
+  try { local = await getMedia(video); } catch (e) { toast(video ? 'Нет доступа к камере или микрофону' : 'Нет доступа к микрофону'); return; }
+  call = { peer: p.id, video, local, state: 'calling', facing: 'user' };
+  showCall(p, 'Звоним…');
+  sendTo(p, { k: 'call', video });
+  call.timer = setTimeout(() => { if (call && call.state === 'calling') { sendTo(p, { k: 'hang' }); endCall(false, p.nick + ' не ответил'); } }, 40000);
+}
+function onCallOffer(p, video) {
+  if (call) { sendTo(p, { k: 'busy' }); return; }
+  call = { peer: p.id, video, local: null, state: 'ringing', facing: 'user' };
+  $('inName').textContent = p.nick;
+  $('inKind').textContent = video ? 'Видеозвонок' : 'Аудиозвонок';
+  $('incoming').hidden = false;
+  if (navigator.vibrate) try { navigator.vibrate([300, 200, 300, 200, 300]); } catch (e) {}
+  call.timer = setTimeout(() => { if (call && call.state === 'ringing') { $('incoming').hidden = true; call = null; sys('Пропущенный звонок от ' + p.nick); } }, 40000);
+}
+$('bDecline').onclick = () => { if (!call) return; const p = peers.get(call.peer); if (p) sendTo(p, { k: 'call-no' }); $('incoming').hidden = true; clearTimeout(call.timer); call = null; };
+$('bAccept').onclick = async () => {
+  if (!call) return; $('incoming').hidden = true; clearTimeout(call.timer);
+  const p = peers.get(call.peer); if (!p) { call = null; return; }
+  try { call.local = await getMedia(call.video); } catch (e) { toast('Нет доступа к микрофону/камере'); sendTo(p, { k: 'call-no' }); call = null; return; }
+  call.state = 'active'; call.t0 = Date.now();
+  for (const t of call.local.getTracks()) p.pc.addTrack(t, call.local);
+  applyVoice();
+  showCall(p, 'Соединяем…');
+  sendTo(p, { k: 'call-ok' });
+};
+function onCallOk(p) {
+  if (!call || call.peer !== p.id || call.state !== 'calling') return;
+  clearTimeout(call.timer);
+  call.state = 'active'; call.t0 = Date.now();
+  for (const t of call.local.getTracks()) p.pc.addTrack(t, call.local);
+  applyVoice();
+}
+function showCall(p, state) {
+  $('call').hidden = false;
+  $('cAv').textContent = (p.nick || '?').slice(0, 1).toUpperCase();
+  $('cName').textContent = p.nick;
+  $('cState').textContent = state;
+  $('lv').srcObject = call.video ? call.local : null;
+  $('lv').hidden = !call.video;
+  $('bCam').hidden = !call.video; $('bFlip').hidden = !call.video;
+  $('bMic').classList.remove('off'); $('bCam').classList.remove('off');
+  $('bVoice').classList.toggle('off', voiceMode > 0); $('vLabel').textContent = voiceMode ? '🎭 ' + VOICES[voiceMode].n : '';
+  $('rv').srcObject = p.stream || null;
+  clearInterval(call.tick);
+  call.tick = setInterval(() => {
+    if (!call) return;
+    const pp = peers.get(call.peer);
+    const hasVideo = pp && pp.stream && pp.stream.getVideoTracks().some((t) => t.readyState === 'live' && !t.muted);
+    $('cinfo').hidden = call.video && hasVideo && call.state === 'active';
+    if (call.state === 'active' && call.t0) { const s = Math.floor((Date.now() - call.t0) / 1000); $('cState').textContent = String(Math.floor(s / 60)).padStart(2, '0') + ':' + String(s % 60).padStart(2, '0'); }
+  }, 500);
+}
+function hangUp() { if (!call) return; const p = peers.get(call.peer); if (p) sendTo(p, { k: call.state === 'ringing' ? 'call-no' : 'hang' }); endCall(false, 'Звонок завершён'); }
+$('bHang').onclick = hangUp;
+function endCall(_, note) {
+  if (!call) return;
+  const c = call; call = null;
+  clearTimeout(c.timer); clearInterval(c.tick);
+  const p = peers.get(c.peer);
+  if (p) { for (const s of p.pc.getSenders()) { if (s.track) { try { p.pc.removeTrack(s); } catch (e) {} } } p.stream = null; }
+  if (c.local) c.local.getTracks().forEach((t) => t.stop());
+  if (c.vctx) { try { c.vctx.close(); } catch (e) {} }
+  $('rv').srcObject = null; $('lv').srcObject = null;
+  $('call').hidden = true; $('incoming').hidden = true;
+  if (note) toast(note);
+}
+$('bMic').onclick = () => { if (!call || !call.local) return; const t = call.local.getAudioTracks()[0]; if (!t) return; t.enabled = !t.enabled; $('bMic').classList.toggle('off', !t.enabled); };
+$('bCam').onclick = () => { if (!call || !call.local) return; const t = call.local.getVideoTracks()[0]; if (!t) return; t.enabled = !t.enabled; $('bCam').classList.toggle('off', !t.enabled); };
+$('bFlip').onclick = async () => {
+  if (!call || !call.local || !call.video) return;
+  const facing = call.facing === 'user' ? 'environment' : 'user';
+  try {
+    const s = await navigator.mediaDevices.getUserMedia({ video: { facingMode: facing } });
+    const nt = s.getVideoTracks()[0]; const old = call.local.getVideoTracks()[0];
+    const p = peers.get(call.peer);
+    const snd = p && p.pc.getSenders().find((x) => x.track && x.track.kind === 'video');
+    if (snd) await snd.replaceTrack(nt);
+    if (old) { call.local.removeTrack(old); old.stop(); }
+    call.local.addTrack(nt); call.facing = facing;
+    $('lv').style.transform = facing === 'user' ? 'scaleX(-1)' : 'none';
+  } catch (e) { toast('Вторая камера недоступна'); }
+};
+
+/* ============ voice changer (pitch shift on your outgoing voice) ============ */
+const VOICES = [{ n: 'Обычный голос' }, { n: 'Низкий голос', p: 0.72 }, { n: 'Высокий голос', p: 1.45 }, { n: 'Робот', p: 1, r: 55 }];
+const WORKLET = `class V extends AudioWorkletProcessor{
+static get parameterDescriptors(){return[{name:'pitch',defaultValue:1},{name:'ring',defaultValue:0}]}
+constructor(){super();this.N=8192;this.b=new Float32Array(this.N);this.w=0;this.ph=0;this.W=1600;this.t=0}
+rd(x){const N=this.N;x=((x%N)+N)%N;const i=Math.floor(x),f=x-i;return this.b[i]*(1-f)+this.b[(i+1)%N]*f}
+process(inp,out,par){const a=inp[0]&&inp[0][0];const o=out[0];if(!a){return true}
+const pi=par.pitch[0],ring=par.ring[0],W=this.W;
+for(let n=0;n<a.length;n++){this.b[this.w]=a[n];
+this.ph-=(pi-1)/W;if(this.ph>=1)this.ph-=1;if(this.ph<0)this.ph+=1;
+const p2=(this.ph+.5)%1;
+let v=this.rd(this.w-this.ph*W-2)*Math.sin(Math.PI*this.ph)+this.rd(this.w-p2*W-2)*Math.sin(Math.PI*p2);
+if(ring>0){v*=Math.sin(2*Math.PI*ring*this.t/sampleRate)*1.6;this.t++}
+for(let c=0;c<o.length;c++)o[c][n]=v;
+this.w=(this.w+1)%this.N}
+return true}}
+registerProcessor('vart-voice',V);`;
+async function applyVoice() {
+  if (!call || !call.local) return;
+  const p = peers.get(call.peer); if (!p) return;
+  const mic = call.local.getAudioTracks()[0]; if (!mic) return;
+  const snd = p.pc.getSenders().find((x) => x.track && x.track.kind === 'audio'); if (!snd) return;
+  try {
+    if (!voiceMode) { if (snd.track !== mic) await snd.replaceTrack(mic); return; }
+    if (!call.vctx) {
+      const ctx = new AudioContext();
+      await ctx.audioWorklet.addModule(URL.createObjectURL(new Blob([WORKLET], { type: 'application/javascript' })));
+      const src = ctx.createMediaStreamSource(new MediaStream([mic]));
+      const node = new AudioWorkletNode(ctx, 'vart-voice');
+      const dst = ctx.createMediaStreamDestination();
+      src.connect(node); node.connect(dst);
+      call.vctx = ctx; call.vnode = node; call.vtrack = dst.stream.getAudioTracks()[0];
+    }
+    if (call.vctx.state !== 'running') await call.vctx.resume();
+    const v = VOICES[voiceMode];
+    call.vnode.parameters.get('pitch').value = v.p || 1;
+    call.vnode.parameters.get('ring').value = v.r || 0;
+    if (snd.track !== call.vtrack) await snd.replaceTrack(call.vtrack);
+  } catch (e) { console.warn(e); toast('Смена голоса не поддерживается на этом телефоне'); voiceMode = 0; }
+}
+$('bVoice').onclick = async () => {
+  voiceMode = (voiceMode + 1) % VOICES.length;
+  $('bVoice').classList.toggle('off', voiceMode > 0);
+  $('vLabel').textContent = voiceMode ? '🎭 ' + VOICES[voiceMode].n : '';
+  toast(VOICES[voiceMode].n);
+  await applyVoice();
+};
+
+/* ============ guide ============ */
+$('bGuide').onclick = $('bHelp').onclick = () => { $('guide').hidden = false; };
+$('gdX').onclick = () => { $('guide').hidden = true; };
+$('guide').onclick = (e) => { if (e.target.id === 'guide') $('guide').hidden = true; };
+
+/* ============ ghost messages ============ */
+let gSeq = 0, gTick = null;
+$('bGhost').onclick = () => { ghostOn = !ghostOn; $('bGhost').classList.toggle('on', ghostOn); $('txt').placeholder = ghostOn ? 'Сообщение-призрак 👻' : 'Сообщение'; toast(ghostOn ? 'Призрак: сообщение исчезнет через 10 секунд после прочтения' : 'Обычные сообщения'); };
+function ghostLeft(it) { return it.gEnd ? Math.max(0, Math.ceil((it.gEnd - Date.now()) / 1000)) + 'с' : GHOST_SEC + 'с'; }
+function ghostStart(it) {
+  if (!it.gid) it.gid = ++gSeq;
+  if (it.gEnd || document.visibilityState === 'hidden') return; // starts once it is actually seen
+  it.gEnd = Date.now() + GHOST_SEC * 1000;
+  setTimeout(() => ghostKill(it), GHOST_SEC * 1000);
+  if (!gTick) gTick = setInterval(() => {
+    const els = document.querySelectorAll('.gc[data-g]');
+    if (!els.length) { clearInterval(gTick); gTick = null; return; }
+    for (const el of els) { const c = [...chats.values()].flatMap((x) => x.items).find((x) => String(x.gid) === el.dataset.g); if (c) el.textContent = ghostLeft(c); }
+  }, 500);
+}
+function ghostKill(it) {
+  for (const [k, c] of chats) {
+    const i = c.items.indexOf(it);
+    if (i >= 0) { c.items.splice(i, 1); if (it.img) { URL.revokeObjectURL(it.img); const j = blobs.indexOf(it.img); if (j >= 0) blobs.splice(j, 1); } if (k === current) renderMsgs(); }
+  }
+}
+document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible' && !$('app').hidden) renderMsgs(); });
+
+/* ============ panic: shake the phone or press 🚨 ============ */
+function panic() { wipe(); try { location.replace(PANIC_URL); } catch (e) {} }
+$('bPanic').onclick = panic;
+let motionOn = false, shakes = [], lastA = null;
+function askMotion() {
+  if (motionOn) return;
+  const go = () => { if (!motionOn) { motionOn = true; window.addEventListener('devicemotion', onMotion); } };
+  if (window.DeviceMotionEvent && typeof DeviceMotionEvent.requestPermission === 'function') {
+    DeviceMotionEvent.requestPermission().then((r) => { if (r === 'granted') go(); }).catch(() => {});
+  } else go();
+}
+function onMotion(e) {
+  if ($('app').hidden) return;
+  const a = e.accelerationIncludingGravity || e.acceleration; if (!a || a.x == null) return;
+  if (lastA) {
+    const d = Math.abs(a.x - lastA.x) + Math.abs(a.y - lastA.y) + Math.abs(a.z - lastA.z);
+    const now = Date.now();
+    if (d > 28) { shakes = shakes.filter((t) => now - t < 900); shakes.push(now); if (shakes.length >= 3) { shakes = []; panic(); } }
+  }
+  lastA = { x: a.x, y: a.y, z: a.z };
+}
+
+/* ============ watermark: your own nick over everything ============ */
+function startWatermark() {
+  const draw = () => {
+    const c = document.createElement('canvas'); const W = 300, H = 190, dpr = Math.min(2, window.devicePixelRatio || 1);
+    c.width = W * dpr; c.height = H * dpr;
+    const g = c.getContext('2d'); g.scale(dpr, dpr);
+    g.translate(W / 2, H / 2); g.rotate(-28 * Math.PI / 180);
+    g.textAlign = 'center'; g.textBaseline = 'middle';
+    const d = new Date();
+    const l1 = me.nick, l2 = '#' + room + ' · ' + d.toLocaleDateString('ru-RU', { day: '2-digit', month: '2-digit' }) + ' ' + hhmm(d);
+    g.font = '700 17px system-ui,Arial'; g.lineWidth = 3; g.strokeStyle = 'rgba(0,0,0,.10)'; g.fillStyle = 'rgba(255,255,255,.13)';
+    g.strokeText(l1, 0, -10); g.fillText(l1, 0, -10);
+    g.font = '600 12px system-ui,Arial'; g.strokeText(l2, 0, 10); g.fillText(l2, 0, 10);
+    const wm = $('wm'); wm.style.backgroundImage = 'url(' + c.toDataURL() + ')'; wm.style.backgroundSize = W + 'px ' + H + 'px';
+  };
+  draw(); clearInterval(wmT); wmT = setInterval(draw, 30000);
+}
+
+/* ============ exit: wipe everything ============ */
+function wipe() {
+  leaving = true;
+  clearInterval(pingT); clearInterval(wmT);
+  if (call) hangUp();
+  for (const p of [...peers.values()]) closePeer(p, true);
+  peers.clear();
+  try { ws && ws.close(); } catch (e) {}
+  ws = null;
+  for (const u of blobs.splice(0)) URL.revokeObjectURL(u);
+  chats.clear(); parts.clear(); blocked.clear();
+  me.id = null; me.owner = false; me.priv = false; me.rt = ''; room = ''; joinOpts = {}; lastLink = '';
+  ghostOn = false; $('bGhost').classList.remove('on'); $('txt').placeholder = 'Сообщение';
+  $('msgs').innerHTML = ''; $('tabs').innerHTML = ''; $('plist').innerHTML = ''; $('txt').value = '';
+  $('wm').style.backgroundImage = 'none';
+  $('side').hidden = true; $('call').hidden = true; $('incoming').hidden = true; $('viewer').hidden = true;
+  $('app').hidden = true; $('entry').hidden = false;
+  $('joinBox').hidden = true; $('newBox').hidden = false; linkCode = ''; linkInv = '';
+}
+$('bLeave').onclick = async () => { if (await ask('Выйти? Вся переписка и фото сотрутся.', 'Выйти')) wipe(); };
+window.addEventListener('pagehide', wipe);
+</script>
+<script src="/vp-config.js"></script><script src="/vp-gate.js" defer></script>
+</body>
+</html>

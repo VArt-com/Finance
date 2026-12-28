@@ -1,0 +1,108 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<meta name="robots" content="noindex,nofollow">
+<title>VArt Chat — жалобы</title>
+<style>
+:root{--bg:#0f1420;--panel:#171e2e;--panel2:#1f2840;--line:#2a3550;--text:#e8ecf5;--muted:#8d98b3;--acc:#4f8cff;--danger:#e5484d;--ok:#2fb36d;--warn:#e8a23a}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font:15px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif}
+.wrap{max-width:760px;margin:0 auto;padding:16px}
+h1{font-size:22px;margin:4px 0 14px}
+input{font:inherit;color:var(--text);background:var(--panel2);border:1px solid var(--line);border-radius:12px;padding:12px 14px;width:100%}
+button{font:inherit;color:inherit;border:0;cursor:pointer;border-radius:10px;background:var(--panel2);padding:9px 13px}
+button.pri{background:var(--acc);color:#fff;font-weight:600}
+button.dng{background:var(--danger);color:#fff}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:14px;margin-bottom:12px}
+.card.urgent{border-color:var(--danger);box-shadow:0 0 0 1px var(--danger) inset}
+.card.high{border-color:var(--warn)}
+.top{display:flex;justify-content:space-between;gap:10px;align-items:flex-start;flex-wrap:wrap}
+.lvl{font-size:12px;font-weight:700;border-radius:6px;padding:2px 8px}
+.lvl.urgent{background:var(--danger);color:#fff}.lvl.high{background:var(--warn);color:#111}.lvl.normal{background:var(--panel2);color:var(--muted)}
+.mu{color:var(--muted);font-size:13px}
+.cats span{display:inline-block;background:#3a1f2a;color:#ffb3b6;border-radius:6px;padding:1px 7px;font-size:12px;margin:2px 4px 0 0}
+.ev{margin-top:10px;background:#121827;border-radius:12px;padding:8px 10px;max-height:260px;overflow:auto}
+.ev div{padding:3px 0;border-bottom:1px solid #1b2336;font-size:14px;white-space:pre-wrap;word-break:break-word}
+.ev b.them{color:#ff8a8d}.ev b.me{color:#8fb3ff}.ev b.other{color:#cdd5e8}
+.acts{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+.err{color:#ff8a8d;margin-top:8px;min-height:1em}
+.bar{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:14px}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div id="login">
+    <h1>🛡 VArt Chat — жалобы</h1>
+    <p class="mu">Вход только для администратора. Пароль задаётся в настройках сервера (секрет ADMIN_PASSWORD).</p>
+    <input type="password" id="pw" placeholder="Пароль" autocomplete="current-password">
+    <div style="margin-top:10px"><button class="pri" id="bIn">Войти</button></div>
+    <div class="err" id="err"></div>
+  </div>
+  <div id="main" hidden>
+    <h1>🛡 Жалобы VArt Chat</h1>
+    <div class="bar"><button id="bRe">🔄 Обновить</button><button id="bMail">✉️ Проверить письма</button><button id="bOut">Выйти</button></div>
+    <p class="mu" id="sum"></p>
+    <div id="list"></div>
+    <h2 style="font-size:17px;margin-top:22px">⛔ Заблокированные (30 дней)</h2>
+    <div id="bans" class="mu"></div>
+  </div>
+</div>
+<script>
+'use strict';
+const SIGNAL_URL = 'wss://vart-chat.artur32-1985.workers.dev';
+const LOCAL = /^(localhost|127\.0\.0\.1)$/.test(location.hostname);
+const SIG = (LOCAL && new URLSearchParams(location.search).get('sig')) || SIGNAL_URL;
+const API = SIG.replace(/^ws/, 'http');
+let PW = ''; // kept in memory only
+const $ = (id) => document.getElementById(id);
+const esc = (s) => String(s == null ? '' : s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const REASON = { threat: 'Угрозы, насилие', child: 'Дети', scam: 'Мошенничество', harass: 'Оскорбления', spam: 'Спам', selfharm: 'Хочет навредить себе', drugs: 'Наркотики', other: 'Другое' };
+const LVL = { urgent: 'СРОЧНО', high: 'Важно', normal: 'Обычная' };
+async function api(path, body) {
+  const r = await fetch(API + '/admin' + path, { method: body ? 'POST' : 'GET', headers: { Authorization: 'Bearer ' + PW, 'Content-Type': 'application/json' }, body: body ? JSON.stringify(body) : undefined });
+  if (r.status === 401) throw new Error('password');
+  return r.json();
+}
+$('bIn').onclick = async () => {
+  PW = $('pw').value; $('err').textContent = '';
+  try { await load(); $('login').hidden = true; $('main').hidden = false; $('pw').value = ''; }
+  catch (e) { $('err').textContent = e.message === 'password' ? 'Неверный пароль' : 'Сервер недоступен'; PW = ''; }
+};
+$('pw').onkeydown = (e) => { if (e.key === 'Enter') $('bIn').click(); };
+$('bOut').onclick = () => { PW = ''; $('list').innerHTML = ''; $('main').hidden = true; $('login').hidden = false; };
+$('bRe').onclick = () => load().catch(() => {});
+$('bMail').onclick = async () => { const r = await api('/action', { action: 'test-mail' }); alert(r.ok ? 'Письмо отправлено. Проверь почту.' : 'Письмо не ушло: проверь секреты RESEND_API_KEY и ALERT_EMAIL.'); };
+async function load() {
+  const d = await api('/list');
+  const u = d.reports.filter((r) => r.level === 'urgent').length;
+  $('sum').textContent = d.reports.length ? ('Жалоб: ' + d.reports.length + (u ? ', срочных: ' + u : '') + '.') : 'Жалоб нет 🎉';
+  if (!d.mail) $('sum').textContent += ' Письма пока выключены: нужны секреты RESEND_API_KEY и ALERT_EMAIL.';
+  $('list').innerHTML = '';
+  for (const r of d.reports) {
+    const c = document.createElement('div'); c.className = 'card ' + r.level;
+    c.innerHTML = '<div class="top"><div><b style="font-size:17px">' + esc(r.nick) + '</b> <span class="lvl ' + r.level + '">' + LVL[r.level] + ' · ' + r.score + '</span>' +
+      '<div class="mu">Комната ' + esc(r.room) + ' · ' + new Date(r.at).toLocaleString('ru-RU') + (r.repeats ? ' · ещё жалоб на него: ' + r.repeats : '') + '</div></div></div>' +
+      '<div style="margin-top:6px">Причина: <b>' + esc(REASON[r.reason] || r.reason) + '</b>' + (r.note ? ' — ' + esc(r.note) : '') + '</div>' +
+      (r.cats.length ? '<div class="cats">Помощник нашёл: ' + r.cats.map((x) => '<span>' + esc(x) + '</span>').join('') + '</div>' : '') +
+      (r.evidence.length ? '<div class="ev">' + r.evidence.map((e) => '<div><b class="' + e.from + '">' + esc(e.who) + (e.from === 'them' ? ' (на кого жалоба)' : '') + ':</b> ' + esc(e.text) + '</div>').join('') + '</div>' : '<div class="mu" style="margin-top:6px">Сообщения не приложены.</div>') +
+      '<div class="acts"><button data-a="done">✅ Проверено, удалить</button>' + (r.canBan ? '<button class="dng" data-a="ban">⛔ Забанить на 30 дней</button>' : '') + '</div>';
+    c.querySelectorAll('button[data-a]').forEach((b) => b.onclick = async () => {
+      if (b.dataset.a === 'ban' && !confirm('Забанить «' + r.nick + '» во всех комнатах на 30 дней?')) return;
+      await api('/action', { id: r.id, action: b.dataset.a }); load();
+    });
+    $('list').appendChild(c);
+  }
+  $('bans').innerHTML = d.bans.length ? '' : 'Никого.';
+  for (const b of d.bans) {
+    const el = document.createElement('div'); el.style.margin = '6px 0';
+    el.innerHTML = esc(b.nick) + ' — до ' + new Date(b.until).toLocaleDateString('ru-RU') + ' <button>Разбанить</button>';
+    el.querySelector('button').onclick = async () => { await api('/action', { action: 'unban', h: b.h }); load(); };
+    $('bans').appendChild(el);
+  }
+}
+</script>
+</body>
+</html>

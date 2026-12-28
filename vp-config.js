@@ -8,9 +8,9 @@ window.VPSITE = {
   TRIAL_DAYS: 7,      // пробный период после регистрации (должен совпадать с базой: supabase.sql)
   SUPABASE_URL: 'https://pybuiidfxnszfezxttyo.supabase.co',
   SUPABASE_ANON_KEY: 'sb_publishable_D34uHN--1edXVjcfWv4tyw_IjQHzCyw',
-  PRICE_MONTH: 1,     // $ в месяц (также в Ko-fi и в функции vp-kofi)
-  PRICE_YEAR: 10,     // $ в год
-  KOFI_MONTH_URL: 'https://ko-fi.com/varthur', // ссылка на уровень подписки «VArt Page» в Ko-fi; пусто = кнопка выключена
+  PRICE_MONTH: 0,     // 0 = месячного плана нет (с 28.12.2026 один план: $12 в год за все инструменты)
+  PRICE_YEAR: 12,     // $ в год (такая же цена должна стоять у годового товара в Ko-fi)
+  KOFI_MONTH_URL: '', // ссылка на уровень подписки «VArt Page» в Ko-fi; пусто = кнопка выключена
   KOFI_YEAR_URL: 'https://ko-fi.com/s/059dba8b70',  // ссылка на годовой товар в Ko-fi Shop; пусто = кнопка выключена
   SUPPORT_EMAIL: ''
 };

@@ -1,0 +1,29 @@
+name: Deploy VArt Chat server
+
+on:
+  push:
+    branches: [main]
+    paths: ['workers/vart-chat.js', 'workers/vart-chat.toml', '.github/workflows/deploy-vart-chat.yml']
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    env:
+      CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+      ADMIN_PASSWORD: ${{ secrets.VARTCHAT_ADMIN_PASSWORD }}
+      RESEND_API_KEY: ${{ secrets.RESEND_API_KEY }}
+      ALERT_EMAIL: ${{ secrets.VARTCHAT_ALERT_EMAIL }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: Deploy (needs secret CLOUDFLARE_API_TOKEN)
+        run: |
+          if [ -z "$CLOUDFLARE_API_TOKEN" ]; then echo "::warning::Нет секрета CLOUDFLARE_API_TOKEN — сервер чата не выложен"; exit 0; fi
+          npx --yes wrangler@4 deploy --config workers/vart-chat.toml
+          for N in ADMIN_PASSWORD RESEND_API_KEY ALERT_EMAIL; do
+            V="${!N}"
+            if [ -n "$V" ]; then printf '%s' "$V" | npx --yes wrangler@4 secret put "$N" --config workers/vart-chat.toml; fi
+          done
