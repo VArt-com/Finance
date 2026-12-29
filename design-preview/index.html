@@ -1,0 +1,621 @@
+<!DOCTYPE html>
+<!-- Copyright (c) 2025-2026 VArt Tools (VArt-com) - org-va.com. All rights reserved. -->
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex,nofollow">
+<title>VArt Tools · превью дизайна</title>
+<meta name="theme-color" content="#06050d">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@500;700;800&family=Manrope:wght@400;500;600;700;800&family=Jost:ital,wght@0,300;0,400;0,500;0,600;1,300;1,400&family=Dela+Gothic+One&family=Golos+Text:wght@400;500;600;700&family=Onest:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+html{-webkit-text-size-adjust:100%;scroll-behavior:smooth}
+body{background:#06050d;overflow-x:hidden;-webkit-tap-highlight-color:transparent}
+a{color:inherit;text-decoration:none}
+button{font:inherit;cursor:pointer}
+.ic,.mini,.ar{display:block;flex:none}
+.ic svg,.ar svg,.mini svg{width:100%;height:100%;display:block}
+.v{display:none;min-height:100vh;position:relative;overflow:hidden;padding-bottom:120px}
+.v.on{display:block}
+.w{max-width:1100px;margin:0 auto;padding:0 20px;position:relative;z-index:2}
+.fx{position:fixed;inset:0;pointer-events:none;z-index:0}
+
+/* ---------- SWITCHER ---------- */
+.sw{position:fixed;left:50%;bottom:calc(12px + env(safe-area-inset-bottom));transform:translateX(-50%);z-index:100;display:flex;gap:2px;padding:5px;border-radius:999px;background:rgba(16,16,22,.74);-webkit-backdrop-filter:blur(18px) saturate(1.5);backdrop-filter:blur(18px) saturate(1.5);border:1px solid rgba(255,255,255,.13);box-shadow:0 12px 40px rgba(0,0,0,.35);font:700 13px/1 Manrope,system-ui,sans-serif;white-space:nowrap}
+.sw button{border:0;background:none;color:rgba(255,255,255,.72);padding:11px 12px;border-radius:999px;transition:background .25s,color .25s;letter-spacing:.01em}
+.sw button.on{background:#fff;color:#111}
+.sw .lv{width:38px;padding:0;display:grid;place-items:center;font-size:16px;border-left:1px solid rgba(255,255,255,.12);border-radius:0 999px 999px 0;margin-left:2px}
+.sw .lv.on{background:linear-gradient(135deg,#f9a8d4,#a78bfa,#67e8f9);color:#111;border-radius:999px}
+.toast{position:fixed;left:50%;bottom:calc(76px + env(safe-area-inset-bottom));transform:translate(-50%,10px);z-index:100;background:rgba(16,16,22,.86);color:#fff;font:500 13px/1.35 Manrope,system-ui,sans-serif;padding:10px 16px;border-radius:14px;opacity:0;transition:opacity .4s,transform .4s;pointer-events:none;text-align:center;max-width:90vw;border:1px solid rgba(255,255,255,.12)}
+.toast.show{opacity:1;transform:translate(-50%,0)}
+
+/* =========================================================
+   1. НЕОНОВАЯ НОЧЬ
+   ========================================================= */
+.v-neon{background:#06050d;color:#e9e7f5;font:400 15px/1.6 Manrope,system-ui,sans-serif}
+.v-neon .orb{position:absolute;border-radius:50%;will-change:transform}
+.v-neon .o1{width:620px;height:620px;left:-260px;top:-220px;background:radial-gradient(circle,rgba(124,58,237,.55),rgba(124,58,237,0) 65%);animation:nd1 22s ease-in-out infinite alternate}
+.v-neon .o2{width:560px;height:560px;right:-260px;top:28%;background:radial-gradient(circle,rgba(20,184,166,.42),rgba(20,184,166,0) 65%);animation:nd2 26s ease-in-out infinite alternate}
+.v-neon .o3{width:520px;height:520px;left:-120px;bottom:-260px;background:radial-gradient(circle,rgba(219,39,119,.32),rgba(219,39,119,0) 65%);animation:nd3 30s ease-in-out infinite alternate}
+@keyframes nd1{to{transform:translate(120px,160px) scale(1.15)}}
+@keyframes nd2{to{transform:translate(-140px,-120px) scale(.9)}}
+@keyframes nd3{to{transform:translate(160px,-200px) scale(1.2)}}
+.v-neon .grain{opacity:.08;mix-blend-mode:overlay;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E")}
+.v-neon .dots{position:absolute;inset:0 0 auto 0;height:620px;background-image:radial-gradient(rgba(255,255,255,.12) 1px,transparent 1px);background-size:22px 22px;-webkit-mask-image:linear-gradient(#000,transparent 85%);mask-image:linear-gradient(#000,transparent 85%);z-index:1}
+.v-neon .hd{display:flex;align-items:center;justify-content:space-between;padding:18px 0}
+.v-neon .logo{display:flex;align-items:center;gap:10px;font:700 16px/1 Unbounded,sans-serif;letter-spacing:-.01em}
+.v-neon .logo i{width:30px;height:30px;border-radius:10px;background:conic-gradient(from 210deg,#a78bfa,#22d3ee,#f472b6,#a78bfa);box-shadow:0 0 22px rgba(167,139,250,.6);position:relative}
+.v-neon .logo i::after{content:"";position:absolute;inset:7px;border-radius:5px;background:#06050d}
+.v-neon .logo b{font-weight:500;color:#a7a3c4}
+.v-neon .langs{display:flex;gap:2px;padding:3px;border-radius:999px;background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.08);font:600 11px/1 Manrope}
+.v-neon .langs span{padding:7px 9px;border-radius:999px;color:#9894b8}
+.v-neon .langs .on{background:rgba(255,255,255,.12);color:#fff}
+.v-neon .hero{padding:40px 0 34px}
+.v-neon .badge{display:inline-flex;align-items:center;gap:8px;font:600 12px/1 Manrope;color:#c9c5e8;padding:8px 14px 8px 10px;border-radius:999px;background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.1)}
+.v-neon .badge i{width:8px;height:8px;border-radius:50%;background:#2dd4bf;box-shadow:0 0 0 4px rgba(45,212,191,.18),0 0 14px #2dd4bf;animation:pulse 2s infinite}
+@keyframes pulse{50%{box-shadow:0 0 0 8px rgba(45,212,191,0),0 0 14px #2dd4bf}}
+.v-neon h1{font:700 clamp(31px,8.6vw,64px)/1.08 Unbounded,sans-serif;letter-spacing:-.035em;margin:22px 0 18px;color:#fff}
+.v-neon h1 em{font-style:normal;background:linear-gradient(100deg,#5eead4,#a78bfa 40%,#f472b6 70%,#5eead4);background-size:250% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;animation:shine 8s linear infinite}
+@keyframes shine{to{background-position:-250% 0}}
+.v-neon .lead{color:#a9a5c7;font-size:16px;max-width:520px}
+.v-neon .stats{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:28px 0 26px;max-width:560px}
+.v-neon .st{padding:14px 6px 12px;border-radius:16px;background:linear-gradient(180deg,rgba(255,255,255,.07),rgba(255,255,255,.02));border:1px solid rgba(255,255,255,.08);text-align:center}
+.v-neon .st b{display:block;font:700 20px/1.1 Unbounded;background:linear-gradient(180deg,#fff,#b9b4e6);-webkit-background-clip:text;background-clip:text;color:transparent}
+.v-neon .st span{font-size:11px;color:#8f8bb0;font-weight:600}
+.v-neon .cta{display:inline-flex;align-items:center;gap:10px;padding:15px 22px;border-radius:16px;font:700 15px/1 Manrope;color:#fff;background:linear-gradient(#0d0b1a,#0d0b1a) padding-box,linear-gradient(110deg,#5eead4,#a78bfa,#f472b6) border-box;border:1.5px solid transparent;box-shadow:0 0 34px rgba(167,139,250,.35),inset 0 0 20px rgba(167,139,250,.15)}
+.v-neon .cta .ar{width:18px;height:18px}
+.v-neon .sec{display:flex;align-items:baseline;justify-content:space-between;margin:46px 0 16px}
+.v-neon .sec h2{font:700 22px/1.2 Unbounded;letter-spacing:-.02em;color:#fff}
+.v-neon .sec span{font:600 11px/1 Manrope;letter-spacing:.14em;text-transform:uppercase;color:#7d79a0}
+.v-neon .grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.v-neon .card{position:relative;display:flex;flex-direction:column;padding:16px 15px 14px;border-radius:22px;background:radial-gradient(120% 90% at 0% 0%,var(--c2),transparent 55%),linear-gradient(180deg,rgba(255,255,255,.065),rgba(255,255,255,.02));border:1px solid rgba(255,255,255,.08);box-shadow:inset 0 1px 0 rgba(255,255,255,.07);transition:transform .25s,border-color .25s,box-shadow .25s;min-height:172px}
+.v-neon .card:active,.v-neon .card:hover{border-color:var(--c);box-shadow:0 0 0 1px var(--c),0 10px 40px -8px var(--c3)}
+.v-neon .card.big{grid-column:span 2;min-height:0;flex-direction:row;gap:14px;align-items:flex-start}
+.v-neon .ic{width:44px;height:44px;flex:none;padding:11px;border-radius:14px;color:var(--c);background:var(--c2);border:1px solid var(--c3);box-shadow:0 0 22px var(--c3)}
+.v-neon .ic svg{stroke-width:1.8}
+.v-neon .nm{font:700 15px/1.25 Manrope;color:#fff;margin:14px 0 6px}
+.v-neon .big .nm{margin-top:0;font-size:17px}
+.v-neon .ds{font-size:12.5px;line-height:1.5;color:#9e9abd;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+.v-neon .big .ds{-webkit-line-clamp:4}
+.v-neon .tags{display:none}
+.v-neon .new{position:absolute;top:12px;right:12px;font:800 9px/1 Manrope;letter-spacing:.1em;padding:5px 7px;border-radius:999px;color:#06050d;background:#5eead4;box-shadow:0 0 14px rgba(94,234,212,.6)}
+.v-neon .new.soon{background:#fbbf24;box-shadow:0 0 14px rgba(251,191,36,.5)}
+.v-neon .go{margin-top:auto;padding-top:10px;display:flex;align-items:center;gap:6px;font:700 12px/1 Manrope;color:var(--c)}
+.v-neon .go .ar{width:14px;height:14px}
+.v-neon .law{display:grid;gap:10px}
+.v-neon .lw{padding:18px;border-radius:20px;background:linear-gradient(180deg,rgba(255,255,255,.06),rgba(255,255,255,.015));border:1px solid rgba(255,255,255,.08);display:grid;grid-template-columns:auto 1fr;gap:4px 14px;align-items:center}
+.v-neon .lw .mini{grid-row:span 2;width:40px;height:40px;padding:9px;border-radius:12px;background:rgba(167,139,250,.14);color:#c4b5fd}
+.v-neon .lw h3{font:600 12px/1.2 Manrope;color:#8f8bb0;text-transform:uppercase;letter-spacing:.08em}
+.v-neon .lw b{font:700 22px/1.2 Unbounded;color:#fff}
+.v-neon .lw p{grid-column:1/-1;font-size:13px;color:#a09cbf;margin-top:8px}
+.v-neon .arts{display:grid;gap:8px}
+.v-neon .art{display:flex;align-items:center;gap:14px;padding:15px 16px;border-radius:18px;background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.07)}
+.v-neon .art .mini{width:22px;height:22px;color:#5eead4;flex:none}
+.v-neon .art div{flex:1}
+.v-neon .art b{display:block;font:700 14px/1.35 Manrope;color:#fff}
+.v-neon .art span{font-size:12px;color:#8f8bb0}
+.v-neon .art .ar{width:18px;height:18px;color:#7d79a0;flex:none}
+.v-neon .about{margin-top:40px;padding:24px 20px;border-radius:26px;background:radial-gradient(100% 120% at 100% 0%,rgba(244,114,182,.18),transparent 60%),radial-gradient(100% 120% at 0% 100%,rgba(94,234,212,.14),transparent 60%),rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.09)}
+.v-neon .ava{width:54px;height:54px;border-radius:18px;display:grid;place-items:center;font:700 22px Unbounded;color:#06050d;background:linear-gradient(135deg,#5eead4,#a78bfa,#f472b6);margin-bottom:14px}
+.v-neon .about h3{font:700 18px/1.2 Unbounded;color:#fff;margin-bottom:8px}
+.v-neon .about p{font-size:14px;color:#b2aed0}
+.v-neon .links{display:flex;gap:8px;margin-top:16px;flex-wrap:wrap}
+.v-neon .links a{padding:10px 14px;border-radius:12px;background:rgba(255,255,255,.07);font:700 13px/1 Manrope;color:#fff}
+.v-neon .links a:last-child{background:#fff;color:#06050d}
+.v-neon .ft{text-align:center;color:#5f5b80;font-size:12px;margin-top:36px}
+@media(min-width:760px){.v-neon .grid{grid-template-columns:repeat(4,1fr)}.v-neon .law{grid-template-columns:repeat(3,1fr)}.v-neon .arts{grid-template-columns:1fr 1fr}.v-neon .hero{padding:90px 0 50px}}
+
+/* =========================================================
+   2. КОСМОС
+   ========================================================= */
+.v-cosmos{background:linear-gradient(180deg,#02030c 0%,#060a24 45%,#0b0627 100%);color:#dfe4ff;font:400 15px/1.6 Jost,system-ui,sans-serif}
+.v-cosmos canvas{position:fixed;inset:0;width:100%;height:100%;z-index:0;pointer-events:none}
+.v-cosmos .neb{position:absolute;border-radius:50%;mix-blend-mode:screen}
+.v-cosmos .n1{width:700px;height:500px;right:-320px;top:-120px;background:radial-gradient(closest-side,rgba(139,92,246,.33),transparent);animation:nb 40s ease-in-out infinite alternate}
+.v-cosmos .n2{width:640px;height:520px;left:-360px;top:45%;background:radial-gradient(closest-side,rgba(56,189,248,.22),transparent);animation:nb 50s ease-in-out infinite alternate-reverse}
+.v-cosmos .n3{width:600px;height:420px;right:-300px;bottom:-140px;background:radial-gradient(closest-side,rgba(236,72,153,.2),transparent);animation:nb 46s ease-in-out infinite alternate}
+@keyframes nb{to{transform:translate(-60px,50px) rotate(25deg) scale(1.12)}}
+.v-cosmos .hd{display:flex;align-items:center;justify-content:space-between;padding:20px 0}
+.v-cosmos .logo{display:flex;align-items:center;gap:10px;font:500 15px/1 Jost;letter-spacing:.32em;text-transform:uppercase}
+.v-cosmos .logo i{width:22px;height:22px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#fff,#a5b4fc 35%,#4338ca 75%);box-shadow:0 0 16px rgba(165,180,252,.7);position:relative}
+.v-cosmos .logo i::after{content:"";position:absolute;left:-6px;right:-6px;top:8px;height:6px;border:1px solid rgba(199,210,254,.75);border-radius:50%;transform:rotate(-18deg)}
+.v-cosmos .logo b{font-weight:300;color:#8d96c7}
+.v-cosmos .langs{display:flex;gap:12px;font:500 11px/1 Jost;letter-spacing:.18em;color:#6f78a8}
+.v-cosmos .langs .on{color:#fff}
+.v-cosmos .hero{position:relative;padding:150px 0 40px}
+.v-cosmos .planet{position:absolute;right:-100px;top:-24px;width:240px;height:240px;border-radius:50%;background:radial-gradient(circle at 32% 28%,#ffe3b3 0%,#ff9a6b 18%,#d9467a 42%,#5b1f8a 68%,#170a33 100%);box-shadow:0 0 60px rgba(255,120,140,.35),0 0 140px rgba(139,92,246,.35),inset -34px -24px 60px rgba(5,2,20,.85);animation:spin 120s linear infinite}
+.v-cosmos .planet::before{content:"";position:absolute;inset:0;border-radius:50%;background:repeating-linear-gradient(-28deg,transparent 0 16px,rgba(255,255,255,.05) 16px 26px);-webkit-mask-image:radial-gradient(circle at 35% 35%,#000 30%,transparent 72%);mask-image:radial-gradient(circle at 35% 35%,#000 30%,transparent 72%)}
+.v-cosmos .ring{position:absolute;right:-150px;top:74px;width:370px;height:70px;border-radius:50%;border:2px solid rgba(255,214,170,.45);border-top-color:transparent;transform:rotate(-16deg);box-shadow:0 0 18px rgba(255,190,150,.25)}
+.v-cosmos .moon{position:absolute;right:170px;top:30px;width:26px;height:26px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#fff,#c7d2fe 45%,#4c4f8a);box-shadow:0 0 18px rgba(199,210,254,.5);animation:float 9s ease-in-out infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+@keyframes float{50%{transform:translateY(-12px)}}
+.v-cosmos .hero>*:not(.planet):not(.ring):not(.moon){position:relative;z-index:2}
+.v-cosmos .badge{font:500 11px/1 Jost;letter-spacing:.34em;text-transform:uppercase;color:#a5b4fc;display:flex;align-items:center;gap:10px}
+.v-cosmos .badge::before{content:"";width:28px;height:1px;background:linear-gradient(90deg,transparent,#a5b4fc)}
+.v-cosmos h1{font:300 clamp(36px,10.4vw,72px)/1.04 Jost,sans-serif;letter-spacing:-.02em;margin:18px 0 18px;color:#fff;position:relative}
+.v-cosmos h1 em{font-style:italic;font-weight:400;background:linear-gradient(90deg,#ffd6a5,#ff9ecf 50%,#b9a6ff);-webkit-background-clip:text;background-clip:text;color:transparent}
+.v-cosmos .lead{color:#9aa3d1;font-size:16.5px;font-weight:300;max-width:500px}
+.v-cosmos .stats{display:grid;grid-template-columns:repeat(4,1fr);margin:30px 0 30px;border-top:1px solid rgba(165,180,252,.18);border-bottom:1px solid rgba(165,180,252,.18)}
+.v-cosmos .st{padding:16px 0;text-align:center;border-left:1px solid rgba(165,180,252,.12)}
+.v-cosmos .st:first-child{border-left:0}
+.v-cosmos .st b{display:block;font:400 26px/1.1 Jost;color:#fff}
+.v-cosmos .st span{font:500 9.5px/1.3 Jost;letter-spacing:.16em;text-transform:uppercase;color:#7c86b8}
+.v-cosmos .cta{display:inline-flex;align-items:center;gap:12px;padding:16px 26px;border-radius:999px;font:500 13px/1 Jost;letter-spacing:.22em;text-transform:uppercase;color:#0b0627;background:linear-gradient(90deg,#ffe1bd,#ffb4d6);box-shadow:0 0 40px rgba(255,180,200,.35)}
+.v-cosmos .cta .ar{width:16px;height:16px}
+.v-cosmos .sys{margin-top:54px}
+.v-cosmos .sys h2{font:300 28px/1.15 Jost;color:#fff;margin:8px 0 24px}
+.v-cosmos .sys h2 em{font-style:italic;color:#c4b5fd}
+.v-cosmos .lbl{font:500 10.5px/1 Jost;letter-spacing:.34em;text-transform:uppercase;color:#7c86b8}
+.v-cosmos .grid{position:relative;padding-left:4px}
+.v-cosmos .grid::before{content:"";position:absolute;left:31px;top:20px;bottom:20px;width:1px;background:repeating-linear-gradient(180deg,rgba(165,180,252,.45) 0 4px,transparent 4px 10px)}
+.v-cosmos .card{position:relative;display:grid;grid-template-columns:56px 1fr;gap:16px;padding:14px 0 18px;align-items:start}
+.v-cosmos .ic{position:relative;width:56px;height:56px;border-radius:50%;padding:16px;color:rgba(255,255,255,.95);background:radial-gradient(circle at 32% 28%,rgba(255,255,255,.85) 0%,var(--c) 30%,var(--cd) 78%);box-shadow:0 0 26px var(--c3),inset -8px -8px 16px rgba(0,0,0,.45)}
+.v-cosmos .ic svg{stroke-width:1.7;filter:drop-shadow(0 1px 2px rgba(0,0,0,.4))}
+.v-cosmos .ic::after{content:"";position:absolute;inset:-9px;border-radius:50%;border:1px dashed rgba(199,210,254,.35);animation:spin 18s linear infinite}
+.v-cosmos .ic::before{content:"";position:absolute;width:5px;height:5px;border-radius:50%;background:#fff;top:-11px;left:50%;box-shadow:0 0 8px #fff;transform-origin:0 39px;animation:spin 9s linear infinite}
+.v-cosmos .tx{padding-bottom:16px;border-bottom:1px solid rgba(165,180,252,.1)}
+.v-cosmos .no{font:500 10px/1 Jost;letter-spacing:.26em;text-transform:uppercase;color:#7c86b8;display:flex;gap:8px;align-items:center}
+.v-cosmos .new{font:600 9px/1 Jost;letter-spacing:.18em;color:#0b0627;background:#a5f3fc;padding:3px 6px;border-radius:4px}
+.v-cosmos .new.soon{background:#fde68a}
+.v-cosmos .nm{font:400 20px/1.2 Jost;color:#fff;margin:7px 0 5px}
+.v-cosmos .ds{font-size:14px;font-weight:300;color:#9aa3d1;line-height:1.5}
+.v-cosmos .tags{display:none}
+.v-cosmos .go{display:inline-flex;align-items:center;gap:8px;margin-top:10px;font:500 11px/1 Jost;letter-spacing:.24em;text-transform:uppercase;color:#ffc9a8}
+.v-cosmos .go .ar{width:14px;height:14px}
+.v-cosmos .law{display:grid;gap:12px}
+.v-cosmos .lw{position:relative;padding:20px 20px 18px;background:rgba(10,14,46,.55);border:1px solid rgba(165,180,252,.16)}
+.v-cosmos .lw::before,.v-cosmos .lw::after{content:"";position:absolute;width:14px;height:14px;border:1.5px solid #a5b4fc}
+.v-cosmos .lw::before{left:-1px;top:-1px;border-right:0;border-bottom:0}
+.v-cosmos .lw::after{right:-1px;bottom:-1px;border-left:0;border-top:0}
+.v-cosmos .lw .mini{display:none}
+.v-cosmos .lw h3{font:500 10.5px/1 Jost;letter-spacing:.3em;text-transform:uppercase;color:#7c86b8}
+.v-cosmos .lw b{display:block;font:300 34px/1.15 Jost;color:#fff;margin:10px 0 6px}
+.v-cosmos .lw p{font-size:14px;font-weight:300;color:#9aa3d1}
+.v-cosmos .arts{display:grid;gap:0;border-top:1px solid rgba(165,180,252,.14)}
+.v-cosmos .art{display:flex;gap:14px;align-items:center;padding:16px 0;border-bottom:1px solid rgba(165,180,252,.14)}
+.v-cosmos .art .mini{width:20px;height:20px;color:#c4b5fd;flex:none}
+.v-cosmos .art div{flex:1}
+.v-cosmos .art b{display:block;font:400 16px/1.35 Jost;color:#fff}
+.v-cosmos .art span{font-size:13px;font-weight:300;color:#8d96c7}
+.v-cosmos .art .ar{width:16px;height:16px;color:#ffc9a8;flex:none}
+.v-cosmos .about{margin-top:54px;text-align:center;padding:34px 20px;border-radius:50% 50% 24px 24px/90px 90px 24px 24px;background:radial-gradient(80% 60% at 50% 0%,rgba(139,92,246,.3),transparent 70%),rgba(10,14,46,.5);border:1px solid rgba(165,180,252,.16)}
+.v-cosmos .ava{width:64px;height:64px;margin:0 auto 14px;border-radius:50%;display:grid;place-items:center;font:400 26px Jost;color:#fff;background:radial-gradient(circle at 32% 28%,#fff 0%,#a5b4fc 25%,#4338ca 80%);box-shadow:0 0 30px rgba(165,180,252,.5)}
+.v-cosmos .about h3{font:300 24px/1.2 Jost;color:#fff;margin-bottom:10px}
+.v-cosmos .about p{font-size:15px;font-weight:300;color:#aab2dd;max-width:520px;margin:0 auto}
+.v-cosmos .links{display:flex;gap:10px;justify-content:center;margin-top:18px;flex-wrap:wrap}
+.v-cosmos .links a{font:500 11px/1 Jost;letter-spacing:.2em;text-transform:uppercase;padding:12px 16px;border-radius:999px;border:1px solid rgba(165,180,252,.35);color:#dfe4ff}
+.v-cosmos .links a:last-child{background:#dfe4ff;color:#0b0627;border-color:#dfe4ff}
+.v-cosmos .ft{text-align:center;color:#4f5788;font-size:11px;letter-spacing:.24em;text-transform:uppercase;margin-top:40px}
+@media(min-width:760px){.v-cosmos .grid{display:grid;grid-template-columns:1fr 1fr;column-gap:40px}.v-cosmos .grid::before{display:none}.v-cosmos .law{grid-template-columns:repeat(3,1fr)}.v-cosmos .planet{width:420px;height:420px;right:-60px}.v-cosmos .ring{width:600px;right:-150px;top:170px}.v-cosmos .hero{padding-top:180px}}
+
+/* =========================================================
+   3. ЯРКИЙ ЖУРНАЛ
+   ========================================================= */
+.v-mag{background:#f3ece0;color:#141414;font:400 15px/1.55 "Golos Text",system-ui,sans-serif}
+.v-mag .paper{opacity:.35;mix-blend-mode:multiply;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='200' height='200'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.75' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .55 0 0 0 0 .45 0 0 0 0 .3 0 0 0 .35 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E")}
+.v-mag .hd{display:flex;align-items:flex-end;justify-content:space-between;padding:18px 0 12px;border-bottom:3px solid #141414}
+.v-mag .logo{font:400 22px/1 "Dela Gothic One",sans-serif;letter-spacing:-.01em;display:flex;align-items:center;gap:8px}
+.v-mag .logo i{width:16px;height:16px;background:#ff4b2b;border-radius:50%;box-shadow:8px 0 0 #2f4bff}
+.v-mag .logo b{font-weight:400;margin-left:8px}
+.v-mag .langs{display:flex;gap:4px;font:700 11px/1 "Golos Text"}
+.v-mag .langs span{padding:6px 7px;border:2px solid #141414;border-radius:6px}
+.v-mag .langs .on{background:#141414;color:#ffd23f}
+.v-mag .meta{display:flex;justify-content:space-between;font:600 10.5px/1 "Golos Text";letter-spacing:.14em;text-transform:uppercase;padding:9px 0;border-bottom:1px solid #141414}
+.v-mag .hero{position:relative;padding:30px 0 26px}
+.v-mag .badge{display:inline-block;font:700 12px/1 "Golos Text";padding:8px 12px;background:#141414;color:#fff;border-radius:999px;transform:rotate(-2deg)}
+.v-mag h1{font:400 clamp(29px,8.5vw,92px)/.98 "Dela Gothic One",sans-serif;text-transform:uppercase;letter-spacing:-.025em;margin:20px 0 20px}
+.v-mag h1 em{font-style:normal;display:inline-block;background:#ff4b2b;color:#fff8ea;padding:2px 12px 4px;margin:6px 8px 2px -4px;transform:rotate(-2.5deg);box-shadow:5px 5px 0 #141414}
+.v-mag h1 u{text-decoration:none;background:linear-gradient(transparent 62%,#ffd23f 62%,#ffd23f 92%,transparent 92%)}
+.v-mag .lead{font-size:17px;font-weight:500;max-width:520px}
+.v-mag .stick{position:absolute;right:-4px;top:12px;width:76px;height:76px;z-index:3;animation:spin 22s linear infinite}
+.v-mag .stick svg{width:100%;height:100%}
+.v-mag .stats{display:grid;grid-template-columns:1fr 1fr;margin:26px 0 22px;border:3px solid #141414;background:#fffaf0;border-radius:18px;overflow:hidden}
+.v-mag .st{padding:14px 14px 12px;border-right:3px solid #141414;border-bottom:3px solid #141414}
+.v-mag .st:nth-child(2n){border-right:0}
+.v-mag .st:nth-child(n+3){border-bottom:0}
+.v-mag .st b{display:block;font:400 34px/1 "Dela Gothic One"}
+.v-mag .st:nth-child(1) b{color:#ff4b2b}.v-mag .st:nth-child(2) b{color:#2f4bff}.v-mag .st:nth-child(3) b{color:#0aa36b}.v-mag .st:nth-child(4) b{color:#c026d3}
+.v-mag .st span{font:700 11px/1.2 "Golos Text";text-transform:uppercase;letter-spacing:.08em}
+.v-mag .cta{display:inline-flex;align-items:center;gap:10px;padding:16px 22px;border-radius:14px;font:400 15px/1 "Dela Gothic One";text-transform:uppercase;background:#2f4bff;color:#fff;border:3px solid #141414;box-shadow:5px 5px 0 #141414;transition:transform .12s,box-shadow .12s}
+.v-mag .cta:active{transform:translate(4px,4px);box-shadow:1px 1px 0 #141414}
+.v-mag .cta .ar{width:18px;height:18px}
+.v-mag .tick{position:relative;z-index:2;background:#141414;color:#ffd23f;overflow:hidden;white-space:nowrap;padding:13px 0;transform:rotate(-2deg);margin:26px -20px 0;border-top:3px solid #141414;border-bottom:3px solid #141414}
+.v-mag .tick div{display:inline-block;font:400 18px/1 "Dela Gothic One";text-transform:uppercase;animation:mq 34s linear infinite}
+.v-mag .tick i{font-style:normal;color:#ff4b2b;margin:0 14px}
+@keyframes mq{to{transform:translateX(-50%)}}
+.v-mag .sec{display:flex;align-items:flex-end;gap:12px;margin:50px 0 20px;border-bottom:3px solid #141414;padding-bottom:10px}
+.v-mag .sec b{font:400 46px/.8 "Dela Gothic One";color:#ff4b2b}
+.v-mag .sec h2{font:400 24px/1 "Dela Gothic One";text-transform:uppercase;flex:1}
+.v-mag .grid{display:grid;grid-template-columns:1fr 1fr;gap:16px 12px}
+.v-mag .card{position:relative;display:flex;flex-direction:column;padding:14px 13px 13px;border:2.5px solid #141414;border-radius:18px;background:var(--m);color:var(--mt);box-shadow:5px 5px 0 #141414;transform:rotate(var(--r));transition:transform .15s,box-shadow .15s;min-height:190px}
+.v-mag .card:active{transform:rotate(0) translate(3px,3px);box-shadow:2px 2px 0 #141414}
+.v-mag .card.big{grid-column:span 2;min-height:0}
+.v-mag .card .no{font:400 30px/1 "Dela Gothic One";opacity:.9}
+.v-mag .ic{position:absolute;top:12px;right:12px;width:40px;height:40px;padding:9px;border-radius:50%;background:#141414;color:var(--m)}
+.v-mag .ic svg{stroke-width:2.2}
+.v-mag .nm{font:400 16px/1.12 "Dela Gothic One";text-transform:uppercase;margin:12px 0 7px}
+.v-mag .big .nm{font-size:21px}
+.v-mag .ds{font-size:12.5px;font-weight:500;line-height:1.42;display:-webkit-box;-webkit-line-clamp:4;-webkit-box-orient:vertical;overflow:hidden}
+.v-mag .tags{display:flex;flex-wrap:wrap;gap:4px;margin-top:9px}
+.v-mag .tags span{font:700 9.5px/1 "Golos Text";text-transform:uppercase;letter-spacing:.05em;padding:4px 6px;border:1.5px solid currentColor;border-radius:999px}
+.v-mag .card:not(.big) .tags span:nth-child(n+3){display:none}
+.v-mag .new{position:absolute;top:-11px;left:12px;font:400 10px/1 "Dela Gothic One";padding:5px 8px;background:#fffaf0;color:#141414;border:2px solid #141414;border-radius:999px;transform:rotate(-4deg)}
+.v-mag .new.soon{background:#ffd23f}
+.v-mag .go{margin-top:auto;padding-top:10px;display:flex;align-items:center;gap:6px;font:800 11.5px/1 "Golos Text";text-transform:uppercase;letter-spacing:.06em}
+.v-mag .go .ar{width:14px;height:14px}
+.v-mag .law{display:grid;gap:14px}
+.v-mag .lw{padding:18px;border:3px solid #141414;border-radius:18px;background:#fffaf0;position:relative}
+.v-mag .lw:nth-child(2){background:#141414;color:#fff8ea}
+.v-mag .lw:nth-child(2) b{color:#ffd23f}
+.v-mag .lw .mini{position:absolute;right:16px;top:16px;width:26px;height:26px}
+.v-mag .lw h3{font:700 12px/1 "Golos Text";text-transform:uppercase;letter-spacing:.12em}
+.v-mag .lw b{display:block;font:400 40px/1.05 "Dela Gothic One";color:#2f4bff;margin:10px 0 8px}
+.v-mag .lw p{font-size:14px;font-weight:500}
+.v-mag .arts{border-top:3px solid #141414}
+.v-mag .art{display:flex;align-items:center;gap:14px;padding:16px 0;border-bottom:1.5px solid #141414}
+.v-mag .art .mini{display:none}
+.v-mag .art::before{content:attr(data-n);font:400 28px/1 "Dela Gothic One";color:#ff4b2b;width:42px;flex:none}
+.v-mag .art div{flex:1}
+.v-mag .art b{display:block;font:700 16px/1.3 "Golos Text"}
+.v-mag .art span{font-size:13px;font-weight:500;color:#5b544a}
+.v-mag .art .ar{width:22px;height:22px;flex:none}
+.v-mag .about{margin-top:44px;padding:22px 20px;border:3px solid #141414;border-radius:22px;background:#ffd23f;box-shadow:6px 6px 0 #141414;transform:rotate(-1deg)}
+.v-mag .ava{width:58px;height:58px;border-radius:50%;display:grid;place-items:center;font:400 24px "Dela Gothic One";background:#141414;color:#ffd23f;float:left;margin:0 14px 6px 0}
+.v-mag .about h3{font:400 22px/1.05 "Dela Gothic One";text-transform:uppercase;margin-bottom:8px}
+.v-mag .about p{font-size:14.5px;font-weight:500;clear:none}
+.v-mag .links{display:flex;gap:8px;margin-top:16px;flex-wrap:wrap;clear:both}
+.v-mag .links a{padding:11px 14px;border:2.5px solid #141414;border-radius:12px;font:800 12px/1 "Golos Text";text-transform:uppercase;background:#fffaf0}
+.v-mag .links a:last-child{background:#141414;color:#ffd23f}
+.v-mag .ft{text-align:center;font:400 13px "Dela Gothic One";text-transform:uppercase;margin-top:40px}
+@media(min-width:760px){.v-mag .grid{grid-template-columns:repeat(3,1fr)}.v-mag .law{grid-template-columns:repeat(3,1fr)}.v-mag .stats{grid-template-columns:repeat(4,1fr)}.v-mag .st{border-bottom:0}.v-mag .st:nth-child(2n){border-right:3px solid #141414}.v-mag .st:last-child{border-right:0}.v-mag .stick{width:150px;height:150px;right:20px;top:40px}}
+
+/* =========================================================
+   4. ЖИВАЯ АНИМАЦИЯ
+   ========================================================= */
+.v-live{background:#faf7f2;color:#1d1a2e;font:400 15px/1.6 Onest,system-ui,sans-serif}
+.v-live .au{position:absolute;border-radius:50%;will-change:transform}
+.v-live .a1{width:560px;height:560px;left:-220px;top:-200px;background:radial-gradient(closest-side,rgba(255,177,140,.75),transparent);animation:au1 18s ease-in-out infinite alternate}
+.v-live .a2{width:520px;height:520px;right:-240px;top:-80px;background:radial-gradient(closest-side,rgba(196,181,253,.8),transparent);animation:au2 22s ease-in-out infinite alternate}
+.v-live .a3{width:520px;height:520px;left:-100px;top:42%;background:radial-gradient(closest-side,rgba(147,197,253,.55),transparent);animation:au3 26s ease-in-out infinite alternate}
+.v-live .a4{width:480px;height:480px;right:-200px;bottom:-160px;background:radial-gradient(closest-side,rgba(134,239,172,.45),transparent);animation:au1 30s ease-in-out infinite alternate-reverse}
+@keyframes au1{to{transform:translate(140px,120px) scale(1.2)}}
+@keyframes au2{to{transform:translate(-120px,160px) scale(.85)}}
+@keyframes au3{to{transform:translate(160px,-120px) scale(1.15)}}
+.v-live .hd{display:flex;align-items:center;justify-content:space-between;padding:18px 0}
+.v-live .logo{display:flex;align-items:center;gap:10px;font:800 17px/1 Onest;letter-spacing:-.02em}
+.v-live .logo i{width:30px;height:30px;border-radius:50%;background:conic-gradient(#ffb18c,#c4b5fd,#93c5fd,#86efac,#ffb18c);animation:spin 8s linear infinite;position:relative}
+.v-live .logo i::after{content:"";position:absolute;inset:6px;border-radius:50%;background:#faf7f2}
+.v-live .logo b{font-weight:500;color:#7b7690}
+.v-live .langs{display:flex;padding:3px;border-radius:999px;background:rgba(255,255,255,.7);box-shadow:0 1px 2px rgba(30,20,60,.06);font:600 11px/1 Onest}
+.v-live .langs span{padding:7px 10px;border-radius:999px;color:#7b7690}
+.v-live .langs .on{background:#1d1a2e;color:#fff}
+.v-live .hero{padding:44px 0 30px;text-align:center}
+.v-live .badge{display:inline-flex;align-items:center;gap:8px;font:600 13px/1 Onest;padding:9px 15px;border-radius:999px;background:rgba(255,255,255,.75);box-shadow:0 2px 10px rgba(60,40,120,.08)}
+.v-live .badge i{font-style:normal;display:inline-block;animation:wave 2.4s ease-in-out infinite;transform-origin:70% 80%}
+@keyframes wave{0%,60%,100%{transform:rotate(0)}10%,30%{transform:rotate(14deg)}20%,40%{transform:rotate(-8deg)}}
+.v-live h1{font:800 clamp(34px,9.6vw,70px)/1.06 Onest,sans-serif;letter-spacing:-.045em;margin:22px auto 16px;max-width:760px}
+.v-live h1 em{font-style:normal;background:linear-gradient(90deg,#ff7a59,#a855f7,#3b82f6);-webkit-background-clip:text;background-clip:text;color:transparent}
+.v-live .lead{color:#5f5a75;font-size:16.5px;max-width:520px;margin:0 auto}
+.v-live .stats{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:28px auto 28px;max-width:560px}
+.v-live .st{padding:14px 4px;border-radius:20px;background:rgba(255,255,255,.72);box-shadow:0 1px 2px rgba(30,20,60,.05),0 10px 24px -14px rgba(60,40,120,.25)}
+.v-live .st b{display:block;font:800 22px/1.1 Onest;letter-spacing:-.03em}
+.v-live .st span{font-size:11px;font-weight:600;color:#7b7690}
+.v-live .cta{display:inline-flex;align-items:center;gap:10px;padding:17px 26px;border-radius:999px;font:700 15px/1 Onest;color:#fff;background:#1d1a2e;box-shadow:0 14px 30px -10px rgba(29,26,46,.6);transition:transform .2s cubic-bezier(.2,.8,.2,1)}
+.v-live .cta .ar{width:18px;height:18px}
+.v-live .sec{text-align:center;margin:50px 0 20px}
+.v-live .sec span{font:700 12px/1 Onest;letter-spacing:.14em;text-transform:uppercase;color:#a855f7}
+.v-live .sec h2{font:800 28px/1.15 Onest;letter-spacing:-.035em;margin-top:8px}
+.v-live .grid{display:grid;gap:12px}
+.v-live .card{position:relative;display:grid;grid-template-columns:54px 1fr 22px;gap:14px;align-items:center;padding:16px 16px 16px 14px;border-radius:24px;background:rgba(255,255,255,.78);box-shadow:0 1px 2px rgba(30,20,60,.05),0 14px 30px -18px rgba(60,40,120,.35);transform-style:preserve-3d;overflow:hidden}
+.v-live .card::after{content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;background:radial-gradient(260px circle at var(--mx,50%) var(--my,50%),var(--c2),transparent 60%);opacity:0;transition:opacity .3s}
+.v-live .card.hot::after{opacity:1}
+.v-live .ic{width:54px;height:54px;padding:14px;border-radius:18px;color:#fff;background:linear-gradient(135deg,var(--c),var(--cd));box-shadow:0 10px 20px -8px var(--c3)}
+.v-live .ic svg{stroke-width:2}
+.v-live .tx{min-width:0}
+.v-live .nm{font:700 16.5px/1.25 Onest;letter-spacing:-.015em;display:flex;align-items:center;gap:8px}
+.v-live .ds{font-size:13px;line-height:1.45;color:#6b6682;margin-top:3px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.v-live .tags{display:none}
+.v-live .new{font:700 9.5px/1 Onest;letter-spacing:.06em;padding:4px 7px;border-radius:999px;background:#ede9fe;color:#7c3aed}
+.v-live .new.soon{background:#fef3c7;color:#b45309}
+.v-live .go{display:none}
+.v-live .card>.ar{width:20px;height:20px;color:#b3aec6;transition:transform .3s,color .3s}
+.v-live .card:hover>.ar{transform:translateX(4px);color:var(--c)}
+.v-live .law{display:grid;gap:12px}
+.v-live .lw{padding:20px;border-radius:24px;background:rgba(255,255,255,.78);box-shadow:0 14px 30px -18px rgba(60,40,120,.35)}
+.v-live .lw .mini{width:40px;height:40px;padding:9px;border-radius:14px;background:#f3e8ff;color:#9333ea;margin-bottom:12px}
+.v-live .lw:nth-child(2) .mini{background:#ffedd5;color:#ea580c}
+.v-live .lw:nth-child(3) .mini{background:#dbeafe;color:#2563eb}
+.v-live .lw h3{font:600 13px/1.2 Onest;color:#7b7690}
+.v-live .lw b{display:block;font:800 30px/1.15 Onest;letter-spacing:-.03em;margin:4px 0 6px}
+.v-live .lw p{font-size:14px;color:#5f5a75}
+.v-live .arts{display:grid;gap:10px}
+.v-live .art{display:flex;align-items:center;gap:14px;padding:16px;border-radius:20px;background:rgba(255,255,255,.6)}
+.v-live .art .mini{width:22px;height:22px;color:#a855f7;flex:none}
+.v-live .art div{flex:1}
+.v-live .art b{display:block;font:700 15px/1.35 Onest}
+.v-live .art span{font-size:12.5px;color:#7b7690}
+.v-live .art .ar{width:18px;height:18px;color:#b3aec6;flex:none}
+.v-live .about{margin-top:44px;padding:28px 22px;border-radius:30px;text-align:center;background:#1d1a2e;color:#f3f0ff;position:relative;overflow:hidden}
+.v-live .about::before{content:"";position:absolute;width:300px;height:300px;right:-120px;top:-140px;border-radius:50%;background:radial-gradient(closest-side,rgba(168,85,247,.55),transparent);animation:au2 14s ease-in-out infinite alternate}
+.v-live .ava{position:relative;width:64px;height:64px;margin:0 auto 14px;border-radius:50%;display:grid;place-items:center;font:800 26px Onest;color:#1d1a2e;background:linear-gradient(135deg,#ffb18c,#c4b5fd,#93c5fd)}
+.v-live .about h3{position:relative;font:800 22px/1.2 Onest;letter-spacing:-.03em;margin-bottom:8px}
+.v-live .about p{position:relative;font-size:14.5px;color:#c9c4dd}
+.v-live .links{position:relative;display:flex;gap:8px;justify-content:center;margin-top:18px;flex-wrap:wrap}
+.v-live .links a{padding:12px 16px;border-radius:999px;font:700 13px/1 Onest;background:rgba(255,255,255,.1)}
+.v-live .links a:last-child{background:#fff;color:#1d1a2e}
+.v-live .ft{text-align:center;color:#9a95ae;font-size:12px;margin-top:36px}
+@media(min-width:760px){.v-live .grid{grid-template-columns:1fr 1fr}.v-live .law{grid-template-columns:repeat(3,1fr)}.v-live .arts{grid-template-columns:1fr 1fr}.v-live .hero{padding:90px 0 40px}}
+
+/* ---------- «живые» эффекты (стиль 4 всегда, другие по кнопке ✨) ---------- */
+.lv-on .rv{opacity:0;transform:translateY(26px) scale(.98);transition:opacity .7s cubic-bezier(.2,.8,.2,1),transform .7s cubic-bezier(.2,.8,.2,1);transition-delay:var(--d,0s)}
+.lv-on .rv.in{opacity:1;transform:none}
+.lv-on .card{transition:transform .35s cubic-bezier(.2,.8,.2,1),box-shadow .35s,border-color .25s}
+.lv-on .card.tilt{transition:transform .08s linear,box-shadow .35s}
+.lv-on .ic svg{animation:bob 3.2s ease-in-out infinite;animation-delay:var(--d2,0s)}
+@keyframes bob{0%,100%{transform:translateY(0) rotate(0)}30%{transform:translateY(-2px) rotate(-6deg)}60%{transform:translateY(1px) rotate(4deg)}}
+.lv-on:not(.v-mag) h1 em .wd{background:inherit;-webkit-background-clip:text;background-clip:text;color:transparent}
+.lv-on h1 .wd{display:inline-block;opacity:0;transform:translateY(.5em) rotate(4deg);filter:blur(6px);animation:wd .9s cubic-bezier(.2,.8,.2,1) forwards;animation-delay:var(--d)}
+@keyframes wd{to{opacity:1;transform:none;filter:none}}
+.rip{position:absolute;border-radius:50%;pointer-events:none;background:currentColor;opacity:.18;transform:scale(0);animation:rip .7s ease-out forwards}
+@keyframes rip{to{transform:scale(1);opacity:0}}
+
+@media (prefers-reduced-motion:reduce){
+  *,*::before,*::after{animation:none!important;transition:none!important}
+  .lv-on .rv{opacity:1;transform:none}
+  .lv-on:not(.v-mag) h1 em .wd{background:inherit;-webkit-background-clip:text;background-clip:text;color:transparent}
+.lv-on h1 .wd{opacity:1;transform:none;filter:none}
+}
+</style>
+</head>
+<body>
+
+<section class="v v-neon" id="v-neon" data-k="neon"></section>
+<section class="v v-cosmos" id="v-cosmos" data-k="cosmos"></section>
+<section class="v v-mag" id="v-mag" data-k="mag"></section>
+<section class="v v-live" id="v-live" data-k="live"></section>
+
+<nav class="sw" aria-label="Стиль">
+  <button data-s="neon">Неон</button>
+  <button data-s="cosmos">Космос</button>
+  <button data-s="mag">Журнал</button>
+  <button data-s="live">Живая</button>
+  <button class="lv" id="lvBtn" aria-label="Анимация">✨</button>
+</nav>
+<div class="toast" id="toast"></div>
+
+<script>
+const IC={"clock": "<svg class=\"lucide lucide-clock\" xmlns=\"http://www.w3.org/2000/svg\" width=\"24\" height=\"24\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" > <circle cx=\"12\" cy=\"12\" r=\"10\" /> <polyline points=\"12 6 12 12 16 14\" />", "radio": "<svg class=\"lucide lucide-radio\" xmlns=\"http://www.w3.org/2000/svg\" width=\"24\" height=\"24\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" > <path d=\"M4.9 19.1C1 15.2 1 8.8 4.9 4.9\" /> <path d=\"M7.8 16.2c-2.3-2.3-2.3-6.1 0-8.5\" /> <circle cx=\"12\" cy=\"12\" r=\"2\" /> <path d=\"M16.2 7.8c2.3 2.3 2.3 6.1 0 8.5\" /> <path d=\"M19.1 4.9C23 8.8 23 15.1 19.1 19\" />", "briefcase": "<svg class=\"lucide lucide-briefcase\" xmlns=\"http://www.w3.org/2000/svg\" width=\"24\" height=\"24\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" > <path d=\"M16 20V4a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16\" /> <rect width=\"20\" height=\"14\" x=\"2\" y=\"6\" rx=\"2\" />", "clover": "<svg class=\"lucide lucide-clover\" xmlns=\"http://www.w3.org/2000/svg\" width=\"24\" height=\"24\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" > <path d=\"M16.17 7.83 2 22\" /> <path d=\"M4.02 12a2.827 2.827 0 1 1 3.81-4.17A2.827 2.827 0 1 1 12 4.02a2.827 2.827 0 1 1 4.17 3.81A2.827 2.827 0 1 1 19.98 12a2.827 2.827 0 1 1-3.81 4.17A2.827 2.827 0 1 1 12 19.98a2.827 2.827 0 1 1-4.17-3.81A1 1 0 1 1 4 12\" /> <path d=\"m7.83 7.83 8.34 8.34\" />", "smartphone": "<svg class=\"lucide lucide-smartphone\" xmlns=\"http://www.w3.org/2000/svg\" width=\"24\" height=\"24\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" > <rect width=\"14\" height=\"20\" x=\"5\" y=\"2\" rx=\"2\" ry=\"2\" /> <path d=\"M12 18h.01\" />", "swords": "<svg class=\"lucide lucide-swords\" xmlns=\"http://www.w3.org/2000/svg\" width=\"24\" height=\"24\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" > <polyline points=\"14.5 17.5 3 6 3 3 6 3 17.5 14.5\" /> <line x1=\"13\" x2=\"19\" y1=\"19\" y2=\"13\" /> <line x1=\"16\" x2=\"20\" y1=\"16\" y2=\"20\" /> <line x1=\"19\" x2=\"21\" y1=\"21\" y2=\"19\" /> <polyline points=\"14.5 6.5 18 3 21 3 21 6 17.5 9.5\" /> <line x1=\"5\" x2=\"9\" y1=\"14\" y2=\"18\" /> <line x1=\"7\" x2=\"4\" y1=\"17\" y2=\"20\" /> <line x1=\"3\" x2=\"5\" y1=\"19\" y2=\"21\" />", "sword": "<svg class=\"lucide lucide-sword\" xmlns=\"http://www.w3.org/2000/svg\" width=\"24\" height=\"24\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" > <polyline points=\"14.5 17.5 3 6 3 3 6 3 17.5 14.5\" /> <line x1=\"13\" x2=\"19\" y1=\"19\" y2=\"13\" /> <line x1=\"16\" x2=\"20\" y1=\"16\" y2=\"20\" /> <line x1=\"19\" x2=\"21\" y1=\"21\" y2=\"19\" />", "messages-square": "<svg class=\"lucide lucide-messages-square\" xmlns=\"http://www.w3.org/2000/svg\" width=\"24\" height=\"24\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" > <path d=\"M14 9a2 2 0 0 1-2 2H6l-4 4V4a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2z\" /> <path d=\"M18 9h2a2 2 0 0 1 2 2v11l-4-4h-6a2 2 0 0 1-2-2v-1\" />", "puzzle": "<svg class=\"lucide lucide-puzzle\" xmlns=\"http://www.w3.org/2000/svg\" width=\"24\" height=\"24\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" > <path d=\"M15.39 4.39a1 1 0 0 0 1.68-.474 2.5 2.5 0 1 1 3.014 3.015 1 1 0 0 0-.474 1.68l1.683 1.682a2.414 2.414 0 0 1 0 3.414L19.61 15.39a1 1 0 0 1-1.68-.474 2.5 2.5 0 1 0-3.014 3.015 1 1 0 0 1 .474 1.68l-1.683 1.682a2.414 2.414 0 0 1-3.414 0L8.61 19.61a1 1 0 0 0-1.68.474 2.5 2.5 0 1 1-3.014-3.015 1 1 0 0 0 .474-1.68l-1.683-1.682a2.414 2.414 0 0 1 0-3.414L4.39 8.61a1 1 0 0 1 1.68.474 2.5 2.5 0 1 0 3.014-3.015 1 1 0 0 1-.474-1.68l1.683-1.682a2.414 2.414 0 0 1 3.414 0z\" />", "palette": "<svg class=\"lucide lucide-palette\" xmlns=\"http://www.w3.org/2000/svg\" width=\"24\" height=\"24\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" > <circle cx=\"13.5\" cy=\"6.5\" r=\".5\" fill=\"currentColor\" /> <circle cx=\"17.5\" cy=\"10.5\" r=\".5\" fill=\"currentColor\" /> <circle cx=\"8.5\" cy=\"7.5\" r=\".5\" fill=\"currentColor\" /> <circle cx=\"6.5\" cy=\"12.5\" r=\".5\" fill=\"currentColor\" /> <path d=\"M12 2C6.5 2 2 6.5 2 12s4.5 10 10 10c.926 0 1.648-.746 1.648-1.688 0-.437-.18-.835-.437-1.125-.29-.289-.438-.652-.438-1.125a1.64 1.64 0 0 1 1.668-1.668h1.996c3.051 0 5.555-2.503 5.555-5.554C21.965 6.012 17.461 2 12 2z\" />", "hourglass": "<svg class=\"lucide lucide-hourglass\" xmlns=\"http://www.w3.org/2000/svg\" width=\"24\" height=\"24\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" > <path d=\"M5 22h14\" /> <path d=\"M5 2h14\" /> <path d=\"M17 22v-4.172a2 2 0 0 0-.586-1.414L12 12l-4.414 4.414A2 2 0 0 0 7 17.828V22\" /> <path d=\"M7 2v4.172a2 2 0 0 0 .586 1.414L12 12l4.414-4.414A2 2 0 0 0 17 6.172V2\" />", "paw-print": "<svg class=\"lucide lucide-paw-print\" xmlns=\"http://www.w3.org/2000/svg\" width=\"24\" height=\"24\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" > <circle cx=\"11\" cy=\"4\" r=\"2\" /> <circle cx=\"18\" cy=\"8\" r=\"2\" /> <circle cx=\"20\" cy=\"16\" r=\"2\" /> <path d=\"M9 10a5 5 0 0 1 5 5v3.5a3.5 3.5 0 0 1-6.84 1.045Q6.52 17.48 4.46 16.84A3.5 3.5 0 0 1 5.5 10Z\" />", "tv": "<svg class=\"lucide lucide-tv\" xmlns=\"http://www.w3.org/2000/svg\" width=\"24\" height=\"24\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" > <rect width=\"20\" height=\"15\" x=\"2\" y=\"7\" rx=\"2\" ry=\"2\" /> <polyline points=\"17 2 12 7 7 2\" />", "clapperboard": "<svg class=\"lucide lucide-clapperboard\" xmlns=\"http://www.w3.org/2000/svg\" width=\"24\" height=\"24\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" > <path d=\"M20.2 6 3 11l-.9-2.4c-.3-1.1.3-2.2 1.3-2.5l13.5-4c1.1-.3 2.2.3 2.5 1.3Z\" /> <path d=\"m6.2 5.3 3.1 3.9\" /> <path d=\"m12.4 3.4 3.1 4\" /> <path d=\"M3 11h18v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2Z\" />", "file-pen-line": "<svg class=\"lucide lucide-file-pen-line\" xmlns=\"http://www.w3.org/2000/svg\" width=\"24\" height=\"24\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" > <path d=\"m18 5-2.414-2.414A2 2 0 0 0 14.172 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2\" /> <path d=\"M21.378 12.626a1 1 0 0 0-3.004-3.004l-4.01 4.012a2 2 0 0 0-.506.854l-.837 2.87a.5.5 0 0 0 .62.62l2.87-.837a2 2 0 0 0 .854-.506z\" /> <path d=\"M8 18h1\" />", "banknote": "<svg class=\"lucide lucide-banknote\" xmlns=\"http://www.w3.org/2000/svg\" width=\"24\" height=\"24\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" > <rect width=\"20\" height=\"12\" x=\"2\" y=\"6\" rx=\"2\" /> <circle cx=\"12\" cy=\"12\" r=\"2\" /> <path d=\"M6 12h.01M18 12h.01\" />", "timer": "<svg class=\"lucide lucide-timer\" xmlns=\"http://www.w3.org/2000/svg\" width=\"24\" height=\"24\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" > <line x1=\"10\" x2=\"14\" y1=\"2\" y2=\"2\" /> <line x1=\"12\" x2=\"15\" y1=\"14\" y2=\"11\" /> <circle cx=\"12\" cy=\"14\" r=\"8\" />", "calendar-days": "<svg class=\"lucide lucide-calendar-days\" xmlns=\"http://www.w3.org/2000/svg\" width=\"24\" height=\"24\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" > <path d=\"M8 2v4\" /> <path d=\"M16 2v4\" /> <rect width=\"18\" height=\"18\" x=\"3\" y=\"4\" rx=\"2\" /> <path d=\"M3 10h18\" /> <path d=\"M8 14h.01\" /> <path d=\"M12 14h.01\" /> <path d=\"M16 14h.01\" /> <path d=\"M8 18h.01\" /> <path d=\"M12 18h.01\" /> <path d=\"M16 18h.01\" />", "arrow-up-right": "<svg class=\"lucide lucide-arrow-up-right\" xmlns=\"http://www.w3.org/2000/svg\" width=\"24\" height=\"24\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" > <path d=\"M7 7h10v10\" /> <path d=\"M7 17 17 7\" />", "sparkles": "<svg class=\"lucide lucide-sparkles\" xmlns=\"http://www.w3.org/2000/svg\" width=\"24\" height=\"24\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" > <path d=\"M9.937 15.5A2 2 0 0 0 8.5 14.063l-6.135-1.582a.5.5 0 0 1 0-.962L8.5 9.936A2 2 0 0 0 9.937 8.5l1.582-6.135a.5.5 0 0 1 .963 0L14.063 8.5A2 2 0 0 0 15.5 9.937l6.135 1.581a.5.5 0 0 1 0 .964L15.5 14.063a2 2 0 0 0-1.437 1.437l-1.582 6.135a.5.5 0 0 1-.963 0z\" /> <path d=\"M20 3v4\" /> <path d=\"M22 5h-4\" /> <path d=\"M4 17v2\" /> <path d=\"M5 18H3\" />", "heart": "<svg class=\"lucide lucide-heart\" xmlns=\"http://www.w3.org/2000/svg\" width=\"24\" height=\"24\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" > <path d=\"M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z\" />", "coffee": "<svg class=\"lucide lucide-coffee\" xmlns=\"http://www.w3.org/2000/svg\" width=\"24\" height=\"24\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" > <path d=\"M10 2v2\" /> <path d=\"M14 2v2\" /> <path d=\"M16 8a1 1 0 0 1 1 1v8a4 4 0 0 1-4 4H7a4 4 0 0 1-4-4V9a1 1 0 0 1 1-1h14a4 4 0 1 1 0 8h-1\" /> <path d=\"M6 2v2\" />", "orbit": "<svg class=\"lucide lucide-orbit\" xmlns=\"http://www.w3.org/2000/svg\" width=\"24\" height=\"24\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" > <circle cx=\"12\" cy=\"12\" r=\"3\" /> <circle cx=\"19\" cy=\"5\" r=\"2\" /> <circle cx=\"5\" cy=\"19\" r=\"2\" /> <path d=\"M10.4 21.9a10 10 0 0 0 9.941-15.416\" /> <path d=\"M13.5 2.1a10 10 0 0 0-9.841 15.416\" />", "rocket": "<svg class=\"lucide lucide-rocket\" xmlns=\"http://www.w3.org/2000/svg\" width=\"24\" height=\"24\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" > <path d=\"M4.5 16.5c-1.5 1.26-2 5-2 5s3.74-.5 5-2c.71-.84.7-2.13-.09-2.91a2.18 2.18 0 0 0-2.91-.09z\" /> <path d=\"m12 15-3-3a22 22 0 0 1 2-3.95A12.88 12.88 0 0 1 22 2c0 2.72-.78 7.5-6 11a22.35 22.35 0 0 1-4 2z\" /> <path d=\"M9 12H4s.55-3.03 2-4c1.62-1.08 5 0 5 0\" /> <path d=\"M12 15v5s3.03-.55 4-2c1.08-1.62 0-5 0-5\" />", "book-open": "<svg class=\"lucide lucide-book-open\" xmlns=\"http://www.w3.org/2000/svg\" width=\"24\" height=\"24\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" > <path d=\"M12 7v14\" /> <path d=\"M3 18a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1h5a4 4 0 0 1 4 4 4 4 0 0 1 4-4h5a1 1 0 0 1 1 1v13a1 1 0 0 1-1 1h-6a3 3 0 0 0-3 3 3 3 0 0 0-3-3z\" />", "user": "<svg class=\"lucide lucide-user\" xmlns=\"http://www.w3.org/2000/svg\" width=\"24\" height=\"24\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" > <path d=\"M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2\" /> <circle cx=\"12\" cy=\"7\" r=\"4\" />"};
+const svg=(n,c='')=>`<span class="${c}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${IC[n]}</svg></span>`;
+
+/* Содержимое главной org-va.com (видимые карточки, русская версия) */
+const T=[
+ {n:'Трекер рабочих часов',u:'../work-tracker.html',i:'clock',c:'#22d3ee',g:0,t:['Израиль','Зарплата','Закон'],d:'Учёт рабочего времени по израильскому закону. Сам считает сверхурочные 125%/150%, шаббат и пятницу. Минимум с апреля 2026: ₪35.40 в час.',a:'Открыть'},
+ {n:'Онлайн Радио',u:'../radio.html',i:'radio',c:'#f472b6',g:2,t:['Украина','Россия','Израиль','США'],d:'Украинские, русские, израильские и американские станции прямо в браузере, без установки. Живой звук 24/7.',a:'Слушать'},
+ {n:'Работа в Израиле',u:'../jobsil.html',i:'briefcase',c:'#a78bfa',g:0,b:'NEW',t:['Вакансии','ישראל'],d:'Актуальные вакансии для русскоязычных специалистов. Поиск по городам и специальностям.',a:'Искать работу'},
+ {n:'Лотерея Шанс',u:'../chance.html',i:'clover',c:'#34d399',g:0,b:'NEW',t:['מפעל הפיס','Анализ'],d:'Анализатор лотереи <bdi>מפעל הפיס</bdi>: статистика, частота чисел, горячие и холодные номера.',a:'Открыть'},
+ {n:'VArt Page',u:'../vartpage/?lang=ru',i:'smartphone',c:'#fbbf24',g:0,b:'СКОРО',t:['Бизнес','Мастерам'],d:'Страница для мастера на 4 языках: услуги, свободные окна, запись в WhatsApp, сторис и QR-плакат.',a:'Посмотреть'},
+ {n:'Anime World',u:'../game/',i:'swords',c:'#f87171',g:1,b:'NEW',t:['Игры','RPG'],d:'Аниме RPG с открытым миром: герои, боссы, арена, питомцы и свой дом.',a:'Играть'},
+ {n:'Anime World: Легенды',u:'../legends/',i:'sword',c:'#fb923c',g:1,b:'NEW',t:['Игры','Action RPG'],d:'Экшен-RPG в реальном времени: огромный мир, 3 класса, умения, боссы и редкое снаряжение.',a:'Играть'},
+ {n:'VArt Chat',u:'../chat/',i:'messages-square',c:'#60a5fa',g:2,b:'NEW',t:['Общение','Анонимно'],d:'Анонимный чат без регистрации: комнаты, фото, звонки и видео. Закрыл страницу, и всё стёрлось.',a:'Открыть'},
+ {n:'Puzzle Hub',u:'../puzzle/',i:'puzzle',c:'#4ade80',g:1,b:'NEW',t:['Игры','Логика'],d:'Головоломки и мини-игры для детей и взрослых: логика, память, смекалка.',a:'Открыть'},
+ {n:'VArt Draw',u:'../draw/',i:'palette',c:'#e879f9',g:2,b:'NEW',t:['Рисование','Творчество'],d:'Рисуйте в браузере: кисти, симметрия, раскраски и галерея.',a:'Открыть'},
+ {n:'Машина времени',u:'../timemachine/',i:'hourglass',c:'#facc15',g:1,b:'NEW',t:['Игры','История'],d:'9 эпох и их жители: Египет, Иерусалим царя Давида, Рим, полёт на Луну. Они отвечают голосом.',a:'Играть'},
+ {n:'VArt Buddy',u:'../igri/buddy/',i:'paw-print',c:'#fb7185',g:1,b:'NEW',t:['Игры','Языки'],d:'Друг-питомец учит русскому, английскому, ивриту и арабскому. Говорит вслух и растёт, когда ты учишь слова.',a:'Играть'},
+ {n:'IPTV-плеер',u:'../programi/iptv/',i:'tv',c:'#38bdf8',g:2,b:'NEW',t:['IPTV','M3U'],d:'Свои M3U-плейлисты прямо в браузере: файл или ссылка, избранное и проверка каналов.',a:'Открыть'},
+ {n:'VArt Kino',u:'../kino/',i:'clapperboard',c:'#f43f5e',g:2,b:'Бесплатно',t:['Кино','Мультфильмы'],d:'Бесплатное кино и мультфильмы без регистрации. Русский и иврит.',a:'Открыть'},
+ {n:'Редактор документов',u:'../pdf-editor.html',i:'file-pen-line',c:'#818cf8',g:0,b:'NEW',t:['PDF','Word','Excel'],d:'Редактируйте, подписывайте и аннотируйте PDF, Word и Excel прямо в браузере.',a:'Открыть'}
+];
+const LAW=[
+ {i:'banknote',h:'Минимальная зарплата',v:'₪35.40/час',p:'С апреля 2026. В месяц: ₪6,443.85. Платить меньше работодатель не имеет права.'},
+ {i:'timer',h:'Сверхурочные',v:'125% / 150%',p:'Первые 2 часа сверх нормы: 125%, дальше 150%. Шаббат и праздники: от 150%.'},
+ {i:'calendar-days',h:'Рабочая неделя',v:'42 часа',p:'Частный сектор. День 8.6 часа, пятница 7.6. Госсектор: 40 часов в неделю.'}
+];
+const ARTS=[
+ {i:'book-open',h:'Сверхурочные в Израиле: полное руководство 2026',p:'Как считать сверхурочные, ставки оплаты, куда жаловаться при нарушениях'},
+ {i:'book-open',h:'Минимальная зарплата в Израиле 2026: всё что нужно знать',p:'Ставки по отраслям, отраслевые соглашения, права работников'}
+];
+const STATS=[['15','инструментов'],['3','языка'],['100%','бесплатно'],['0','регистраций']];
+
+const hexA=(h,a)=>{const n=parseInt(h.slice(1),16);return `rgba(${n>>16},${n>>8&255},${n&255},${a})`};
+const dark=(h,f)=>{const n=parseInt(h.slice(1),16);return `rgb(${(n>>16)*f|0},${(n>>8&255)*f|0},${(n&255)*f|0})`};
+const vars=x=>`--c:${x.c};--c2:${hexA(x.c,.16)};--c3:${hexA(x.c,.45)};--cd:${dark(x.c,.38)}`;
+const pad=i=>String(i+1).padStart(2,'0');
+const badge=x=>x.b?`<span class="new${x.b==='СКОРО'?' soon':''}">${x.b}</span>`:'';
+const tags=x=>`<span class="tags">${x.t.map(t=>`<span>${t}</span>`).join('')}</span>`;
+const langs=`<div class="langs" aria-hidden="true"><span class="on">РУС</span><span>EN</span><span>עב</span></div>`;
+const lead='Трекер рабочих часов, онлайн-радио, поиск работы, игры и многое другое. Всё бесплатно, без регистрации, на трёх языках.';
+const statsH=`<div class="stats rv">${STATS.map(s=>`<div class="st"><b data-n="${s[0]}">${s[0]}</b><span>${s[1]}</span></div>`).join('')}</div>`;
+const lawH=k=>`<div class="law">${LAW.map((l,i)=>`<div class="lw rv" style="--d:${i*.08}s">${svg(l.i,'mini')}<h3>${l.h}</h3><b>${l.v}</b><p>${l.p}</p></div>`).join('')}</div>`;
+const artsH=`<div class="arts">${ARTS.map((a,i)=>`<a class="art rv" data-n="${pad(i)}" href="../blog.html">${svg(a.i,'mini')}<div><b>${a.h}</b><span>${a.p}</span></div>${svg('arrow-up-right','ar')}</a>`).join('')}</div>`;
+const aboutH=(h,l1,l2)=>`<div class="about rv"><div class="ava">А</div><h3>${h}</h3><p>Я Артур, разработчик из Израиля. Создал эти инструменты, чтобы помочь жителям страны разобраться в местных законах, найти работу и сделать жизнь немного проще. Всё бесплатно, без регистрации.</p><div class="links"><a href="../about.html">${l1}</a><a href="https://ko-fi.com/varthur" target="_blank" rel="noopener">${l2}</a></div></div>`;
+
+/* ---------- 1. Неон ---------- */
+function neon(){
+ const big=new Set([0,7,14]);
+ return `<div class="fx"><div class="orb o1"></div><div class="orb o2"></div><div class="orb o3"></div></div><div class="fx grain"></div><div class="dots"></div>
+ <div class="w">
+  <header class="hd"><a class="logo" href="#"><i></i>VArt <b>Tools</b></a>${langs}</header>
+  <div class="hero">
+   <div class="badge rv"><i></i>Инструменты для Израиля 🇮🇱</div>
+   <h1>Бесплатные инструменты для <em>жизни в Израиле</em></h1>
+   <p class="lead rv">${lead}</p>
+   ${statsH}
+   <a class="cta rv" href="#n-tools">Смотреть инструменты ${svg('arrow-up-right','ar')}</a>
+  </div>
+  <div class="sec" id="n-tools"><h2>Все инструменты</h2><span>${T.length} шт.</span></div>
+  <div class="grid">${T.map((x,i)=>`<a class="card rv${big.has(i)?' big':''}" href="${x.u}" style="${vars(x)};--d:${(i%2)*.06}s;--d2:${i*.2}s">${badge(x)}${svg(x.i,'ic')}<div class="tx"><div class="nm">${x.n}</div><div class="ds">${x.d}</div>${tags(x)}<div class="go">${x.a} ${svg('arrow-up-right','ar')}</div></div></a>`).join('')}</div>
+  <div class="sec"><h2>Трудовое право 2026</h2><span>Израиль</span></div>
+  ${lawH()}
+  <div class="sec"><h2>Статьи</h2><span>Блог</span></div>
+  ${artsH}
+  ${aboutH('О проекте VArt Tools','Подробнее','☕ Поддержать')}
+  <div class="ft">© 2025–2026 VArt Tools · org-va.com</div>
+ </div>`;
+}
+
+/* ---------- 2. Космос ---------- */
+function cosmos(){
+ const G=[['Система I','Жизнь и <em>работа</em>'],['Система II','Игровые <em>миры</em>'],['Система III','Медиа и <em>общение</em>']];
+ let k=0;
+ const sys=G.map((g,gi)=>`<div class="sys"><div class="lbl rv">${g[0]}</div><h2 class="rv">${g[1]}</h2><div class="grid">${T.filter(x=>x.g===gi).map(x=>{k++;return `<a class="card rv" href="${x.u}" style="${vars(x)};--d2:${k*.2}s">${svg(x.i,'ic')}<div class="tx"><div class="no">Станция ${String(k).padStart(2,'0')} ${badge(x)}</div><div class="nm">${x.n}</div><div class="ds">${x.d}</div>${tags(x)}<div class="go">${x.a} ${svg('arrow-up-right','ar')}</div></div></a>`}).join('')}</div></div>`).join('');
+ return `<canvas id="stars"></canvas><div class="fx"><div class="neb n1"></div><div class="neb n2"></div><div class="neb n3"></div></div>
+ <div class="w">
+  <header class="hd"><a class="logo" href="#"><i></i>VArt <b>Tools</b></a>${langs}</header>
+  <div class="hero">
+   <div class="planet"></div><div class="ring"></div><div class="moon"></div>
+   <div class="badge rv">Инструменты для Израиля</div>
+   <h1>Бесплатные инструменты для <em>жизни в Израиле</em></h1>
+   <p class="lead rv">${lead}</p>
+   ${statsH.replace('инструментов','станций')}
+   <a class="cta rv" href="#c-tools">К станциям ${svg('arrow-up-right','ar')}</a>
+  </div>
+  <div id="c-tools">${sys}</div>
+  <div class="sys"><div class="lbl rv">Бортовой журнал</div><h2 class="rv">Трудовое право <em>2026</em></h2>${lawH()}</div>
+  <div class="sys"><div class="lbl rv">Сигналы</div><h2 class="rv">Полезные <em>статьи</em></h2>${artsH}</div>
+  ${aboutH('Командир станции: Артур','О проекте','☕ Ko-fi')}
+  <div class="ft">VArt Tools · org-va.com · 2026</div>
+ </div>`;
+}
+
+/* ---------- 3. Журнал ---------- */
+function mag(){
+ const P=[['#ff4b2b','#fff8ea'],['#ffd23f','#141414'],['#2f4bff','#fff8ea'],['#3ddc97','#141414'],['#ff9ec4','#141414'],['#fffaf0','#141414'],['#b9a6ff','#141414']];
+ const R=[-1.6,1.2,1.4,-1.1,-.8,1.5,.9,-1.4];
+ const big=new Set([0,5,10]);
+ const ring='БЕСПЛАТНО ✦ БЕЗ РЕГИСТРАЦИИ ✦ ';
+ const tick=T.map(x=>x.n).join('<i>✦</i>');
+ return `<div class="fx paper"></div>
+ <div class="w">
+  <header class="hd"><a class="logo" href="#"><i></i>VArt<b>Tools</b></a>${langs}</header>
+  <div class="meta"><span>Выпуск №12</span><span>Израиль · 2026</span></div>
+  <div class="hero">
+   <div class="stick" aria-hidden="true"><svg viewBox="0 0 100 100"><defs><path id="cp" d="M50,50 m-38,0 a38,38 0 1,1 76,0 a38,38 0 1,1 -76,0"/></defs><circle cx="50" cy="50" r="49" fill="#ffd23f" stroke="#141414" stroke-width="2"/><text font-family="Dela Gothic One" font-size="10" fill="#141414"><textPath href="#cp" textLength="236" lengthAdjust="spacing">${ring}</textPath></text><text x="50" y="57" text-anchor="middle" font-family="Dela Gothic One" font-size="17" fill="#ff4b2b">100%</text></svg></div>
+   <span class="badge rv">🇮🇱 Инструменты для Израиля</span>
+   <h1>Бесплатные <u>инструменты</u> для <em>жизни</em> в Израиле</h1>
+   <p class="lead rv">${lead}</p>
+   ${statsH}
+   <a class="cta rv" href="#m-tools">Листать выпуск ${svg('arrow-up-right','ar')}</a>
+  </div>
+ </div>
+ <div class="tick" aria-hidden="true"><div>${tick}<i>✦</i>${tick}<i>✦</i></div></div>
+ <div class="w">
+  <div class="sec" id="m-tools"><b>01</b><h2>Все инструменты</h2></div>
+  <div class="grid">${T.map((x,i)=>{const p=P[i%P.length];return `<a class="card rv${big.has(i)?' big':''}" href="${x.u}" style="${vars(x)};--m:${p[0]};--mt:${p[1]};--r:${R[i%R.length]}deg;--d:${(i%2)*.06}s;--d2:${i*.2}s">${badge(x)}<span class="no">${pad(i)}</span>${svg(x.i,'ic')}<div class="nm">${x.n}</div><div class="ds">${x.d}</div>${tags(x)}<div class="go">${x.a} ${svg('arrow-up-right','ar')}</div></a>`}).join('')}</div>
+  <div class="sec"><b>02</b><h2>Трудовое право 2026</h2></div>
+  ${lawH()}
+  <div class="sec"><b>03</b><h2>Статьи</h2></div>
+  ${artsH}
+  ${aboutH('От редакции','О проекте','☕ Ko-fi')}
+  <div class="ft">VArt Tools ✦ org-va.com ✦ 2026</div>
+ </div>`;
+}
+
+/* ---------- 4. Живая ---------- */
+function live(){
+ return `<div class="fx"><div class="au a1"></div><div class="au a2"></div><div class="au a3"></div><div class="au a4"></div></div>
+ <div class="w">
+  <header class="hd"><a class="logo" href="#"><i></i>VArt <b>Tools</b></a>${langs}</header>
+  <div class="hero">
+   <div class="badge rv"><i>👋</i> Инструменты для Израиля</div>
+   <h1>Бесплатные инструменты для <em>жизни в Израиле</em></h1>
+   <p class="lead rv">${lead}</p>
+   ${statsH}
+   <a class="cta mag rv" href="#l-tools">Смотреть инструменты ${svg('arrow-up-right','ar')}</a>
+  </div>
+  <div class="sec rv" id="l-tools"><span>${T.length} инструментов</span><h2>Всё в одном месте</h2></div>
+  <div class="grid">${T.map((x,i)=>`<a class="card rv" href="${x.u}" style="${vars(x)};--d:${(i%2)*.06}s;--d2:${i*.2}s">${svg(x.i,'ic')}<div class="tx"><div class="nm">${x.n} ${badge(x)}</div><div class="ds">${x.d}</div>${tags(x)}<div class="go">${x.a}</div></div>${svg('arrow-up-right','ar')}</a>`).join('')}</div>
+  <div class="sec rv"><span>Израиль</span><h2>Трудовое право 2026</h2></div>
+  ${lawH()}
+  <div class="sec rv"><span>Блог</span><h2>Полезные статьи</h2></div>
+  ${artsH}
+  ${aboutH('О проекте VArt Tools','Подробнее','☕ Поддержать')}
+  <div class="ft">© 2025–2026 VArt Tools · org-va.com</div>
+ </div>`;
+}
+
+const B={neon,cosmos,mag,live};
+const RM=matchMedia('(prefers-reduced-motion: reduce)').matches;
+const NAMES={neon:'Неоновая ночь',cosmos:'Космос',mag:'Яркий журнал',live:'Живая анимация'};
+let cur=null,liveExtra=false,io=null;
+
+/* разбить заголовок на слова для анимации */
+function splitH1(sec){const h=sec.querySelector('h1');if(h.dataset.sp)return;h.dataset.sp=1;let i=0;
+ const walk=n=>{[...n.childNodes].forEach(c=>{if(c.nodeType===3){const f=document.createDocumentFragment();c.textContent.split(/(\s+)/).forEach(p=>{if(!p)return;if(/^\s+$/.test(p)){f.append(p);return}const s=document.createElement('span');s.className='wd';s.style.setProperty('--d',(0.15+i++*0.07)+'s');s.textContent=p;f.append(s)});c.replaceWith(f)}else if(c.nodeType===1&&c.tagName!=='BR')walk(c)})};walk(h)}
+
+function countUp(el){const t=el.dataset.n,m=t.match(/^(\d+)(.*)$/);if(!m||RM)return;const end=+m[1],suf=m[2];let s=null;
+ const f=ts=>{s=s||ts;const p=Math.min(1,(ts-s)/1100),e=1-Math.pow(1-p,3);el.textContent=Math.round(end*e)+suf;if(p<1)requestAnimationFrame(f)};requestAnimationFrame(f)}
+
+function applyLive(sec){
+ const on=sec.dataset.k==='live'||liveExtra;
+ sec.classList.toggle('lv-on',on);
+ if(io){io.disconnect();io=null}
+ sec.querySelectorAll('.rv').forEach(e=>e.classList.remove('in'));
+ if(!on)return;
+ splitH1(sec);
+ io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){e.target.classList.add('in');e.target.querySelectorAll('.st b').forEach(countUp);io.unobserve(e.target)}}),{rootMargin:'0px 0px -3% 0px'});
+ sec.querySelectorAll('.rv').forEach(e=>io.observe(e));
+}
+
+/* наклон карточки за пальцем/курсором + подсветка */
+function tiltHandlers(sec){
+ sec.addEventListener('pointermove',e=>{if(!sec.classList.contains('lv-on'))return;const c=e.target.closest('.card');if(!c||RM)return;
+  const r=c.getBoundingClientRect(),x=(e.clientX-r.left)/r.width,y=(e.clientY-r.top)/r.height;
+  c.classList.add('tilt','hot');c.style.setProperty('--mx',x*100+'%');c.style.setProperty('--my',y*100+'%');
+  const base=getComputedStyle(c).getPropertyValue('--r')||'0deg';
+  c.style.transform=`perspective(800px) rotateX(${(.5-y)*9}deg) rotateY(${(x-.5)*11}deg) rotate(${base}) translateZ(0) scale(1.02)`});
+ const reset=e=>{const c=e.target.closest&&e.target.closest('.card');if(!c)return;if(e.type==='pointerout'&&e.relatedTarget&&c.contains(e.relatedTarget))return;c.classList.remove('tilt','hot');c.style.transform=''};
+ sec.addEventListener('pointerout',reset);sec.addEventListener('pointerup',reset);sec.addEventListener('pointercancel',reset);
+ /* «магнитная» кнопка */
+ sec.addEventListener('pointermove',e=>{if(!sec.classList.contains('lv-on')||RM)return;sec.querySelectorAll('.cta').forEach(b=>{const r=b.getBoundingClientRect(),dx=e.clientX-(r.left+r.width/2),dy=e.clientY-(r.top+r.height/2),d=Math.hypot(dx,dy);
+  b.style.transform=d<130?`translate(${dx*.22}px,${dy*.3}px)`:''})});
+ /* волна от нажатия */
+ sec.addEventListener('pointerdown',e=>{if(!sec.classList.contains('lv-on')||RM)return;const c=e.target.closest('.card,.cta,.art');if(!c)return;const r=c.getBoundingClientRect(),s=Math.max(r.width,r.height)*2.2,d=document.createElement('span');d.className='rip';
+  d.style.cssText=`width:${s}px;height:${s}px;left:${e.clientX-r.left-s/2}px;top:${e.clientY-r.top-s/2}px`;if(getComputedStyle(c).position==='static')c.style.position='relative';c.style.overflow='hidden';c.append(d);setTimeout(()=>d.remove(),700)});
+}
+
+/* звёздное небо для «Космоса» */
+let stars=[],sx,dpr=1,raf=0;
+function starsInit(){const cv=document.getElementById('stars');if(!cv)return;sx=cv.getContext('2d');dpr=Math.min(2,devicePixelRatio||1);
+ const W=innerWidth,H=innerHeight;cv.width=W*dpr;cv.height=H*dpr;
+ const n=Math.min(320,Math.round(W*H/2300));stars=Array.from({length:n},()=>{const z=Math.random();return{x:Math.random()*W,y:Math.random()*H,z:z*z,t:Math.random()*6.28,h:Math.random()<.12?(Math.random()<.5?'255,214,170':'165,200,255'):'255,255,255'}})}
+let shoot=null;
+function starsFrame(ts){if(cur!=='cosmos'){raf=0;return}
+ const W=innerWidth,H=innerHeight,sy=scrollY;sx.setTransform(dpr,0,0,dpr,0,0);sx.clearRect(0,0,W,H);
+ for(const s of stars){if(!RM){s.x-=.04+s.z*.18;if(s.x<-2)s.x=W+2}
+  const y=((s.y-sy*(.04+s.z*.25))%H+H)%H,a=.25+.75*s.z*(.65+.35*Math.sin(s.t+ts*.0016*(.4+s.z))),r=.35+s.z*1.5;
+  sx.fillStyle=`rgba(${s.h},${a})`;if(r<.9)sx.fillRect(s.x,y,r*1.6,r*1.6);else{sx.beginPath();sx.arc(s.x,y,r,0,6.283);sx.fill()}}
+ if(!RM){if(!shoot&&Math.random()<.004)shoot={x:Math.random()*W*.8+W*.2,y:Math.random()*H*.4,l:0};
+  if(shoot){shoot.l+=14;const g=sx.createLinearGradient(shoot.x,shoot.y,shoot.x-shoot.l*.9,shoot.y+shoot.l*.45);g.addColorStop(0,'rgba(255,255,255,.9)');g.addColorStop(1,'rgba(255,255,255,0)');sx.strokeStyle=g;sx.lineWidth=1.4;sx.beginPath();sx.moveTo(shoot.x,shoot.y);sx.lineTo(shoot.x-shoot.l*.9,shoot.y+shoot.l*.45);sx.stroke();shoot.x-=7;shoot.y+=3.5;if(shoot.l>180)shoot=null}}
+ raf=requestAnimationFrame(starsFrame)}
+
+let toastT;
+function toast(m){const t=document.getElementById('toast');t.textContent=m;t.classList.add('show');clearTimeout(toastT);toastT=setTimeout(()=>t.classList.remove('show'),2600)}
+
+function show(k,first){
+ if(!B[k])k='neon';
+ document.querySelectorAll('.v').forEach(s=>s.classList.toggle('on',s.dataset.k===k));
+ document.querySelectorAll('.sw [data-s]').forEach(b=>b.classList.toggle('on',b.dataset.s===k));
+ const sec=document.getElementById('v-'+k);
+ if(!sec.dataset.built){sec.innerHTML=B[k]();sec.dataset.built=1;tiltHandlers(sec)}
+ cur=k;
+ document.querySelector('meta[name=theme-color]').content={neon:'#06050d',cosmos:'#02030c',mag:'#f3ece0',live:'#faf7f2'}[k];
+ document.getElementById('lvBtn').classList.toggle('on',k==='live'||liveExtra);
+ if(!first)scrollTo({top:0,behavior:'instant'});
+ applyLive(sec);
+ if(k==='cosmos'){starsInit();if(!raf)raf=requestAnimationFrame(starsFrame)}
+ if(history.replaceState)history.replaceState(null,'','#'+k);
+ if(!first)toast(NAMES[k]);
+}
+document.querySelectorAll('.sw [data-s]').forEach(b=>b.onclick=()=>show(b.dataset.s));
+document.getElementById('lvBtn').onclick=()=>{if(cur==='live'){toast('В «Живой» анимация включена всегда');return}
+ liveExtra=!liveExtra;show(cur,true);if(liveExtra)scrollTo({top:0,behavior:'instant'});toast(liveExtra?'Анимация включена в стиле «'+NAMES[cur]+'»':'Анимация выключена')};
+addEventListener('resize',()=>{if(cur==='cosmos')starsInit()});
+document.addEventListener('visibilitychange',()=>{if(!document.hidden&&cur==='cosmos'&&!raf)raf=requestAnimationFrame(starsFrame)});
+show((location.hash||'').slice(1)||'neon',true);
+setTimeout(()=>toast('Переключай стили кнопками внизу. ✨ добавляет живую анимацию'),700);
+</script>
+</body>
+</html>
