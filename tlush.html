@@ -9,7 +9,7 @@
 <meta name="description" content="Проверка тлуша (расчётного листка) в Израиле. Анализ зарплаты, налогов и удержаний на русском, иврите и английском.">
 <title>בדיקת תלוש שכר — VArt Tools</title>
 <link rel="icon" href="https://org-va.com/favicon.ico">
-<meta name="theme-color" content="#6C63FF">
+<meta name="theme-color" content="#f3ece0">
 
 <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-4502841289225255" crossorigin="anonymous">
 // ============================================================
@@ -32,6 +32,9 @@ function savePdf(lang) {
 
 <!-- PDF.js для конвертации PDF в картинку -->
 <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js" integrity="sha384-/1qUCSGwTur9vjf/z9lmu/eCUYbpOTgSjmpbMQZ1/CtX2v/WcAIKqRv+U1DUCG6e" crossorigin="anonymous"></script>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Dela+Gothic+One&family=Golos+Text:wght@400;500;600;700;800&family=Rubik:wght@400;500;700;800;900&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/vart-kit/vart-magazine.css">
 
 <style>
   @import url('https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;600&family=IBM+Plex+Sans:wght@300;400;600;700&display=swap');
@@ -113,11 +116,72 @@ function savePdf(lang) {
   .lang-section.active{display:block}
   @media(max-width:600px){.hero h1{font-size:1.5rem}.hero{padding:32px 12px 28px}main{padding:24px 12px 60px}}
 </style>
+<style id="vart-mag">
+/* ===== Проверка тлуша · спокойный «Журнал» (семья VArt, /vart-kit/vart-magazine.css) ===== */
+:root{--accent:#2f4bff;--accent2:#2f4bff;--bg:#f3ece0;--bg2:#fffaf0;--card:#fffaf0;--border:#141414;--text:#141414;--muted:#5b544a;--green:#0a8f5c;--red:#e5361a;--yellow:#b86e00}
+body{background:var(--vm-paper);color:var(--vm-ink);font-family:var(--vm-body)}
+html[dir="rtl"] body,#lang-he{font-family:"Rubik",system-ui,sans-serif}
+header{background:var(--vm-paper);border-bottom:3px solid var(--vm-ink);max-width:none}
+header a.logo{display:flex;align-items:center;gap:8px;font:400 20px/1 "Dela Gothic One",sans-serif;color:var(--vm-ink);direction:ltr}
+header a.logo i{width:14px;height:14px;border-radius:50%;background:var(--vm-red);box-shadow:7px 0 0 var(--vm-blue);margin-right:10px}
+header a.logo b{font-weight:400;margin-left:6px}
+.lang-btn{background:transparent;border:2px solid var(--vm-ink);color:var(--vm-ink);border-radius:8px;font-weight:800;padding:5px 10px}
+.lang-btn.active,.lang-btn:hover{background:var(--vm-ink);color:var(--vm-yellow);border-color:var(--vm-ink)}
+.hero{text-align:start;padding:30px 4px 26px}
+.hero-icon{display:inline-grid;place-items:center;width:64px;height:64px;font-size:30px;border-radius:50%;background:var(--vm-yellow);border:3px solid var(--vm-ink);box-shadow:4px 4px 0 var(--vm-ink);margin-bottom:18px;animation:none}
+.hero h1{font:400 clamp(30px,9vw,54px)/1.22 var(--vm-display);text-transform:uppercase;letter-spacing:-.02em;color:var(--vm-ink);margin-bottom:14px}
+#lang-he .hero h1{font-family:"Rubik",sans-serif;font-weight:900;letter-spacing:0}
+.hero h1 span{background:var(--vm-red);color:#fff8ea;padding:0 .14em;-webkit-box-decoration-break:clone;box-decoration-break:clone;box-shadow:.1em .1em 0 var(--vm-ink)}
+.hero p{color:var(--vm-ink);font-size:16.5px;font-weight:500;margin:0 0 18px;max-width:560px}
+.hero-badges{justify-content:flex-start}
+.badge{background:var(--vm-paper-2);border:2px solid var(--vm-ink);color:var(--vm-ink);font-weight:700;font-size:12px;padding:5px 11px}
+.upload-zone{background:var(--vm-paper-2);border:3px dashed var(--vm-ink);border-radius:22px;padding:34px 20px}
+.upload-zone:hover,.upload-zone.drag-over{border-color:var(--vm-blue);background:#eef1ff}
+.upload-icon{display:inline-grid;place-items:center;width:58px;height:58px;margin:0 auto 12px;border-radius:50%;background:var(--vm-ink);font-size:26px}
+.upload-zone h3{font:400 20px/1.15 var(--vm-display);text-transform:uppercase;color:var(--vm-ink)}
+#lang-he .upload-zone h3{font-family:"Rubik",sans-serif;font-weight:900}
+.upload-zone p{color:var(--vm-ink-2);font-weight:500}
+.fmt-badge{background:#fff;border:2px solid var(--vm-ink);color:var(--vm-ink);font-weight:700;font-family:var(--vm-body)}
+.file-preview{background:#eafbf3;border:2.5px solid var(--vm-ink);border-radius:16px;box-shadow:4px 4px 0 var(--vm-ink)}
+.fp-name{color:var(--vm-ink);font-weight:800}
+.fp-size{color:var(--vm-ink-2)}
+.fp-remove{color:var(--vm-ink)}
+.btn-analyze{background:var(--vm-blue);border:3px solid var(--vm-ink);border-radius:16px;box-shadow:5px 5px 0 var(--vm-ink);font:400 17px/1.1 var(--vm-display);text-transform:uppercase;transition:transform .1s,box-shadow .1s}
+#lang-he .btn-analyze{font-family:"Rubik",sans-serif;font-weight:900}
+.btn-analyze:hover{transform:none;box-shadow:5px 5px 0 var(--vm-ink)}
+.btn-analyze:active{transform:translate(4px,4px);box-shadow:1px 1px 0 var(--vm-ink)}
+.btn-analyze:disabled{opacity:.45;box-shadow:none}
+.spinner{border:4px solid rgba(20,20,20,.15);border-top-color:var(--vm-red)}
+.loading p{color:var(--vm-ink);font-weight:600}
+.loading-step{color:var(--vm-blue);font-weight:700}
+.result-header{background:var(--vm-mint);border:3px solid var(--vm-ink);border-radius:18px;box-shadow:5px 5px 0 var(--vm-ink)}
+.result-header h2{font:400 18px/1.15 var(--vm-display);text-transform:uppercase;color:var(--vm-ink)}
+#lang-he .result-header h2{font-family:"Rubik",sans-serif;font-weight:900}
+.result-header p{color:var(--vm-ink)}
+.result-content{background:var(--vm-paper-2);border:3px solid var(--vm-ink);border-radius:18px;color:var(--vm-ink)}
+.result-content h3{font:400 16px/1.2 var(--vm-display);text-transform:uppercase;color:var(--vm-ink);border-bottom:2px solid var(--vm-ink)}
+#lang-he .result-content h3{font-family:"Rubik",sans-serif;font-weight:900}
+.status-ok{color:#0a8f5c;font-weight:700}.status-warn{color:#b86e00;font-weight:700}.status-err{color:var(--vm-red);font-weight:700}
+.btn-new{background:#fff;border:2.5px solid var(--vm-ink);color:var(--vm-ink);font-weight:800;box-shadow:3px 3px 0 var(--vm-ink)}
+.btn-new:hover{border-color:var(--vm-ink);color:var(--vm-ink)}
+.btn-pdf{background:var(--vm-mint);color:var(--vm-ink);border:2.5px solid var(--vm-ink);font-weight:800;box-shadow:3px 3px 0 var(--vm-ink)}
+.error-box{background:#ffe5df;border:2.5px solid var(--vm-red);color:#9a1f08;font-weight:600}
+.info-cards{gap:14px}
+.info-card{background:var(--vm-paper-2);border:2.5px solid var(--vm-ink);border-radius:16px;box-shadow:4px 4px 0 var(--vm-ink)}
+.info-card:nth-child(1){background:var(--vm-yellow)}.info-card:nth-child(3){background:var(--vm-pink)}
+.ic-icon{font-size:22px}
+.info-card h4{font:400 14px/1.2 var(--vm-display);text-transform:uppercase;color:var(--vm-ink)}
+#lang-he .info-card h4{font-family:"Rubik",sans-serif;font-weight:900}
+.info-card p{color:var(--vm-ink);font-weight:500;font-size:13px}
+.disclaimer{background:#fff3cf;border:2px solid var(--vm-ink);color:var(--vm-ink);font-weight:500;border-radius:14px}
+footer{border-top:3px solid var(--vm-ink);color:var(--vm-ink)}
+footer a{color:var(--vm-ink);font-weight:700}
+</style>
 </head>
 <body>
 
 <header>
-  <a class="logo" href="https://org-va.com/">🛠 VArt Tools</a>
+  <a class="logo" href="https://org-va.com/"><i aria-hidden="true"></i>VArt<b>Tools</b></a>
   <div class="lang-btns">
     <button class="lang-btn active" onclick="setLang('ru')">РУС</button>
     <button class="lang-btn" onclick="setLang('en')">EN</button>
