@@ -1,0 +1,877 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta name='impact-site-verification' value='87104d9b-9383-4384-a185-15adf52f6f41'>
+<meta name="robots" content="noindex">
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="upgrade-insecure-requests">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<link rel="manifest" href="/icons/apps/kino/manifest.webmanifest">
+<link rel="icon" type="image/png" sizes="32x32" href="/icons/apps/kino/favicon-32.png">
+<link rel="apple-touch-icon" href="/icons/apps/kino/apple-touch-icon.png">
+<meta name="apple-mobile-web-app-title" content="VArt Kino">
+<meta name="theme-color" content="#08080a">
+<title>VArt Kino: бесплатное кино и мультфильмы</title>
+<meta name="description" content="Бесплатное кино и мультфильмы без регистрации. Русский и иврит.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Dela+Gothic+One&family=Golos+Text:wght@400;500;600;700;800&family=Rubik:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#0e1320;--card:#171e30;--card2:#1f2840;--tx:#e9eef8;--mut:#93a1bd;--ac:#e5484d;--ac2:#3b82f6;--ok:#3ddc84;--fs:1}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--tx);font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;font-size:calc(16px*var(--fs));line-height:1.45;overflow-wrap:anywhere}
+header{position:sticky;top:0;z-index:20;background:rgba(14,19,32,.96);backdrop-filter:blur(6px);border-bottom:1px solid #243049;padding:10px 12px}
+.top{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.logo{font-weight:800;font-size:calc(18px*var(--fs));letter-spacing:.3px;margin-inline-end:4px}.logo b{color:var(--ac)}
+#q{flex:1;min-width:140px;padding:11px 12px;font-size:calc(16px*var(--fs));border-radius:10px;border:1px solid #2b3858;background:var(--card);color:var(--tx)}
+select,button{font:inherit;color:var(--tx)}
+select{padding:10px;border-radius:10px;border:1px solid #2b3858;background:var(--card);max-width:100%}
+.btn{padding:10px 14px;border-radius:10px;border:0;background:var(--ac2);cursor:pointer;color:#fff}
+.btn.sec{background:var(--card2)} .btn.red{background:var(--ac)} .btn:focus-visible,.tab:focus-visible,.card:focus-visible{outline:2px solid #fff;outline-offset:2px}
+.tabs{display:flex;gap:6px;overflow-x:auto;padding:8px 0 2px;scrollbar-width:none}
+.tab{white-space:nowrap;padding:9px 14px;border-radius:999px;border:1px solid #2b3858;background:var(--card);cursor:pointer}
+.tab.on{background:var(--ac);border-color:var(--ac);color:#fff}
+main{padding:14px 12px 40px;max-width:1200px;margin:0 auto}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(calc(135px*var(--fs)),1fr));gap:12px}
+.card{background:var(--card);border-radius:12px;overflow:hidden;cursor:pointer;border:0;padding:0;text-align:start;display:flex;flex-direction:column}
+.card img,.ph{width:100%;aspect-ratio:2/3;object-fit:cover;background:#222c45;display:block}
+.ph{display:flex;align-items:center;justify-content:center;color:var(--mut);font-size:36px}
+.card .t{padding:8px 9px 2px;font-size:calc(14px*var(--fs));font-weight:600;line-height:1.25}
+.card .m{padding:0 9px 9px;color:var(--mut);font-size:calc(12.5px*var(--fs))}
+h2{font-size:calc(18px*var(--fs));margin:4px 0 12px}
+.muted{color:var(--mut)} .small{font-size:calc(13px*var(--fs))}
+.box{background:var(--card);border-radius:12px;padding:14px;margin:0 0 14px}
+.warn{background:#3a2a12;border:1px solid #7a5a1c}
+dialog{width:min(760px,96vw);max-height:92vh;overflow:auto;background:var(--bg);color:var(--tx);border:1px solid #2b3858;border-radius:14px;padding:16px}
+dialog a{color:#8ab4ff}
+#plwrap{background:#000;border-radius:10px;overflow:hidden;margin-bottom:10px}
+#plwrap{position:relative}
+#plwrap:fullscreen{display:block;border-radius:0;margin:0}
+#plwrap:fullscreen #plplayer{height:100%}
+#plwrap:fullscreen #plplayer iframe{aspect-ratio:auto;width:100%;height:100%;max-height:none;border-radius:0}
+#plbar{display:flex;gap:8px;align-items:center;padding:8px;background:var(--card)}
+#plbar .ttl{flex:1;min-width:0;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;font-size:calc(14px*var(--fs))}
+#plstrip{display:none;overflow-x:auto;gap:8px;padding:6px 8px;background:var(--card)}
+.plthumb{flex:none;width:130px;padding:3px;border:2px solid transparent;border-radius:8px;background:none;cursor:pointer;text-align:start}
+.plthumb img{width:100%;aspect-ratio:16/9;object-fit:cover;border-radius:6px;display:block}
+.plthumb span{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;font-size:calc(12px*var(--fs));line-height:1.25;color:#fff}
+.plthumb.on{border-color:var(--ac)}
+/* окно плейлиста: плеер всегда на месте, прокручивается только список */
+dialog.pl[open]{display:flex;flex-direction:column;overflow:hidden;width:min(1200px,98vw);height:94vh;height:94dvh;max-height:94dvh;padding:10px}
+.plhead{display:flex;gap:8px;align-items:center;margin-bottom:8px}
+.plhead h2{flex:1;min-width:0;margin:0;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+.plbody{flex:1;min-height:0;display:flex;flex-direction:column;gap:8px}
+.plmain{flex:none}
+.plside{flex:1;min-height:0;overflow-y:auto;overscroll-behavior:contain;padding:2px}
+#plplayer{background:#000}
+#plplayer iframe{display:block;aspect-ratio:16/9;max-height:42vh;max-height:42dvh}
+#plgrid{display:flex;flex-direction:column;gap:8px}
+.plitem{display:flex;gap:10px;align-items:center;width:100%;flex:none;padding:6px;border:2px solid transparent;border-radius:12px;background:var(--card);cursor:pointer;text-align:start}
+.plitem:hover{background:var(--card2)}
+.plitem:focus-visible{outline:2px solid #fff;outline-offset:-2px}
+.plitem img{flex:none;width:clamp(120px,34%,170px);aspect-ratio:16/9;object-fit:cover;border-radius:8px;background:#222c45}
+.plitem .info{flex:1;min-width:0}
+.plitem .name{display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden;font-weight:600;font-size:calc(15px*var(--fs));line-height:1.3}
+.plitem .now{display:none;color:#ff8a8d;font-weight:700;font-size:calc(12.5px*var(--fs));margin-top:3px}
+.plitem.on{border-color:var(--ac);background:#2a1d2c}
+.plitem.on .name{-webkit-line-clamp:unset;display:block}
+.plitem.on .now{display:block}
+#plnow{margin:6px 2px 0;font-weight:700;font-size:calc(15px*var(--fs));line-height:1.3;max-height:3.9em;overflow-y:auto}
+/* широкий экран и телефон боком: плеер слева, список справа */
+@media (orientation:landscape) and (min-width:640px){
+ .plbody{flex-direction:row;gap:12px}
+ .plmain{flex:1.7;min-width:0;min-height:0;overflow-y:auto}
+ .plside{flex:1}
+ #plplayer iframe{max-height:70vh;max-height:70dvh}
+ .plitem img{width:clamp(90px,40%,150px)}
+}
+#plwrap:not(:fullscreen) #plbar{justify-content:space-between}
+#plwrap:not(:fullscreen) #plbar .ttl{visibility:hidden}
+@media (orientation:landscape) and (max-height:500px){
+ #plplayer iframe{max-height:calc(94vh - 136px);max-height:calc(94dvh - 136px)}
+ #plbar{padding:4px}
+ #plbar .btn{padding:6px 14px}
+ #plnow{display:none}
+}
+#plfab{display:none}
+#plwrap:fullscreen #plbar{position:absolute;top:0;left:0;right:0;background:rgba(10,15,30,.92);transform:translateY(-120%);transition:transform .2s;z-index:3}
+#plwrap:fullscreen #plstrip{position:absolute;top:58px;left:0;right:0;background:rgba(10,15,30,.92);transform:translateY(-500%);transition:transform .2s;z-index:3}
+#plwrap:fullscreen.show #plbar,#plwrap:fullscreen.show #plstrip{transform:none}
+#plwrap:fullscreen #plstrip{display:flex}
+#plwrap:fullscreen #plfab{display:block;position:absolute;right:8px;top:50%;transform:translateY(-50%);z-index:4;opacity:.45;width:44px;height:44px;border-radius:50%;padding:0}
+#plwrap:fullscreen.show #plfab{opacity:.9}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0}
+.chip{padding:8px 14px;border-radius:999px;border:1px solid #2b3858;background:var(--card);color:var(--tx);cursor:pointer;font-size:inherit}
+.chip.on{background:var(--ac);border-color:var(--ac);color:#fff}
+.mine{background:#12301f;border:1px solid #2c7a4b;border-radius:12px;padding:12px;margin:10px 0}
+dialog::backdrop{background:rgba(0,0,0,.7)}
+.x{float:inline-end}
+.det{display:flex;gap:14px;flex-wrap:wrap}.det img{width:min(200px,45%);border-radius:10px;align-self:flex-start}
+.det .info{flex:1;min-width:210px}
+.badge{display:inline-block;padding:2px 8px;border-radius:999px;background:var(--card2);font-size:calc(12.5px*var(--fs));margin:0 4px 4px 0}
+.prov{display:flex;flex-wrap:wrap;gap:8px;margin:4px 0 10px}
+.prov span{display:flex;align-items:center;gap:6px;background:var(--card);padding:5px 9px 5px 5px;border-radius:10px;font-size:calc(13px*var(--fs))}
+.prov img{width:30px;height:30px;border-radius:7px}
+iframe{width:100%;aspect-ratio:16/9;border:0;border-radius:10px;background:#000}
+footer{border-top:1px solid #243049;padding:16px 12px;color:var(--mut);font-size:calc(12.5px*var(--fs));max-width:1200px;margin:0 auto}
+input[type=text],input[type=password]{width:100%;padding:10px;border-radius:8px;border:1px solid #2b3858;background:var(--card);color:var(--tx);font-size:inherit}
+label{display:block;margin:10px 0 4px}
+</style>
+<style id="vart-cinema">
+/* VArt Kino — тёмный кино-стиль с большими обложками (семья VArt). Только вид. */
+:root{--bg:#08080a;--card:#131317;--card2:#1c1c22;--tx:#f2f0ec;--mut:#9a978f;--ac:#ff4b2b;--ac2:#2f4bff;--ok:#3ddc84;--vk-gold:#ffd23f;--vk-line:#26262d;--vk-disp:"Dela Gothic One","Rubik",system-ui,sans-serif}
+html{background:#08080a}
+body{font-family:"Golos Text",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background-color:#08080a;background-image:radial-gradient(90% 50% at 85% -5%,rgba(255,75,43,.18),transparent 60%),radial-gradient(70% 40% at 0% 0%,rgba(47,75,255,.14),transparent 60%);background-repeat:no-repeat;background-attachment:fixed}
+html[lang=he] body,[dir=rtl] body{font-family:"Rubik","Golos Text",system-ui,sans-serif}
+header{background:rgba(8,8,10,.9);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);border-bottom:1px solid var(--vk-line)}
+.logo{display:inline-flex;align-items:center;font:400 calc(17px*var(--fs))/1 var(--vk-disp);letter-spacing:.01em;direction:ltr}
+.logo:before{content:"";width:12px;height:12px;border-radius:50%;background:var(--ac);box-shadow:7px 0 0 var(--ac2);margin-right:14px;flex:none}
+.logo b{font-weight:400;color:var(--ac);margin-left:5px}
+#q{min-width:100px}
+#q,select,input[type=text],input[type=password]{background:#111114;border:2px solid var(--vk-line);border-radius:14px}
+#q:focus,select:focus,input[type=text]:focus,input[type=password]:focus{outline:none;border-color:var(--ac)}
+.btn{border-radius:14px;border:2px solid var(--tx);background:var(--tx);color:#0b0b0d;font-weight:800;box-shadow:3px 3px 0 var(--ac);transition:transform .08s,box-shadow .08s}
+.btn:active{transform:translate(2px,2px);box-shadow:1px 1px 0 var(--ac)}
+.btn.sec{background:var(--card2);border-color:var(--vk-line);color:var(--tx);box-shadow:none;font-weight:700}
+.btn.red{background:var(--ac);border-color:var(--ac);color:#fff;box-shadow:3px 3px 0 #000}
+header .btn.sec{min-width:44px}
+.tab{border:2px solid var(--vk-line);background:transparent;font-weight:700;color:#cfccc5}
+.tab.on{background:var(--ac);border-color:var(--ac);color:#fff;box-shadow:3px 3px 0 #000}
+h2{font:400 calc(21px*var(--fs))/1.2 var(--vk-disp);letter-spacing:.01em;margin:6px 0 10px}
+dialog h2{font-size:calc(19px*var(--fs))}
+main{padding-top:16px}
+.box{background:var(--card);border:1px solid var(--vk-line);border-radius:18px}
+#freeBanner{background:linear-gradient(100deg,#1a0f0c,#131317 60%)!important;border:1px solid var(--vk-line)!important;border-left:4px solid var(--vk-gold)!important;border-radius:14px}
+[dir=rtl] #freeBanner,html[lang=he] #freeBanner{border-left:1px solid var(--vk-line)!important;border-right:4px solid var(--vk-gold)!important}
+#freeBanner b{font-weight:700}
+.warn{background:#1d1609;border:1px solid #5c4612}
+/* обложки: первая — большая афиша на всю ширину, остальные — крупные постеры с названием поверх */
+.grid{grid-template-columns:repeat(auto-fill,minmax(calc(150px*var(--fs)),1fr));gap:14px}
+.card{position:relative;background:var(--card);border-radius:16px;border:1px solid var(--vk-line);box-shadow:0 10px 30px -12px rgba(0,0,0,.9);transition:transform .15s,border-color .15s}
+.card:hover{transform:translateY(-3px);border-color:#3a3a44}
+.card:active{transform:scale(.98)}
+.card img,.card .ph{aspect-ratio:2/3;background:#1a1a20}
+.card:after{content:"";position:absolute;inset:auto 0 0 0;height:62%;background:linear-gradient(to top,rgba(5,5,7,.96) 12%,rgba(5,5,7,.6) 50%,transparent);pointer-events:none}
+.card .t,.card .m{position:absolute;left:0;right:0;z-index:1}
+.card .t{bottom:26px;padding:0 11px;font-size:calc(14.5px*var(--fs));font-weight:800;line-height:1.2;text-shadow:0 2px 8px #000;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+.card .m{bottom:0;padding:0 11px 10px;color:var(--vk-gold);font-size:calc(12px*var(--fs));font-weight:700;letter-spacing:.04em}
+.card .ph{color:#55545c}
+.grid>.card:first-child{grid-column:1/-1;border-radius:20px;border-color:#33333c}
+.grid>.card:first-child img,.grid>.card:first-child .ph{aspect-ratio:16/10}
+.grid>.card:first-child:before{content:"▶";position:absolute;z-index:2;top:14px;inset-inline-start:14px;width:44px;height:44px;border-radius:50%;display:grid;place-items:center;background:var(--ac);color:#fff;font-size:16px;box-shadow:3px 3px 0 #000;padding-inline-start:3px}
+.grid>.card:first-child .t{bottom:34px;padding:0 16px;font:400 calc(24px*var(--fs))/1.15 var(--vk-disp);letter-spacing:.01em;-webkit-line-clamp:2}
+.grid>.card:first-child .m{padding:0 16px 14px;font-size:calc(13px*var(--fs))}
+@media (min-width:700px){.grid>.card:first-child{grid-column:span 2;grid-row:span 2}.grid>.card:first-child img,.grid>.card:first-child .ph{aspect-ratio:auto;height:100%}}
+.chip{border:2px solid var(--vk-line);background:transparent;font-weight:600}
+.chip.on{background:var(--ac);border-color:var(--ac);box-shadow:3px 3px 0 #000}
+.mine{background:#0f1f15;border:1px solid #23553a;border-radius:14px}
+.badge{background:var(--card2);border:1px solid var(--vk-line)}
+.prov span{background:var(--card2);border:1px solid var(--vk-line)}
+dialog{background:#0d0d10;border:2px solid var(--vk-line);border-radius:22px;box-shadow:0 30px 80px rgba(0,0,0,.8)}
+dialog::backdrop{background:rgba(0,0,0,.82);backdrop-filter:blur(4px)}
+dialog a{color:#ff9a85}
+.det img{border-radius:14px;box-shadow:6px 6px 0 #000}
+#plwrap{border-radius:16px;border:1px solid var(--vk-line)}
+#plbar,#plstrip{background:#111114}
+.plitem{background:var(--card);border-radius:14px}
+.plitem:hover{background:var(--card2)}
+.plitem.on{border-color:var(--ac);background:#211210}
+.plitem .now{color:var(--ac)}
+.plthumb.on{border-color:var(--ac)}
+footer{border-top:1px solid var(--vk-line)}
+html[lang=he] h2,html[lang=he] .grid>.card:first-child .t,html[lang=he] .logo{font-family:"Rubik",sans-serif;font-weight:900}
+html[lang=he] .logo{font-family:"Dela Gothic One","Rubik",sans-serif;font-weight:400}
+</style>
+<style id="vart-vc">
+/* свои кнопки плеера: панель под видео, ничего не лежит поверх плеера YouTube */
+.vwrap{background:#000;border-radius:16px;border:1px solid var(--vk-line);overflow:hidden;margin-bottom:10px}
+.vwrap iframe{display:block;border-radius:0;max-height:70vh;max-height:70dvh}
+.vc{display:flex;flex-direction:column;gap:6px;padding:8px 10px 10px;background:#111114;border-top:1px solid var(--vk-line);direction:ltr}
+.vcr{display:flex;align-items:center;gap:8px}
+.vcr2{justify-content:center;gap:6px}
+.vct{flex:none;min-width:44px;font-size:calc(12.5px*var(--fs));color:#c9c9d1;font-variant-numeric:tabular-nums;text-align:center}
+#vcseek{flex:1;min-width:0;height:28px;margin:0;accent-color:var(--ac);cursor:pointer;background:transparent}
+.vcb{flex:none;display:inline-flex;align-items:center;justify-content:center;width:44px;height:44px;padding:0;border-radius:50%;border:1px solid var(--vk-line);background:#1b1b20;color:#fff;cursor:pointer;font:700 13px/1 inherit;font-family:inherit}
+.vcb:hover{background:#26262d}
+.vcb:focus-visible{outline:2px solid #fff;outline-offset:2px}
+.vcb svg{width:22px;height:22px;fill:currentColor}
+.vcb.vcp{width:56px;height:56px;background:var(--ac);border-color:var(--ac);box-shadow:3px 3px 0 #000}
+.vcb.vcp svg{width:28px;height:28px}
+.vcsp{flex:1;max-width:40px}
+.vcb[disabled]{opacity:.4;cursor:default}
+#plwrap #plplayer iframe{border-radius:0}
+#plwrap:fullscreen,.vwrap:fullscreen,.vfs{display:flex;flex-direction:column;background:#000;border:0;border-radius:0;margin:0;width:100%;height:100%}
+.vfs{position:fixed;inset:0;z-index:2147483000;height:100vh;height:100dvh}
+#plwrap:fullscreen #plplayer,.vfs #plplayer{flex:1;min-height:0;height:auto}
+#plwrap:fullscreen #plplayer iframe,.vfs #plplayer iframe,.vwrap:fullscreen iframe,.vwrap.vfs iframe{aspect-ratio:auto;width:100%;height:100%;max-height:none;flex:1;min-height:0}
+#plwrap:fullscreen #plstrip,.vfs #plstrip{display:none}
+:fullscreen .vc,.vfs .vc{flex:none;padding-bottom:max(10px,env(safe-area-inset-bottom))}
+@media (orientation:landscape) and (max-height:500px){
+ .vc{flex-direction:row;align-items:center;padding:4px 8px}
+ .vc .vcr:first-child{flex:1;min-width:0}
+ .vcb{width:38px;height:38px}.vcb.vcp{width:44px;height:44px}
+ .vcsp{display:none}
+}
+</style>
+</head>
+<body>
+<header>
+  <div class="top">
+    <span class="logo">VArt <b>Kino</b></span>
+    <input id="q" type="search" autocomplete="off">
+    <select id="region" aria-label="Region"></select>
+    <button class="btn sec" id="btnLang">HE</button>
+    <button class="btn sec" id="btnFs" title="Aa">Aa</button>
+    <button class="btn sec" id="btnSet" aria-label="Settings">⚙</button>
+  </div>
+  <nav class="tabs" id="tabs"></nav>
+</header>
+<main id="main"></main>
+<footer id="foot"></footer>
+<dialog id="dlg"></dialog>
+
+<script>
+(function(){
+'use strict';
+/* ===== Настройки ===== */
+// После деплоя Worker впишите его адрес сюда, например 'https://kino-proxy.vart.workers.dev'
+const WORKER_URL = 'https://kino-tmdb.artur32-1985.workers.dev';
+const IMG = 'https://image.tmdb.org/t/p/';
+// Каталог TMDB выключен: на сайте с подпиской он требует коммерческого соглашения с TMDB.
+// Вернуть (только после разрешения TMDB): поставить true.
+const TMDB_ON = false;
+// Записи, по которым не подтверждено право на показ: посетители их не видят, админ видит.
+// Чтобы показать запись всем, удалите её строку.
+const HOLD = [
+  'PL42QsRRsnkBhi6y_4B4qBR2Xy_GxcludQ', // ПОЛНОМЕТРАЖНЫЕ МУЛЬТФИЛЬМЫ (Детский Клуб)
+  'PLO7FUJHSsKrCLrn8tNaUdVrf-ku2rO7YQ', // Зарубежные фильмы в HD
+  'Xuh6Pgf4OTw'                         // Новые приключения Аладдина (КиноПорт)
+];
+const REGIONS = {IL:'Israel',US:'USA',GB:'UK',DE:'Germany',FR:'France',CA:'Canada',AU:'Australia',UA:'Ukraine',PL:'Poland',ES:'Spain',IT:'Italy',NL:'Netherlands',BR:'Brazil'};
+
+const T = {
+ru:{search:'Найти фильм, сериал, аниме…',home:'Главная',movies:'Фильмы',tv:'Сериалы',anime:'Аниме',free:'Бесплатно',list:'Мой список',
+  trend:'Сейчас в тренде',results:'Результаты поиска',nores:'Ничего не найдено',where:'Где смотреть',stream:'По подписке',freeP:'Бесплатно',ads:'Бесплатно с рекламой',rent:'Аренда',buy:'Покупка',
+  none:'Нет данных о доступности в этой стране. Попробуйте другую страну вверху.',open:'Открыть страницу сервисов',add:'＋ В мой список',rm:'✓ В списке, убрать',close:'Закрыть',
+  empty:'Здесь пока пусто.',freeTitle:'Бесплатно и легально',freeNote:'Фильмы в общественном достоянии и с открытой лицензией. Каждый источник проверяет автор каталога.',watch:'Смотреть',license:'Лицензия',source:'Источник',
+  setup:'Нужно подключение к каталогу',setupTxt:'Чтобы показывать фильмы, подключите бесплатный ключ TMDB (2 минуты): themoviedb.org → Настройки → API → скопируйте «API Key (v3)» и вставьте в ⚙ Настройки. Для публичного сайта лучше подключить Worker (адрес в настройках).',
+  set:'Настройки',tmdbKey:'Ключ TMDB (для проверки у себя)',workerUrl:'Адрес Worker (для публичного сайта)',save:'Сохранить',err:'Не удалось загрузить данные',seasons:'сезонов',min:'мин',
+  attr:'Эта программа использует API TMDB, но не одобрена и не сертифицирована TMDB. Данные о доступности предоставлены JustWatch.',
+  legal:'VArt Kino не хранит и не показывает пиратский контент: мы показываем, где фильм доступен у законных сервисов, и ссылки на бесплатные источники, проверенные вручную.',
+  more:'Показать ещё',
+  addLink:'＋ Добавить ссылку',addTitle:'Добавить фильм по ссылке',linkLbl:'Ссылка (YouTube видео, плейлист или канал, Vimeo, Dailymotion, archive.org)',nameLbl:'Название',yearLbl:'Год (необязательно)',licLbl:'Лицензия / почему законно (необязательно)',
+  okLbl:'Я проверил, что этот фильм можно смотреть легально',badLink:'Ссылка не подходит. Нужна ссылка на видео или плейлист YouTube, канал вида youtube.com/channel/UC… (не @имя), Vimeo, Dailymotion или archive.org/details/…',needName:'Впишите название и поставьте галочку',
+  mine:'добавлено мной',del:'Удалить',mineNote:'Ссылка сразу появится у всех посетителей.',
+  services:'Сервисы',svcTitle:'Легальные сервисы',svcNote:'Бесплатные и легальные площадки. Кнопка откроет сервис на его сайте. Какие фильмы доступны в Израиле, зависит от самого сервиса, проверяйте на его сайте.',svcOpen:'Открыть',svcFree:'Бесплатно',svcAds:'Бесплатно с рекламой',svcLimited:'Каталог зависит от страны',
+  admin:'🔒 Админ',logout:'Выйти',pwLbl:'Пароль админа',login:'Войти',badPw:'Неверный пароль (после 8 ошибок вход блокируется на 15 минут)',saveErr:'Не удалось сохранить, попробуйте ещё раз',saving:'Сохраняю…',
+  mySubs:'Мои подписки',costLbl:'Сколько вы платите за подписки',costHint:'Впишите цену каждой подписки в месяц. Данные хранятся только на вашем устройстве.',costTotal:'Итого в месяц',costYear:'в год',perMonth:'₪/мес',onMine:'✓ есть у вас',mySubsNote:'Отметьте платформы, на которые вы уже подписаны. В карточке фильма Kino покажет, что из этого доступно именно вам, и откроет фильм на нужной платформе. Выбор хранится только на этом устройстве.',haveIt:'Есть у вас',openOn:'Открыть на',notMine:'Не из ваших подписок',noneMine:'Этого нет на ваших платформах.',pickSubs:'Выбрать мои подписки',launch:'Открыть мои сервисы',subscribe:'Оформить подписку',plMore:'Показать ещё',plNow:'▶ Выбран сейчас',plSkip:'Видео, которое нельзя посмотреть здесь, убрано из списка.',plNone:'В этом плейлисте нет фильмов, которые можно смотреть здесь.',plErr:'Не удалось загрузить список, показываю обычный плеер.',plNote:'Показаны только фильмы, которые владелец разрешил встраивать.',vcPlay:'Смотреть',vcPause:'Пауза',vcBack:'Назад на 10 секунд',vcFwd:'Вперёд на 10 секунд',vcMute:'Выключить звук',vcUnmute:'Включить звук',vcFs:'Во весь экран',vcFsOff:'Выйти из полноэкранного режима',vcSeek:'Перемотка',vcPrev:'Предыдущий фильм',vcNext:'Следующий фильм',affNote:'Партнёрская ссылка: Kino может получить комиссию, для вас цена не меняется.'},
+he:{search:'חיפוש סרט, סדרה או אנימה…',home:'ראשי',movies:'סרטים',tv:'סדרות',anime:'אנימה',free:'בחינם',list:'הרשימה שלי',
+  trend:'פופולרי עכשיו',results:'תוצאות חיפוש',nores:'לא נמצא דבר',where:'איפה לצפות',stream:'במנוי',freeP:'חינם',ads:'חינם עם פרסומות',rent:'השכרה',buy:'רכישה',
+  none:'אין מידע על זמינות במדינה זו. נסו מדינה אחרת למעלה.',open:'פתיחת עמוד השירותים',add:'＋ לרשימה שלי',rm:'✓ ברשימה, להסיר',close:'סגירה',
+  empty:'עדיין ריק.',freeTitle:'בחינם ובחוקיות',freeNote:'סרטים ברשות הציבור או ברישיון פתוח. כל מקור נבדק ידנית על ידי מנהל הקטלוג.',watch:'צפייה',license:'רישיון',source:'מקור',
+  setup:'נדרש חיבור לקטלוג',setupTxt:'כדי להציג סרטים יש לחבר מפתח TMDB חינמי (2 דקות): themoviedb.org ← הגדרות ← API ← להעתיק את «API Key (v3)» ולהדביק ב-⚙ הגדרות. לאתר ציבורי עדיף לחבר Worker.',
+  set:'הגדרות',tmdbKey:'מפתח TMDB (לבדיקה אישית)',workerUrl:'כתובת Worker (לאתר ציבורי)',save:'שמירה',err:'טעינת הנתונים נכשלה',seasons:'עונות',min:'דק׳',
+  attr:'תוכנה זו משתמשת ב-API של TMDB אך אינה מאושרת או מוסמכת על ידי TMDB. נתוני הזמינות מסופקים על ידי JustWatch.',
+  legal:'VArt Kino לא מאחסן ולא מציג תוכן פיראטי: אנו מציגים היכן הסרט זמין אצל שירותים חוקיים וקישורים למקורות חינמיים שנבדקו ידנית.',
+  more:'הצג עוד',
+  addLink:'＋ הוספת קישור',addTitle:'הוספת סרט לפי קישור',linkLbl:'קישור (YouTube, Vimeo, Dailymotion, archive.org)',nameLbl:'שם',yearLbl:'שנה (לא חובה)',licLbl:'רישיון / למה זה חוקי (לא חובה)',
+  okLbl:'בדקתי שאפשר לצפות בסרט זה באופן חוקי',badLink:'הקישור לא מתאים: נדרש עמוד archive.org/details/… או סרטון YouTube',needName:'יש להזין שם ולסמן את התיבה',
+  mine:'נוסף על ידי',del:'מחיקה',mineNote:'הקישור יופיע מיד אצל כל המבקרים.',
+  services:'שירותים',svcTitle:'שירותים חוקיים',svcNote:'פלטפורמות חינמיות וחוקיות. הכפתור פותח את השירות באתר שלו. הזמינות בישראל תלויה בשירות עצמו, יש לבדוק באתר שלו.',svcOpen:'פתיחה',svcFree:'חינם',svcAds:'חינם עם פרסומות',svcLimited:'הקטלוג תלוי במדינה',
+  admin:'🔒 מנהל',logout:'יציאה',pwLbl:'סיסמת מנהל',login:'כניסה',badPw:'סיסמה שגויה (אחרי 8 טעויות הכניסה נחסמת ל-15 דקות)',saveErr:'השמירה נכשלה, נסו שוב',saving:'שומר…',
+  mySubs:'המנויים שלי',costLbl:'כמה אתם משלמים על מנויים',costHint:'הזינו את המחיר החודשי של כל מנוי. הנתונים נשמרים רק במכשיר שלכם.',costTotal:'סה״כ לחודש',costYear:'בשנה',perMonth:'₪/חודש',onMine:'✓ זמין לכם',mySubsNote:'סמנו את הפלטפורמות שאתם כבר מנויים עליהן. בכרטיס הסרט Kino יציג מה זמין לכם ויפתח את הסרט בפלטפורמה המתאימה. הבחירה נשמרת רק במכשיר זה.',haveIt:'זמין לכם',openOn:'פתיחה ב-',notMine:'לא מהמנויים שלכם',noneMine:'זה לא זמין בפלטפורמות שלכם.',pickSubs:'בחירת המנויים שלי',launch:'פתיחת השירותים שלי',subscribe:'הרשמה למנוי',plMore:'הצג עוד',plNow:'▶ נבחר עכשיו',plSkip:'סרטון שלא ניתן לצפות בו כאן הוסר מהרשימה.',plNone:'אין ברשימה סרטים שאפשר לצפות בהם כאן.',plErr:'טעינת הרשימה נכשלה, מוצג נגן רגיל.',plNote:'מוצגים רק סרטים שהבעלים אישר להטמיע.',vcPlay:'הפעלה',vcPause:'השהיה',vcBack:'אחורה 10 שניות',vcFwd:'קדימה 10 שניות',vcMute:'השתקה',vcUnmute:'ביטול השתקה',vcFs:'מסך מלא',vcFsOff:'יציאה ממסך מלא',vcSeek:'דילוג',vcPrev:'הסרט הקודם',vcNext:'הסרט הבא',affNote:'קישור שותפים: Kino עשויה לקבל עמלה, המחיר עבורכם לא משתנה.'}
+};
+const LS = {get(k,d){try{const v=localStorage.getItem(k);return v===null?d:v}catch(e){return d}},set(k,v){try{localStorage.setItem(k,v)}catch(e){}}};
+let lang = LS.get('kino_lang','ru'), region = LS.get('kino_region','IL'), tab = 'home', query = '';
+let fs = parseFloat(LS.get('kino_fs','1'))||1;
+const t = k => T[lang][k];
+const $ = id => document.getElementById(id);
+const esc = s => String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+if (!TMDB_ON){
+  Object.assign(T.ru,{search:'Поиск в бесплатном кино…',freeTitle:'Бесплатное кино и мультфильмы',
+    freeNote:'Видео воспроизводятся через плееры площадок, на которых они размещены.',
+    freeBanner:'Kino — бесплатно. Подписка на него не распространяется.',
+    legal:'VArt Kino не хранит видео у себя: они воспроизводятся через плееры YouTube и других площадок. Если видео нарушает чьи-то права, сообщите нам, и мы уберём его.',
+    mySubsNote:'Отметьте платформы, на которые вы уже подписаны: появятся кнопки для их запуска и подсчёт расходов. Выбор хранится только на этом устройстве.',
+    contact:'Контакты',held:'Скрыто от посетителей: право на показ не проверено'});
+  Object.assign(T.he,{search:'חיפוש בתוכן החינמי…',freeTitle:'סרטים וסרטים מצוירים בחינם',
+    freeNote:'הסרטונים מנוגנים בנגנים של הפלטפורמות שבהן הם מתפרסמים.',
+    freeBanner:'Kino בחינם. המנוי אינו חל עליו.',
+    legal:'VArt Kino אינו מאחסן סרטונים: הם מנוגנים בנגנים של YouTube ופלטפורמות אחרות. אם סרטון מפר זכויות, כתבו לנו ונסיר אותו.',
+    mySubsNote:'סמנו את הפלטפורמות שאתם כבר מנויים עליהן: יופיעו כפתורים להפעלה וחישוב הוצאות. הבחירה נשמרת רק במכשיר זה.',
+    contact:'יצירת קשר',held:'מוסתר מהמבקרים: זכות ההצגה לא נבדקה'});
+  tab = 'free';
+}
+const tmdbLang = () => lang==='he'?'he-IL':'ru-RU';
+
+/* ===== API ===== */
+function apiMode(){
+  const w = (LS.get('kino_api','')||WORKER_URL).trim().replace(/\/+$/,'');
+  if (w) return {base:w, key:''};
+  const k = LS.get('kino_tmdbkey','').trim();
+  if (k) return {base:'https://api.themoviedb.org/3', key:k};
+  return null;
+}
+async function api(path, params){
+  if (!TMDB_ON) throw new Error('tmdb-off');
+  const m = apiMode(); if (!m) throw new Error('nokey');
+  const u = new URL(m.base + path);
+  Object.entries(Object.assign({language:tmdbLang(), include_adult:'false'}, params||{})).forEach(([k,v])=>{ if (v!==''&&v!=null) u.searchParams.set(k,v); });
+  if (m.key) u.searchParams.set('api_key', m.key);
+  const r = await fetch(u.toString());
+  if (!r.ok) throw new Error('http '+r.status);
+  return r.json();
+}
+
+/* ===== Список ===== */
+const getList = () => { try{ const v=JSON.parse(LS.get('kino_list','[]')); return Array.isArray(v)?v:[]; }catch(e){ return []; } };
+const setList = a => LS.set('kino_list', JSON.stringify(a));
+
+/* ===== Рендер карточек ===== */
+function poster(p){ return p ? `<img loading="lazy" alt="" src="${IMG}w342${esc(p)}">` : '<div class="ph" aria-hidden="true">🎬</div>'; }
+function cards(items){
+  return `<div class="grid">${items.map(i=>{
+    const media = i.media_type || i._m;
+    const title = i.title || i.name || '';
+    const date = (i.release_date || i.first_air_date || '').slice(0,4);
+    const r = i.vote_average ? '★ '+i.vote_average.toFixed(1) : '';
+    return `<button class="card" data-open="${esc(media)}:${esc(i.id)}">${poster(i.poster_path)}<div class="t">${esc(title)}</div><div class="m">${esc(date)} ${esc(r)}</div></button>`;
+  }).join('')}</div>`;
+}
+const onlyTitles = a => (a||[]).filter(x => (x.media_type?x.media_type==='movie'||x.media_type==='tv':true) && !x.adult);
+function tag(arr, m){ return (arr||[]).map(x=>Object.assign({_m:m},x)); }
+
+/* ===== Вкладки ===== */
+const TABS = TMDB_ON ? ['home','movies','tv','anime','free','services','list'] : ['free','services'];
+function drawTabs(){
+  $('tabs').innerHTML = TABS.map(k=>`<button class="tab ${tab===k&&!query?'on':''}" data-tab="${k}">${esc(t(k))}</button>`).join('');
+}
+function setup(){
+  return `<div class="box warn"><h2>${esc(t('setup'))}</h2><p>${esc(t('setupTxt'))}</p><button class="btn" data-act="settings">⚙ ${esc(t('set'))}</button></div>`;
+}
+async function render(){
+  const el = $('main'); drawTabs();
+  document.documentElement.lang = lang; document.documentElement.dir = lang==='he'?'rtl':'ltr';
+  $('q').placeholder = t('search'); $('btnLang').textContent = lang==='ru'?'HE':'RU';
+  $('foot').innerHTML = `<p>${esc(t('legal'))} <a href="/privacy.html" style="color:inherit">${esc(t('contact')||'')}</a></p>` + (TMDB_ON?`<p>${esc(t('attr'))}</p>`:'') +
+    `<p>YouTube API Services: <a style="color:inherit" target="_blank" rel="noopener noreferrer" href="https://www.youtube.com/t/terms">YouTube Terms of Service</a> · <a style="color:inherit" target="_blank" rel="noopener noreferrer" href="https://policies.google.com/privacy">Google Privacy Policy</a> · <a style="color:inherit" href="/privacy.html">Privacy</a></p>`;
+  if (!TMDB_ON){ if (tab!=='services' || query) return renderFree(el); return renderServices(el); }
+  if (tab==='free' && !query) return renderFree(el);
+  if (tab==='services' && !query) return renderServices(el);
+  if (tab==='list' && !query) return renderList(el);
+  if (!apiMode()){ el.innerHTML = setup(); return; }
+  el.innerHTML = '<p class="muted">…</p>';
+  try{
+    if (query){
+      const r = await api('/search/multi', {query});
+      const items = onlyTitles(r.results);
+      el.innerHTML = `<h2>${esc(t('results'))}</h2>` + (items.length ? cards(items) : `<p class="muted">${esc(t('nores'))}</p>`);
+      return;
+    }
+    let items=[], head=t('trend');
+    if (tab==='home'){ items = onlyTitles((await api('/trending/all/week')).results); }
+    else if (tab==='movies'){ items = tag((await api('/trending/movie/week')).results,'movie'); head=t('movies'); }
+    else if (tab==='tv'){ items = tag((await api('/trending/tv/week')).results,'tv'); head=t('tv'); }
+    else if (tab==='anime'){
+      const [a,b] = await Promise.all([
+        api('/discover/tv',{with_genres:'16',with_original_language:'ja',sort_by:'popularity.desc'}),
+        api('/discover/movie',{with_genres:'16',with_original_language:'ja',sort_by:'popularity.desc'})]);
+      items = tag(a.results,'tv').concat(tag(b.results,'movie')).sort((x,y)=>(y.popularity||0)-(x.popularity||0)); head=t('anime');
+    }
+    el.innerHTML = `<h2>${esc(head)}</h2>` + (items.length ? cards(items) : `<p class="muted">${esc(t('nores'))}</p>`);
+  }catch(e){
+    el.innerHTML = `<div class="box warn">${esc(t('err'))} (${esc(e.message)})</div>` + (e.message==='http 401'||e.message==='nokey'?setup():'');
+  }
+}
+const SERVICES = [
+ {n:'Plex',u:'https://watch.plex.tv',k:'ads',w:1,ru:'Фильмы, сериалы и телеканалы с рекламой, без подписки.',he:'סרטים, סדרות וערוצי טלוויזיה עם פרסומות, ללא מנוי.'},
+ {n:'YouTube',u:'https://www.youtube.com/',k:'free',w:1,ru:'Официальные каналы киностудий («Мосфильм», «Ленфильм» и другие) выкладывают фильмы бесплатно.',he:'ערוצים רשמיים של אולפני קולנוע מעלים סרטים בחינם.'},
+ {n:'Filmzie',u:'https://filmzie.com/',k:'free',w:1,ru:'Независимое кино и классика без подписки.',he:'קולנוע עצמאי וקלאסיקה ללא מנוי.'},
+ {n:'Rakuten TV',u:'https://rakuten.tv/',k:'ads',w:1,ru:'Раздел Free: фильмы и сериалы с рекламой.',he:'מדור Free: סרטים וסדרות עם פרסומות.'},
+ {n:'Vimeo',u:'https://vimeo.com/',k:'free',w:1,ru:'Авторское, короткометражное и документальное кино.',he:'קולנוע יוצרים, סרטים קצרים ותיעודיים.'},
+ {n:'Tubi',u:'https://tubitv.com/',k:'ads',w:0,ru:'Большая библиотека фильмов и сериалов с рекламой.',he:'ספרייה גדולה של סרטים וסדרות עם פרסומות.'},
+ {n:'Pluto TV',u:'https://pluto.tv/',k:'ads',w:0,ru:'Телеканалы и фильмы бесплатно, с рекламой.',he:'ערוצי טלוויזיה וסרטים בחינם, עם פרסומות.'},
+ {n:'MEGOGO',u:'https://megogo.net/',k:'ads',w:0,ru:'Раздел бесплатного кино, классика и телеканалы.',he:'מדור קולנוע חינמי, קלאסיקה וערוצי טלוויזיה.'},
+ {n:'Иви',u:'https://www.ivi.ru/',k:'ads',w:0,ru:'Бесплатные подборки с рекламой. Многое доступно только в России и СНГ.',he:'מבחרים חינמיים עם פרסומות. חלק גדול זמין רק ברוסיה ובמדינות חבר העמים.'},
+ {n:'Okko',u:'https://okko.tv/',k:'ads',w:0,ru:'Бесплатные подборки с рекламой. Многое доступно только в России и СНГ.',he:'מבחרים חינמיים עם פרסומות. חלק גדול זמין רק ברוסיה ובמדינות חבר העמים.'},
+ {n:'Tvigle',u:'https://www.tvigle.ru/',k:'ads',w:0,ru:'Бесплатные подборки с рекламой. Многое доступно только в России и СНГ.',he:'מבחרים חינמיים עם פרסומות. חלק גדול זמין רק ברוסיה ובמדינות חבר העמים.'}
+];
+/* ===== Мои подписки: только отметки на устройстве, поток не проксируется ===== */
+const PLATFORMS = [
+ {k:'netflix',h:'https://www.netflix.com/',a:'',n:'Netflix',m:['netflix'],s:'https://www.netflix.com/search?q='},
+ {k:'disney',h:'https://www.disneyplus.com/',a:'',n:'Disney+',m:['disney plus','disney+'],s:'https://www.disneyplus.com/search?q='},
+ {k:'prime',h:'https://www.primevideo.com/',a:'',n:'Prime Video',m:['amazon prime video','prime video'],s:'https://www.primevideo.com/search/?phrase='},
+ {k:'apple',h:'https://tv.apple.com/',a:'',n:'Apple TV+',m:['apple tv plus','apple tv+','apple tv'],s:'https://tv.apple.com/search?term='},
+ {k:'max',h:'https://www.max.com/',a:'',n:'HBO Max',m:['max','hbo max'],s:'https://www.max.com/search?q='},
+ {k:'paramount',h:'https://www.paramountplus.com/',a:'',n:'Paramount+',m:['paramount plus','paramount+'],s:'https://www.paramountplus.com/search/?q='},
+ {k:'yes',h:'https://www.yes.co.il/',a:'',n:'yes',m:['yes'],s:''},
+ {k:'hot',h:'https://www.hot.net.il/',a:'',n:'HOT',m:['hot'],s:''},
+ {k:'cellcom',h:'https://www.cellcom.co.il/',a:'',n:'Cellcom tv',m:['cellcom tv'],s:''},
+ {k:'partner',h:'https://www.partner.co.il/',a:'',n:'Partner TV',m:['partner tv'],s:''}
+];
+const getSubs = () => { try{ const v=JSON.parse(LS.get('kino_subs','[]')); return Array.isArray(v)?v.filter(k=>PLATFORMS.some(p=>p.k===k)):[]; }catch(e){ return []; } };
+const setSubs = a => LS.set('kino_subs', JSON.stringify(a));
+const getPrices = () => { try{ const v=JSON.parse(LS.get('kino_prices','{}')); return (v&&typeof v==='object'&&!Array.isArray(v))?v:{}; }catch(e){ return {}; } };
+const priceSum = () => { const pr=getPrices(), s=getSubs(); return s.reduce((a,k)=>a+(Number(pr[k])||0),0); };
+function costText(){ const m=priceSum(); return `${esc(t('costTotal'))}: <b>${m.toFixed(0)} ₪</b> · ${(m*12).toFixed(0)} ₪ ${esc(t('costYear'))}`; }
+function platOf(name){ const nm=String(name||'').toLowerCase().trim(); return PLATFORMS.find(p=>p.m.some(x=>nm===x||nm.startsWith(x+' '))); }
+function subsBox(){
+  const s = getSubs();
+  return `<div class="box"><h2 style="margin-top:0">${esc(t('mySubs'))}</h2><p class="muted small">${esc(t('mySubsNote'))}</p>
+   <div class="chips">${PLATFORMS.map(p=>`<button class="chip ${s.includes(p.k)?'on':''}" data-act="togglesub" data-k="${esc(p.k)}" aria-pressed="${s.includes(p.k)}">${s.includes(p.k)?'✓ ':''}${esc(p.n)}</button>`).join('')}</div>
+   ${s.length?`<h3 style="margin:14px 0 4px">${esc(t('costLbl'))}</h3><p class="muted small" style="margin:0 0 6px">${esc(t('costHint'))}</p>${PLATFORMS.filter(p=>s.includes(p.k)).map(p=>`<div style="display:flex;align-items:center;gap:8px;margin:4px 0"><span style="min-width:110px">${esc(p.n)}</span><input type="number" inputmode="decimal" min="0" max="9999" step="1" style="width:90px" data-price="${esc(p.k)}" value="${esc(getPrices()[p.k]||'')}" aria-label="${esc(p.n)}"> <span class="muted small">${esc(t('perMonth'))}</span></div>`).join('')}<p id="subTotal" style="margin:8px 0 0">${costText()}</p>`:''}
+   ${s.length?`<h3 style="margin:14px 0 4px">${esc(t('launch'))}</h3><div class="chips">${PLATFORMS.filter(p=>s.includes(p.k)).map(p=>`<a class="btn red" style="text-decoration:none" target="_blank" rel="noopener noreferrer" href="${esc(p.h)}">${esc(p.n)} ↗</a>`).join('')}</div>`:''}
+   <h3 style="margin:14px 0 4px">${esc(t('subscribe'))}</h3><div class="chips">${PLATFORMS.filter(p=>!s.includes(p.k)).map(p=>`<a class="btn sec" style="text-decoration:none" target="_blank" rel="noopener noreferrer${p.a?' sponsored':''}" href="${esc(p.a||p.h)}">${esc(p.n)} ↗</a>`).join('')}</div>
+   ${PLATFORMS.some(p=>p.a)?`<p class="muted small">${esc(t('affNote'))}</p>`:''}</div>`;
+}
+function renderServices(el){
+  el.innerHTML = subsBox() + `<h2>${esc(t('svcTitle'))}</h2><p class="muted small">${esc(t('svcNote'))}</p>` +
+   SERVICES.map(x=>`<div class="box" style="margin-bottom:10px"><h3 style="margin:0 0 4px">${esc(x.n)} <span class="muted small">· ${esc(t(x.k==='free'?'svcFree':'svcAds'))}${x.w?'':' · '+esc(t('svcLimited'))}</span></h3>
+     <p style="margin:0 0 8px">${esc(x[lang]||x.ru)}</p>
+     <a class="btn" style="display:inline-block;text-decoration:none" target="_blank" rel="noopener noreferrer" href="${esc(x.u)}">${esc(t('svcOpen'))}</a></div>`).join('');
+}
+const getPw = () => LS.get('kino_adm','');
+const isAdmin = () => !!getPw();
+async function adm(path, body){
+  const base = (LS.get('kino_api','')||WORKER_URL).trim().replace(/\/+$/,'');
+  if (!base) throw new Error('nobase');
+  const r = await fetch(base+path,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)});
+  let j={}; try{ j = await r.json(); }catch(e){}
+  return Object.assign({status:r.status}, j);
+}
+async function loadRemote(){
+  try{
+    const base = (LS.get('kino_api','')||WORKER_URL).trim().replace(/\/+$/,'');
+    if (!base) return [];
+    const r = await fetch(base+'/links');
+    if (!r.ok) return [];
+    return ((await r.json()).items||[]).map(x=>({id:'db-'+x.id, dbId:x.id, db:true, title:{ru:x.title,he:x.title,en:x.title}, year:x.year||'', type:'movie', source:x.source, ref:x.ref, license:x.license||'', src:x.src}));
+  }catch(e){ return []; }
+}
+function parseLink(u){
+  let x; try{ x=new URL(String(u).trim()); }catch(e){ return null; }
+  if (x.protocol!=='https:') return null;
+  const h=x.hostname.replace(/^www\./,'').replace(/^m\./,'');
+  let m;
+  const yt = (src,ref,s2)=>({source:src,ref:ref,src:s2});
+  if (h==='archive.org' && (m=x.pathname.match(/^\/(?:details|embed)\/([A-Za-z0-9._-]+)/))) return yt('archive',m[1],'https://archive.org/details/'+m[1]);
+  if (h==='youtu.be' && (m=x.pathname.match(/^\/([A-Za-z0-9_-]{11})/))) return yt('youtube',m[1],'https://www.youtube.com/watch?v='+m[1]);
+  if (h==='youtube.com'){
+    const list=x.searchParams.get('list');
+    if (x.pathname==='/playlist' && list && /^[A-Za-z0-9_-]{10,60}$/.test(list)) return yt('youtube-list',list,'https://www.youtube.com/playlist?list='+list);
+    if ((m=x.pathname.match(/^\/channel\/UC([A-Za-z0-9_-]{22})/))) return yt('youtube-list','UU'+m[1],'https://www.youtube.com/channel/UC'+m[1]);
+    if ((m=x.pathname.match(/^\/(?:embed|shorts)\/([A-Za-z0-9_-]{11})/))) return yt('youtube',m[1],'https://www.youtube.com/watch?v='+m[1]);
+    if (x.pathname==='/watch' && list && /^(PL|UU|OLAK)[A-Za-z0-9_-]{8,60}$/.test(list)) return yt('youtube-list',list,'https://www.youtube.com/playlist?list='+list);
+    const v=x.searchParams.get('v'); if (v && /^[A-Za-z0-9_-]{11}$/.test(v)) return yt('youtube',v,'https://www.youtube.com/watch?v='+v);
+  }
+  if (h==='vimeo.com' && (m=x.pathname.match(/^\/(?:video\/)?(\d{5,12})/))) return yt('vimeo',m[1],'https://vimeo.com/'+m[1]);
+  if (h==='dailymotion.com' && (m=x.pathname.match(/^\/(?:embed\/)?video\/([A-Za-z0-9]{5,12})/))) return yt('dailymotion',m[1],'https://www.dailymotion.com/video/'+m[1]);
+  return null;
+}
+function embedSrc(it){
+  switch(it.source){
+    case 'youtube': return 'https://www.youtube-nocookie.com/embed/'+it.ref+'?rel=0&playsinline=1';
+    case 'youtube-list': return 'https://www.youtube-nocookie.com/embed/videoseries?list='+it.ref+'&rel=0&playsinline=1';
+    case 'vimeo': return 'https://player.vimeo.com/video/'+it.ref+'?title=0&byline=0&portrait=0';
+    case 'dailymotion': return 'https://www.dailymotion.com/embed/video/'+it.ref;
+    default: return 'https://archive.org/embed/'+it.ref;
+  }
+}
+function thumbUrl(it){
+  if (it.source==='youtube') return 'https://i.ytimg.com/vi/'+it.ref+'/hqdefault.jpg';
+  if (it.source==='dailymotion') return 'https://www.dailymotion.com/thumbnail/video/'+it.ref;
+  if (it.source==='archive') return 'https://archive.org/services/img/'+it.ref;
+  return '';
+}
+async function renderFree(el){
+  let data={items:[]};
+  try{ const r = await fetch('free.json',{cache:'no-cache'}); data = await r.json(); }catch(e){}
+  const remote = await loadRemote();
+  let items = (data.items||[]).concat(remote).filter(x=>x && /^[A-Za-z0-9._-]+$/.test(x.ref||'') && (isAdmin() || !HOLD.includes(x.ref)));
+  const q = TMDB_ON ? '' : query.toLowerCase();
+  if (q) items = items.filter(x=>Object.values(x.title||{}).join(' ').toLowerCase().includes(q));
+  el.innerHTML = (TMDB_ON?'':`<div class="box" id="freeBanner" style="border:1px solid #2c7a4b;background:#12301f"><b>${esc(t('freeBanner'))}</b></div>`) + `<h2>${esc(t('freeTitle'))}</h2><p class="muted small">${esc(t('freeNote'))}</p><p>${isAdmin() ? `<button class="btn" data-act="addlink">${esc(t('addLink'))}</button> <button class="btn sec" data-act="logout">${esc(t('logout'))}</button>` : `<button class="btn sec" data-act="adminlogin">${esc(t('admin'))}</button>`}</p>` +
+   (items.length ? `<div class="grid">${items.map(i=>{
+      const th = thumbUrl(i);
+      const ti = (i.title&&(i.title[lang]||i.title.en||i.title.ru))||'';
+      return `<button class="card" data-free="${esc(i.id)}">${th?`<img loading="lazy" alt="" src="${esc(th)}">`:`<div class="ph" style="display:flex;align-items:center;justify-content:center;font-size:2.4rem">▶</div>`}<div class="t">${esc(ti)}</div><div class="m">${esc(i.year||'')}${HOLD.includes(i.ref)?`<div style="color:#ffb454">${esc(t('held'))}</div>`:''}</div></button>`;}).join('')}</div>` : `<p class="muted">${esc(t(q?'nores':'empty'))}</p>`);
+  el._free = items;
+}
+function openAddLink(msg){
+  const d = $('dlg');
+  d.innerHTML = `<button class="btn sec x" data-act="close">${esc(t('close'))}</button><h2 style="margin-top:0">${esc(t('addTitle'))}</h2>
+   <label for="aUrl">${esc(t('linkLbl'))}</label><input id="aUrl" type="text" autocomplete="off" placeholder="https://www.youtube.com/…">
+   <label for="aName">${esc(t('nameLbl'))}</label><input id="aName" type="text" autocomplete="off" maxlength="120">
+   <label for="aYear">${esc(t('yearLbl'))}</label><input id="aYear" type="text" inputmode="numeric" maxlength="4">
+   <label for="aLic">${esc(t('licLbl'))}</label><input id="aLic" type="text" autocomplete="off" maxlength="200">
+   <p><label><input id="aOk" type="checkbox"> ${esc(t('okLbl'))}</label></p>
+   <p class="small muted">${esc(t('mineNote'))}</p>
+   <p id="aMsg" class="small" style="color:#ff8a8a">${esc(msg||'')}</p>
+   <p><button class="btn" data-act="savelink">${esc(t('save'))}</button></p>`;
+  if (!d.open) d.showModal();
+}
+function openAdminLogin(){
+  const d = $('dlg');
+  d.innerHTML = `<button class="btn sec x" data-act="close">${esc(t('close'))}</button><h2 style="margin-top:0">${esc(t('admin'))}</h2>
+   <label for="pPw">${esc(t('pwLbl'))}</label><input id="pPw" type="password" autocomplete="current-password">
+   <p id="pMsg" class="small" style="color:#ff8a8a"></p>
+   <p><button class="btn" data-act="dologin">${esc(t('login'))}</button></p>`;
+  d.showModal();
+}
+async function doLogin(){
+  const pw = $('pPw').value;
+  $('pMsg').textContent = t('saving');
+  try{
+    const r = await adm('/admin/login',{pw});
+    if (r.ok){ LS.set('kino_adm',pw); $('dlg').close(); render(); }
+    else $('pMsg').textContent = (r.error==='bad'||r.error==='locked') ? t('badPw') : t('saveErr');
+  }catch(e){ $('pMsg').textContent = t('saveErr'); }
+}
+async function saveLink(){
+  const p = parseLink($('aUrl').value);
+  if (!p) return openAddLinkKeep(t('badLink'));
+  const name = $('aName').value.trim();
+  if (!name || !$('aOk').checked) return openAddLinkKeep(t('needName'));
+  const yr = parseInt($('aYear').value,10);
+  openAddLinkKeep(t('saving'));
+  try{
+    const r = await adm('/admin/add',{pw:getPw(), item:{source:p.source, ref:p.ref, title:name, year:(yr>1850&&yr<2100)?String(yr):'', license:$('aLic').value.trim(), src:p.src}});
+    if (r.ok){ $('dlg').close(); render(); return; }
+    if (r.error==='bad'||r.error==='locked'){ LS.set('kino_adm',''); $('dlg').close(); render(); return; }
+    openAddLinkKeep(t('saveErr'));
+  }catch(e){ openAddLinkKeep(t('saveErr')); }
+}
+function openAddLinkKeep(msg){ $('aMsg').textContent = msg; }
+const availCache = {};
+async function listAvail(l){
+  const subs = getSubs(); if (!subs.length) return;
+  for (const x of l.slice(0,30)){
+    if (tab!=='list') return;
+    const key = x.media+':'+x.id+':'+region;
+    if (!(key in availCache)){
+      try{
+        const d = await api('/'+x.media+'/'+x.id, {append_to_response:'watch/providers'});
+        const p = (d['watch/providers']&&d['watch/providers'].results||{})[region];
+        availCache[key] = ((p&&p.flatrate)||[]).map(v=>platOf(v.provider_name)).filter(Boolean).map(pl=>pl.k);
+      }catch(e){ availCache[key] = []; }
+    }
+    const hit = availCache[key].filter(k=>subs.includes(k));
+    if (!hit.length) continue;
+    const b = document.querySelector(`#main [data-open="${x.media}:${x.id}"] .m`);
+    if (b && !b.querySelector('.mine-b')) b.insertAdjacentHTML('beforeend', `<div class="mine-b" style="color:var(--ac);font-weight:600">${esc(t('onMine'))} ${esc(PLATFORMS.find(p=>p.k===hit[0]).n)}</div>`);
+  }
+}
+function renderList(el){
+  const l = getList();
+  el.innerHTML = `<h2>${esc(t('list'))}</h2>` + (l.length ? cards(l.map(x=>({id:x.id,_m:x.media,title:x.title,poster_path:x.poster}))) : `<p class="muted">${esc(t('empty'))}</p>`);
+  if (l.length) listAvail(l);
+}
+
+/* ===== Карточка ===== */
+async function openTitle(media,id){
+  const d = $('dlg'); d.innerHTML = '<p class="muted">…</p>'; if (!d.open) d.showModal();
+  try{
+    const x = await api('/'+media+'/'+id, {append_to_response:'watch/providers'});
+    const title = x.title||x.name||'', date=(x.release_date||x.first_air_date||'').slice(0,4);
+    const res = (x['watch/providers']&&x['watch/providers'].results)||{};
+    const p = res[region]||null;
+    const groups = [['flatrate','stream'],['free','freeP'],['ads','ads'],['rent','rent'],['buy','buy']];
+    let prov = '';
+    if (p){
+      prov = groups.filter(([k])=>p[k]&&p[k].length).map(([k,lb])=>`<div class="small muted">${esc(t(lb))}</div><div class="prov">${p[k].map(v=>`<span>${v.logo_path?`<img alt="" src="${IMG}w92${esc(v.logo_path)}">`:''}${esc(v.provider_name)}</span>`).join('')}</div>`).join('');
+      if (prov && p.link && /^https:\/\//.test(p.link)) prov += `<a class="btn sec" style="display:inline-block;text-decoration:none" target="_blank" rel="noopener noreferrer" href="${esc(p.link)}">${esc(t('open'))}</a>`;
+    }
+    let mineHtml = '';
+    const subs = getSubs();
+    if (subs.length){
+      const have = [];
+      ((p&&p.flatrate)||[]).forEach(v=>{ const pl=platOf(v.provider_name); if (pl && subs.includes(pl.k) && !have.some(h=>h.k===pl.k)) have.push(pl); });
+      if (have.length){
+        mineHtml = `<div class="mine"><b>✓ ${esc(t('haveIt'))}</b><div class="chips">${have.map(pl=>{
+          const href = pl.s ? pl.s+encodeURIComponent(title) : ((p&&/^https:\/\//.test(p.link||''))?p.link:'');
+          return href ? `<a class="btn red" style="text-decoration:none" target="_blank" rel="noopener noreferrer" href="${esc(href)}">${esc(t('openOn'))} ${esc(pl.n)}</a>` : `<span class="badge">${esc(pl.n)}</span>`;
+        }).join('')}</div></div>`;
+      } else if (p && p.flatrate && p.flatrate.length){
+        mineHtml = `<p class="muted small">${esc(t('noneMine'))}</p>`;
+      }
+    }
+    const inList = getList().some(l=>l.id===x.id&&l.media===media);
+    const extra = media==='tv' ? `${esc(x.number_of_seasons||'')} ${esc(t('seasons'))}` : (x.runtime?`${esc(x.runtime)} ${esc(t('min'))}`:'');
+    d.innerHTML = `<button class="btn sec x" data-act="close">${esc(t('close'))}</button>
+      <div class="det">${x.poster_path?`<img alt="" src="${IMG}w342${esc(x.poster_path)}">`:''}
+      <div class="info"><h2 style="margin-top:0">${esc(title)} <span class="muted">${esc(date)}</span></h2>
+      <div>${x.vote_average?`<span class="badge">★ ${esc(x.vote_average.toFixed(1))}</span>`:''}${(x.genres||[]).map(g=>`<span class="badge">${esc(g.name)}</span>`).join('')}${extra?`<span class="badge">${extra}</span>`:''}</div>
+      <p>${esc(x.overview||'')}</p>
+      <button class="btn ${inList?'sec':'red'}" data-act="toggle" data-m="${esc(media)}" data-id="${esc(x.id)}" data-t="${esc(title)}" data-p="${esc(x.poster_path||'')}">${esc(inList?t('rm'):t('add'))}</button></div></div>
+      <h2 style="margin-top:16px">${esc(t('where'))}: ${esc(REGIONS[region]||region)}</h2>
+      ${mineHtml}
+      ${prov || `<p class="muted">${esc(t('none'))}</p>`}
+      <p class="small"><a href="#" data-act="mysubs">${esc(t('pickSubs'))}</a></p>
+      <p class="muted small">${esc(t('attr'))}</p>`;
+  }catch(e){ d.innerHTML = `<button class="btn sec x" data-act="close">${esc(t('close'))}</button><p>${esc(t('err'))} (${esc(e.message)})</p>`; }
+}
+let plSt = null;
+/* видео, которые плеер отказался показать: запоминаем на неделю и убираем из списков */
+const BAD_TTL = 7*24*3600*1000;
+function getBad(){ try{ const v=JSON.parse(LS.get('kino_badyt','{}')), out={}; Object.keys(v||{}).forEach(k=>{ if (Date.now()-v[k] < BAD_TTL) out[k]=v[k]; }); return out; }catch(e){ return {}; } }
+function addBad(id){ const v=getBad(); v[id]=Date.now(); LS.set('kino_badyt', JSON.stringify(v)); }
+function plNumber(){ document.querySelectorAll('#plgrid .num').forEach((n,i)=>{ n.textContent = (i+1)+'. '; }); }
+async function plDrop(){
+  const st = plSt; if (!st || !st.cur) return;
+  const id = st.cur, i = st.items.findIndex(v=>v.id===id); if (i < 0) return;
+  addBad(id);
+  st.items.splice(i,1); st.cur = '';
+  document.querySelectorAll(`#plgrid [data-yt="${id}"],#plstrip [data-yt="${id}"]`).forEach(c=>c.remove());
+  plNumber();
+  const msg = $('plmsg'); if (msg) msg.textContent = t('plSkip');
+  if (i >= st.items.length && st.next && !st.busy) await plLoad();
+  if (plSt !== st || st.cur) return;
+  const nx = st.items[i] || st.items[st.items.length-1];
+  if (nx){ plPlay(nx.id, st.play); plShowCur(); return; }
+  $('plplayer').innerHTML = ''; st.ready = false; st.started = false;
+  ['pltitle','plnow'].forEach(k=>{ if ($(k)) $(k).textContent=''; });
+  if (msg) msg.textContent = t('plNone');
+}
+function plMark(id){
+  document.querySelectorAll('#plgrid [data-yt],#plstrip [data-yt]').forEach(c=>{ const on = c.dataset.yt===id; c.classList.toggle('on', on); if (on) c.setAttribute('aria-current','true'); else c.removeAttribute('aria-current'); });
+}
+const YT_ORIGIN = 'https://www.youtube-nocookie.com';
+function plSend(f, msg){ try{ f.contentWindow.postMessage(JSON.stringify(Object.assign({id:1,channel:'widget'},msg)), YT_ORIGIN); }catch(e){} }
+function plPlay(id, auto){
+  if (!/^[A-Za-z0-9_-]{11}$/.test(id)) return;
+  const box = $('plplayer'); if (!box || !plSt) return;
+  plSt.cur = id; plSt.play = !!auto;
+  let f = box.querySelector('iframe');
+  if (f && plSt.ready){
+    // плеер уже открыт: меняем фильм внутри него, так он запускается сразу
+    plSend(f, {event:'command', func: auto?'loadVideoById':'cueVideoById', args:[id]});
+  } else {
+    plSt.ready = false;
+    const src = embedSrc({source:'youtube',ref:id}) + '&controls=0&enablejsapi=1&origin=' + encodeURIComponent(location.origin) + (auto?'&autoplay=1':'');
+    box.innerHTML = `<iframe src="${esc(src)}" allow="autoplay; fullscreen; encrypted-media; picture-in-picture" allowfullscreen sandbox="allow-scripts allow-same-origin allow-presentation allow-popups allow-popups-to-escape-sandbox" referrerpolicy="strict-origin-when-cross-origin" title="video"></iframe>`;
+    f = box.querySelector('iframe');
+    vcAttach(f);
+  }
+  const v = plSt.items.find(x=>x.id===id), name = v ? v.title : '';
+  const tt = $('pltitle'); if (tt) tt.textContent = name;
+  const now = $('plnow'); if (now) now.textContent = name;
+  plMark(id);
+  const w = $('plwrap'); if (w) w.classList.remove('show');
+}
+function plShowCur(){
+  const c = document.querySelector('#plgrid .plitem.on'); if (c) c.scrollIntoView({block:'nearest'});
+}
+async function plStep(d){
+  const st = plSt; if (!st || !st.items.length) return;
+  let i = st.items.findIndex(v=>v.id===st.cur) + d;
+  if (i < 0) return;
+  if (i >= st.items.length){ if (st.next && !st.busy) await plLoad(); if (plSt!==st || i >= st.items.length) return; }
+  plPlay(st.items[i].id, true);
+  plShowCur();
+}
+function plFs(){ const w = $('plwrap'); if (!w) return; if (document.fullscreenElement) document.exitFullscreen(); else if (w.requestFullscreen) w.requestFullscreen(); }
+window.addEventListener('message', e=>{
+  if (!/^https:\/\/www\.youtube(-nocookie)?\.com$/.test(e.origin) || !plSt) return;
+  const f = document.querySelector('#plplayer iframe'); if (!f || e.source !== f.contentWindow) return;
+  let d; try{ d = JSON.parse(e.data); }catch(x){ return; }
+  if (!d) return;
+  if (!plSt.ready && (d.event==='onReady' || d.event==='initialDelivery')){
+    plSt.ready = true;
+    plSend(f, {event:'command', func:'addEventListener', args:['onStateChange']});
+    plSend(f, {event:'command', func:'addEventListener', args:['onError']});
+  }
+  if (d.event==='onStateChange' && d.info===0) plStep(1);
+  // 100: видео удалено или закрыто; 101 и 150: владелец не разрешает показ на других сайтах
+  if (d.event==='onError' && [100,101,150].includes(Number(d.info))) plDrop();
+});
+
+/* ===== Свои кнопки плеера =====
+   Видео YouTube показываем без его нижней панели: это официальная настройка плеера controls=0.
+   Кнопки лежат под видео, а не поверх него. Ссылки, которые YouTube сам оставляет в плеере
+   (название фильма, «Смотреть на YouTube»), не скрываем и не блокируем: этого требуют правила YouTube. */
+const VI = {
+  play:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg>',
+  pause:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 5h4v14H6zM14 5h4v14h-4z"/></svg>',
+  prev:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6h2v12H6zM9.5 12 18 18V6z"/></svg>',
+  next:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M16 6h2v12h-2zM6 18l8.5-6L6 6z"/></svg>',
+  vol:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 9v6h4l5 5V4L7 9H3zm13.5 3A4.5 4.5 0 0 0 14 7.97v8.05A4.5 4.5 0 0 0 16.5 12zM14 3.23v2.06a7 7 0 0 1 0 13.42v2.06a9 9 0 0 0 0-17.54z"/></svg>',
+  mute:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 9v6h4l5 5V4L7 9H3zm12.6 1.4L17.2 12l-1.6 1.6 1.4 1.4 1.6-1.6 1.6 1.6 1.4-1.4-1.6-1.6 1.6-1.6-1.4-1.4-1.6 1.6-1.6-1.6z"/></svg>',
+  fs:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4h6v2H6v4H4zM14 4h6v6h-2V6h-4zM4 14h2v4h4v2H4zM18 14h2v6h-6v-2h4z"/></svg>',
+  fsOff:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 4h2v6H4V8h4zM14 4h2v4h4v2h-6zM4 14h6v6H8v-4H4zM14 14h6v2h-4v4h-2z"/></svg>'
+};
+const VC = {f:null, st:-1, cur:0, dur:0, muted:false, drag:false, ready:false};
+function vcHtml(pl){
+  const b = (act,ic,lab,cls)=>`<button class="vcb${cls?' '+cls:''}" data-act="${act}" ${cls==='vcp'?'id="vcplay" ':''}${act==='vcmute'?'id="vcmute" ':''}${act==='vcfs'?'id="vcfs" ':''}aria-label="${esc(t(lab))}" title="${esc(t(lab))}">${ic}</button>`;
+  return `<div class="vc" dir="ltr"><div class="vcr"><span class="vct" id="vccur">0:00</span><input type="range" id="vcseek" min="0" max="1000" step="1" value="0" aria-label="${esc(t('vcSeek'))}"><span class="vct" id="vcdur">0:00</span></div>`
+   + `<div class="vcr vcr2">${pl?b('plprev',VI.prev,'vcPrev'):''}${b('vcback','−10','vcBack')}${b('vcplay',VI.play,'vcPlay','vcp')}${b('vcfwd','+10','vcFwd')}${pl?b('plnext',VI.next,'vcNext'):''}<span class="vcsp"></span>${b('vcmute',VI.vol,'vcMute')}${b('vcfs',VI.fs,'vcFs')}</div></div>`;
+}
+function vcReset(){ Object.assign(VC,{f:null,st:-1,cur:0,dur:0,drag:false,ready:false}); }
+function vcAttach(f){
+  if (!f) return;
+  Object.assign(VC,{f, st:-1, cur:0, dur:0, drag:false, ready:false});
+  f.addEventListener('load', ()=> plSend(f, {event:'listening'}));
+  vcDraw();
+}
+function vcTime(x){ x = Math.max(0, Math.floor(x||0)); const h=Math.floor(x/3600), m=Math.floor(x%3600/60), s2=x%60; return (h? h+':'+String(m).padStart(2,'0') : m) + ':' + String(s2).padStart(2,'0'); }
+function vcWrap(){ return VC.f ? VC.f.closest('.vwrap,#plwrap') : null; }
+function vcIsFs(){ const w = vcWrap(); return !!w && (document.fullscreenElement===w || document.webkitFullscreenElement===w || w.classList.contains('vfs')); }
+function vcDraw(){
+  const playing = VC.st===1 || VC.st===3;
+  const p = $('vcplay'); if (p){ p.innerHTML = playing?VI.pause:VI.play; const l=t(playing?'vcPause':'vcPlay'); p.setAttribute('aria-label',l); p.title=l; }
+  const m = $('vcmute'); if (m){ m.innerHTML = VC.muted?VI.mute:VI.vol; const l=t(VC.muted?'vcUnmute':'vcMute'); m.setAttribute('aria-label',l); m.title=l; }
+  const fsb = $('vcfs'); if (fsb){ const on=vcIsFs(); fsb.innerHTML = on?VI.fsOff:VI.fs; const l=t(on?'vcFsOff':'vcFs'); fsb.setAttribute('aria-label',l); fsb.title=l; }
+  const r = $('vcseek'); if (r && !VC.drag) r.value = VC.dur ? Math.round(VC.cur/VC.dur*1000) : 0;
+  const c = $('vccur'); if (c && !VC.drag) c.textContent = vcTime(VC.cur);
+  const d = $('vcdur'); if (d) d.textContent = vcTime(VC.dur);
+}
+function vcCmd(func, args){ if (VC.f) plSend(VC.f, {event:'command', func, args:args||[]}); }
+function vcSeek(sec){ if (!VC.dur) return; sec = Math.max(0, Math.min(VC.dur-1, sec)); VC.cur = sec; vcCmd('seekTo',[sec,true]); vcDraw(); }
+function vcFs(){
+  const w = vcWrap(); if (!w) return;
+  if (document.fullscreenElement || document.webkitFullscreenElement){ (document.exitFullscreen||document.webkitExitFullscreen).call(document); return; }
+  if (w.classList.contains('vfs')){ w.classList.remove('vfs'); vcDraw(); return; }
+  const rq = w.requestFullscreen || w.webkitRequestFullscreen;
+  const fake = ()=>{ w.classList.add('vfs'); vcDraw(); };
+  if (!rq) return fake();
+  try{
+    const pr = rq.call(w);
+    if (pr && pr.then) pr.then(()=>{ try{ screen.orientation.lock('landscape').catch(()=>{}); }catch(e){} }).catch(fake);
+  }catch(e){ fake(); }
+}
+document.addEventListener('fullscreenchange', vcDraw);
+document.addEventListener('webkitfullscreenchange', vcDraw);
+document.addEventListener('input', e=>{
+  if (e.target.id!=='vcseek') return;
+  VC.drag = true; const c=$('vccur'); if (c) c.textContent = vcTime(VC.dur*e.target.value/1000);
+});
+document.addEventListener('change', e=>{
+  if (e.target.id!=='vcseek') return;
+  VC.drag = false; vcSeek(VC.dur*e.target.value/1000);
+});
+window.addEventListener('message', e=>{
+  if (!VC.f || e.source !== VC.f.contentWindow) return;
+  if (!/^https:\/\/www\.youtube(-nocookie)?\.com$/.test(e.origin)) return;
+  let d; try{ d = typeof e.data==='string' ? JSON.parse(e.data) : e.data; }catch(x){ return; }
+  if (!d || typeof d!=='object') return;
+  const i = d.info;
+  if (!VC.ready && (d.event==='onReady' || d.event==='initialDelivery')){ VC.ready = true; vcCmd('addEventListener',['onStateChange']); }
+  if (d.event==='onStateChange' && typeof i==='number') VC.st = i;
+  if ((d.event==='infoDelivery' || d.event==='initialDelivery') && i && typeof i==='object'){
+    if (typeof i.playerState==='number') VC.st = i.playerState;
+    if (typeof i.currentTime==='number') VC.cur = i.currentTime;
+    if (typeof i.duration==='number' && i.duration>0) VC.dur = i.duration;
+    if (typeof i.muted==='boolean') VC.muted = i.muted;
+  }
+  vcDraw();
+});
+async function plLoad(){
+  const st = plSt; if (!st || st.busy) return; st.busy = true;
+  const base = (LS.get('kino_api','')||WORKER_URL).trim().replace(/\/+$/,'');
+  try{
+    const r = await fetch(base+'/yt/playlist?list='+encodeURIComponent(st.ref)+(st.next?'&page='+encodeURIComponent(st.next):''));
+    if (!r.ok) throw new Error('http '+r.status);
+    const j = await r.json();
+    if (plSt !== st || !$('plgrid')) return;
+    const g = $('plgrid');
+    const bad = getBad(); j.items = (j.items||[]).filter(v=>!bad[v.id]);
+    g.insertAdjacentHTML('beforeend', (j.items||[]).map(v=>`<button class="plitem" data-yt="${esc(v.id)}" title="${esc(v.title)}"><img loading="lazy" alt="" src="https://i.ytimg.com/vi/${esc(v.id)}/mqdefault.jpg"><span class="info"><span class="name" dir="auto"><span class="num"></span>${esc(v.title)}</span><span class="now">${esc(t('plNow'))}</span></span></button>`).join(''));
+    (j.items||[]).forEach(v=>st.items.push(v));
+    plNumber();
+    const sp = $('plstrip'); if (sp) sp.insertAdjacentHTML('beforeend', (j.items||[]).map(v=>`<button class="plthumb" data-yt="${esc(v.id)}" title="${esc(v.title)}"><img loading="lazy" alt="" src="https://i.ytimg.com/vi/${esc(v.id)}/mqdefault.jpg"><span dir="auto">${esc(v.title)}</span></button>`).join(''));
+    plMark(st.cur);
+    st.next = j.next||''; st.shown += (j.items||[]).length;
+    if (!st.started && (j.items||[]).length){ st.started = true; plPlay(j.items[0].id, false); }
+    if (!g.children.length && !st.next) $('plmsg').textContent = t('plNone');
+    $('plmore').style.display = (st.next && st.auto >= 40) ? '' : 'none';
+    // если на странице попались только запрещённые фильмы, подгружаем дальше сами
+    if (st.next && st.auto < 40){ st.auto++; st.busy=false; return await plLoad(); }
+  }catch(e){
+    if (plSt === st && !st.started && $('plplayer')){ $('plmsg').textContent = t('plErr'); $('plplayer').innerHTML = `<iframe src="${esc(embedSrc({source:'youtube-list',ref:st.ref}))}" allow="fullscreen; encrypted-media; picture-in-picture" allowfullscreen sandbox="allow-scripts allow-same-origin allow-presentation allow-popups allow-popups-to-escape-sandbox" referrerpolicy="strict-origin-when-cross-origin" title="playlist"></iframe>`; $('plmore').style.display='none'; }
+  }finally{ st.busy = false; }
+}
+function openFree(id){
+  const it = ($('main')._free||[]).find(x=>x.id===id); if (!it) return;
+  const src = embedSrc(it);
+  const ti = (it.title&&(it.title[lang]||it.title.en||it.title.ru))||'';
+  const link = (!/youtube/.test(it.source||'') || isAdmin()) && /^https:\/\/(archive\.org|www\.youtube\.com|vimeo\.com|www\.dailymotion\.com)\//.test(it.src||'') ? `<a target="_blank" rel="noopener noreferrer" href="${esc(it.src)}">${esc(t('source'))}</a>` : '';
+  const d = $('dlg');
+  const isPl = it.source==='youtube-list';
+  const foot = `<p class="small muted">${it.license?esc(t('license'))+': '+esc(it.license):''} ${link}</p>` +
+    (it.db && isAdmin() ? `<p><button class="btn sec" data-act="dellink" data-id="${esc(it.dbId)}">${esc(t('del'))}</button></p>` : '');
+  d.className = isPl ? 'pl' : '';
+  d.innerHTML = isPl
+   ? `<div class="plhead"><h2 dir="auto">${esc(ti)} <span class="muted">${esc(it.year||'')}</span></h2><button class="btn sec" data-act="close">${esc(t('close'))}</button></div>
+      <div class="plbody"><div class="plmain"><div id="plwrap"><div id="plplayer"></div>${vcHtml(true)}<div id="plstrip"></div></div><div id="plnow" dir="auto"></div></div>
+      <div class="plside"><div id="plgrid"></div><p><button class="btn sec" id="plmore" data-act="plmore" style="display:none">${esc(t('plMore'))}</button></p><p id="plmsg" class="small muted">${esc(t('plNote'))}</p>${foot}</div></div>`
+   : `<button class="btn sec x" data-act="close">${esc(t('close'))}</button><h2 style="margin-top:0">${esc(ti)} <span class="muted">${esc(it.year||'')}</span></h2>` + (it.source==='youtube'
+    ? `<div class="vwrap"><iframe src="${esc(src + '&controls=0&enablejsapi=1&origin=' + encodeURIComponent(location.origin))}" allow="autoplay; fullscreen; encrypted-media; picture-in-picture" allowfullscreen sandbox="allow-scripts allow-same-origin allow-presentation allow-popups allow-popups-to-escape-sandbox" referrerpolicy="strict-origin-when-cross-origin" title="${esc(ti)}"></iframe>${vcHtml(false)}</div>` + foot
+    : `<iframe src="${esc(src)}" allow="fullscreen; encrypted-media; picture-in-picture" allowfullscreen sandbox="allow-scripts allow-same-origin allow-presentation allow-popups allow-popups-to-escape-sandbox" referrerpolicy="strict-origin-when-cross-origin" title="${esc(ti)}"></iframe>` + foot);
+  plSt = null; vcReset();
+  d.showModal();
+  if (!isPl && it.source==='youtube') vcAttach(d.querySelector('.vwrap iframe'));
+  if (isPl){ plSt = {ref:it.ref,next:'',shown:0,auto:0,started:false,busy:false,ready:false,items:[],cur:''}; plLoad(); }
+}
+function openSettings(){
+  const d = $('dlg');
+  d.innerHTML = `<button class="btn sec x" data-act="close">${esc(t('close'))}</button><h2 style="margin-top:0">${esc(t('set'))}</h2>
+   <label for="sKey">${esc(t('tmdbKey'))}</label><input id="sKey" type="password" autocomplete="off" value="${esc(LS.get('kino_tmdbkey',''))}">
+   <label for="sApi">${esc(t('workerUrl'))}</label><input id="sApi" type="text" autocomplete="off" placeholder="https://…workers.dev" value="${esc(LS.get('kino_api',''))}">
+   <p><button class="btn" data-act="saveset">${esc(t('save'))}</button></p>`;
+  d.showModal();
+}
+
+/* ===== События ===== */
+document.addEventListener('click', e=>{
+  const c = e.target.closest('[data-open],[data-free],[data-tab],[data-act],[data-yt]'); if (!c) return;
+  if (c.dataset.yt){ plPlay(c.dataset.yt, true); return; }
+  if (c.dataset.tab){ tab=c.dataset.tab; query=''; $('q').value=''; render(); return; }
+  if (c.dataset.open){ const [m,i]=c.dataset.open.split(':'); if (/^(movie|tv)$/.test(m)&&/^\d+$/.test(i)) openTitle(m,i); return; }
+  if (c.dataset.free){ openFree(c.dataset.free); return; }
+  const a = c.dataset.act;
+  if (a==='close'){ $('dlg').close(); $('dlg').innerHTML=''; }
+  else if (a==='settings') openSettings();
+  else if (a==='plmore') plLoad();
+  else if (a==='plprev') plStep(-1);
+  else if (a==='plnext') plStep(1);
+  else if (a==='plfs') plFs();
+  else if (a==='vcplay'){ const on = VC.st===1||VC.st===3; vcCmd(on?'pauseVideo':'playVideo'); VC.st = on?2:3; vcDraw(); }
+  else if (a==='vcback') vcSeek(VC.cur-10);
+  else if (a==='vcfwd') vcSeek(VC.cur+10);
+  else if (a==='vcmute'){ vcCmd(VC.muted?'unMute':'mute'); VC.muted = !VC.muted; vcDraw(); }
+  else if (a==='vcfs') vcFs();
+  else if (a==='plmenu'){ const w=$('plwrap'); if (w) w.classList.toggle('show'); }
+  else if (a==='togglesub'){ e.preventDefault(); const k=c.dataset.k; let s=getSubs(); s = s.includes(k)?s.filter(x=>x!==k):s.concat(k); setSubs(s); render(); }
+  else if (a==='mysubs'){ e.preventDefault(); $('dlg').close(); $('dlg').innerHTML=''; tab='services'; query=''; $('q').value=''; render(); window.scrollTo(0,0); }
+  else if (a==='addlink') openAddLink();
+  else if (a==='savelink') saveLink();
+  else if (a==='adminlogin') openAdminLogin();
+  else if (a==='dologin') doLogin();
+  else if (a==='logout'){ LS.set('kino_adm',''); render(); }
+  else if (a==='dellink'){ adm('/admin/del',{pw:getPw(), id:c.dataset.id}).then(r=>{ if (r.error==='bad'||r.error==='locked') LS.set('kino_adm',''); $('dlg').close(); render(); }).catch(()=>{ $('dlg').close(); render(); }); }
+  else if (a==='saveset'){ LS.set('kino_tmdbkey',$('sKey').value.trim()); LS.set('kino_api',$('sApi').value.trim()); $('dlg').close(); render(); }
+  else if (a==='toggle'){
+    const id=+c.dataset.id, m=c.dataset.m; let l=getList();
+    if (l.some(x=>x.id===id&&x.media===m)) l=l.filter(x=>!(x.id===id&&x.media===m)); else l.push({id,media:m,title:c.dataset.t,poster:c.dataset.p});
+    setList(l); openTitle(m,String(id)); if (tab==='list') render();
+  }
+});
+$('dlg').addEventListener('close', ()=>{ if ($('dlg').open) return; if (document.fullscreenElement) document.exitFullscreen().catch(()=>{}); $('dlg').innerHTML=''; $('dlg').className=''; plSt=null; vcReset(); });
+$('dlg').addEventListener('cancel', e=>{ const w = vcWrap(); if (w && w.classList.contains('vfs')){ e.preventDefault(); w.classList.remove('vfs'); vcDraw(); } });
+let tmr; $('q').addEventListener('input', e=>{ clearTimeout(tmr); tmr=setTimeout(()=>{ query=e.target.value.trim(); render(); },400); });
+$('region').innerHTML = Object.entries(REGIONS).map(([k,v])=>`<option value="${k}">${k} · ${v}</option>`).join('');
+document.addEventListener('change', e=>{
+  const i = e.target.closest && e.target.closest('input[data-price]'); if (!i) return;
+  const v = Math.max(0, Math.min(9999, parseFloat(i.value)||0)); const pr = getPrices();
+  if (v) pr[i.dataset.price]=v; else delete pr[i.dataset.price];
+  LS.set('kino_prices', JSON.stringify(pr)); const el=$('subTotal'); if (el) el.innerHTML = costText();
+});
+if (!TMDB_ON){ $('region').style.display='none'; $('btnSet').style.display='none'; }
+$('region').value = region; $('region').addEventListener('change', e=>{ region=e.target.value; LS.set('kino_region',region); });
+$('btnLang').addEventListener('click', ()=>{ lang = lang==='ru'?'he':'ru'; LS.set('kino_lang',lang); render(); });
+$('btnSet').addEventListener('click', openSettings);
+const SIZES=[1,1.15,1.3,1.5];
+function applyFs(){ document.documentElement.style.setProperty('--fs',fs); $('btnFs').textContent = ['Aa','A+','A++','A+++'][Math.max(0,SIZES.indexOf(fs))]; }
+$('btnFs').addEventListener('click', ()=>{ fs = SIZES[(SIZES.indexOf(fs)+1)%SIZES.length]; LS.set('kino_fs',fs); applyFs(); });
+if (!SIZES.includes(fs)) fs=1; applyFs(); render();
+})();
+</script>
+</body>
+</html>
