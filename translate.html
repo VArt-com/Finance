@@ -10,11 +10,14 @@
 <title>VАrt Переводчик | מתרגם | Translator | مترجم</title>
 <link rel="manifest" href="/manifest.json">
 <link rel="icon" href="https://org-va.com/favicon.ico">
-<meta name="theme-color" content="#6C63FF">
+<meta name="theme-color" content="#f3ece0">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-4502841289225255" crossorigin="anonymous"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.0/dist/umd/supabase.js" integrity="sha384-52qrr4g2otI6DO3GY9aVkrMvpcIQmZsUFXzMF3SqV/x7cWDxfdXmNBaNj1lio1MV" crossorigin="anonymous"></script>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Dela+Gothic+One&family=Golos+Text:wght@400;500;600;700;800&family=Rubik:wght@400;500;700;800;900&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/vart-kit/vart-magazine.css">
 <style>
 @import url('https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;600&family=IBM+Plex+Sans:wght@300;400;600;700&display=swap');
 :root {
@@ -152,11 +155,98 @@ footer .links { margin-top: 10px; display: flex; gap: 16px; justify-content: cen
 .wa-float { position: fixed; bottom: 24px; right: 24px; z-index: 9999; width: 52px; height: 52px; border-radius: 50%; background: #25D366; display: flex; align-items: center; justify-content: center; box-shadow: 0 4px 16px rgba(37,211,102,.4); text-decoration: none; transition: transform .2s; }
 .wa-float:hover { transform: scale(1.1); }
 </style>
+<style id="vart-mag">
+/* ===== Переводчик · спокойный «Журнал» (семья VArt, /vart-kit/vart-magazine.css) ===== */
+:root{--accent:#2f4bff;--accent2:#2f4bff;--bg:#f3ece0;--bg2:#fffaf0;--card:#fffaf0;--border:#141414;--text:#141414;--muted:#5b544a;--green:#0a8f5c;--red:#e5361a;--yellow:#b86e00}
+body{background:var(--vm-paper);color:var(--vm-ink);font-family:var(--vm-body)}
+header{background:var(--vm-paper);border-bottom:3px solid var(--vm-ink)}
+header a.logo{display:flex;align-items:center;gap:8px;font:400 20px/1 "Dela Gothic One",sans-serif;color:var(--vm-ink);direction:ltr}
+header a.logo i{width:14px;height:14px;border-radius:50%;background:var(--vm-red);box-shadow:7px 0 0 var(--vm-blue);margin-right:10px}
+header a.logo b{font-weight:400;margin-left:6px}
+.kofi-btn{background:var(--vm-red);border:2px solid var(--vm-ink);border-radius:12px;box-shadow:2px 2px 0 var(--vm-ink);font-weight:800}
+.user-badge{background:var(--vm-paper-2);border:2px solid var(--vm-ink);color:var(--vm-ink);font-weight:700}
+.plan-tag{border:1.5px solid var(--vm-ink)}
+.plan-tag.free{background:#fff;color:var(--vm-ink)}
+.btn-logout{border:2px solid var(--vm-ink);color:var(--vm-ink);font-weight:700}
+/* вход */
+.auth-screen{max-width:520px;margin:20px auto 0;padding:34px 22px;background:var(--vm-paper-2);border:3px solid var(--vm-ink);border-radius:24px;box-shadow:6px 6px 0 var(--vm-ink)}
+.auth-icon,.hero-icon{display:inline-grid;place-items:center;width:66px;height:66px;font-size:30px;border-radius:50%;background:var(--vm-yellow);border:3px solid var(--vm-ink);box-shadow:4px 4px 0 var(--vm-ink);animation:none}
+.auth-screen h2{font:400 30px/1.15 var(--vm-display);text-transform:uppercase;color:var(--vm-ink)}
+.auth-screen h2 span,.hero h1 span{color:#fff8ea!important;background:var(--vm-red);padding:0 .14em;box-shadow:.1em .1em 0 var(--vm-ink);-webkit-box-decoration-break:clone;box-decoration-break:clone}
+.auth-screen p{color:var(--vm-ink);font-weight:500}
+.btn-google{border:3px solid var(--vm-ink);border-radius:14px;box-shadow:5px 5px 0 var(--vm-ink);font-weight:800;transition:transform .1s,box-shadow .1s}
+.btn-google:hover{transform:none;box-shadow:5px 5px 0 var(--vm-ink)}
+.btn-google:active{transform:translate(4px,4px);box-shadow:1px 1px 0 var(--vm-ink)}
+.auth-note{color:var(--vm-ink-2)}
+/* приложение */
+.hero{text-align:start;padding:22px 2px 20px}
+.hero h1{font:400 clamp(30px,9vw,50px)/1.22 var(--vm-display);text-transform:uppercase;letter-spacing:-.02em;color:var(--vm-ink);margin:14px 0 8px}
+.hero p{color:var(--vm-ink);font-weight:500}
+.counter-bar{background:var(--vm-yellow);border:2.5px solid var(--vm-ink);border-radius:14px;box-shadow:3px 3px 0 var(--vm-ink);font-weight:600}
+.counter-bar .count{font:400 16px/1 var(--vm-display);color:var(--vm-ink)}
+.counter-bar .count.low{color:#b86e00}.counter-bar .count.zero{color:var(--vm-red)}
+.upgrade-link{color:var(--vm-ink);font-weight:800}
+.mode-tabs{background:var(--vm-paper-2);border:2.5px solid var(--vm-ink);border-radius:14px}
+.mode-tab{color:var(--vm-ink);font-weight:800;border-radius:10px}
+.mode-tab.active{background:var(--vm-ink);color:var(--vm-yellow)}
+.lang-selector{margin:6px 0}
+.lang-pill{background:#fff;border:2px solid var(--vm-ink);color:var(--vm-ink);font-weight:800;padding:7px 13px}
+.lang-pill.active{background:var(--vm-blue);color:#fff;border-color:var(--vm-ink);box-shadow:2px 2px 0 var(--vm-ink)}
+.lang-pill:hover:not(.active){border-color:var(--vm-ink);color:var(--vm-blue)}
+.swap-btn{background:var(--vm-yellow);border:2.5px solid var(--vm-ink);color:var(--vm-ink);box-shadow:2px 2px 0 var(--vm-ink);font-weight:800}
+.swap-btn:hover{background:var(--vm-blue);color:#fff;border-color:var(--vm-ink)}
+.lang-box{background:var(--vm-paper-2);border:2.5px solid var(--vm-ink);border-radius:18px;box-shadow:4px 4px 0 var(--vm-ink)}
+.lang-box-header{background:#fff;border-bottom:2px solid var(--vm-ink)}
+.lang-box-header span{color:var(--vm-ink);font:400 13px/1.2 var(--vm-display);text-transform:uppercase}
+.icon-btn{color:var(--vm-ink)}
+.icon-btn:hover{color:var(--vm-blue);background:#eef1ff}
+textarea{color:var(--vm-ink);font-size:16px}
+textarea::placeholder{color:#8a8173}
+.char-count{color:var(--vm-ink-2);border-top:1.5px dashed rgba(20,20,20,.25)}
+.result-text{color:var(--vm-ink);font-size:16px}
+.result-text.placeholder{color:#8a8173}
+.btn-translate{background:var(--vm-blue);border:3px solid var(--vm-ink);box-shadow:5px 5px 0 var(--vm-ink);border-radius:16px;font:400 17px/1.1 var(--vm-display);text-transform:uppercase;transition:transform .1s,box-shadow .1s}
+.btn-translate:hover{transform:none;box-shadow:5px 5px 0 var(--vm-ink)}
+.btn-translate:active{transform:translate(4px,4px);box-shadow:1px 1px 0 var(--vm-ink)}
+.btn-translate:disabled{opacity:.45;box-shadow:none}
+.error-msg{color:var(--vm-red);font-weight:700}
+.drop-zone{border:3px dashed var(--vm-ink);background:var(--vm-paper-2);border-radius:20px}
+.drop-zone:hover,.drop-zone.dragover{border-color:var(--vm-blue);background:#eef1ff}
+.drop-zone p{color:var(--vm-ink-2)}
+.drop-zone strong{color:var(--vm-ink)}
+.file-info,.doc-result{background:var(--vm-paper-2);border:2.5px solid var(--vm-ink);border-radius:14px}
+.file-name{color:var(--vm-ink);font-weight:800}
+.btn-copy-doc{background:#fff;border:2px solid var(--vm-ink);color:var(--vm-ink);font-weight:800;box-shadow:2px 2px 0 var(--vm-ink)}
+.doc-locked,.limit-box{background:var(--vm-paper-2);border:3px solid var(--vm-ink);border-radius:20px;box-shadow:5px 5px 0 var(--vm-ink)}
+.doc-locked h3,.limit-box h3{font:400 17px/1.2 var(--vm-display);text-transform:uppercase;color:var(--vm-ink)}
+.doc-locked p,.limit-box p{color:var(--vm-ink-2)}
+.limit-box .price{font-family:var(--vm-display);font-weight:400;color:var(--vm-blue)}
+.limit-box .price span{color:var(--vm-ink-2)}
+.btn-kofi{background:var(--vm-red);border:2.5px solid var(--vm-ink);box-shadow:3px 3px 0 var(--vm-ink);border-radius:12px}
+.btn-wa{border:2.5px solid var(--vm-ink);box-shadow:3px 3px 0 var(--vm-ink);border-radius:12px}
+.history h3{font:400 16px/1.2 var(--vm-display);text-transform:uppercase;color:var(--vm-ink)}
+.history-item{background:var(--vm-paper-2);border:2px solid var(--vm-ink);border-radius:12px}
+.history-item:hover{border-color:var(--vm-blue)}
+.history-item .hi-langs{color:var(--vm-ink-2);font-weight:700}
+.history-item .hi-result{color:var(--vm-blue)}
+footer{border-top:3px solid var(--vm-ink);color:var(--vm-ink)}
+footer a{color:var(--vm-ink);font-weight:700}
+[dir="rtl"] .hero h1,[dir="rtl"] .auth-screen h2,[dir="rtl"] .btn-translate{font-family:"Rubik",sans-serif;font-weight:900}
+/* карточки тарифов (у них встроенные стили) */
+.limit-box>div[style*="grid-template-columns"]>div{background:#fff!important;border:2.5px solid var(--vm-ink)!important;border-radius:16px!important;box-shadow:3px 3px 0 var(--vm-ink)}
+.limit-box>div[style*="grid-template-columns"]>div:nth-child(2){background:var(--vm-yellow)!important}
+.limit-box>div[style*="grid-template-columns"]>div>div:first-child:not([style*="position:absolute"]),.limit-box>div[style*="grid-template-columns"]>div>div[style*="color:var(--accent2)"]{color:var(--vm-ink)!important;font-weight:800!important}
+.limit-box>div[style*="grid-template-columns"] div[style*="color:#fff"]:not([style*="position:absolute"]){color:var(--vm-ink)!important;font-family:var(--vm-display);font-weight:400!important}
+.limit-box>div[style*="grid-template-columns"] div[style*="position:absolute"]{background:var(--vm-ink)!important;color:var(--vm-yellow)!important}
+.limit-box [style*="color:var(--muted)"]{color:var(--vm-ink-2)!important}
+.limit-box>div[style*="background:rgba(255,255,255,.04)"]{background:#fff!important;border:2px solid var(--vm-ink)!important;border-radius:14px!important}
+.limit-box>div[style*="background:rgba(255,255,255,.04)"]>div:first-child{color:var(--vm-ink)!important}
+</style>
 </head>
 <body>
 
 <header>
-  <a class="logo" href="https://org-va.com/">🛠 VArt Tools</a>
+  <a class="logo" href="https://org-va.com/"><i aria-hidden="true"></i>VArt<b>Tools</b></a>
   <div class="header-right">
     <div class="user-badge" id="userBadge" style="display:none">
       <span id="userEmail"></span>

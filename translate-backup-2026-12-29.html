@@ -1,0 +1,882 @@
+<!DOCTYPE html>
+<!-- Copyright (c) 2025-2026 VArt Tools (VArt-com) - org-va.com. All rights reserved. Copying, republishing or reusing this code or design without written permission is prohibited. -->
+<html lang="ru">
+<head>
+<meta name="copyright" content="© 2025-2026 VArt Tools. All rights reserved.">
+<meta charset="UTF-8">
+<meta name="robots" content="noindex">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="description" content="Переводчик на русский, английский, иврит и арабский. Голосовой и текстовый перевод.">
+<title>VАrt Переводчик | מתרגם | Translator | مترجم</title>
+<link rel="manifest" href="/manifest.json">
+<link rel="icon" href="https://org-va.com/favicon.ico">
+<meta name="theme-color" content="#6C63FF">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-4502841289225255" crossorigin="anonymous"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.0/dist/umd/supabase.js" integrity="sha384-52qrr4g2otI6DO3GY9aVkrMvpcIQmZsUFXzMF3SqV/x7cWDxfdXmNBaNj1lio1MV" crossorigin="anonymous"></script>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;600&family=IBM+Plex+Sans:wght@300;400;600;700&display=swap');
+:root {
+  --accent: #6C63FF; --accent2: #a78bfa; --bg: #0d0d1a; --bg2: #13132a;
+  --card: #1a1a35; --border: #2a2a50; --text: #e0e0f0; --muted: #8888aa;
+  --green: #34d399; --red: #f87171; --yellow: #fbbf24; --radius: 12px;
+}
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body { background: var(--bg); color: var(--text); font-family: 'IBM Plex Sans', system-ui, sans-serif; font-size: 15px; line-height: 1.6; min-height: 100vh; }
+header { background: var(--bg2); border-bottom: 1px solid var(--border); padding: 14px 20px; display: flex; align-items: center; justify-content: space-between; position: sticky; top: 0; z-index: 99; flex-wrap: wrap; gap: 10px; }
+header a.logo { font-weight: 800; font-size: 1.15rem; color: var(--accent); text-decoration: none; }
+.header-right { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+.kofi-btn { background: #ff5e5b; color: #fff; border: none; border-radius: 20px; padding: 6px 14px; font-size: .78rem; cursor: pointer; text-decoration: none; display: flex; align-items: center; gap: 6px; font-weight: 600; transition: all .2s; }
+.kofi-btn:hover { transform: translateY(-1px); box-shadow: 0 4px 12px rgba(255,94,91,.4); }
+.user-badge { background: var(--card); border: 1px solid var(--border); border-radius: 20px; padding: 5px 12px; font-size: .78rem; color: var(--accent2); display: flex; align-items: center; gap: 6px; }
+.plan-tag { background: var(--accent); color: #fff; border-radius: 10px; padding: 2px 7px; font-size: .68rem; font-weight: 700; text-transform: uppercase; }
+.plan-tag.free { background: var(--muted); }
+.plan-tag.basic { background: #0891b2; }
+.plan-tag.pro { background: var(--accent); }
+.plan-tag.business { background: #d97706; }
+.btn-logout { background: none; border: 1px solid var(--border); color: var(--muted); border-radius: 20px; padding: 5px 12px; font-size: .75rem; cursor: pointer; font-family: inherit; transition: all .2s; }
+.btn-logout:hover { border-color: var(--red); color: var(--red); }
+main { max-width: 900px; margin: 0 auto; padding: 32px 16px 80px; }
+
+/* ── Auth экран ── */
+.auth-screen { display: none; text-align: center; padding: 60px 20px; }
+.auth-screen.show { display: block; }
+.auth-icon { font-size: 3.5rem; display: block; margin-bottom: 16px; animation: float 3s ease-in-out infinite; }
+@keyframes float { 0%,100%{transform:translateY(0)} 50%{transform:translateY(-8px)} }
+.auth-screen h2 { font-size: 1.6rem; font-weight: 700; color: #fff; margin-bottom: 8px; }
+.auth-screen p { color: var(--muted); font-size: .9rem; margin-bottom: 32px; line-height: 1.7; }
+.btn-google { display: inline-flex; align-items: center; gap: 12px; background: #fff; color: #333; border: none; border-radius: 12px; padding: 14px 28px; font-size: 1rem; font-weight: 600; cursor: pointer; font-family: inherit; transition: all .2s; box-shadow: 0 4px 16px rgba(0,0,0,.3); }
+.btn-google:hover { transform: translateY(-2px); box-shadow: 0 8px 24px rgba(0,0,0,.4); }
+.btn-google svg { width: 22px; height: 22px; flex-shrink: 0; }
+.auth-note { color: var(--muted); font-size: .78rem; margin-top: 16px; }
+
+/* ── Основной контент ── */
+.app-screen { display: none; }
+.app-screen.show { display: block; }
+.hero { text-align: center; padding: 28px 20px 24px; }
+.hero-icon { font-size: 3rem; display: block; margin-bottom: 12px; animation: float 3s ease-in-out infinite; }
+.hero h1 { font-size: 1.8rem; font-weight: 700; color: #fff; margin-bottom: 8px; }
+.hero h1 span { color: var(--accent2); }
+.hero p { color: var(--muted); font-size: .9rem; }
+
+/* ── Переключатель режимов ── */
+.mode-tabs { display: flex; gap: 4px; background: var(--card); border: 1px solid var(--border); border-radius: 10px; padding: 4px; margin-bottom: 16px; }
+.mode-tab { flex: 1; background: none; border: none; color: var(--muted); padding: 8px 12px; border-radius: 7px; font-size: .85rem; font-family: inherit; cursor: pointer; font-weight: 600; transition: all .2s; }
+.mode-tab.active { background: var(--accent); color: #fff; }
+
+/* ── Счётчик ── */
+.counter-bar { background: var(--bg2); border: 1px solid var(--border); border-radius: 10px; padding: 10px 16px; display: flex; align-items: center; justify-content: space-between; margin-bottom: 16px; font-size: .83rem; flex-wrap: wrap; gap: 8px; }
+.counter-bar .count { color: var(--green); font-weight: 700; }
+.counter-bar .count.low { color: var(--yellow); }
+.counter-bar .count.zero { color: var(--red); }
+.upgrade-link { color: var(--accent2); font-size: .78rem; cursor: pointer; text-decoration: underline; }
+
+/* ── Языки ── */
+.lang-selector { display: flex; gap: 8px; justify-content: center; flex-wrap: wrap; margin: 20px 0; }
+.lang-pill { background: var(--card); border: 2px solid var(--border); color: var(--muted); padding: 8px 18px; border-radius: 24px; font-size: .85rem; cursor: pointer; transition: all .2s; font-family: inherit; font-weight: 600; }
+.lang-pill.active { background: var(--accent); color: #fff; border-color: var(--accent); }
+.lang-pill:hover:not(.active) { border-color: var(--accent2); color: var(--accent2); }
+.translator-box { display: grid; grid-template-columns: 1fr auto 1fr; gap: 12px; align-items: start; margin-bottom: 20px; }
+@media(max-width: 640px) { .translator-box { grid-template-columns: 1fr; } .swap-btn { transform: rotate(90deg); margin: 0 auto; } }
+.lang-box { background: var(--card); border: 1px solid var(--border); border-radius: var(--radius); overflow: hidden; }
+.lang-box-header { background: var(--bg2); padding: 10px 14px; display: flex; align-items: center; justify-content: space-between; border-bottom: 1px solid var(--border); }
+.lang-box-header span { color: var(--accent2); font-weight: 700; font-size: .85rem; }
+.lang-box-actions { display: flex; gap: 6px; }
+.icon-btn { background: none; border: none; color: var(--muted); cursor: pointer; font-size: 1.1rem; padding: 4px 6px; border-radius: 6px; transition: all .2s; }
+.icon-btn:hover { color: var(--accent2); background: rgba(108,99,255,.1); }
+.icon-btn.recording { color: var(--red); animation: pulse 1s infinite; }
+@keyframes pulse { 0%,100%{opacity:1} 50%{opacity:.5} }
+textarea { width: 100%; background: transparent; border: none; color: var(--text); font-family: inherit; font-size: .95rem; padding: 14px; resize: vertical; min-height: 140px; outline: none; line-height: 1.7; }
+textarea::placeholder { color: var(--muted); }
+textarea[dir="rtl"] { text-align: right; }
+.char-count { padding: 6px 14px; color: var(--muted); font-size: .75rem; text-align: right; border-top: 1px solid var(--border); }
+.swap-btn { background: var(--card); border: 1px solid var(--border); color: var(--accent2); width: 40px; height: 40px; border-radius: 50%; cursor: pointer; font-size: 1.1rem; display: flex; align-items: center; justify-content: center; transition: all .2s; margin-top: 44px; flex-shrink: 0; }
+.swap-btn:hover { background: var(--accent); color: #fff; border-color: var(--accent); transform: rotate(180deg); }
+.result-text { padding: 14px; min-height: 140px; font-size: .95rem; line-height: 1.7; color: var(--text); white-space: pre-wrap; }
+.result-text.rtl { direction: rtl; text-align: right; }
+.result-text.placeholder { color: var(--muted); font-style: italic; }
+.btn-translate { width: 100%; background: linear-gradient(135deg, var(--accent) 0%, #8b5cf6 100%); color: #fff; border: none; border-radius: var(--radius); padding: 16px 24px; font-size: 1rem; font-weight: 700; cursor: pointer; transition: all .2s; font-family: inherit; display: flex; align-items: center; justify-content: center; gap: 10px; margin-bottom: 16px; }
+.btn-translate:hover { transform: translateY(-2px); box-shadow: 0 8px 24px rgba(108,99,255,.4); }
+.btn-translate:disabled { opacity: .5; cursor: not-allowed; transform: none; box-shadow: none; }
+.spinner { width: 20px; height: 20px; border: 2px solid rgba(255,255,255,.3); border-top-color: #fff; border-radius: 50%; animation: spin .8s linear infinite; display: none; }
+@keyframes spin { to{transform:rotate(360deg)} }
+.error-msg { color: var(--red); font-size: .83rem; text-align: center; margin: 8px 0; min-height: 1.2em; }
+
+/* ── Документы ── */
+.doc-section { display: none; }
+.doc-section.show { display: block; }
+.drop-zone { border: 2px dashed var(--border); border-radius: var(--radius); padding: 40px 20px; text-align: center; cursor: pointer; transition: all .2s; margin-bottom: 16px; }
+.drop-zone:hover, .drop-zone.dragover { border-color: var(--accent); background: rgba(108,99,255,.05); }
+.drop-zone-icon { font-size: 2.5rem; display: block; margin-bottom: 12px; }
+.drop-zone p { color: var(--muted); font-size: .88rem; }
+.drop-zone strong { color: var(--text); }
+.file-input { display: none; }
+.file-info { background: var(--card); border: 1px solid var(--border); border-radius: 10px; padding: 12px 16px; margin-bottom: 16px; display: none; align-items: center; justify-content: space-between; }
+.file-info.show { display: flex; }
+.file-name { color: var(--accent2); font-size: .88rem; font-weight: 600; }
+.file-size { color: var(--muted); font-size: .78rem; }
+.btn-remove-file { background: none; border: none; color: var(--red); cursor: pointer; font-size: 1.1rem; }
+.doc-result { background: var(--card); border: 1px solid var(--border); border-radius: var(--radius); padding: 16px; min-height: 120px; font-size: .9rem; line-height: 1.8; white-space: pre-wrap; display: none; }
+.doc-result.show { display: block; }
+.doc-actions { display: flex; gap: 8px; margin-top: 10px; }
+.btn-copy-doc { background: var(--card); border: 1px solid var(--border); color: var(--accent2); border-radius: 8px; padding: 8px 16px; font-size: .85rem; cursor: pointer; font-family: inherit; transition: all .2s; }
+.btn-copy-doc:hover { background: rgba(108,99,255,.15); }
+.doc-locked { background: rgba(108,99,255,.08); border: 1px solid rgba(108,99,255,.3); border-radius: var(--radius); padding: 24px; text-align: center; }
+.doc-locked h3 { color: var(--accent2); margin-bottom: 8px; }
+.doc-locked p { color: var(--muted); font-size: .88rem; }
+
+/* ── Лимит ── */
+.limit-box { display: none; background: rgba(108,99,255,.08); border: 1px solid rgba(108,99,255,.3); border-radius: var(--radius); padding: 24px; text-align: center; margin-bottom: 20px; }
+.limit-box.show { display: block; }
+.limit-box h3 { color: var(--accent2); margin-bottom: 12px; font-size: 1.1rem; }
+.limit-box p { color: var(--muted); font-size: .88rem; margin-bottom: 16px; line-height: 1.7; }
+.limit-box .price { font-size: 1.8rem; font-weight: 800; color: #fff; margin: 12px 0; }
+.limit-box .price span { font-size: 1rem; color: var(--muted); }
+.btn-kofi { display: inline-flex; align-items: center; gap: 8px; background: #ff5e5b; color: #fff; border: none; border-radius: 10px; padding: 12px 24px; font-size: .95rem; font-weight: 700; cursor: pointer; text-decoration: none; transition: all .2s; margin: 6px; }
+.btn-kofi:hover { transform: translateY(-2px); box-shadow: 0 6px 20px rgba(255,94,91,.4); }
+.btn-wa { display: inline-flex; align-items: center; gap: 8px; background: #25D366; color: #fff; border: none; border-radius: 10px; padding: 12px 24px; font-size: .95rem; font-weight: 700; cursor: pointer; text-decoration: none; transition: all .2s; margin: 6px; }
+.btn-wa:hover { transform: translateY(-2px); box-shadow: 0 6px 20px rgba(37,211,102,.4); }
+
+/* ── История ── */
+.history { margin-top: 32px; }
+.history h3 { color: var(--accent2); font-size: .95rem; margin-bottom: 12px; }
+.history-item { background: var(--card); border: 1px solid var(--border); border-radius: 10px; padding: 12px 16px; margin-bottom: 10px; cursor: pointer; transition: all .2s; }
+.history-item:hover { border-color: var(--accent2); }
+.history-item .hi-langs { color: var(--muted); font-size: .75rem; margin-bottom: 4px; }
+.history-item .hi-text { font-size: .85rem; color: var(--text); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.history-item .hi-result { font-size: .85rem; color: var(--accent2); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+footer { text-align: center; padding: 28px 16px; color: var(--muted); font-size: .82rem; border-top: 1px solid var(--border); }
+footer a { color: var(--accent2); text-decoration: none; }
+footer .links { margin-top: 10px; display: flex; gap: 16px; justify-content: center; flex-wrap: wrap; }
+.wa-float { position: fixed; bottom: 24px; right: 24px; z-index: 9999; width: 52px; height: 52px; border-radius: 50%; background: #25D366; display: flex; align-items: center; justify-content: center; box-shadow: 0 4px 16px rgba(37,211,102,.4); text-decoration: none; transition: transform .2s; }
+.wa-float:hover { transform: scale(1.1); }
+</style>
+</head>
+<body>
+
+<header>
+  <a class="logo" href="https://org-va.com/">🛠 VArt Tools</a>
+  <div class="header-right">
+    <div class="user-badge" id="userBadge" style="display:none">
+      <span id="userEmail"></span>
+      <span class="plan-tag" id="planTag">free</span>
+    </div>
+    <button class="btn-logout" id="btnLogout" style="display:none" onclick="logout()">Выйти</button>
+    <a class="kofi-btn" href="https://ko-fi.com/varthur" target="_blank">☕ Ko-fi</a>
+  </div>
+</header>
+
+<main>
+
+  <!-- ══ Экран входа ══ -->
+  <div class="auth-screen" id="authScreen">
+    <span class="auth-icon">🌐</span>
+    <h2>VArt <span style="color:var(--accent2)">Переводчик</span></h2>
+    <p>Русский · English · עברית · العربية<br>
+    Текст и голос · Перевод документов<br><br>
+    Войдите чтобы получить <strong>10 бесплатных переводов</strong></p>
+    <button class="btn-google" onclick="loginGoogle()">
+      <svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+        <path d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z" fill="#4285F4"/>
+        <path d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z" fill="#34A853"/>
+        <path d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.07H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.93l2.85-2.22.81-.62z" fill="#FBBC05"/>
+        <path d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.07l3.66 2.84c.87-2.6 3.3-4.53 6.16-4.53z" fill="#EA4335"/>
+      </svg>
+      Войти через Google
+    </button>
+    <p class="auth-note">Вход через Google — безопасно и без паролей</p>
+  </div>
+
+  <!-- ══ Основное приложение ══ -->
+  <div class="app-screen" id="appScreen">
+
+    <div class="hero">
+      <span class="hero-icon">🌐</span>
+      <h1>VArt <span>Переводчик</span></h1>
+      <p>Русский · English · עברית · العربية — текст, голос и документы</p>
+    </div>
+
+    <!-- Счётчик -->
+    <div class="counter-bar" id="counterBar">
+      <span>Переводов: <span class="count" id="countDisplay">—</span></span>
+      <span class="upgrade-link" onclick="showLimitBox()">Upgrade ↑</span>
+    </div>
+
+    <!-- Переключатель режимов -->
+    <div class="mode-tabs">
+      <button class="mode-tab active" id="tabText" onclick="setMode('text')">✏️ Текст</button>
+      <button class="mode-tab" id="tabDoc" onclick="setMode('doc')">📄 Документ</button>
+    </div>
+
+    <!-- ── Режим: Текст ── -->
+    <div id="textSection">
+      <div style="display:flex;align-items:center;gap:12px;margin-bottom:16px;flex-wrap:wrap">
+        <div>
+          <div style="color:var(--muted);font-size:.75rem;margin-bottom:6px">Исходный язык</div>
+          <div class="lang-selector" id="fromSelector">
+            <button class="lang-pill active" data-lang="ru" onclick="setFrom('ru')">🇷🇺 РУС</button>
+            <button class="lang-pill" data-lang="en" onclick="setFrom('en')">🇬🇧 EN</button>
+            <button class="lang-pill" data-lang="he" onclick="setFrom('he')">🇮🇱 עב</button>
+            <button class="lang-pill" data-lang="ar" onclick="setFrom('ar')">🇸🇦 عر</button>
+          </div>
+        </div>
+        <button class="swap-btn" onclick="swapLangs()" title="Поменять языки">⇄</button>
+        <div>
+          <div style="color:var(--muted);font-size:.75rem;margin-bottom:6px">Перевести на</div>
+          <div class="lang-selector" id="toSelector">
+            <button class="lang-pill" data-lang="ru" onclick="setTo('ru')">🇷🇺 РУС</button>
+            <button class="lang-pill active" data-lang="en" onclick="setTo('en')">🇬🇧 EN</button>
+            <button class="lang-pill" data-lang="he" onclick="setTo('he')">🇮🇱 עב</button>
+            <button class="lang-pill" data-lang="ar" onclick="setTo('ar')">🇸🇦 عر</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="translator-box">
+        <div class="lang-box">
+          <div class="lang-box-header">
+            <span id="fromLangLabel">🇷🇺 Русский</span>
+            <div class="lang-box-actions">
+              <button class="icon-btn" id="micBtn" onclick="toggleVoice()" title="Голосовой ввод">🎤</button>
+              <button class="icon-btn" onclick="clearInput()" title="Очистить">✕</button>
+            </div>
+          </div>
+          <textarea id="inputText" placeholder="Введите текст для перевода..."
+            oninput="onInput()" onkeydown="onKeyDown(event)" maxlength="3000"></textarea>
+          <div class="char-count"><span id="charCount">0</span>/3000</div>
+        </div>
+
+        <button class="swap-btn" onclick="swapLangs()">⇄</button>
+
+        <div class="lang-box">
+          <div class="lang-box-header">
+            <span id="toLangLabel">🇬🇧 English</span>
+            <div class="lang-box-actions">
+              <button class="icon-btn" onclick="speakResult()" title="Озвучить">🔊</button>
+              <button class="icon-btn" onclick="copyResult()" title="Копировать">📋</button>
+            </div>
+          </div>
+          <div class="result-text placeholder" id="resultText">Перевод появится здесь...</div>
+          <div class="char-count" id="resultCount"></div>
+        </div>
+      </div>
+
+      <div class="error-msg" id="errorMsg"></div>
+
+      <button class="btn-translate" id="translateBtn" onclick="doTranslate()" disabled>
+        <div class="spinner" id="spinner"></div>
+        <span id="btnText">🌐 Перевести</span>
+      </button>
+    </div>
+
+    <!-- ── Режим: Документ ── -->
+    <div class="doc-section" id="docSection">
+
+      <!-- Заблокировано для free -->
+      <div id="docLocked" class="doc-locked" style="display:none">
+        <h3>📄 Перевод документов</h3>
+        <p>Доступно в платных тарифах — Базовый (₪19/мес) и выше.<br>
+        После оплаты напишите нам в WhatsApp для активации.</p>
+        <div style="margin-top:16px">
+          <a class="btn-kofi" href="https://ko-fi.com/varthur" target="_blank">☕ Оплатить</a>
+          <a class="btn-wa" href="https://wa.me/972533213698?text=Хочу активировать перевод документов" target="_blank">💬 WhatsApp</a>
+        </div>
+      </div>
+
+      <!-- Доступно для платных -->
+      <div id="docUnlocked" style="display:none">
+        <div style="display:flex;align-items:center;gap:12px;margin-bottom:16px;flex-wrap:wrap">
+          <div>
+            <div style="color:var(--muted);font-size:.75rem;margin-bottom:6px">С языка</div>
+            <div class="lang-selector" id="fromSelectorDoc">
+              <button class="lang-pill active" data-lang="ru" onclick="setFromDoc('ru')">🇷🇺 РУС</button>
+              <button class="lang-pill" data-lang="en" onclick="setFromDoc('en')">🇬🇧 EN</button>
+              <button class="lang-pill" data-lang="he" onclick="setFromDoc('he')">🇮🇱 עב</button>
+              <button class="lang-pill" data-lang="ar" onclick="setFromDoc('ar')">🇸🇦 عر</button>
+            </div>
+          </div>
+          <div style="margin-top:20px;color:var(--accent2);font-size:1.2rem">→</div>
+          <div>
+            <div style="color:var(--muted);font-size:.75rem;margin-bottom:6px">На язык</div>
+            <div class="lang-selector" id="toSelectorDoc">
+              <button class="lang-pill" data-lang="ru" onclick="setToDoc('ru')">🇷🇺 РУС</button>
+              <button class="lang-pill active" data-lang="en" onclick="setToDoc('en')">🇬🇧 EN</button>
+              <button class="lang-pill" data-lang="he" onclick="setToDoc('he')">🇮🇱 עב</button>
+              <button class="lang-pill" data-lang="ar" onclick="setToDoc('ar')">🇸🇦 عר</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="drop-zone" id="dropZone" onclick="document.getElementById('fileInput').click()"
+          ondragover="onDragOver(event)" ondragleave="onDragLeave(event)" ondrop="onDrop(event)">
+          <span class="drop-zone-icon">📎</span>
+          <p><strong>Нажмите или перетащите файл</strong></p>
+          <p style="margin-top:6px">PDF, TXT · Макс. 10 МБ</p>
+        </div>
+        <input type="file" class="file-input" id="fileInput" accept=".pdf,.txt" onchange="onFileSelect(event)">
+
+        <div class="file-info" id="fileInfo">
+          <div>
+            <div class="file-name" id="fileName">—</div>
+            <div class="file-size" id="fileSize">—</div>
+          </div>
+          <button class="btn-remove-file" onclick="removeFile()">✕</button>
+        </div>
+
+        <div class="error-msg" id="docErrorMsg"></div>
+
+        <button class="btn-translate" id="docTranslateBtn" onclick="doTranslateDoc()" disabled>
+          <div class="spinner" id="docSpinner"></div>
+          <span id="docBtnText">📄 Перевести документ</span>
+        </button>
+
+        <div class="doc-result" id="docResult"></div>
+        <div class="doc-actions" id="docActions" style="display:none">
+          <button class="btn-copy-doc" onclick="copyDoc()">📋 Копировать</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Лимит исчерпан -->
+    <div class="limit-box" id="limitBox">
+      <h3>🔒 Free limit reached</h3>
+      <p>You've used all 10 free translations.<br>Choose a plan to continue:</p>
+
+      <!-- Планы -->
+      <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:10px;margin:16px 0;text-align:left">
+
+        <div style="background:rgba(8,145,178,.1);border:1px solid rgba(8,145,178,.3);border-radius:10px;padding:14px">
+          <div style="color:#22d3ee;font-weight:700;font-size:.9rem;margin-bottom:6px">⚡ Basic</div>
+          <div style="font-size:1.4rem;font-weight:800;color:#fff;margin-bottom:6px">$5<span style="font-size:.8rem;color:var(--muted)">/mo</span></div>
+          <div style="font-size:.78rem;color:var(--muted);line-height:1.7">
+            ✓ 200 text translations<br>
+            ✓ 3 documents/mo<br>
+            ✓ PDF & TXT files
+          </div>
+        </div>
+
+        <div style="background:rgba(108,99,255,.12);border:2px solid rgba(108,99,255,.5);border-radius:10px;padding:14px;position:relative">
+          <div style="position:absolute;top:-10px;left:50%;transform:translateX(-50%);background:var(--accent);color:#fff;font-size:.68rem;font-weight:700;padding:2px 10px;border-radius:10px">POPULAR</div>
+          <div style="color:var(--accent2);font-weight:700;font-size:.9rem;margin-bottom:6px">🚀 Pro</div>
+          <div style="font-size:1.4rem;font-weight:800;color:#fff;margin-bottom:6px">$10<span style="font-size:.8rem;color:var(--muted)">/mo</span></div>
+          <div style="font-size:.78rem;color:var(--muted);line-height:1.7">
+            ✓ 500 text translations<br>
+            ✓ 10 documents/mo<br>
+            ✓ PDF, TXT + DOCX
+          </div>
+        </div>
+
+        <div style="background:rgba(217,119,6,.1);border:1px solid rgba(217,119,6,.3);border-radius:10px;padding:14px">
+          <div style="color:#fbbf24;font-weight:700;font-size:.9rem;margin-bottom:6px">💎 Business</div>
+          <div style="font-size:1.4rem;font-weight:800;color:#fff;margin-bottom:6px">$21<span style="font-size:.8rem;color:var(--muted)">/mo</span></div>
+          <div style="font-size:.78rem;color:var(--muted);line-height:1.7">
+            ✓ Unlimited translations<br>
+            ✓ 30 documents/mo<br>
+            ✓ All file formats
+          </div>
+        </div>
+
+      </div>
+
+      <!-- Инструкция -->
+      <div style="background:rgba(255,255,255,.04);border:1px solid var(--border);border-radius:10px;padding:14px;margin:16px 0;text-align:left">
+        <div style="color:var(--accent2);font-weight:700;font-size:.85rem;margin-bottom:8px">How to activate:</div>
+        <div style="font-size:.82rem;color:var(--muted);line-height:1.9">
+          1️⃣ Pay via Ko-fi (any amount matching your plan)<br>
+          2️⃣ Send us your <strong style="color:var(--text)">email address</strong> on WhatsApp<br>
+          3️⃣ We activate your plan within a few minutes ⚡
+        </div>
+      </div>
+
+      <div style="display:flex;gap:10px;justify-content:center;flex-wrap:wrap">
+        <a class="btn-kofi" href="https://ko-fi.com/varthur" target="_blank">☕ Pay via Ko-fi</a>
+        <a class="btn-wa" href="https://wa.me/972533213698?text=Hi! I paid for VArt Translator subscription. My email: " target="_blank">💬 WhatsApp</a>
+      </div>
+
+      <p style="font-size:.75rem;color:var(--muted);margin-top:12px">
+        Questions? Write us on WhatsApp anytime 🙂
+      </p>
+    </div>
+
+    <!-- История -->
+    <div class="history" id="historySection" style="display:none">
+      <h3>📋 История переводов</h3>
+      <div id="historyList"></div>
+    </div>
+
+  </div><!-- /app-screen -->
+</main>
+
+<footer>
+  <div class="links">
+    <a href="/">Главная</a>
+    <a href="tlush.html">📄 Проверка тлуша</a>
+    <a href="work-tracker.html">⏱ Work Tracker</a>
+    <a href="https://ko-fi.com/varthur" target="_blank">☕ Ko-fi</a>
+    <a href="privacy.html">Privacy</a>
+  </div>
+  <div style="margin-top:10px">© 2025–2026 VArt Tools · org-va.com</div>
+</footer>
+
+<a class="wa-float" href="https://wa.me/972533213698" target="_blank">
+  <svg xmlns="http://www.w3.org/2000/svg" width="28" height="28" viewBox="0 0 24 24" fill="#fff">
+    <path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347z"/>
+    <path d="M12 0C5.373 0 0 5.373 0 12c0 2.123.554 4.118 1.528 5.855L0 24l6.334-1.508A11.955 11.955 0 0012 24c6.627 0 12-5.373 12-12S18.627 0 12 0zm0 21.818a9.817 9.817 0 01-5.003-1.367l-.36-.213-3.757.895.949-3.656-.235-.374A9.786 9.786 0 012.182 12C2.182 6.57 6.57 2.182 12 2.182S21.818 6.57 21.818 12 17.43 21.818 12 21.818z"/>
+  </svg>
+</a>
+
+<script>
+const WORKER_URL = 'https://translator-api.artur32-1985.workers.dev';
+const SUPABASE_URL = 'https://bnunjxrqtaywebcfhuvp.supabase.co';
+const SUPABASE_KEY = 'sb_publishable_swYhe7YB9SmsGvBbd9fsQw_tD_uQFn5';
+
+const { createClient } = supabase;
+const sb = createClient(SUPABASE_URL, SUPABASE_KEY);
+
+const LANG_NAMES = {
+  ru: { label: '🇷🇺 Русский', dir: 'ltr', placeholder: 'Введите текст для перевода...', voice: 'ru-RU' },
+  en: { label: '🇬🇧 English', dir: 'ltr', placeholder: 'Enter text to translate...', voice: 'en-US' },
+  he: { label: '🇮🇱 עברית', dir: 'rtl', placeholder: 'הכנס טקסט לתרגום...', voice: 'he-IL' },
+  ar: { label: '🇸🇦 العربية', dir: 'rtl', placeholder: 'أدخل النص للترجمة...', voice: 'ar-SA' },
+};
+
+let fromLang = 'ru', toLang = 'en';
+let fromLangDoc = 'ru', toLangDoc = 'en';
+let isRecording = false, recognition = null;
+let history = JSON.parse(localStorage.getItem('vart-trans-history') || '[]');
+let currentSession = null;
+let currentProfile = null;
+let selectedFile = null;
+let currentMode = 'text';
+
+// ── Auth ──────────────────────────────────────
+
+async function init() {
+  const { data: { session } } = await sb.auth.getSession();
+  if (session) {
+    await onLogin(session);
+  } else {
+    showAuth();
+  }
+
+  sb.auth.onAuthStateChange(async (event, session) => {
+    if (event === 'SIGNED_IN' && session) await onLogin(session);
+    if (event === 'SIGNED_OUT') showAuth();
+  });
+}
+
+async function loginGoogle() {
+  await sb.auth.signInWithOAuth({
+    provider: 'google',
+    options: { redirectTo: window.location.href },
+  });
+}
+
+async function logout() {
+  await sb.auth.signOut();
+  showAuth();
+}
+
+function showAuth() {
+  document.getElementById('authScreen').classList.add('show');
+  document.getElementById('appScreen').classList.remove('show');
+  document.getElementById('userBadge').style.display = 'none';
+  document.getElementById('btnLogout').style.display = 'none';
+  currentSession = null;
+  currentProfile = null;
+}
+
+async function onLogin(session) {
+  currentSession = session;
+  document.getElementById('authScreen').classList.remove('show');
+  document.getElementById('appScreen').classList.add('show');
+  document.getElementById('btnLogout').style.display = 'inline-block';
+
+  const email = session.user.email || '';
+  const shortEmail = email.length > 18 ? email.slice(0, 15) + '...' : email;
+  document.getElementById('userEmail').textContent = shortEmail;
+  document.getElementById('userBadge').style.display = 'flex';
+
+  await loadProfile();
+  renderHistory();
+
+  const savedFrom = localStorage.getItem('vart-from') || 'ru';
+  const savedTo = localStorage.getItem('vart-to') || 'en';
+  setFrom(savedFrom, false);
+  setTo(savedTo, false);
+}
+
+async function loadProfile() {
+  if (!currentSession) return;
+  const { data } = await sb.from('profiles').select('*').eq('id', currentSession.user.id).single();
+  currentProfile = data;
+  if (data) {
+    updateCounterBar(data);
+    updateDocSection(data);
+  }
+}
+
+function updateCounterBar(profile) {
+  if (!profile) return;
+  const plan = profile.plan || 'free';
+  const limits = { free: 10, basic: 200, pro: 500, business: 9999 };
+  const limit = limits[plan] || 10;
+  const used = profile.translations_used || 0;
+  const remaining = Math.max(0, limit - used);
+
+  const display = document.getElementById('countDisplay');
+  display.textContent = `${remaining} из ${limit}`;
+  display.className = 'count' + (remaining === 0 ? ' zero' : remaining <= 3 ? ' low' : '');
+
+  const planTag = document.getElementById('planTag');
+  planTag.textContent = plan;
+  planTag.className = `plan-tag ${plan}`;
+}
+
+function updateDocSection(profile) {
+  const plan = profile?.plan || 'free';
+  const canDocs = plan !== 'free';
+  document.getElementById('docLocked').style.display = canDocs ? 'none' : 'block';
+  document.getElementById('docUnlocked').style.display = canDocs ? 'block' : 'none';
+}
+
+// ── Режимы ────────────────────────────────────
+
+function setMode(mode) {
+  currentMode = mode;
+  document.getElementById('tabText').classList.toggle('active', mode === 'text');
+  document.getElementById('tabDoc').classList.toggle('active', mode === 'doc');
+  document.getElementById('textSection').style.display = mode === 'text' ? 'block' : 'none';
+  document.getElementById('docSection').style.display = mode === 'doc' ? 'block' : 'none';
+  document.getElementById('limitBox').classList.remove('show');
+  setError('');
+}
+
+// ── Языки ─────────────────────────────────────
+
+function setFrom(lang, save = true) {
+  fromLang = lang;
+  document.querySelectorAll('#fromSelector .lang-pill').forEach(b => b.classList.toggle('active', b.dataset.lang === lang));
+  document.getElementById('fromLangLabel').textContent = LANG_NAMES[lang].label;
+  const ta = document.getElementById('inputText');
+  ta.dir = LANG_NAMES[lang].dir;
+  ta.placeholder = LANG_NAMES[lang].placeholder;
+  if (save) localStorage.setItem('vart-from', lang);
+}
+
+function setTo(lang, save = true) {
+  toLang = lang;
+  document.querySelectorAll('#toSelector .lang-pill').forEach(b => b.classList.toggle('active', b.dataset.lang === lang));
+  document.getElementById('toLangLabel').textContent = LANG_NAMES[lang].label;
+  const rt = document.getElementById('resultText');
+  rt.dir = LANG_NAMES[lang].dir === 'rtl' ? 'rtl' : 'ltr';
+  rt.className = 'result-text placeholder' + (LANG_NAMES[lang].dir === 'rtl' ? ' rtl' : '');
+  if (save) localStorage.setItem('vart-to', lang);
+}
+
+function setFromDoc(lang) {
+  fromLangDoc = lang;
+  document.querySelectorAll('#fromSelectorDoc .lang-pill').forEach(b => b.classList.toggle('active', b.dataset.lang === lang));
+}
+
+function setToDoc(lang) {
+  toLangDoc = lang;
+  document.querySelectorAll('#toSelectorDoc .lang-pill').forEach(b => b.classList.toggle('active', b.dataset.lang === lang));
+}
+
+function swapLangs() {
+  const tmp = fromLang;
+  setFrom(toLang);
+  setTo(tmp);
+  const inputEl = document.getElementById('inputText');
+  const resultEl = document.getElementById('resultText');
+  if (!resultEl.classList.contains('placeholder')) {
+    inputEl.value = resultEl.textContent;
+    resultEl.textContent = 'Перевод появится здесь...';
+    resultEl.classList.add('placeholder');
+    onInput();
+  }
+}
+
+function onInput() {
+  const val = document.getElementById('inputText').value;
+  document.getElementById('charCount').textContent = val.length;
+  document.getElementById('translateBtn').disabled = val.trim().length === 0;
+}
+
+function onKeyDown(e) {
+  if (e.key === 'Enter' && (e.ctrlKey || e.metaKey)) doTranslate();
+}
+
+function clearInput() {
+  document.getElementById('inputText').value = '';
+  document.getElementById('charCount').textContent = '0';
+  document.getElementById('translateBtn').disabled = true;
+  document.getElementById('resultText').textContent = 'Перевод появится здесь...';
+  document.getElementById('resultText').className = 'result-text placeholder';
+  document.getElementById('resultCount').textContent = '';
+  setError('');
+}
+
+function setError(msg) { document.getElementById('errorMsg').textContent = msg; }
+function showLimitBox() { document.getElementById('limitBox').classList.add('show'); }
+
+// ── Перевод текста ────────────────────────────
+
+async function doTranslate() {
+  const text = document.getElementById('inputText').value.trim();
+  if (!text || !currentSession) return;
+
+  setError('');
+  document.getElementById('limitBox').classList.remove('show');
+  document.getElementById('translateBtn').disabled = true;
+  document.getElementById('spinner').style.display = 'block';
+  document.getElementById('btnText').textContent = 'Переводим...';
+
+  try {
+    const res = await fetch(WORKER_URL, {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        'Authorization': `Bearer ${currentSession.access_token}`,
+      },
+      body: JSON.stringify({ text, fromLang, toLang }),
+    });
+
+    const data = await res.json();
+
+    if (res.status === 401) { setError('Сессия истекла — войдите снова'); showAuth(); return; }
+    if (res.status === 429 || data.error === 'limit_reached') {
+      showLimitBox();
+      await loadProfile();
+      return;
+    }
+    if (!res.ok || data.error) throw new Error(data.message || data.error || 'Ошибка перевода');
+
+    const resultEl = document.getElementById('resultText');
+    resultEl.textContent = data.translation;
+    resultEl.className = 'result-text' + (LANG_NAMES[toLang]?.dir === 'rtl' ? ' rtl' : '');
+    document.getElementById('resultCount').textContent = data.translation.length + ' симв.';
+
+    await loadProfile();
+    addToHistory(text, data.translation, fromLang, toLang);
+
+  } catch (err) {
+    setError('Ошибка: ' + err.message);
+  } finally {
+    document.getElementById('translateBtn').disabled = false;
+    document.getElementById('spinner').style.display = 'none';
+    document.getElementById('btnText').textContent = '🌐 Перевести';
+    onInput();
+  }
+}
+
+// ── Перевод документа ─────────────────────────
+
+function onDragOver(e) { e.preventDefault(); document.getElementById('dropZone').classList.add('dragover'); }
+function onDragLeave() { document.getElementById('dropZone').classList.remove('dragover'); }
+function onDrop(e) {
+  e.preventDefault();
+  document.getElementById('dropZone').classList.remove('dragover');
+  const file = e.dataTransfer.files[0];
+  if (file) processFile(file);
+}
+
+function onFileSelect(e) {
+  const file = e.target.files[0];
+  if (file) processFile(file);
+}
+
+function processFile(file) {
+  const allowed = ['application/pdf', 'text/plain'];
+  if (!allowed.includes(file.type)) {
+    document.getElementById('docErrorMsg').textContent = 'Только PDF и TXT файлы';
+    return;
+  }
+  if (file.size > 10 * 1024 * 1024) {
+    document.getElementById('docErrorMsg').textContent = 'Файл слишком большой (макс. 10 МБ)';
+    return;
+  }
+  selectedFile = file;
+  document.getElementById('fileName').textContent = file.name;
+  document.getElementById('fileSize').textContent = (file.size / 1024).toFixed(0) + ' КБ';
+  document.getElementById('fileInfo').classList.add('show');
+  document.getElementById('docTranslateBtn').disabled = false;
+  document.getElementById('docErrorMsg').textContent = '';
+  document.getElementById('docResult').classList.remove('show');
+  document.getElementById('docActions').style.display = 'none';
+}
+
+function removeFile() {
+  selectedFile = null;
+  document.getElementById('fileInfo').classList.remove('show');
+  document.getElementById('docTranslateBtn').disabled = true;
+  document.getElementById('fileInput').value = '';
+}
+
+async function doTranslateDoc() {
+  if (!selectedFile || !currentSession) return;
+
+  document.getElementById('docErrorMsg').textContent = '';
+  document.getElementById('docTranslateBtn').disabled = true;
+  document.getElementById('docSpinner').style.display = 'block';
+  document.getElementById('docBtnText').textContent = 'Переводим документ...';
+
+  try {
+    const base64 = await fileToBase64(selectedFile);
+
+    const res = await fetch(WORKER_URL, {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        'Authorization': `Bearer ${currentSession.access_token}`,
+      },
+      body: JSON.stringify({
+        fileContent: base64,
+        fileType: selectedFile.type,
+        fromLang: fromLangDoc,
+        toLang: toLangDoc,
+        text: ' ',
+      }),
+    });
+
+    const data = await res.json();
+
+    if (res.status === 401) { document.getElementById('docErrorMsg').textContent = 'Сессия истекла'; showAuth(); return; }
+    if (res.status === 429 || data.error === 'limit_reached') {
+      document.getElementById('docErrorMsg').textContent = data.message || 'Лимит документов исчерпан';
+      return;
+    }
+    if (!res.ok || data.error) throw new Error(data.message || 'Ошибка перевода');
+
+    const resultEl = document.getElementById('docResult');
+    resultEl.textContent = data.translation;
+    resultEl.classList.add('show');
+    document.getElementById('docActions').style.display = 'flex';
+
+    await loadProfile();
+
+  } catch (err) {
+    document.getElementById('docErrorMsg').textContent = 'Ошибка: ' + err.message;
+  } finally {
+    document.getElementById('docTranslateBtn').disabled = false;
+    document.getElementById('docSpinner').style.display = 'none';
+    document.getElementById('docBtnText').textContent = '📄 Перевести документ';
+  }
+}
+
+function fileToBase64(file) {
+  return new Promise((resolve, reject) => {
+    const reader = new FileReader();
+    reader.onload = () => resolve(reader.result.split(',')[1]);
+    reader.onerror = reject;
+    reader.readAsDataURL(file);
+  });
+}
+
+function copyDoc() {
+  const text = document.getElementById('docResult').textContent;
+  navigator.clipboard.writeText(text).then(() => {
+    const btn = document.querySelector('.btn-copy-doc');
+    btn.textContent = '✅ Скопировано';
+    setTimeout(() => btn.textContent = '📋 Копировать', 1500);
+  });
+}
+
+// ── Голос ─────────────────────────────────────
+
+function toggleVoice() {
+  if (!('webkitSpeechRecognition' in window || 'SpeechRecognition' in window)) {
+    setError('Голосовой ввод не поддерживается'); return;
+  }
+  if (isRecording) { recognition?.stop(); return; }
+  const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+  recognition = new SR();
+  recognition.lang = LANG_NAMES[fromLang]?.voice || 'ru-RU';
+  recognition.onstart = () => {
+    isRecording = true;
+    document.getElementById('micBtn').classList.add('recording');
+    document.getElementById('micBtn').textContent = '⏹';
+  };
+  recognition.onresult = (e) => {
+    document.getElementById('inputText').value = e.results[0][0].transcript;
+    onInput();
+  };
+  recognition.onend = () => {
+    isRecording = false;
+    document.getElementById('micBtn').classList.remove('recording');
+    document.getElementById('micBtn').textContent = '🎤';
+  };
+  recognition.onerror = () => {
+    isRecording = false;
+    document.getElementById('micBtn').classList.remove('recording');
+    document.getElementById('micBtn').textContent = '🎤';
+  };
+  recognition.start();
+}
+
+function speakResult() {
+  const text = document.getElementById('resultText').textContent;
+  if (!text || document.getElementById('resultText').classList.contains('placeholder')) return;
+  if (!window.speechSynthesis) return;
+  window.speechSynthesis.cancel();
+  const utt = new SpeechSynthesisUtterance(text);
+  utt.lang = LANG_NAMES[toLang]?.voice || 'en-US';
+  utt.rate = 0.9;
+  window.speechSynthesis.speak(utt);
+}
+
+function copyResult() {
+  const text = document.getElementById('resultText').textContent;
+  if (!text || document.getElementById('resultText').classList.contains('placeholder')) return;
+  navigator.clipboard.writeText(text).then(() => {
+    const btn = document.querySelector('#toSelector + div .icon-btn:last-child') || document.querySelector('.lang-box:last-child .icon-btn:last-child');
+    if (btn) { const orig = btn.textContent; btn.textContent = '✅'; setTimeout(() => btn.textContent = orig, 1500); }
+  });
+}
+
+// ── История ───────────────────────────────────
+
+function addToHistory(text, translation, from, to) {
+  history.unshift({ text: text.slice(0, 100), translation: translation.slice(0, 100), from, to });
+  if (history.length > 20) history = history.slice(0, 20);
+  localStorage.setItem('vart-trans-history', JSON.stringify(history));
+  renderHistory();
+}
+
+const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+function renderHistory() {
+  if (history.length === 0) return;
+  document.getElementById('historySection').style.display = 'block';
+  document.getElementById('historyList').innerHTML = history.slice(0, 5).map((h, i) => `
+    <div class="history-item" onclick="loadHistory(${i})">
+      <div class="hi-langs">${LANG_NAMES[h.from]?.label} → ${LANG_NAMES[h.to]?.label}</div>
+      <div class="hi-text">${esc(h.text)}</div>
+      <div class="hi-result">${esc(h.translation)}</div>
+    </div>
+  `).join('');
+}
+
+function loadHistory(i) {
+  const h = history[i];
+  setMode('text');
+  setFrom(h.from); setTo(h.to);
+  document.getElementById('inputText').value = h.text;
+  document.getElementById('resultText').textContent = h.translation;
+  document.getElementById('resultText').className = 'result-text' + (LANG_NAMES[h.to]?.dir === 'rtl' ? ' rtl' : '');
+  onInput();
+}
+
+// ── PWA ───────────────────────────────────────
+if ('serviceWorker' in navigator) navigator.serviceWorker.register('/sw.js').catch(() => {});
+
+// ── Старт ─────────────────────────────────────
+setMode('text');
+init();
+</script>
+
+
+<div data-legal-strip style="text-align:center;padding:14px 12px 22px;font-size:13px;line-height:1.9;opacity:.9"><div role="navigation" aria-label="Legal" style="display:flex;flex-wrap:wrap;justify-content:center"><a href="/privacy.html" style="color:inherit;text-decoration:underline;margin:0 8px;white-space:nowrap">Privacy · Конфиденциальность · פרטיות</a><a href="/terms.html" style="color:inherit;text-decoration:underline;margin:0 8px;white-space:nowrap">Terms · Условия · תנאי שימוש</a><a href="/accessibility.html" style="color:inherit;text-decoration:underline;margin:0 8px;white-space:nowrap">Accessibility · Доступность · נגישות</a></div></div>
+</body>
+</html>
