@@ -5,6 +5,8 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
 <title>Anime World — аниме RPG с открытым миром</title>
 <meta name="description" content="Бесплатная аниме RPG в браузере: открытый мир, герои, боссы, арена, питомцы и свой дом.">
+<link href="https://fonts.googleapis.com/css2?family=Dela+Gothic+One&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/vart-kit/vart-neon.css">
 <style>
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent;user-select:none;touch-action:manipulation}
 html,body{margin:0;height:100%;background:#0b0b14;color:#fff;font-family:system-ui,Arial,sans-serif;overflow:hidden}
@@ -113,6 +115,75 @@ button.btn:disabled{opacity:.4}
 }
 @media (max-height:500px){#dpad{transform:scale(.82);transform-origin:left bottom;left:10px;bottom:10px}#msg{bottom:10px!important}}
 .legal{font-size:12px;opacity:.7;margin-top:14px;text-align:center}.legal a{color:#bcd}
+</style>
+<style id="vart-neon">
+/* ===== Anime World · неоновый облик (семья VArt, /vart-kit/vart-neon.css) ===== */
+html,body{background:var(--vn-bg);font-family:var(--vn-body)}
+.screen{background:
+  radial-gradient(70% 40% at 0% 0%,rgba(124,58,237,.42),transparent 70%),
+  radial-gradient(60% 35% at 100% 40%,rgba(20,184,166,.22),transparent 70%),
+  radial-gradient(70% 40% at 0% 100%,rgba(219,39,119,.24),transparent 70%),
+  rgba(7,6,15,.97)}
+#creator{background:
+  radial-gradient(70% 40% at 0% 0%,rgba(124,58,237,.42),transparent 70%),
+  radial-gradient(70% 40% at 100% 100%,rgba(219,39,119,.24),transparent 70%),
+  #07060f}
+h1{font:400 26px/1.15 var(--vn-display);text-transform:uppercase;letter-spacing:.02em;color:#fff;text-shadow:0 0 22px rgba(167,139,250,.6);margin-bottom:8px}
+#select h1{font-size:clamp(34px,10vw,56px);line-height:1;background:linear-gradient(100deg,#ffe28a,#f472b6 40%,#a78bfa 65%,#2dd4bf);-webkit-background-clip:text;background-clip:text;color:transparent;text-shadow:none;filter:drop-shadow(0 0 22px rgba(244,114,182,.4))}
+#select h1::before{content:"VArt Tools";display:block;margin-bottom:12px;font:400 10px/1 "Dela Gothic One",sans-serif;letter-spacing:.2em;color:#6f6a94;-webkit-text-fill-color:#6f6a94}
+.sub{color:var(--vn-mut);opacity:1}
+.card{background:linear-gradient(180deg,rgba(255,255,255,.07),rgba(255,255,255,.02));border:1.5px solid var(--vn-line);border-radius:18px;box-shadow:inset 0 1px 0 rgba(255,255,255,.06);transition:transform .12s,border-color .15s,box-shadow .15s}
+.card:hover{border-color:rgba(167,139,250,.6)}
+.card.cur{border-color:var(--vn-yellow);box-shadow:0 0 0 1px var(--vn-yellow),0 0 24px rgba(255,210,63,.35)}
+.card b{font:400 14px/1.2 var(--vn-display);text-transform:uppercase;letter-spacing:.02em;margin-top:6px;color:#fff}
+.card small{color:var(--vn-mut);opacity:1}
+.card canvas{filter:drop-shadow(0 6px 14px rgba(0,0,0,.5))}
+button.btn{border:2px solid #fff;border-radius:14px;background:var(--vn-teal);color:#07060f;font:400 14px/1.1 var(--vn-display);text-transform:uppercase;letter-spacing:.02em;box-shadow:4px 4px 0 var(--vn-pink),var(--vn-glow-t);transition:transform .1s,box-shadow .1s}
+button.btn:active{transform:translate(3px,3px);box-shadow:1px 1px 0 var(--vn-pink)}
+button.btn.alt{background:rgba(13,11,28,.82);color:#fff;border:1.5px solid var(--vn-line);box-shadow:none;font:700 14px/1.1 var(--vn-body);text-transform:none;letter-spacing:0}
+button.btn.alt:active{box-shadow:none;background:rgba(167,139,250,.2)}
+/* мир */
+#hud .row{background:rgba(12,10,26,.82);border:1px solid rgba(167,139,250,.3);border-radius:12px;box-shadow:0 6px 18px rgba(0,0,0,.4),0 0 18px rgba(124,58,237,.15);padding:6px 9px}
+#hName{font-family:"Dela Gothic One",sans-serif;font-weight:400;letter-spacing:.02em}
+.bar{background:#05040c;border-radius:6px;height:8px}
+.hp i{background:linear-gradient(90deg,#ff3d6e,#ff7aa2);box-shadow:0 0 8px rgba(255,61,110,.7)}
+.mp i{background:linear-gradient(90deg,#3b82f6,#67e8f9);box-shadow:0 0 8px rgba(56,189,248,.7)}
+.xp i{background:linear-gradient(90deg,var(--vn-teal),var(--vn-violet),var(--vn-pink))}
+#topr .zone{background:rgba(12,10,26,.82);border:1px solid rgba(45,212,191,.45);border-radius:12px;font:400 12px/1.3 "Dela Gothic One",sans-serif;text-transform:uppercase;letter-spacing:.03em;box-shadow:0 0 16px rgba(45,212,191,.25)}
+#topr button.btn{box-shadow:2px 2px 0 var(--vn-pink),0 0 12px rgba(45,212,191,.35);font-size:11px}
+#topr button.btn.alt{box-shadow:none;font-size:12.5px;border-radius:12px;-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px)}
+#dpad{background:rgba(167,139,250,.08);border:1.5px solid rgba(167,139,250,.55);box-shadow:0 0 22px rgba(124,58,237,.3)}
+#dpad i{background:rgba(45,212,191,.4);border:1.5px solid var(--vn-teal);box-shadow:0 0 16px rgba(45,212,191,.6)}
+#msg{background:rgba(12,10,26,.9);border:1px solid rgba(167,139,250,.45);border-radius:12px;box-shadow:var(--vn-glow-v)}
+/* бой */
+.bpanel{background:rgba(12,10,26,.82);border:1px solid rgba(167,139,250,.35);border-radius:14px;box-shadow:0 0 18px rgba(124,58,237,.2)}
+#fE{border-color:rgba(255,61,110,.55);box-shadow:0 0 18px rgba(255,61,110,.25)}
+.bpanel .nm{font:400 14px/1.2 "Dela Gothic One",sans-serif;text-transform:uppercase;letter-spacing:.02em}
+#log{background:rgba(12,10,26,.8);border:1px solid rgba(255,255,255,.08);border-radius:14px}
+#aUlt{background:linear-gradient(90deg,#f472b6,#ff8a2a);color:#fff}
+.ult i{background:linear-gradient(90deg,var(--vn-pink),var(--vn-yellow))}
+#resText{background:rgba(12,10,26,.88)!important;border:1px solid rgba(167,139,250,.45);border-radius:14px!important}
+#qteText{background:rgba(12,10,26,.9);border:1px solid rgba(167,139,250,.5);border-radius:12px}
+#qteBar{background:#120f25;border-color:rgba(255,255,255,.85);box-shadow:0 0 18px rgba(167,139,250,.45)}
+#qteBar .good{background:rgba(255,210,63,.75)}#qteBar .best{background:var(--vn-teal);box-shadow:0 0 12px var(--vn-teal)}
+/* диалоги и окна */
+#dlgBox{background:linear-gradient(180deg,#171332,#0c0a1c);border:1.5px solid rgba(255,210,63,.6);border-radius:20px;box-shadow:0 0 28px rgba(255,210,63,.2),0 20px 50px rgba(0,0,0,.55)}
+#dlgCv,#crCv,#homeCv{background:#0c0a1c!important;border:1px solid var(--vn-line)}
+#dlgName{color:var(--vn-yellow);font:400 14px/1.2 "Dela Gothic One",sans-serif;text-transform:uppercase}
+#encBox{background:linear-gradient(180deg,#171332,#0c0a1c);border:1.5px solid rgba(167,139,250,.6);border-radius:20px;box-shadow:0 0 28px rgba(124,58,237,.3)}
+#encTitle{font:400 15px/1.25 "Dela Gothic One",sans-serif;text-transform:uppercase;color:#fff}
+.sw i{border-color:rgba(255,255,255,.2)}
+.sw i.on{border-color:#fff;box-shadow:0 0 0 2px var(--vn-teal),0 0 12px var(--vn-teal)}
+.chip{background:rgba(255,255,255,.06);border:1.5px solid var(--vn-line);border-radius:999px}
+.chip.on{border-color:var(--vn-violet);background:rgba(167,139,250,.18);box-shadow:var(--vn-glow-v)}
+#crName,#online input,#online select{background:rgba(255,255,255,.06);border:1.5px solid var(--vn-line);border-radius:12px;color:#fff}
+#creator .row>span{color:var(--vn-mut);opacity:1;font-weight:700}
+#shopCoins{color:var(--vn-yellow)}
+.onrow,.petc,.dday{background:rgba(255,255,255,.05);border:1.5px solid var(--vn-line);border-radius:14px}
+.petc.act,.dday.now{border-color:var(--vn-yellow);box-shadow:0 0 18px rgba(255,210,63,.3)}
+.bub{background:rgba(255,255,255,.08)}.bub.mine{background:var(--vn-violet);color:#07060f}
+#online h3{font:400 14px/1.2 "Dela Gothic One",sans-serif;text-transform:uppercase;color:var(--vn-teal)}
+.legal a{color:var(--vn-mut)}
 </style>
 <script defer src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.0/dist/umd/supabase.js" integrity="sha384-52qrr4g2otI6DO3GY9aVkrMvpcIQmZsUFXzMF3SqV/x7cWDxfdXmNBaNj1lio1MV" crossorigin="anonymous"></script>
 </head>
