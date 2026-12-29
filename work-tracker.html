@@ -5,12 +5,15 @@
 <meta name="copyright" content="© 2025-2026 VArt Tools. All rights reserved.">
 <meta charset="UTF-8"/>
 <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
-<meta name="theme-color" content="#0a0a14"/>
+<meta name="theme-color" content="#f3ece0">
 <meta name="apple-mobile-web-app-capable" content="yes"/>
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"/>
 <meta name="apple-mobile-web-app-title" content="שעות עבודה"/>
 <title>מעקב שעות עבודה | Трекер часов</title>
 <link rel="manifest" id="pwa-manifest"/>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Dela+Gothic+One&family=Golos+Text:wght@400;500;600;700;800&family=Rubik:wght@400;500;700;800;900&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/vart-kit/vart-magazine.css">
 <style>
 :root {
   --bg: #0a0a14;
@@ -146,6 +149,71 @@ body.lang-en { direction: ltr; }
 @media(max-width:600px){
   .ll{font-size:12px!important}#btnRu,#btnEn,#btnHe{font-size:13px!important;min-height:34px;min-width:40px}
 }
+</style>
+<style id="vart-mag">
+/* ===== Трекер часов · спокойный «Журнал» (семья VArt, /vart-kit/vart-magazine.css) ===== */
+:root{--bg:#f3ece0;--bg2:#fffaf0;--bg3:#f1e8d8;--border:rgba(20,20,20,.16);--border2:rgba(20,20,20,.3);--text:#141414;--text2:#5b544a;--text3:#8a8173;--accent:#2f4bff;--green:#0a8f5c;--red:#e5361a;--amber:#b86e00;--blue:#2f4bff;--r:16px}
+html,body{background:var(--vm-paper);color:var(--vm-ink);font-family:var(--vm-body)}
+body.lang-he{font-family:"Rubik",system-ui,sans-serif}
+.header{background:var(--vm-paper);border-bottom:3px solid var(--vm-ink);padding-bottom:14px}
+.logo{font:400 17px/1 var(--vm-display);text-transform:uppercase;letter-spacing:-.01em;display:flex;align-items:center;gap:8px}
+.logo::before{content:"";width:12px;height:12px;border-radius:50%;background:var(--vm-red);box-shadow:6px 0 0 var(--vm-blue);margin-right:6px;flex:none}
+body.lang-he .logo{font-family:"Rubik",sans-serif;font-weight:900}
+.logo span{color:var(--vm-ink)}
+.kofi{background:var(--vm-red);border:2px solid var(--vm-ink);box-shadow:2px 2px 0 var(--vm-ink);font-weight:800}
+#btnRu,#btnEn,#btnHe{font-family:var(--vm-body)!important}
+.law-banner{background:var(--vm-yellow);border:2.5px solid var(--vm-ink);border-radius:16px;box-shadow:4px 4px 0 var(--vm-ink);color:var(--vm-ink);font-size:12.5px;font-weight:500;padding:12px 14px}
+.law-banner strong{color:var(--vm-ink);font-weight:800}
+.law-item{background:var(--vm-paper-2);border:2px solid var(--vm-ink);border-radius:10px}
+.law-item .lv{font:400 18px/1.1 var(--vm-display);color:var(--vm-blue)}
+.law-item .ll{color:var(--vm-ink-2);font-weight:600}
+.tabs{background:var(--vm-paper-2);border:2px solid var(--vm-ink);border-radius:14px;padding:4px}
+.tab{color:var(--vm-ink);font-weight:700;border-radius:10px;font-size:12px}
+.tab.active{background:var(--vm-ink);color:var(--vm-yellow);font-weight:800}
+.content{max-width:720px;margin:0 auto;width:100%}
+.card{background:var(--vm-paper-2);border:2.5px solid var(--vm-ink);border-radius:18px;box-shadow:4px 4px 0 var(--vm-ink);padding:16px;margin-bottom:14px}
+.card-title{font:400 14px/1.15 var(--vm-display);letter-spacing:.01em;color:var(--vm-ink);margin-bottom:14px;padding-bottom:10px;border-bottom:2px solid var(--vm-ink)}
+body.lang-he .card-title{font-family:"Rubik",sans-serif;font-weight:900}
+.met{background:#fff;border:2px solid var(--vm-ink);border-radius:12px}
+.met-l{color:var(--vm-ink-2);font-weight:700;font-size:11px;text-transform:uppercase;letter-spacing:.05em}
+.met-v{font:400 22px/1.15 var(--vm-display);color:var(--vm-ink)}
+.met-v.green{color:#0a8f5c}.met-v.amber{color:#c26a00}.met-v.red{color:var(--vm-red)}.met-v.blue{color:var(--vm-blue)}
+.met-sub{color:var(--vm-ink-2)}
+.form-group label{color:var(--vm-ink);font-weight:700;font-size:12px}
+.inp,.sel{background:#fff;border:2px solid var(--vm-ink);border-radius:10px;color:var(--vm-ink);font-size:15px;font-family:var(--vm-body)}
+.inp:focus,.sel:focus{outline:none;border-color:var(--vm-blue);box-shadow:3px 3px 0 var(--vm-blue)}
+.btn{border-radius:12px;font-weight:800;border:2px solid var(--vm-ink);box-shadow:3px 3px 0 var(--vm-ink);transition:transform .1s,box-shadow .1s;font-family:var(--vm-body)}
+.btn:active{transform:translate(3px,3px);box-shadow:0 0 0 var(--vm-ink)}
+.btn-accent{background:var(--vm-blue);color:#fff}
+.btn-green{background:var(--vm-mint);color:var(--vm-ink);border:2px solid var(--vm-ink)}
+.btn-red{background:#fff;color:var(--vm-red);border:2px solid var(--vm-ink)}
+.btn-amber{background:var(--vm-yellow);color:var(--vm-ink);border:2px solid var(--vm-ink)}
+.btn-sm{box-shadow:2px 2px 0 var(--vm-ink);padding:5px 9px}
+.entry{border-bottom:1.5px solid rgba(20,20,20,.15)}
+.entry-date{font-weight:800}
+.entry-pay{font:400 15px/1.2 var(--vm-display);color:#0a8f5c}
+.entry-extra{color:#c26a00;font-weight:700}
+.bdg{border:1.5px solid currentColor}
+.bdg-ot{background:#fff3cf;color:#9a5a00}.bdg-shabbat{background:#ffe1d9;color:#c2300f}.bdg-ok{background:#d9f7ea;color:#0a7a4e}
+.calc-result{background:#eafbf3;border:2px solid var(--vm-ink);border-radius:14px}
+.calc-row{border-bottom:1.5px dashed rgba(20,20,20,.2)}
+.calc-row:last-child{font:400 17px/1.2 var(--vm-display);color:#0a8f5c}
+.calc-label{color:var(--vm-ink-2);font-weight:600}
+.right-item{border-bottom:1.5px solid rgba(20,20,20,.15)}
+.right-title{font-weight:800}
+.right-val{font:400 17px/1.2 var(--vm-display);color:var(--vm-blue)}
+.right-desc{color:var(--vm-ink-2)}
+.export-box{background:var(--bg3);border:2px solid var(--vm-ink);border-radius:12px}
+.empty{color:var(--vm-ink-2)}
+.divider{background:rgba(20,20,20,.18);height:1.5px}
+.badge-law{background:var(--vm-ink);color:var(--vm-yellow)}
+.timer-display{font:400 46px/1.1 var(--vm-display);color:var(--vm-ink);letter-spacing:0;padding:22px 0 14px;text-shadow:3px 3px 0 var(--vm-yellow)}
+.timer-status{color:var(--vm-ink-2);font-weight:600}
+.alert{background:#fff3cf;border:2px solid var(--vm-ink);border-radius:12px;color:#7a4700;font-weight:600}
+.kofi{white-space:nowrap}
+.logo{white-space:nowrap;font-size:15px}
+.right-val{font-size:15px}
+[dir="rtl"] .law-item .lv,[dir="rtl"] .met-v,[dir="rtl"] .timer-display,[dir="rtl"] .entry-pay,[dir="rtl"] .calc-row:last-child,[dir="rtl"] .right-val,body.lang-he .law-item .lv,body.lang-he .met-v,body.lang-he .timer-display,body.lang-he .entry-pay,body.lang-he .right-val{font-weight:900}
 </style>
 </head>
 <body>
