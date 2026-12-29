@@ -1,0 +1,2853 @@
+<!DOCTYPE html>
+<!-- Copyright (c) 2025-2026 VArt Tools (VArt-com) - org-va.com. All rights reserved. Copying, republishing or reusing this code or design without written permission is prohibited. -->
+<html lang="ru">
+<head>
+<meta name="copyright" content="© 2025-2026 VArt Tools. All rights reserved.">
+<meta charset="UTF-8"><meta name="robots" content="noindex">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title data-i18n="title">PDF Editor</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/pdf-lib/1.17.1/pdf-lib.min.js" integrity="sha384-weMABwrltA6jWR8DDe9Jp5blk+tZQh7ugpCsF3JwSA53WZM9/14PjS5LAJNHNjAI" crossorigin="anonymous"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js" integrity="sha384-/1qUCSGwTur9vjf/z9lmu/eCUYbpOTgSjmpbMQZ1/CtX2v/WcAIKqRv+U1DUCG6e" crossorigin="anonymous"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js" integrity="sha384-+mbV2IY1Zk/X1p/nWllGySJSUN8uMs+gUAN10Or95UBH0fpj6GfKgPmgC5EXieXG" crossorigin="anonymous"></script>
+<script src="https://cdn.jsdelivr.net/npm/mammoth@1.6.0/mammoth.browser.min.js" integrity="sha384-nFoSjZIoH3CCp8W639jJyQkuPHinJ2NHe7on1xvlUA7SuGfJAfvMldrsoAVm6ECz" crossorigin="anonymous"></script>
+<script src="https://cdn.jsdelivr.net/npm/docx@8.5.0/build/index.umd.js" integrity="sha384-4xaIisuLEy2lo2HkB2C4rEf7v8jbTb2kuogX6TkuEt9feTWKBSFSOzsqNNbV+sKh" crossorigin="anonymous"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js" integrity="sha384-vtjasyidUo0kW94K5MXDXntzOJpQgBKXmE7e2Ga4LG0skTTLeBi97eFAXsqewJjw" crossorigin="anonymous"></script>
+<style>
+  :root{
+    --bg:#f4f4f6; --panel:#ffffff; --ink:#1c1c1e; --muted:#6b6b70;
+    --accent:#3b6fe0; --accent-ink:#ffffff; --border:#e1e1e6; --danger:#d14343;
+  }
+  @media (prefers-color-scheme: dark){
+    :root{ --bg:#17181b; --panel:#222327; --ink:#f0f0f2; --muted:#9a9aa0; --border:#3a3b40; }
+  }
+  *{box-sizing:border-box;}
+  body{margin:0;background:var(--bg);color:var(--ink);font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Arial,sans-serif;}
+  header{
+    display:flex;flex-wrap:wrap;gap:8px;align-items:center;
+    padding:12px 16px;background:var(--panel);border-bottom:1px solid var(--border);
+    position:sticky;top:0;z-index:10;
+  }
+  header h1{font-size:16px;margin:0 16px 0 0;white-space:nowrap;}
+  button, .file-btn{
+    background:var(--accent);color:var(--accent-ink);border:none;border-radius:8px;
+    padding:8px 14px;font-size:13px;cursor:pointer;font-weight:600;
+  }
+  button.secondary{background:var(--panel);color:var(--ink);border:1px solid var(--border);}
+  button.danger{background:var(--danger);}
+  button:disabled{opacity:.4;cursor:not-allowed;}
+  input[type=file]{display:none;}
+  select, input[type=color]{
+    border:1px solid var(--border);border-radius:6px;padding:6px 8px;background:var(--panel);color:var(--ink);
+  }
+  main{padding:16px;display:flex;flex-direction:column;align-items:center;gap:16px;}
+  #empty{color:var(--muted);text-align:center;margin-top:64px;font-size:14px;max-width:320px;}
+  .page-wrap{
+    position:relative;background:#fff;box-shadow:0 1px 4px rgba(0,0,0,.15);
+    max-width:100%;
+  }
+  .page-wrap canvas{display:block;max-width:100%;height:auto;}
+  .overlay{position:absolute;top:0;left:0;right:0;bottom:0;z-index:3;}
+  .text-box{
+    position:absolute;min-width:20px;padding:2px 4px;font-family:Helvetica,Arial,sans-serif;
+    border:1px dashed transparent;cursor:move;outline:none;white-space:pre;touch-action:none;
+  }
+  .text-box:hover, .text-box:focus{border-color:var(--accent);}
+  .sig-img{position:absolute;cursor:move;touch-action:none;-webkit-user-drag:none;user-select:none;}
+  .mask-box{
+    position:absolute;background:#ffffff;cursor:move;border:1px dashed rgba(0,0,0,.25);touch-action:none;
+    user-select:none;-webkit-user-drag:none;
+  }
+  .resize-handle{
+    position:absolute;right:-7px;bottom:-7px;width:16px;height:16px;border-radius:50%;
+    background:var(--accent);border:2px solid var(--panel);cursor:nwse-resize;touch-action:none;
+    user-select:none;-webkit-user-drag:none;z-index:2;
+  }
+  .image-el{position:absolute;cursor:move;-webkit-user-drag:none;user-select:none;}
+  /* Delete (×) sits at the opposite corner from the resize handle (top-left vs.
+     bottom-right) on purpose — on a small/shrunk box, two controls on the same
+     corner overlap and it becomes impossible to grab the resize handle without
+     hitting delete instead. Keeping them diagonal keeps both reachable. */
+  .del-btn{
+    position:absolute;top:-9px;left:-9px;width:20px;height:20px;border-radius:50%;
+    background:var(--danger);color:#fff;border:2px solid var(--panel);cursor:pointer;
+    font-size:13px;line-height:1;display:flex;align-items:center;justify-content:center;
+    padding:0;touch-action:none;z-index:2;user-select:none;-webkit-user-drag:none;
+  }
+  @media (pointer:coarse){
+    /* Finger-sized targets: a mouse can click a 16px dot precisely, a fingertip can't. */
+    .resize-handle{width:22px;height:22px;right:-10px;bottom:-10px;}
+    .del-btn{width:26px;height:26px;top:-12px;left:-12px;font-size:15px;}
+  }
+  .highlight-box{
+    position:absolute;background:#ffe36b;opacity:.45;cursor:move;touch-action:none;
+    user-select:none;-webkit-user-drag:none;
+  }
+  #deletedBanner{
+    position:absolute;top:0;left:0;right:0;bottom:0;background:rgba(209,67,67,.15);
+    display:none;align-items:center;justify-content:center;text-align:center;padding:16px;z-index:8;
+  }
+  #deletedBanner.show{display:flex;}
+  #deletedBanner .card{background:var(--panel);border:1px solid var(--danger);border-radius:10px;padding:12px 16px;}
+  .merge-badge{font-size:12px;color:var(--muted);display:flex;align-items:center;gap:6px;}
+  .merge-badge a{color:var(--accent);cursor:pointer;text-decoration:underline;}
+  #docxSection{display:none;padding:16px;}
+  #docxSection.show{display:block;}
+  .docx-toolbar{
+    display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-bottom:12px;
+    background:var(--panel);border:1px solid var(--border);border-radius:10px;padding:8px;
+  }
+  #docxEditor{
+    background:#fff;color:#000;max-width:800px;margin:0 auto;padding:40px;min-height:600px;
+    border:1px solid var(--border);box-shadow:0 1px 4px rgba(0,0,0,.1);line-height:1.5;
+    font-family:Georgia,"Times New Roman",serif;outline:none;
+  }
+  .docx-toolbar button.ghost{
+    background:transparent;color:var(--ink);border:1px solid var(--border);padding:6px 10px;
+  }
+  #textHitLayer{position:absolute;top:0;left:0;pointer-events:none;z-index:1;}
+  .text-hit{
+    position:absolute;pointer-events:auto;cursor:text;background:transparent;
+  }
+  .text-hit:hover{background:rgba(59,111,224,.18);outline:1px dashed var(--accent);}
+  #drawLayer{
+    position:absolute;top:0;left:0;right:0;bottom:0;pointer-events:none;z-index:5;touch-action:none;
+  }
+  #drawLayer.active{pointer-events:auto;cursor:crosshair;}
+  #drawRect{
+    position:absolute;background:#ffe36b;opacity:.45;border:1px dashed #cc9a00;display:none;pointer-events:none;
+  }
+  #shapePreviewSvg{position:absolute;top:0;left:0;display:none;pointer-events:none;overflow:visible;}
+  .shape-el{position:absolute;cursor:move;touch-action:none;user-select:none;-webkit-user-drag:none;}
+  .shape-el svg{display:block;width:100%;height:100%;overflow:visible;}
+  .draw-el{position:absolute;top:0;left:0;pointer-events:none;overflow:visible;}
+  .draw-el.selected polyline{filter:drop-shadow(0 0 0 2px var(--accent));}
+  .draw-el .del-btn{pointer-events:auto;position:absolute;}
+  .toolbar-group{display:flex;gap:4px;align-items:center;padding:4px 8px;border-left:1px solid var(--border);}
+  .toolbar-group:first-of-type{border-left:none;}
+  html[dir="rtl"] .toolbar-group{border-left:none;border-right:1px solid var(--border);}
+  html[dir="rtl"] .toolbar-group:first-of-type{border-right:none;}
+  html[dir="rtl"] header h1{margin:0 0 0 16px;}
+  html[dir="rtl"] .status{margin-left:0;margin-right:auto;}
+  #sigModal{
+    position:fixed;inset:0;background:rgba(0,0,0,.5);display:none;
+    align-items:center;justify-content:center;z-index:50;
+  }
+  #sigModal.open{display:flex;}
+  .sig-card{
+    background:var(--panel);border-radius:12px;padding:16px;width:min(420px,90vw);
+  }
+  .sig-card h2{margin:0 0 12px;font-size:15px;}
+  #sigCanvas{
+    width:100%;height:160px;background:#fff;border:1px solid var(--border);border-radius:8px;touch-action:none;
+  }
+  .sig-actions{display:flex;justify-content:flex-end;gap:8px;margin-top:12px;}
+  small.hint{color:var(--muted);font-size:12px;display:block;margin-top:4px;}
+  .status{font-size:12px;color:var(--muted);margin-left:auto;white-space:nowrap;}
+  .support-link{
+    font-size:12px;color:#ffdd57;background:#2a2a2a;border:1px solid #444;
+    border-radius:999px;padding:6px 12px;text-decoration:none;white-space:nowrap;
+    transition:opacity .15s;
+  }
+  .support-link:hover{opacity:.8;}
+  html[dir="rtl"] .support-link{margin-right:0;}
+  #docxEditor table{border-collapse:collapse;width:100%;margin:12px 0;}
+  #docxEditor table td,#docxEditor table th{border:1px solid #888;padding:6px 8px;min-width:40px;vertical-align:top;}
+  #docxEditor img{max-width:100%;height:auto;display:inline-block;}
+  .docx-toolbar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:12px;}
+  #formFieldLayer{position:absolute;top:0;left:0;}
+  .form-field-input{
+    position:absolute;border:1px solid rgba(59,111,224,.6);background:rgba(59,111,224,.08);
+    font-size:12px;padding:1px 3px;box-sizing:border-box;
+  }
+  .form-field-input[type=checkbox]{width:16px!important;height:16px!important;padding:0;}
+  .drop-active{outline:3px dashed var(--accent);outline-offset:-3px;}
+  .support-ok{color:#4caf50;}
+  #xlsxSection{display:none;padding:16px;}
+  #xlsxSection.show{display:block;}
+  .xlsx-toolbar{
+    display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:12px;
+    background:var(--panel);border:1px solid var(--border);border-radius:10px;padding:8px;
+  }
+  #sheetWrap{overflow:auto;max-width:100%;}
+  #sheetTable{border-collapse:collapse;background:#fff;color:#000;}
+  #sheetTable th, #sheetTable td{
+    border:1px solid #ccc;min-width:70px;padding:4px 6px;font-size:13px;text-align:left;
+  }
+  #sheetTable th{background:#eee;position:sticky;top:0;}
+  #sheetTable td[contenteditable]:focus{outline:2px solid var(--accent);background:#fffde7;}
+
+  /* ---- Phones/small tablets: the toolbar has grown to ~10 groups of controls,
+     so tighten spacing/sizing instead of letting it eat half the screen height,
+     and shrink the fixed-width editors (docx/xlsx) so they don't force horizontal
+     scrolling on a narrow viewport. ---- */
+  @media (max-width: 760px){
+    header{padding:8px 10px;gap:5px;}
+    header h1{font-size:14px;margin:0 8px 0 0;}
+    .toolbar-group{padding:3px 5px;gap:3px;}
+    button, .file-btn{padding:7px 10px;font-size:12.5px;}
+    select, input[type=color], input[type=text]{padding:5px 6px;font-size:12.5px;}
+    input[type=color]{width:34px;padding:2px;}
+    #splitRangeInput{width:70px;}
+    main{padding:10px;gap:10px;}
+    #empty{margin-top:32px;}
+    .sig-card{padding:18px;}
+    #docxEditor{padding:16px;}
+    .xlsx-toolbar, .docx-toolbar{gap:5px;padding:6px;}
+  }
+  @media (max-width: 420px){
+    header h1{display:none;} /* title costs a full line on very narrow phones; the app is self-evident once a file is open */
+    .status{display:none;}
+  }
+</style>
+<style>/* адаптация под телефоны */
+@media(max-width:760px),(max-height:500px){
+  header{max-height:38vh;max-height:38dvh;overflow-y:auto;overscroll-behavior:contain;border-bottom:2px solid var(--accent)}
+  main{overflow:auto}
+}
+</style>
+</head>
+<body>
+
+<header>
+  <h1 data-i18n="title">PDF Editor</h1>
+  <div class="toolbar-group">
+    <select id="langSelect">
+      <option value="ru">RU</option>
+      <option value="en">EN</option>
+      <option value="he">עברית</option>
+    </select>
+  </div>
+  <div class="toolbar-group">
+    <label class="file-btn">
+      <span data-i18n="openPdf">Открыть PDF</span>
+      <input type="file" id="fileInput" accept="application/pdf">
+    </label>
+    <button id="docxModeBtn" class="secondary" data-i18n="docxMode">Word (.docx)</button>
+    <button id="xlsxModeBtn" class="secondary" data-i18n="xlsxMode">Таблица (.xlsx)</button>
+    <button id="pdfToDocxBtn" class="secondary" disabled data-i18n="pdfToDocx">PDF → Word</button>
+  </div>
+  <div class="toolbar-group">
+    <button id="addTextBtn" disabled data-i18n="addText">+ Текст</button>
+    <select id="fontSize">
+      <option value="10">10px</option>
+      <option value="14" selected>14px</option>
+      <option value="18">18px</option>
+      <option value="24">24px</option>
+      <option value="32">32px</option>
+    </select>
+    <input type="color" id="textColor" value="#000000">
+  </div>
+  <div class="toolbar-group">
+    <button id="addSigBtn" disabled data-i18n="addSig">+ Подпись</button>
+    <button id="useSavedSigBtn" disabled class="secondary" style="display:none;" data-i18n="useSavedSig">+ Моя подпись</button>
+  </div>
+  <div class="toolbar-group">
+    <button id="addMaskBtn" disabled class="secondary" data-i18n="addMask">🧹 Ластик (плашка)</button>
+    <button id="addHighlightBtn" disabled class="secondary" data-i18n="addHighlight">+ Выделение</button>
+    <input type="color" id="highlightColorPicker" value="#ffe36b" data-i18n-title="highlightColorTitle" title="Цвет выделения">
+    <button id="deleteSelectedBtn" disabled class="secondary" data-i18n="deleteSelected">🗑 Удалить выделенное</button>
+  </div>
+  <div class="toolbar-group">
+    <button id="addDrawBtn" disabled class="secondary" data-i18n="addDraw">✏️ Рисование</button>
+    <input type="color" id="drawColorPicker" value="#e0393b">
+    <select id="shapeTypeSelect">
+      <option value="rect" data-i18n="shapeRect">▭ Прямоугольник</option>
+      <option value="oval" data-i18n="shapeOval">◯ Овал</option>
+      <option value="arrow" data-i18n="shapeArrow">→ Стрелка</option>
+    </select>
+    <button id="addShapeBtn" disabled class="secondary" data-i18n="addShape">+ Фигура</button>
+  </div>
+  <div class="toolbar-group">
+    <select id="stampSelect">
+      <option value="approved" data-i18n="stampApproved">ОДОБРЕНО</option>
+      <option value="paid" data-i18n="stampPaid">ОПЛАЧЕНО</option>
+      <option value="draft" data-i18n="stampDraft">ЧЕРНОВИК</option>
+      <option value="date" data-i18n="stampDate">Сегодняшняя дата</option>
+    </select>
+    <button id="addStampBtn" disabled class="secondary" data-i18n="addStamp">🖊 Штамп</button>
+  </div>
+  <div class="toolbar-group">
+    <label class="file-btn" id="addImageLabel" style="opacity:.4;pointer-events:none;">
+      <span data-i18n="addImage">+ Изображение</span>
+      <input type="file" id="imageInput" accept="image/*">
+    </label>
+  </div>
+  <div class="toolbar-group">
+    <button id="prevPage" disabled class="secondary">‹</button>
+    <span id="pageInfo" style="font-size:13px;color:var(--muted);min-width:70px;text-align:center;">– / –</span>
+    <button id="nextPage" disabled class="secondary">›</button>
+  </div>
+  <div class="toolbar-group">
+    <button id="rotateBtn" disabled class="secondary" data-i18n="rotatePage">⟳ Повернуть</button>
+    <button id="deleteBtn" disabled class="secondary">Удалить страницу</button>
+    <button id="movePageLeftBtn" disabled class="secondary" data-i18n="movePageLeft">◀ Порядок</button>
+    <button id="movePageRightBtn" disabled class="secondary" data-i18n="movePageRight">Порядок ▶</button>
+  </div>
+  <div class="toolbar-group">
+    <label class="file-btn" id="mergeLabel" style="opacity:.4;pointer-events:none;">
+      <span data-i18n="mergeAdd">+ Объединить PDF</span>
+      <input type="file" id="mergeInput" accept="application/pdf" multiple>
+    </label>
+    <span class="merge-badge" id="mergeBadge" style="display:none;"></span>
+  </div>
+  <div class="toolbar-group">
+    <button id="saveBtn" disabled data-i18n="save">Сохранить PDF</button>
+    <select id="exportFormat">
+      <option value="png">PNG</option>
+      <option value="jpeg">JPEG</option>
+    </select>
+    <button id="exportPageBtn" disabled class="secondary" data-i18n="exportPage">Страница в картинку</button>
+    <button id="exportAllBtn" disabled class="secondary" data-i18n="exportAll">Все страницы (ZIP)</button>
+  </div>
+  <div class="toolbar-group">
+    <input type="text" id="splitRangeInput" data-i18n-placeholder="splitRangePlaceholder" placeholder="напр. 1-3,5" style="width:90px;">
+    <button id="exportRangeBtn" disabled class="secondary" data-i18n="exportRange">✂ Страницы → PDF</button>
+  </div>
+  <span class="status" id="status"></span>
+  <a id="supportLink" class="support-link" data-i18n="supportLink" href="https://buymeacoffee.com/artur32198z" target="_blank" rel="noopener noreferrer">☕ Поддержать проект</a>
+</header>
+
+<main>
+  <div id="empty">
+    <span data-i18n="emptyMain">Загрузите PDF-файл: текст, подписи, штампы, выделения — всё редактируется прямо на странице.</span>
+    <br><br>
+    <small class="hint" data-i18n="emptyHint">Кликните по существующему тексту в документе, чтобы отредактировать его на месте (под капотом: старый текст закрывается плашкой, а сверху ставится новый — точного перезаписывания PDF-потока здесь нет).</small>
+  </div>
+  <div id="pageWrap" class="page-wrap" style="display:none;">
+    <canvas id="pdfCanvas"></canvas>
+    <div id="textHitLayer"></div>
+    <div id="overlay" class="overlay"></div>
+    <div id="formFieldLayer"></div>
+    <div id="drawLayer"><div id="drawRect"></div><svg id="shapePreviewSvg"></svg></div>
+    <div id="deletedBanner"><div class="card"><div data-i18n="deletedBanner" id="deletedBannerText">Страница будет удалена при сохранении</div><button class="secondary" id="restoreBtn" data-i18n="restorePage" style="margin-top:8px;">Восстановить страницу</button></div></div>
+  </div>
+</main>
+
+<section id="docxSection">
+  <div class="docx-toolbar">
+    <button id="docxBackBtn" class="secondary" data-i18n="backToPdf">← PDF</button>
+    <label class="file-btn">
+      <span data-i18n="docxOpen">Открыть .docx</span>
+      <input type="file" id="docxInput" accept=".docx">
+    </label>
+    <button class="ghost" id="docxBoldBtn"><b>B</b></button>
+    <button class="ghost" id="docxItalicBtn"><i>I</i></button>
+    <button class="ghost" id="docxUnderlineBtn"><u>U</u></button>
+    <select id="docxHeadingSel">
+      <option value="P" data-i18n="docxParagraph">Абзац</option>
+      <option value="H1">Heading 1</option>
+      <option value="H2">Heading 2</option>
+      <option value="H3">Heading 3</option>
+    </select>
+    <button class="secondary" id="docxInsertTableBtn" data-i18n="docxInsertTable">+ Таблица</button>
+    <label class="file-btn" id="docxImageLabel">
+      <span data-i18n="docxInsertImage">+ Картинка</span>
+      <input type="file" id="docxImageInput" accept="image/*">
+    </label>
+    <button id="docxExportBtn" data-i18n="docxExport">Экспорт .docx</button>
+    <span class="status" id="docxStatus"></span>
+  </div>
+  <small class="hint" data-i18n="docxTableHint">Клик правой кнопкой по ячейке — добавить/удалить строку или столбец</small>
+  <div id="docxEditor" contenteditable="true">Откройте .docx-файл или начните печатать здесь...</div>
+</section>
+
+<section id="xlsxSection">
+  <div class="xlsx-toolbar">
+    <button id="xlsxBackBtn" class="secondary" data-i18n="backToPdf">← PDF</button>
+    <label class="file-btn">
+      <span data-i18n="xlsxOpen">Открыть .xlsx</span>
+      <input type="file" id="xlsxInput" accept=".xlsx,.xls">
+    </label>
+    <button class="secondary" id="xlsxAddRowBtn" data-i18n="xlsxAddRow">+ Строка</button>
+    <button class="secondary" id="xlsxAddColBtn" data-i18n="xlsxAddCol">+ Столбец</button>
+    <button id="xlsxExportBtn" data-i18n="xlsxExport">Экспорт .xlsx</button>
+    <span class="status" id="xlsxStatus"></span>
+  </div>
+  <small class="hint" data-i18n="xlsxHint">Формулы: =SUM(A1:A5), =AVERAGE(A1:A5), =MIN(...), =MAX(...), =A1+B2</small>
+  <div id="sheetWrap"><table id="sheetTable"></table></div>
+</section>
+
+<div id="sigModal">
+  <div class="sig-card">
+    <h2 data-i18n="sigTitle">Нарисуйте подпись</h2>
+    <canvas id="sigCanvas"></canvas>
+    <small class="hint" data-i18n="sigHint">Рисуйте мышью или пальцем. "Готово" добавит подпись на страницу.</small>
+    <div class="sig-actions">
+      <button class="secondary" id="sigClear" data-i18n="sigClear">Очистить</button>
+      <button class="secondary" id="sigCancel" data-i18n="sigCancel">Отмена</button>
+      <button id="sigDone" data-i18n="sigDone">Готово</button>
+    </div>
+  </div>
+</div>
+
+<script>
+pdfjsLib.GlobalWorkerOptions.workerSrc = "https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js";
+
+const { PDFDocument, rgb, degrees } = PDFLib;
+
+// ---- i18n ----
+const translations = {
+  ru: {
+    title: 'PDF Editor',
+    openPdf: 'Открыть PDF',
+    addText: '+ Текст',
+    addSig: '+ Подпись',
+    addMask: '🧹 Ластик (плашка)',
+    addHighlight: '+ Выделение',
+    highlightColorTitle: 'Цвет выделения',
+    addDraw: '✏️ Рисование',
+    shapeRect: '▭ Прямоугольник',
+    shapeOval: '◯ Овал',
+    shapeArrow: '→ Стрелка',
+    addShape: '+ Фигура',
+    stampApproved: 'ОДОБРЕНО',
+    stampPaid: 'ОПЛАЧЕНО',
+    stampDraft: 'ЧЕРНОВИК',
+    stampDate: 'Сегодняшняя дата',
+    addStamp: '🖊 Штамп',
+    movePageLeft: '◀ Порядок',
+    movePageRight: 'Порядок ▶',
+    splitRangePlaceholder: 'напр. 1-3,5',
+    exportRange: '✂ Страницы → PDF',
+    statusDrawPrompt: 'Рисуйте мышью или пальцем...',
+    statusShapePrompt: 'Перетащите, чтобы нарисовать фигуру...',
+    statusRangeEmpty: 'Укажите номера страниц, например 1-3,5',
+    statusRangeInvalid: 'Не удалось распознать номера страниц',
+    statusRangeSaved: 'Страницы сохранены в отдельный PDF',
+    deleteSelected: '🗑 Удалить выделенное',
+    addImage: '+ Изображение',
+    save: 'Сохранить PDF',
+    exportPage: 'Страница в картинку',
+    exportAll: 'Все страницы (ZIP)',
+    emptyMain: 'Загрузите PDF-файл: текст, подписи, штампы, выделения — всё редактируется прямо на странице.',
+    emptyHint: 'Кликните по существующему тексту в документе, чтобы отредактировать его на месте (под капотом: старый текст закрывается плашкой, а сверху ставится новый — точного перезаписывания PDF-потока здесь нет).',
+    sigTitle: 'Нарисуйте подпись',
+    sigHint: 'Рисуйте мышью или пальцем. "Готово" добавит подпись на страницу.',
+    sigClear: 'Очистить',
+    sigCancel: 'Отмена',
+    sigDone: 'Готово',
+    statusLoading: 'Загрузка...',
+    statusReady: 'Готово',
+    statusSaving: 'Сохранение...',
+    statusSaved: 'Сохранено',
+    statusSaveError: 'Ошибка сохранения',
+    statusExportPage: 'Экспорт страницы...',
+    statusExportAll: 'Экспорт всех страниц...',
+    statusExportOf: (i, n) => `Экспорт страницы ${i} из ${n}...`,
+    statusExportError: 'Ошибка экспорта',
+    statusHighlightPrompt: 'Выделите область перетаскиванием...',
+    saveErrorAlert: (msg) => 'Не удалось сохранить PDF: ' + msg,
+    clickToEdit: 'Нажмите, чтобы отредактировать этот текст',
+    doubleClickDelete: 'Двойной клик — удалить',
+    defaultText: 'Текст',
+    rotatePage: '⟳ Повернуть',
+    deletePage: 'Удалить страницу',
+    restorePage: 'Восстановить страницу',
+    mergeAdd: '+ Объединить PDF',
+    mergePending: (n) => `Будет добавлено файлов: ${n}`,
+    mergeClear: 'Очистить',
+    deletedBanner: 'Страница будет удалена при сохранении',
+    rotatedBadge: (deg) => ` · ⟳${deg}°`,
+    docxMode: 'Word (.docx)',
+    backToPdf: '← PDF',
+    docxOpen: 'Открыть .docx',
+    docxParagraph: 'Абзац',
+    docxExport: 'Экспорт .docx',
+    docxStatusLoading: 'Загрузка .docx...',
+    docxStatusLoaded: 'Документ загружен',
+    docxStatusExporting: 'Формирование .docx...',
+    docxStatusExported: 'Файл сохранён',
+    docxStatusError: 'Не удалось обработать файл',
+    docxLibMissing: 'Библиотека для .docx не загрузилась — проверьте интернет-соединение и обновите страницу',
+    docxInsertTable: '+ Таблица',
+    docxInsertImage: '+ Картинка',
+    supportLink: '☕ Поддержать проект',
+    docxTableHint: 'Клик правой кнопкой по ячейке — добавить/удалить строку или столбец',
+    docxRowBelow: '+ Строка ниже',
+    docxRowDelete: '− Удалить строку',
+    docxColRight: '+ Столбец справа',
+    docxColDelete: '− Удалить столбец',
+    xlsxMode: 'Таблица (.xlsx)',
+    pdfToDocx: 'PDF → Word',
+    useSavedSig: '+ Моя подпись',
+    xlsxOpen: 'Открыть .xlsx',
+    xlsxAddRow: '+ Строка',
+    xlsxAddCol: '+ Столбец',
+    xlsxExport: 'Экспорт .xlsx',
+    xlsxHint: 'Формулы: =SUM(A1:A5), =AVERAGE(A1:A5), =MIN(...), =MAX(...), =A1+B2',
+    xlsxStatusLoaded: 'Таблица загружена',
+    xlsxStatusExported: 'Файл сохранён',
+    xlsxStatusError: 'Не удалось обработать файл',
+    autosaveRestored: 'Восстановлены несохранённые изменения'
+  },
+  en: {
+    title: 'PDF Editor',
+    openPdf: 'Open PDF',
+    addText: '+ Text',
+    addSig: '+ Signature',
+    addMask: '🧹 Eraser (cover box)',
+    addHighlight: '+ Highlight',
+    highlightColorTitle: 'Highlight color',
+    addDraw: '✏️ Draw',
+    shapeRect: '▭ Rectangle',
+    shapeOval: '◯ Oval',
+    shapeArrow: '→ Arrow',
+    addShape: '+ Shape',
+    stampApproved: 'APPROVED',
+    stampPaid: 'PAID',
+    stampDraft: 'DRAFT',
+    stampDate: "Today's date",
+    addStamp: '🖊 Stamp',
+    movePageLeft: '◀ Reorder',
+    movePageRight: 'Reorder ▶',
+    splitRangePlaceholder: 'e.g. 1-3,5',
+    exportRange: '✂ Pages → PDF',
+    statusDrawPrompt: 'Draw with mouse or finger...',
+    statusShapePrompt: 'Drag to draw a shape...',
+    statusRangeEmpty: 'Enter page numbers, e.g. 1-3,5',
+    statusRangeInvalid: "Couldn't parse the page numbers",
+    statusRangeSaved: 'Pages saved as a separate PDF',
+    deleteSelected: '🗑 Delete selected',
+    addImage: '+ Image',
+    save: 'Save PDF',
+    exportPage: 'Page as image',
+    exportAll: 'All pages (ZIP)',
+    emptyMain: 'Load a PDF file: text, signatures, stamps, highlights — everything can be edited right on the page.',
+    emptyHint: 'Click on existing text in the document to edit it in place (under the hood: the old text is covered with a box and new text is placed on top — this is not a true rewrite of the PDF\'s text stream).',
+    sigTitle: 'Draw your signature',
+    sigHint: 'Draw with your mouse or finger. "Done" adds the signature to the page.',
+    sigClear: 'Clear',
+    sigCancel: 'Cancel',
+    sigDone: 'Done',
+    statusLoading: 'Loading...',
+    statusReady: 'Ready',
+    statusSaving: 'Saving...',
+    statusSaved: 'Saved',
+    statusSaveError: 'Save error',
+    statusExportPage: 'Exporting page...',
+    statusExportAll: 'Exporting all pages...',
+    statusExportOf: (i, n) => `Exporting page ${i} of ${n}...`,
+    statusExportError: 'Export error',
+    statusHighlightPrompt: 'Drag to select an area...',
+    saveErrorAlert: (msg) => 'Could not save the PDF: ' + msg,
+    clickToEdit: 'Click to edit this text',
+    doubleClickDelete: 'Double-click to delete',
+    defaultText: 'Text',
+    rotatePage: '⟳ Rotate',
+    deletePage: 'Delete page',
+    restorePage: 'Restore page',
+    mergeAdd: '+ Merge PDF',
+    mergePending: (n) => `Files to append: ${n}`,
+    mergeClear: 'Clear',
+    deletedBanner: 'This page will be deleted on save',
+    rotatedBadge: (deg) => ` · ⟳${deg}°`,
+    docxMode: 'Word (.docx)',
+    backToPdf: '← PDF',
+    docxOpen: 'Open .docx',
+    docxParagraph: 'Paragraph',
+    docxExport: 'Export .docx',
+    docxStatusLoading: 'Loading .docx...',
+    docxStatusLoaded: 'Document loaded',
+    docxStatusExporting: 'Building .docx...',
+    docxStatusExported: 'File saved',
+    docxStatusError: 'Could not process the file',
+    docxLibMissing: 'The .docx library failed to load — check your internet connection and reload the page',
+    docxInsertTable: '+ Table',
+    docxInsertImage: '+ Image',
+    supportLink: '☕ Support this project',
+    docxTableHint: 'Right-click a cell to add/remove a row or column',
+    docxRowBelow: '+ Row below',
+    docxRowDelete: '− Delete row',
+    docxColRight: '+ Column right',
+    docxColDelete: '− Delete column',
+    xlsxMode: 'Spreadsheet (.xlsx)',
+    pdfToDocx: 'PDF → Word',
+    useSavedSig: '+ My signature',
+    xlsxOpen: 'Open .xlsx',
+    xlsxAddRow: '+ Row',
+    xlsxAddCol: '+ Column',
+    xlsxExport: 'Export .xlsx',
+    xlsxHint: 'Formulas: =SUM(A1:A5), =AVERAGE(A1:A5), =MIN(...), =MAX(...), =A1+B2',
+    xlsxStatusLoaded: 'Spreadsheet loaded',
+    xlsxStatusExported: 'File saved',
+    xlsxStatusError: 'Could not process the file',
+    autosaveRestored: 'Unsaved changes were restored'
+  },
+  he: {
+    title: 'עורך PDF',
+    openPdf: 'פתח PDF',
+    addText: '+ טקסט',
+    addSig: '+ חתימה',
+    addMask: '🧹 מחק (כיסוי)',
+    addHighlight: '+ הדגשה',
+    highlightColorTitle: 'צבע ההדגשה',
+    addDraw: '✏️ ציור',
+    shapeRect: '▭ מלבן',
+    shapeOval: '◯ אליפסה',
+    shapeArrow: '→ חץ',
+    addShape: '+ צורה',
+    stampApproved: 'מאושר',
+    stampPaid: 'שולם',
+    stampDraft: 'טיוטה',
+    stampDate: 'תאריך של היום',
+    addStamp: '🖊 חותמת',
+    movePageLeft: '◀ סידור',
+    movePageRight: 'סידור ▶',
+    splitRangePlaceholder: 'למשל 1-3,5',
+    exportRange: '✂ עמודים ל-PDF',
+    statusDrawPrompt: 'ציירו עם העכבר או האצבע...',
+    statusShapePrompt: 'גררו כדי לצייר צורה...',
+    statusRangeEmpty: 'הזינו מספרי עמודים, למשל 1-3,5',
+    statusRangeInvalid: 'לא ניתן לפענח את מספרי העמודים',
+    statusRangeSaved: 'העמודים נשמרו כ-PDF נפרד',
+    deleteSelected: '🗑 מחק את הנבחר',
+    addImage: '+ תמונה',
+    save: 'שמור PDF',
+    exportPage: 'עמוד כתמונה',
+    exportAll: 'כל העמודים (ZIP)',
+    emptyMain: 'טען קובץ PDF: טקסט, חתימות, חותמות, הדגשות — הכול ניתן לעריכה ישירות על העמוד.',
+    emptyHint: 'לחץ על טקסט קיים במסמך כדי לערוך אותו במקום (מאחורי הקלעים: הטקסט הישן מכוסה בריבוע וטקסט חדש מוצב מעליו — זו לא כתיבה מחדש אמיתית של זרם הטקסט של ה-PDF).',
+    sigTitle: 'ציירו את החתימה שלכם',
+    sigHint: 'ציירו בעכבר או באצבע. "סיום" יוסיף את החתימה לעמוד.',
+    sigClear: 'נקה',
+    sigCancel: 'ביטול',
+    sigDone: 'סיום',
+    statusLoading: 'טוען...',
+    statusReady: 'מוכן',
+    statusSaving: 'שומר...',
+    statusSaved: 'נשמר',
+    statusSaveError: 'שגיאת שמירה',
+    statusExportPage: 'מייצא עמוד...',
+    statusExportAll: 'מייצא את כל העמודים...',
+    statusExportOf: (i, n) => `מייצא עמוד ${i} מתוך ${n}...`,
+    statusExportError: 'שגיאת ייצוא',
+    statusHighlightPrompt: 'גררו כדי לבחור אזור...',
+    saveErrorAlert: (msg) => 'לא ניתן היה לשמור את ה-PDF: ' + msg,
+    clickToEdit: 'לחצו כדי לערוך טקסט זה',
+    doubleClickDelete: 'לחיצה כפולה למחיקה',
+    defaultText: 'טקסט',
+    rotatePage: '⟳ סובב',
+    deletePage: 'מחק עמוד',
+    restorePage: 'שחזר עמוד',
+    mergeAdd: '+ מזג PDF',
+    mergePending: (n) => `קבצים להוספה: ${n}`,
+    mergeClear: 'נקה',
+    deletedBanner: 'עמוד זה יימחק בעת השמירה',
+    rotatedBadge: (deg) => ` · ⟳${deg}°`,
+    docxMode: 'Word (.docx)',
+    backToPdf: '← PDF',
+    docxOpen: 'פתח .docx',
+    docxParagraph: 'פסקה',
+    docxExport: 'ייצוא .docx',
+    docxStatusLoading: 'טוען .docx...',
+    docxStatusLoaded: 'המסמך נטען',
+    docxStatusExporting: 'בונה .docx...',
+    docxStatusExported: 'הקובץ נשמר',
+    docxStatusError: 'עיבוד הקובץ נכשל',
+    docxLibMissing: 'טעינת ספריית ה-.docx נכשלה — בדקו את החיבור לאינטרנט וטענו מחדש',
+    docxInsertTable: '+ טבלה',
+    docxInsertImage: '+ תמונה',
+    supportLink: '☕ תמיכה בפרויקט',
+    docxTableHint: 'קליק ימני על תא — הוספה/מחיקה של שורה או עמודה',
+    docxRowBelow: '+ שורה מתחת',
+    docxRowDelete: '− מחק שורה',
+    docxColRight: '+ עמודה מימין',
+    docxColDelete: '− מחק עמודה',
+    xlsxMode: 'גיליון (.xlsx)',
+    pdfToDocx: 'PDF → Word',
+    useSavedSig: '+ החתימה שלי',
+    xlsxOpen: 'פתח .xlsx',
+    xlsxAddRow: '+ שורה',
+    xlsxAddCol: '+ עמודה',
+    xlsxExport: 'ייצוא .xlsx',
+    xlsxHint: 'נוסחאות: =SUM(A1:A5), =AVERAGE(A1:A5), =MIN(...), =MAX(...), =A1+B2',
+    xlsxStatusLoaded: 'הגיליון נטען',
+    xlsxStatusExported: 'הקובץ נשמר',
+    xlsxStatusError: 'עיבוד הקובץ נכשל',
+    autosaveRestored: 'שינויים שלא נשמרו שוחזרו'
+  }
+};
+let currentLang = localStorage.getItem('pdfEditorLang') || 'ru';
+
+function t(key, ...args){
+  const dict = translations[currentLang] || translations.ru;
+  const val = dict[key] !== undefined ? dict[key] : translations.ru[key];
+  return typeof val === 'function' ? val(...args) : val;
+}
+
+function applyTranslations(){
+  document.querySelectorAll('[data-i18n]').forEach((el) => {
+    el.textContent = t(el.getAttribute('data-i18n'));
+  });
+  document.querySelectorAll('[data-i18n-title]').forEach((el) => {
+    el.title = t(el.getAttribute('data-i18n-title'));
+  });
+  document.querySelectorAll('[data-i18n-placeholder]').forEach((el) => {
+    el.placeholder = t(el.getAttribute('data-i18n-placeholder'));
+  });
+}
+
+function setLanguage(lang){
+  currentLang = translations[lang] ? lang : 'ru';
+  localStorage.setItem('pdfEditorLang', currentLang);
+  document.documentElement.lang = currentLang;
+  document.documentElement.dir = currentLang === 'he' ? 'rtl' : 'ltr';
+  applyTranslations();
+  if(pdfJsDoc){ updatePageInfo(); updateDeletedBanner(); updateMergeBadge(); }
+}
+
+let originalBytes = null;   // ArrayBuffer of the loaded PDF (unmodified)
+let pdfJsDoc = null;        // pdf.js document, for rendering/preview
+let currentPageNum = 1;
+let totalPages = 1;
+let currentScale = 1.5;
+let currentViewport = null;
+let highlightMode = false;
+let drawMode = false;      // freehand "pencil" tool
+let shapeMode = false;     // rectangle/oval/arrow tool
+let pageOrder = null;      // null = natural 1..totalPages order; else array of original page numbers in display order
+
+// edits[pageIndex] = array of { type:'text'|'sig', xRatio, yRatio, wRatio, hRatio, ... }
+// ratios are relative to the rendered page canvas size at render time (top-left origin)
+let edits = {};
+
+// Page management: rotation is applied only at save time (added to the page's existing
+// rotation), deletion marks a page to be dropped on save, merges are whole PDFs appended
+// at the end. None of this touches the live pdf.js preview beyond the "deleted" banner.
+let rotations = {};        // pageNum -> extra degrees (0/90/180/270)
+let deletedPages = new Set(); // pageNum set
+let pendingMerges = [];    // [{ name, bytes: ArrayBuffer }]
+
+// Form fields (basic AcroForm support): fieldName -> current value (string, or
+// boolean for checkboxes). Read from pdf.js annotations, written back via pdf-lib on save.
+let formFieldValues = {};
+
+// Which PDF file is currently open, used only as an autosave key (name+size — good
+// enough to avoid clobbering a different file's draft, not a real content hash).
+let currentFileMeta = null;
+let autosaveTimer = null;
+
+// Undo/redo: a small stack of JSON snapshots of {edits, rotations, deletedPages}.
+// Snapshotting the whole thing is wasteful for huge documents but simple and correct,
+// and these documents are small enough in practice that it doesn't matter.
+let undoStack = [];
+let redoStack = [];
+
+// Selection (for the Delete key) — tracks the one overlay item last interacted with.
+let selectedItemRef = null;
+let selectedEl = null;
+
+const fileInput = document.getElementById('fileInput');
+const pdfCanvas = document.getElementById('pdfCanvas');
+const overlay = document.getElementById('overlay');
+// Safety net: never let the browser start its own native drag (of an image, or of
+// selected text) from inside the overlay -- that silently steals the gesture from
+// our own pointer-based dragging/resizing and leaves a box looking "stuck".
+overlay.addEventListener('dragstart', (e) => e.preventDefault());
+const pageWrap = document.getElementById('pageWrap');
+const emptyMsg = document.getElementById('empty');
+const addTextBtn = document.getElementById('addTextBtn');
+const addSigBtn = document.getElementById('addSigBtn');
+const addMaskBtn = document.getElementById('addMaskBtn');
+const addHighlightBtn = document.getElementById('addHighlightBtn');
+const deleteSelectedBtn = document.getElementById('deleteSelectedBtn');
+const highlightColorPicker = document.getElementById('highlightColorPicker');
+const addDrawBtn = document.getElementById('addDrawBtn');
+const drawColorPicker = document.getElementById('drawColorPicker');
+const shapeTypeSelect = document.getElementById('shapeTypeSelect');
+const addShapeBtn = document.getElementById('addShapeBtn');
+const shapePreviewSvg = document.getElementById('shapePreviewSvg');
+const stampSelect = document.getElementById('stampSelect');
+const addStampBtn = document.getElementById('addStampBtn');
+const movePageLeftBtn = document.getElementById('movePageLeftBtn');
+const movePageRightBtn = document.getElementById('movePageRightBtn');
+const splitRangeInput = document.getElementById('splitRangeInput');
+const exportRangeBtn = document.getElementById('exportRangeBtn');
+const addImageLabel = document.getElementById('addImageLabel');
+const imageInput = document.getElementById('imageInput');
+const textHitLayer = document.getElementById('textHitLayer');
+const drawLayer = document.getElementById('drawLayer');
+const drawRect = document.getElementById('drawRect');
+const exportFormatSel = document.getElementById('exportFormat');
+const exportPageBtn = document.getElementById('exportPageBtn');
+const exportAllBtn = document.getElementById('exportAllBtn');
+const saveBtn = document.getElementById('saveBtn');
+const prevPageBtn = document.getElementById('prevPage');
+const nextPageBtn = document.getElementById('nextPage');
+const pageInfo = document.getElementById('pageInfo');
+const rotateBtn = document.getElementById('rotateBtn');
+const deleteBtn = document.getElementById('deleteBtn');
+const restoreBtn = document.getElementById('restoreBtn');
+const deletedBanner = document.getElementById('deletedBanner');
+const mergeLabel = document.getElementById('mergeLabel');
+const mergeInput = document.getElementById('mergeInput');
+const mergeBadge = document.getElementById('mergeBadge');
+const statusEl = document.getElementById('status');
+const fontSizeSel = document.getElementById('fontSize');
+const textColorInput = document.getElementById('textColor');
+const langSelect = document.getElementById('langSelect');
+const formFieldLayer = document.getElementById('formFieldLayer');
+const useSavedSigBtn = document.getElementById('useSavedSigBtn');
+const pdfToDocxBtn = document.getElementById('pdfToDocxBtn');
+const xlsxModeBtn = document.getElementById('xlsxModeBtn');
+const xlsxBackBtn = document.getElementById('xlsxBackBtn');
+const xlsxSection = document.getElementById('xlsxSection');
+const supportLinkEl = document.getElementById('supportLink');
+
+function setStatus(msg){ statusEl.textContent = msg || ''; }
+
+// ---- Three mutually-exclusive views: the PDF tools, the Word editor, the spreadsheet ----
+function showView(view){
+  mainEl.style.display = view === 'pdf' ? 'flex' : 'none';
+  docxSection.classList.toggle('show', view === 'docx');
+  xlsxSection.classList.toggle('show', view === 'xlsx');
+}
+
+langSelect.value = currentLang;
+langSelect.addEventListener('change', () => setLanguage(langSelect.value));
+setLanguage(currentLang);
+
+fileInput.addEventListener('change', async (e) => {
+  const file = e.target.files[0];
+  if(file) await loadPdfFile(file);
+  fileInput.value = '';
+});
+
+// Shared by the "Открыть PDF" input and by dropping a file onto the page.
+async function loadPdfFile(file){
+  setStatus(t('statusLoading'));
+  const buf = await file.arrayBuffer();
+  originalBytes = buf.slice(0); // keep a pristine copy
+  const loadingTask = pdfjsLib.getDocument({ data: buf.slice(0) });
+  pdfJsDoc = await loadingTask.promise;
+  totalPages = pdfJsDoc.numPages;
+  currentPageNum = 1;
+  edits = {};
+  rotations = {};
+  deletedPages = new Set();
+  pendingMerges = [];
+  formFieldValues = {};
+  undoStack = [];
+  redoStack = [];
+  pageOrder = null;
+  selectedItemRef = null;
+  selectedEl = null;
+  deleteSelectedBtn.disabled = true;
+  currentFileMeta = { name: file.name, size: file.size };
+  updateMergeBadge();
+  emptyMsg.style.display = 'none';
+  pageWrap.style.display = 'block';
+  addTextBtn.disabled = false;
+  addSigBtn.disabled = false;
+  addMaskBtn.disabled = false;
+  addHighlightBtn.disabled = false;
+  addDrawBtn.disabled = false;
+  addShapeBtn.disabled = false;
+  addStampBtn.disabled = false;
+  addImageLabel.style.opacity = '1';
+  addImageLabel.style.pointerEvents = 'auto';
+  rotateBtn.disabled = false;
+  deleteBtn.disabled = false;
+  movePageLeftBtn.disabled = false;
+  movePageRightBtn.disabled = false;
+  mergeLabel.style.opacity = '1';
+  mergeLabel.style.pointerEvents = 'auto';
+  saveBtn.disabled = false;
+  exportPageBtn.disabled = false;
+  exportAllBtn.disabled = false;
+  exportRangeBtn.disabled = false;
+  prevPageBtn.disabled = false;
+  nextPageBtn.disabled = false;
+  pdfToDocxBtn.disabled = false;
+  if(localStorage.getItem('pdfEditorSavedSig')){
+    useSavedSigBtn.style.display = '';
+    useSavedSigBtn.disabled = false;
+  }
+  restoreAutosave();
+  await renderPage(currentPageNum);
+  setStatus(t('statusReady'));
+}
+
+// ---- Drag-and-drop a PDF straight onto the page (anywhere in the window while the
+// PDF view is showing), instead of only through the "Открыть PDF" button. ----
+['dragover', 'dragenter'].forEach((evt) => {
+  window.addEventListener(evt, (e) => {
+    if(docxSection.classList.contains('show') || xlsxSection.classList.contains('show')) return;
+    e.preventDefault();
+    pageWrap.classList.add('drop-active');
+    emptyMsg.classList.add('drop-active');
+  });
+});
+['dragleave', 'drop'].forEach((evt) => {
+  window.addEventListener(evt, () => {
+    pageWrap.classList.remove('drop-active');
+    emptyMsg.classList.remove('drop-active');
+  });
+});
+window.addEventListener('drop', async (e) => {
+  if(docxSection.classList.contains('show') || xlsxSection.classList.contains('show')) return;
+  e.preventDefault();
+  const file = e.dataTransfer.files && e.dataTransfer.files[0];
+  if(file && file.type === 'application/pdf') await loadPdfFile(file);
+});
+
+// ---- Autosave: periodically stash {edits, rotations, deletedPages, formFieldValues}
+// in localStorage, keyed by the open file's name+size, so an accidental tab close
+// doesn't lose work. Not a real file hash — reopening a different file with the same
+// name/size would wrongly restore the old draft, but that's a rare, low-cost mistake. ----
+function autosaveKey(){
+  return currentFileMeta ? ('pdfEditorAutosave::' + currentFileMeta.name + '::' + currentFileMeta.size) : null;
+}
+function scheduleAutosave(){
+  const key = autosaveKey();
+  if(!key) return;
+  clearTimeout(autosaveTimer);
+  autosaveTimer = setTimeout(() => {
+    try{
+      localStorage.setItem(key, JSON.stringify({
+        edits, rotations, deletedPages: Array.from(deletedPages), formFieldValues, pageOrder, ts: Date.now()
+      }));
+    }catch(err){ /* storage full/unavailable — skip silently, not fatal */ }
+  }, 800);
+}
+function restoreAutosave(){
+  const key = autosaveKey();
+  if(!key) return;
+  try{
+    const raw = localStorage.getItem(key);
+    if(!raw) return;
+    const snap = JSON.parse(raw);
+    edits = snap.edits || {};
+    rotations = snap.rotations || {};
+    deletedPages = new Set(snap.deletedPages || []);
+    formFieldValues = snap.formFieldValues || {};
+    pageOrder = snap.pageOrder || null;
+    setStatus(t('autosaveRestored'));
+  }catch(err){ /* corrupt entry — ignore, start clean */ }
+}
+
+// ---- Undo / redo: snapshot the whole mutable PDF-edit state as JSON. Simple and
+// correct; the documents this tool handles are small enough that this isn't costly. ----
+function snapshotState(){
+  return JSON.stringify({ edits, rotations, deletedPages: Array.from(deletedPages), pageOrder });
+}
+function pushUndo(){
+  undoStack.push(snapshotState());
+  if(undoStack.length > 30) undoStack.shift();
+  redoStack = [];
+}
+function restoreSnapshot(str){
+  const snap = JSON.parse(str);
+  edits = snap.edits || {};
+  rotations = snap.rotations || {};
+  deletedPages = new Set(snap.deletedPages || []);
+  pageOrder = snap.pageOrder || null;
+  selectedItemRef = null;
+  selectedEl = null;
+  deleteSelectedBtn.disabled = true;
+  rebuildOverlay();
+  updatePageInfo();
+  updateDeletedBanner();
+  updateMergeBadge();
+  scheduleAutosave();
+}
+function undo(){
+  if(!undoStack.length) return;
+  redoStack.push(snapshotState());
+  restoreSnapshot(undoStack.pop());
+}
+function redo(){
+  if(!redoStack.length) return;
+  undoStack.push(snapshotState());
+  restoreSnapshot(redoStack.pop());
+}
+
+// ---- Keyboard shortcuts: Ctrl/Cmd+S save, Ctrl/Cmd+Z undo, Ctrl/Cmd+Shift+Z or
+// Ctrl/Cmd+Y redo, Delete/Backspace removes the last-selected overlay item — but
+// never while the person is actually typing somewhere editable. ----
+document.addEventListener('keydown', (e) => {
+  const active = document.activeElement;
+  const tag = active && active.tagName;
+  const isEditableFocus = active && (active.isContentEditable || tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT');
+  const ctrlOrCmd = e.ctrlKey || e.metaKey;
+  const key = e.key.toLowerCase();
+
+  if(ctrlOrCmd && key === 's'){
+    e.preventDefault();
+    if(xlsxSection.classList.contains('show')){ xlsxExportBtn.click(); }
+    else if(docxSection.classList.contains('show')){ docxExportBtn.click(); }
+    else if(!saveBtn.disabled){ saveBtn.click(); }
+    return;
+  }
+  const inPdfView = !docxSection.classList.contains('show') && !xlsxSection.classList.contains('show');
+  if(!inPdfView) return;
+  if(ctrlOrCmd && key === 'z' && !e.shiftKey){ e.preventDefault(); undo(); return; }
+  if(ctrlOrCmd && (key === 'y' || (key === 'z' && e.shiftKey))){ e.preventDefault(); redo(); return; }
+  if((e.key === 'Delete' || e.key === 'Backspace') && !isEditableFocus && selectedItemRef){
+    e.preventDefault();
+    deleteSelectedItem();
+  }
+});
+
+function selectOverlayEl(el, item){
+  if(selectedEl) selectedEl.style.outline = '';
+  selectedEl = el;
+  selectedItemRef = item;
+  el.style.outline = '2px solid #e0a500';
+  updateDeleteBtnState();
+}
+
+function updateDeleteBtnState(){
+  deleteSelectedBtn.disabled = !selectedItemRef;
+}
+
+function deleteSelectedItem(){
+  if(!selectedItemRef) return;
+  pushUndo();
+  const list = edits[currentPageNum] || [];
+  const i = list.indexOf(selectedItemRef);
+  if(i > -1) list.splice(i, 1);
+  selectedItemRef = null;
+  selectedEl = null;
+  rebuildOverlay();
+  scheduleAutosave();
+  updateDeleteBtnState();
+}
+
+deleteSelectedBtn.addEventListener('click', deleteSelectedItem);
+
+async function renderPage(num){
+  const page = await pdfJsDoc.getPage(num);
+  const viewport = page.getViewport({ scale: currentScale });
+  currentViewport = viewport;
+  pdfCanvas.width = viewport.width;
+  pdfCanvas.height = viewport.height;
+  overlay.style.width = viewport.width + 'px';
+  overlay.style.height = viewport.height + 'px';
+  textHitLayer.style.width = viewport.width + 'px';
+  textHitLayer.style.height = viewport.height + 'px';
+  formFieldLayer.style.width = viewport.width + 'px';
+  formFieldLayer.style.height = viewport.height + 'px';
+  const ctx = pdfCanvas.getContext('2d');
+  await page.render({ canvasContext: ctx, viewport }).promise;
+  updatePageInfo();
+  await buildTextHitLayer(page, viewport);
+  await buildFormFieldLayer(page, viewport);
+  rebuildOverlay();
+  updateDeletedBanner();
+}
+
+// ---- Basic AcroForm support: render each text field / checkbox pdf.js finds as a
+// plain HTML input positioned over it. Values are kept in formFieldValues and written
+// back into the real PDF fields on save via pdf-lib. Radio buttons, dropdowns, and any
+// field pdf.js can't parse the rect for are skipped — honest limitation, not a bug. ----
+async function buildFormFieldLayer(page, viewport){
+  formFieldLayer.innerHTML = '';
+  let annotations;
+  try{ annotations = await page.getAnnotations({ intent: 'display' }); }catch(err){ return; }
+  annotations.forEach((a) => {
+    if(!a.fieldName || (a.fieldType !== 'Tx' && !(a.fieldType === 'Btn' && a.checkBox))) return;
+    const rect = a.rect;
+    const p1 = pdfjsLib.Util.applyTransform([rect[0], rect[1]], viewport.transform);
+    const p2 = pdfjsLib.Util.applyTransform([rect[2], rect[3]], viewport.transform);
+    const left = Math.min(p1[0], p2[0]);
+    const top = Math.min(p1[1], p2[1]);
+    const width = Math.abs(p2[0] - p1[0]);
+    const height = Math.abs(p2[1] - p1[1]);
+    const name = a.fieldName;
+    if(formFieldValues[name] === undefined){
+      formFieldValues[name] = a.fieldType === 'Btn' ? !!a.fieldValue : (a.fieldValue || '');
+    }
+    const input = document.createElement('input');
+    input.className = 'form-field-input';
+    input.style.left = left + 'px';
+    input.style.top = top + 'px';
+    input.style.width = Math.max(10, width) + 'px';
+    input.style.height = Math.max(10, height) + 'px';
+    if(a.fieldType === 'Btn'){
+      input.type = 'checkbox';
+      input.checked = !!formFieldValues[name];
+      input.addEventListener('change', () => { formFieldValues[name] = input.checked; scheduleAutosave(); });
+    } else {
+      input.type = 'text';
+      input.value = formFieldValues[name] || '';
+      input.style.fontSize = Math.max(8, height * 0.6) + 'px';
+      input.addEventListener('input', () => { formFieldValues[name] = input.value; scheduleAutosave(); });
+    }
+    formFieldLayer.appendChild(input);
+  });
+}
+
+function ensurePageOrder(){
+  if(!pageOrder || pageOrder.length !== totalPages){
+    pageOrder = Array.from({ length: totalPages }, (_, i) => i + 1);
+  }
+}
+
+function updatePageInfo(){
+  ensurePageOrder();
+  const pos = pageOrder.indexOf(currentPageNum);
+  const rot = rotations[currentPageNum] || 0;
+  pageInfo.textContent = (pos + 1) + ' / ' + totalPages + (rot ? t('rotatedBadge', rot) : '');
+}
+
+function updateDeletedBanner(){
+  const isDeleted = deletedPages.has(currentPageNum);
+  deletedBanner.classList.toggle('show', isDeleted);
+  deleteBtn.textContent = isDeleted ? t('restorePage') : t('deletePage');
+}
+
+// Builds invisible clickable boxes over each run of text pdf.js can detect, so the
+// user can click existing PDF text to "edit" it. Under the hood this is still mask +
+// overlay (see note in the empty-state hint) — true in-place rewriting of the PDF's
+// text content stream is a much bigger job than pdf-lib supports out of the box.
+async function buildTextHitLayer(page, viewport){
+  textHitLayer.innerHTML = '';
+  let textContent;
+  try{ textContent = await page.getTextContent(); }catch(err){ return; }
+  const scale = Math.hypot(viewport.transform[0], viewport.transform[1]);
+  textContent.items.forEach((item) => {
+    if(!item.str || !item.str.trim()) return;
+    const tx = pdfjsLib.Util.transform(viewport.transform, item.transform);
+    const fontHeight = Math.hypot(tx[2], tx[3]);
+    const left = tx[4];
+    const top = tx[5] - fontHeight;
+    const width = (item.width ? item.width * scale : fontHeight * item.str.length * 0.5);
+    const height = fontHeight * 1.2;
+    const div = document.createElement('div');
+    div.className = 'text-hit';
+    div.style.left = left + 'px';
+    div.style.top = top + 'px';
+    div.style.width = Math.max(4, width) + 'px';
+    div.style.height = Math.max(4, height) + 'px';
+    div.title = t('clickToEdit');
+    div.addEventListener('click', () => {
+      startEditExistingText(item.str, { left, top, width: Math.max(4, width), height: Math.max(4, height) }, fontHeight);
+    });
+    textHitLayer.appendChild(div);
+  });
+}
+
+function startEditExistingText(str, box, fontHeight){
+  pushUndo();
+  if(!edits[currentPageNum]) edits[currentPageNum] = [];
+  const pad = 2;
+  edits[currentPageNum].push({
+    type: 'mask',
+    xRatio: (box.left - pad) / pdfCanvas.width,
+    yRatio: (box.top - pad) / pdfCanvas.height,
+    wRatio: (box.width + pad * 2) / pdfCanvas.width,
+    hRatio: (box.height + pad * 2) / pdfCanvas.height
+  });
+  edits[currentPageNum].push({
+    type: 'text',
+    xRatio: box.left / pdfCanvas.width,
+    yRatio: box.top / pdfCanvas.height,
+    text: str,
+    fontSize: Math.max(8, Math.round(fontHeight)),
+    color: '#000000',
+    autofocus: true
+  });
+  rebuildOverlay();
+  scheduleAutosave();
+}
+
+function rebuildOverlay(){
+  overlay.innerHTML = '';
+  const list = edits[currentPageNum] || [];
+  list.forEach((item, idx) => {
+    if(item.type === 'mask'){
+      const el = document.createElement('div');
+      el.className = 'mask-box';
+      el.style.left = (item.xRatio * pdfCanvas.width) + 'px';
+      el.style.top = (item.yRatio * pdfCanvas.height) + 'px';
+      el.style.width = (item.wRatio * pdfCanvas.width) + 'px';
+      el.style.height = (item.hRatio * pdfCanvas.height) + 'px';
+      const handle = document.createElement('div');
+      handle.className = 'resize-handle';
+      el.appendChild(handle);
+      makeResizable(el, handle, item, pdfCanvas);
+      makeDraggable(el, item, pdfCanvas);
+      attachDelete(el, idx, 'mask');
+      overlay.appendChild(el);
+    } else if(item.type === 'text'){
+      const el = document.createElement('div');
+      el.className = 'text-box';
+      el.contentEditable = 'true';
+      el.style.left = (item.xRatio * pdfCanvas.width) + 'px';
+      el.style.top = (item.yRatio * pdfCanvas.height) + 'px';
+      el.style.fontSize = item.fontSize + 'px';
+      el.style.color = item.color;
+      el.textContent = item.text;
+      el.addEventListener('input', () => { item.text = el.textContent; scheduleAutosave(); });
+      makeDraggable(el, item, pdfCanvas);
+      attachDelete(el, idx, 'text');
+      overlay.appendChild(el);
+      if(item.autofocus){ delete item.autofocus; setTimeout(() => { el.focus(); placeCaretAtEnd(el); }, 0); }
+    } else if(item.type === 'sig'){
+      const img = document.createElement('img');
+      img.className = 'sig-img';
+      img.draggable = false;
+      img.src = item.dataUrl;
+      img.style.left = (item.xRatio * pdfCanvas.width) + 'px';
+      img.style.top = (item.yRatio * pdfCanvas.height) + 'px';
+      img.style.width = (item.wRatio * pdfCanvas.width) + 'px';
+      makeDraggable(img, item, pdfCanvas);
+      attachDelete(img, idx, 'sig');
+      overlay.appendChild(img);
+    } else if(item.type === 'image'){
+      const img = document.createElement('img');
+      img.className = 'image-el';
+      img.draggable = false;
+      img.src = item.dataUrl;
+      img.style.left = (item.xRatio * pdfCanvas.width) + 'px';
+      img.style.top = (item.yRatio * pdfCanvas.height) + 'px';
+      img.style.width = (item.wRatio * pdfCanvas.width) + 'px';
+      img.style.height = (item.hRatio * pdfCanvas.height) + 'px';
+      const handle = document.createElement('div');
+      handle.className = 'resize-handle';
+      img.style.position = 'absolute';
+      const wrap = document.createElement('div');
+      wrap.style.position = 'absolute';
+      wrap.style.touchAction = 'none';
+      wrap.style.left = img.style.left;
+      wrap.style.top = img.style.top;
+      wrap.style.width = img.style.width;
+      wrap.style.height = img.style.height;
+      img.style.left = '0'; img.style.top = '0'; img.style.width = '100%'; img.style.height = '100%';
+      wrap.appendChild(img);
+      wrap.appendChild(handle);
+      makeResizable(wrap, handle, item, pdfCanvas);
+      makeDraggable(wrap, item, pdfCanvas);
+      attachDelete(wrap, idx, 'image');
+      overlay.appendChild(wrap);
+    } else if(item.type === 'highlight'){
+      const el = document.createElement('div');
+      el.className = 'highlight-box';
+      el.style.background = item.color || '#ffe36b';
+      el.style.left = (item.xRatio * pdfCanvas.width) + 'px';
+      el.style.top = (item.yRatio * pdfCanvas.height) + 'px';
+      el.style.width = (item.wRatio * pdfCanvas.width) + 'px';
+      el.style.height = (item.hRatio * pdfCanvas.height) + 'px';
+      const handle = document.createElement('div');
+      handle.className = 'resize-handle';
+      el.appendChild(handle);
+      makeResizable(el, handle, item, pdfCanvas);
+      makeDraggable(el, item, pdfCanvas);
+      attachDelete(el, idx, 'highlight');
+      overlay.appendChild(el);
+    } else if(item.type === 'draw'){
+      overlay.appendChild(buildDrawEl(item, idx));
+    } else if(item.type === 'shape'){
+      overlay.appendChild(buildShapeEl(item, idx));
+    }
+  });
+}
+
+// ---- Freehand drawing: a <polyline> of ratio-points inside a small absolutely
+// positioned SVG wrapper sized to the item's own bounding box, so dragging it just
+// means moving the wrapper (no need to touch every point individually while dragging). ----
+function drawItemBounds(item){
+  const xs = item.points.map((p) => p.x), ys = item.points.map((p) => p.y);
+  const minX = Math.min(...xs), minY = Math.min(...ys);
+  const maxX = Math.max(...xs), maxY = Math.max(...ys);
+  // pad is a pixel amount (stroke width margin) — convert to the same 0..1 ratio
+  // space as the points before mixing it into this math, or it swamps small ratios.
+  const padPx = (item.lineWidth || 3) + 2;
+  const padX = padPx / pdfCanvas.width, padY = padPx / pdfCanvas.height;
+  return { minX: minX - padX, minY: minY - padY, w: (maxX - minX) + padX * 2, h: (maxY - minY) + padY * 2 };
+}
+function buildDrawEl(item, idx){
+  const b = drawItemBounds(item);
+  const wrap = document.createElement('div');
+  wrap.className = 'shape-el';
+  wrap.style.left = (b.minX * pdfCanvas.width) + 'px';
+  wrap.style.top = (b.minY * pdfCanvas.height) + 'px';
+  wrap.style.width = (b.w * pdfCanvas.width) + 'px';
+  wrap.style.height = (b.h * pdfCanvas.height) + 'px';
+  const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+  svg.setAttribute('viewBox', `0 0 ${b.w * pdfCanvas.width} ${b.h * pdfCanvas.height}`);
+  const poly = document.createElementNS('http://www.w3.org/2000/svg', 'polyline');
+  const pts = item.points.map((p) => `${(p.x - b.minX) * pdfCanvas.width},${(p.y - b.minY) * pdfCanvas.height}`).join(' ');
+  poly.setAttribute('points', pts);
+  poly.setAttribute('fill', 'none');
+  poly.setAttribute('stroke', item.color || '#e0393b');
+  poly.setAttribute('stroke-width', item.lineWidth || 3);
+  poly.setAttribute('stroke-linecap', 'round');
+  poly.setAttribute('stroke-linejoin', 'round');
+  svg.appendChild(poly);
+  wrap.appendChild(svg);
+  makeDraggableShape(wrap, item, pdfCanvas, 'points');
+  attachDelete(wrap, idx, 'draw');
+  return wrap;
+}
+
+// ---- Shapes (rectangle/oval/arrow outline): stored as the two corner points the
+// person dragged (x1/y1 start, x2/y2 end) so an arrow keeps its direction; rect/oval
+// just use the bounding box of those two points. ----
+function buildShapeEl(item, idx){
+  const minX = Math.min(item.x1Ratio, item.x2Ratio), minY = Math.min(item.y1Ratio, item.y2Ratio);
+  const w = Math.max(0.01, Math.abs(item.x2Ratio - item.x1Ratio));
+  const h = Math.max(0.01, Math.abs(item.y2Ratio - item.y1Ratio));
+  const wrap = document.createElement('div');
+  wrap.className = 'shape-el';
+  wrap.style.left = (minX * pdfCanvas.width) + 'px';
+  wrap.style.top = (minY * pdfCanvas.height) + 'px';
+  wrap.style.width = (w * pdfCanvas.width) + 'px';
+  wrap.style.height = (h * pdfCanvas.height) + 'px';
+  const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+  const pw = w * pdfCanvas.width, ph = h * pdfCanvas.height;
+  svg.setAttribute('viewBox', `0 0 ${pw} ${ph}`);
+  renderShapeSvg(svg, item.shapeType, item, pdfCanvas.width, pdfCanvas.height, minX * pdfCanvas.width, minY * pdfCanvas.height);
+  wrap.appendChild(svg);
+  makeDraggableShape(wrap, item, pdfCanvas, 'shape');
+  attachDelete(wrap, idx, 'shape');
+  return wrap;
+}
+// pw/ph are the full canvas's pixel dimensions (used to turn the item's ratios into
+// pixels); offsetX/offsetY shift those pixels into the caller's own local coordinate
+// space (0 when the svg's viewBox already spans the whole canvas, as in the live
+// preview; the bounding box's own top-left when it's a small per-item svg, as in
+// buildShapeEl) — this keeps the math identical to renderShapeOnCanvas's.
+function renderShapeSvg(svg, shapeType, item, pw, ph, offsetX, offsetY){
+  offsetX = offsetX || 0; offsetY = offsetY || 0;
+  const color = item.color || '#e0393b';
+  const sw = item.lineWidth || 3;
+  const x1 = item.x1Ratio * pw - offsetX, y1 = item.y1Ratio * ph - offsetY;
+  const x2 = item.x2Ratio * pw - offsetX, y2 = item.y2Ratio * ph - offsetY;
+  if(shapeType === 'rect'){
+    const r = document.createElementNS('http://www.w3.org/2000/svg', 'rect');
+    r.setAttribute('x', Math.min(x1, x2)); r.setAttribute('y', Math.min(y1, y2));
+    r.setAttribute('width', Math.max(0.01, Math.abs(x2 - x1))); r.setAttribute('height', Math.max(0.01, Math.abs(y2 - y1)));
+    r.setAttribute('fill', 'none'); r.setAttribute('stroke', color); r.setAttribute('stroke-width', sw);
+    svg.appendChild(r);
+  } else if(shapeType === 'oval'){
+    const el = document.createElementNS('http://www.w3.org/2000/svg', 'ellipse');
+    el.setAttribute('cx', (x1 + x2) / 2); el.setAttribute('cy', (y1 + y2) / 2);
+    el.setAttribute('rx', Math.max(0.01, Math.abs(x2 - x1) / 2)); el.setAttribute('ry', Math.max(0.01, Math.abs(y2 - y1) / 2));
+    el.setAttribute('fill', 'none'); el.setAttribute('stroke', color); el.setAttribute('stroke-width', sw);
+    svg.appendChild(el);
+  } else { // arrow — line from the item's actual start point to its actual end point
+    const line = document.createElementNS('http://www.w3.org/2000/svg', 'line');
+    line.setAttribute('x1', x1); line.setAttribute('y1', y1); line.setAttribute('x2', x2); line.setAttribute('y2', y2);
+    line.setAttribute('stroke', color); line.setAttribute('stroke-width', sw); line.setAttribute('stroke-linecap', 'round');
+    svg.appendChild(line);
+    const angle = Math.atan2(y2 - y1, x2 - x1);
+    const headLen = Math.max(10, sw * 4);
+    const p1x = x2 - headLen * Math.cos(angle - Math.PI / 7), p1y = y2 - headLen * Math.sin(angle - Math.PI / 7);
+    const p2x = x2 - headLen * Math.cos(angle + Math.PI / 7), p2y = y2 - headLen * Math.sin(angle + Math.PI / 7);
+    const head = document.createElementNS('http://www.w3.org/2000/svg', 'polygon');
+    head.setAttribute('points', `${x2},${y2} ${p1x},${p1y} ${p2x},${p2y}`);
+    head.setAttribute('fill', color);
+    svg.appendChild(head);
+  }
+}
+
+// Canvas-2D mirror of renderShapeSvg, used when flattening a page to a PNG/JPEG
+// (export-as-image / ZIP-all-pages) instead of embedding vector shapes in a PDF.
+function renderShapeOnCanvas(ctx, item, cw, ch){
+  const x1 = item.x1Ratio * cw, y1 = item.y1Ratio * ch, x2 = item.x2Ratio * cw, y2 = item.y2Ratio * ch;
+  const color = item.color || '#e0393b';
+  const sw = item.lineWidth || 3;
+  ctx.strokeStyle = color; ctx.fillStyle = color; ctx.lineWidth = sw;
+  if(item.shapeType === 'rect'){
+    ctx.strokeRect(Math.min(x1, x2), Math.min(y1, y2), Math.abs(x2 - x1), Math.abs(y2 - y1));
+  } else if(item.shapeType === 'oval'){
+    const cx = (x1 + x2) / 2, cy = (y1 + y2) / 2, rx = Math.abs(x2 - x1) / 2, ry = Math.abs(y2 - y1) / 2;
+    ctx.beginPath(); ctx.ellipse(cx, cy, Math.max(0.01, rx), Math.max(0.01, ry), 0, 0, Math.PI * 2); ctx.stroke();
+  } else { // arrow
+    ctx.beginPath(); ctx.moveTo(x1, y1); ctx.lineTo(x2, y2); ctx.stroke();
+    const angle = Math.atan2(y2 - y1, x2 - x1);
+    const headLen = Math.max(10, sw * 4);
+    const p1x = x2 - headLen * Math.cos(angle - Math.PI / 7), p1y = y2 - headLen * Math.sin(angle - Math.PI / 7);
+    const p2x = x2 - headLen * Math.cos(angle + Math.PI / 7), p2y = y2 - headLen * Math.sin(angle + Math.PI / 7);
+    ctx.beginPath(); ctx.moveTo(x2, y2); ctx.lineTo(p1x, p1y); ctx.lineTo(p2x, p2y); ctx.closePath(); ctx.fill();
+  }
+}
+
+// Drag a whole shape/draw item by its wrapper's left/top, translating all its stored
+// ratio-coordinates by the same delta at the end (kind === 'shape' -> x1/y1/x2/y2Ratio,
+// kind === 'points' -> every point in item.points).
+function makeDraggableShape(el, item, canvas, kind){
+  let pointerId = null, startX, startY, origLeft, origTop, dragging = false;
+  el.addEventListener('pointerdown', (e) => {
+    if(e.target.classList && e.target.classList.contains('del-btn')) return;
+    e.preventDefault();
+    pointerId = e.pointerId;
+    startX = e.clientX; startY = e.clientY;
+    origLeft = parseFloat(el.style.left) || 0;
+    origTop = parseFloat(el.style.top) || 0;
+    dragging = false;
+  });
+  el.addEventListener('pointermove', (e) => {
+    if(pointerId === null || e.pointerId !== pointerId) return;
+    e.preventDefault();
+    const dx = e.clientX - startX, dy = e.clientY - startY;
+    if(!dragging && Math.hypot(dx, dy) > 4){ dragging = true; pushUndo(); el.setPointerCapture(pointerId); }
+    if(dragging){
+      el.style.left = (origLeft + dx) + 'px';
+      el.style.top = (origTop + dy) + 'px';
+    }
+  });
+  el.addEventListener('pointerup', () => {
+    if(dragging && pointerId !== null){
+      const dxRatio = (parseFloat(el.style.left) - origLeft) / canvas.width;
+      const dyRatio = (parseFloat(el.style.top) - origTop) / canvas.height;
+      if(kind === 'points'){
+        item.points = item.points.map((p) => ({ x: p.x + dxRatio, y: p.y + dyRatio }));
+      } else {
+        item.x1Ratio += dxRatio; item.x2Ratio += dxRatio;
+        item.y1Ratio += dyRatio; item.y2Ratio += dyRatio;
+      }
+      try{ el.releasePointerCapture(pointerId); }catch(err){}
+      rebuildOverlay();
+      scheduleAutosave();
+    }
+    dragging = false;
+    pointerId = null;
+  });
+}
+
+function placeCaretAtEnd(el){
+  const range = document.createRange();
+  range.selectNodeContents(el);
+  range.collapse(false);
+  const sel = window.getSelection();
+  sel.removeAllRanges();
+  sel.addRange(range);
+}
+
+function attachDelete(el, idx, type){
+  el.title = t('doubleClickDelete');
+  // Any interaction with an overlay item also selects it, so Delete/Backspace
+  // (desktop) or the "Delete selected" toolbar button (mobile/touch) can remove it.
+  el.addEventListener('pointerdown', () => selectOverlayEl(el, edits[currentPageNum][idx]));
+  el.addEventListener('dblclick', (e) => {
+    e.preventDefault();
+    selectOverlayEl(el, edits[currentPageNum][idx]);
+    deleteSelectedItem();
+  });
+  // A visible delete (×) button, for everything except text boxes — appending a
+  // button inside a contentEditable text box would get swept into its saved text.
+  if(type !== 'text'){
+    const delBtn = document.createElement('button');
+    delBtn.type = 'button';
+    delBtn.className = 'del-btn';
+    delBtn.textContent = '×';
+    delBtn.title = t('deleteSelected');
+    delBtn.addEventListener('pointerdown', (e) => { e.stopPropagation(); });
+    delBtn.addEventListener('click', (e) => {
+      e.preventDefault();
+      e.stopPropagation();
+      selectOverlayEl(el, edits[currentPageNum][idx]);
+      deleteSelectedItem();
+    });
+    el.appendChild(delBtn);
+  }
+}
+
+// Drag-to-move that doesn't fight with clicking into a contentEditable box to type.
+// Key fix: we no longer grab the pointer immediately on pointerdown (that was blocking
+// the click from focusing the text box, so typing never worked). We wait until the
+// pointer has actually moved a few pixels before treating it as a drag.
+function makeDraggable(el, item, canvas){
+  let pointerId = null, startX, startY, origLeft, origTop, dragging = false, moved = false;
+  const THRESHOLD = 4;
+
+  el.addEventListener('pointerdown', (e) => {
+    if(e.target.classList && (e.target.classList.contains('resize-handle') || e.target.classList.contains('del-btn'))) return;
+    // Stop the browser's own text-selection/native-drag gesture from racing our
+    // custom drag — without this, dragging over real page text (or an <img>)
+    // can start a native drag-ghost in parallel and swallow our pointer events,
+    // leaving the box looking "stuck". Skip this for contentEditable text boxes,
+    // where preventDefault would also block the caret from being placed.
+    if(!el.isContentEditable) e.preventDefault();
+    pointerId = e.pointerId;
+    startX = e.clientX; startY = e.clientY;
+    origLeft = parseFloat(el.style.left) || 0;
+    origTop = parseFloat(el.style.top) || 0;
+    dragging = false;
+    moved = false;
+  });
+
+  el.addEventListener('pointermove', (e) => {
+    if(pointerId === null || e.pointerId !== pointerId) return;
+    e.preventDefault();
+    const dx = e.clientX - startX;
+    const dy = e.clientY - startY;
+    if(!dragging && Math.hypot(dx, dy) > THRESHOLD){
+      dragging = true;
+      moved = true;
+      pushUndo();
+      el.setPointerCapture(pointerId);
+      if(el.isContentEditable && document.activeElement === el) el.blur();
+    }
+    if(dragging){
+      const newLeft = origLeft + dx;
+      const newTop = origTop + dy;
+      el.style.left = newLeft + 'px';
+      el.style.top = newTop + 'px';
+      item.xRatio = newLeft / canvas.width;
+      item.yRatio = newTop / canvas.height;
+    }
+  });
+
+  el.addEventListener('pointerup', (e) => {
+    if(dragging && pointerId !== null){
+      try{ el.releasePointerCapture(pointerId); }catch(err){}
+    }
+    dragging = false;
+    pointerId = null;
+    // A plain click (no movement) on a contentEditable box should focus it for typing.
+    if(!moved && el.isContentEditable){
+      el.focus();
+    }
+    if(moved) scheduleAutosave();
+  });
+}
+
+function makeResizable(boxEl, handle, item, canvas){
+  let pointerId = null, startX, startY, startW, startH;
+  handle.addEventListener('pointerdown', (e) => {
+    e.stopPropagation();
+    e.preventDefault();
+    pushUndo();
+    pointerId = e.pointerId;
+    startX = e.clientX; startY = e.clientY;
+    startW = parseFloat(boxEl.style.width) || 20;
+    startH = parseFloat(boxEl.style.height) || 20;
+    handle.setPointerCapture(pointerId);
+  });
+  handle.addEventListener('pointermove', (e) => {
+    if(pointerId === null || e.pointerId !== pointerId) return;
+    e.preventDefault();
+    const dx = e.clientX - startX;
+    const dy = e.clientY - startY;
+    const newW = Math.max(10, startW + dx);
+    const newH = Math.max(10, startH + dy);
+    boxEl.style.width = newW + 'px';
+    boxEl.style.height = newH + 'px';
+    item.wRatio = newW / canvas.width;
+    item.hRatio = newH / canvas.height;
+  });
+  handle.addEventListener('pointerup', (e) => {
+    if(pointerId !== null){ try{ handle.releasePointerCapture(pointerId); }catch(err){} }
+    pointerId = null;
+    scheduleAutosave();
+  });
+}
+
+addTextBtn.addEventListener('click', () => {
+  pushUndo();
+  if(!edits[currentPageNum]) edits[currentPageNum] = [];
+  edits[currentPageNum].push({
+    type: 'text',
+    xRatio: 0.4, yRatio: 0.4,
+    text: t('defaultText'),
+    fontSize: parseInt(fontSizeSel.value, 10),
+    color: textColorInput.value,
+    autofocus: true
+  });
+  rebuildOverlay();
+  scheduleAutosave();
+});
+
+addMaskBtn.addEventListener('click', () => {
+  pushUndo();
+  if(!edits[currentPageNum]) edits[currentPageNum] = [];
+  edits[currentPageNum].push({
+    type: 'mask',
+    xRatio: 0.35, yRatio: 0.4,
+    wRatio: 0.3, hRatio: 0.06
+  });
+  rebuildOverlay();
+  scheduleAutosave();
+});
+
+// ---- Highlight tool: click the button, then drag a rectangle on the page ----
+addHighlightBtn.addEventListener('click', () => {
+  highlightMode = true;
+  drawLayer.classList.add('active');
+  setStatus(t('statusHighlightPrompt'));
+});
+
+let drawStart = null;
+drawLayer.addEventListener('pointerdown', (e) => {
+  if(!highlightMode) return;
+  e.preventDefault();
+  const rect = drawLayer.getBoundingClientRect();
+  drawStart = { x: e.clientX - rect.left, y: e.clientY - rect.top };
+  drawRect.style.left = drawStart.x + 'px';
+  drawRect.style.top = drawStart.y + 'px';
+  drawRect.style.width = '0px';
+  drawRect.style.height = '0px';
+  drawRect.style.display = 'block';
+  drawLayer.setPointerCapture(e.pointerId);
+});
+drawLayer.addEventListener('pointermove', (e) => {
+  if(!highlightMode || !drawStart) return;
+  e.preventDefault();
+  const rect = drawLayer.getBoundingClientRect();
+  const x = e.clientX - rect.left, y = e.clientY - rect.top;
+  const left = Math.min(x, drawStart.x), top = Math.min(y, drawStart.y);
+  const w = Math.abs(x - drawStart.x), h = Math.abs(y - drawStart.y);
+  drawRect.style.left = left + 'px';
+  drawRect.style.top = top + 'px';
+  drawRect.style.width = w + 'px';
+  drawRect.style.height = h + 'px';
+});
+drawLayer.addEventListener('pointerup', (e) => {
+  if(!highlightMode || !drawStart) return;
+  const w = parseFloat(drawRect.style.width) || 0;
+  const h = parseFloat(drawRect.style.height) || 0;
+  if(w > 4 && h > 4){
+    pushUndo();
+    if(!edits[currentPageNum]) edits[currentPageNum] = [];
+    edits[currentPageNum].push({
+      type: 'highlight',
+      xRatio: parseFloat(drawRect.style.left) / pdfCanvas.width,
+      yRatio: parseFloat(drawRect.style.top) / pdfCanvas.height,
+      wRatio: w / pdfCanvas.width,
+      hRatio: h / pdfCanvas.height,
+      color: highlightColorPicker.value
+    });
+    scheduleAutosave();
+  }
+  drawStart = null;
+  drawRect.style.display = 'none';
+  highlightMode = false;
+  drawLayer.classList.remove('active');
+  setStatus('');
+  rebuildOverlay();
+});
+
+// ---- Freehand draw ("pencil") tool: click the button, then drag to scribble.
+// Points are collected in canvas-ratio space as the pointer moves, previewed live
+// with a temporary SVG polyline, and saved as a single 'draw' item on release. ----
+let drawPoints = null;
+addDrawBtn.addEventListener('click', () => {
+  drawMode = true;
+  drawLayer.classList.add('active');
+  setStatus(t('statusDrawPrompt'));
+});
+drawLayer.addEventListener('pointerdown', (e) => {
+  if(!drawMode) return;
+  e.preventDefault();
+  const rect = drawLayer.getBoundingClientRect();
+  drawPoints = [{ x: (e.clientX - rect.left) / pdfCanvas.width, y: (e.clientY - rect.top) / pdfCanvas.height }];
+  drawLayer.setPointerCapture(e.pointerId);
+  showShapePreview();
+});
+drawLayer.addEventListener('pointermove', (e) => {
+  if(!drawMode || !drawPoints) return;
+  e.preventDefault();
+  const rect = drawLayer.getBoundingClientRect();
+  drawPoints.push({ x: (e.clientX - rect.left) / pdfCanvas.width, y: (e.clientY - rect.top) / pdfCanvas.height });
+  renderPolylinePreview(drawPoints, drawColorPicker.value);
+});
+drawLayer.addEventListener('pointerup', () => {
+  if(!drawMode || !drawPoints) return;
+  if(drawPoints.length > 1){
+    pushUndo();
+    if(!edits[currentPageNum]) edits[currentPageNum] = [];
+    edits[currentPageNum].push({ type: 'draw', points: drawPoints, color: drawColorPicker.value, lineWidth: 3 });
+    scheduleAutosave();
+  }
+  drawPoints = null;
+  hideShapePreview();
+  drawMode = false;
+  drawLayer.classList.remove('active');
+  setStatus('');
+  rebuildOverlay();
+});
+
+// ---- Shape tool (rectangle / oval / arrow outline): drag from a start point to an
+// end point, same gesture as the highlight tool, but preview + stored data differ. ----
+let shapeStart = null;
+addShapeBtn.addEventListener('click', () => {
+  shapeMode = true;
+  drawLayer.classList.add('active');
+  setStatus(t('statusShapePrompt'));
+});
+drawLayer.addEventListener('pointerdown', (e) => {
+  if(!shapeMode) return;
+  e.preventDefault();
+  const rect = drawLayer.getBoundingClientRect();
+  shapeStart = { x: (e.clientX - rect.left) / pdfCanvas.width, y: (e.clientY - rect.top) / pdfCanvas.height };
+  showShapePreview();
+  drawLayer.setPointerCapture(e.pointerId);
+});
+drawLayer.addEventListener('pointermove', (e) => {
+  if(!shapeMode || !shapeStart) return;
+  e.preventDefault();
+  const rect = drawLayer.getBoundingClientRect();
+  const x2 = (e.clientX - rect.left) / pdfCanvas.width, y2 = (e.clientY - rect.top) / pdfCanvas.height;
+  renderShapePreview(shapeTypeSelect.value, shapeStart.x, shapeStart.y, x2, y2, drawColorPicker.value);
+});
+drawLayer.addEventListener('pointerup', (e) => {
+  if(!shapeMode || !shapeStart) return;
+  const rect = drawLayer.getBoundingClientRect();
+  const x2 = (e.clientX - rect.left) / pdfCanvas.width, y2 = (e.clientY - rect.top) / pdfCanvas.height;
+  if(Math.abs(x2 - shapeStart.x) * pdfCanvas.width > 4 || Math.abs(y2 - shapeStart.y) * pdfCanvas.height > 4){
+    pushUndo();
+    if(!edits[currentPageNum]) edits[currentPageNum] = [];
+    edits[currentPageNum].push({
+      type: 'shape', shapeType: shapeTypeSelect.value,
+      x1Ratio: shapeStart.x, y1Ratio: shapeStart.y, x2Ratio: x2, y2Ratio: y2,
+      color: drawColorPicker.value, lineWidth: 3
+    });
+    scheduleAutosave();
+  }
+  shapeStart = null;
+  hideShapePreview();
+  shapeMode = false;
+  drawLayer.classList.remove('active');
+  setStatus('');
+  rebuildOverlay();
+});
+
+// Shared live-preview SVG for both the draw and shape tools (drawLayer's one child
+// besides the highlight-drag drawRect).
+function showShapePreview(){ shapePreviewSvg.style.display = 'block'; }
+function hideShapePreview(){ shapePreviewSvg.style.display = 'none'; shapePreviewSvg.innerHTML = ''; }
+function renderPolylinePreview(points, color){
+  shapePreviewSvg.setAttribute('viewBox', `0 0 ${pdfCanvas.width} ${pdfCanvas.height}`);
+  shapePreviewSvg.style.left = '0px'; shapePreviewSvg.style.top = '0px';
+  shapePreviewSvg.style.width = pdfCanvas.width + 'px'; shapePreviewSvg.style.height = pdfCanvas.height + 'px';
+  const pts = points.map((p) => `${p.x * pdfCanvas.width},${p.y * pdfCanvas.height}`).join(' ');
+  shapePreviewSvg.innerHTML = `<polyline points="${pts}" fill="none" stroke="${color}" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>`;
+}
+function renderShapePreview(shapeType, x1, y1, x2, y2, color){
+  shapePreviewSvg.setAttribute('viewBox', `0 0 ${pdfCanvas.width} ${pdfCanvas.height}`);
+  shapePreviewSvg.style.left = '0px'; shapePreviewSvg.style.top = '0px';
+  shapePreviewSvg.style.width = pdfCanvas.width + 'px'; shapePreviewSvg.style.height = pdfCanvas.height + 'px';
+  shapePreviewSvg.innerHTML = '';
+  renderShapeSvg(shapePreviewSvg, shapeType, { x1Ratio: x1, y1Ratio: y1, x2Ratio: x2, y2Ratio: y2, color, lineWidth: 3 }, pdfCanvas.width, pdfCanvas.height, 0, 0);
+}
+
+// ---- Stamp tool: a preset text ("APPROVED"/"PAID"/"DRAFT"/today's date) rendered to
+// a small canvas and inserted exactly like an uploaded image, so it reuses all the
+// existing image move/resize/delete/save logic for free. ----
+addStampBtn.addEventListener('click', () => {
+  const kind = stampSelect.value;
+  const label = kind === 'date'
+    ? new Date().toLocaleDateString(currentLang === 'ru' ? 'ru-RU' : currentLang === 'he' ? 'he-IL' : 'en-US')
+    : t('stamp' + kind.charAt(0).toUpperCase() + kind.slice(1));
+  const colors = { approved: '#1e8e3e', paid: '#1e8e3e', draft: '#d14343', date: '#3b6fe0' };
+  const color = colors[kind] || '#3b6fe0';
+  const off = document.createElement('canvas');
+  const padX = 24, padY = 14, fontSize = 34;
+  off.width = 10; off.height = 10; // temp, resized below once we know text metrics
+  let ctx = off.getContext('2d');
+  ctx.font = `bold ${fontSize}px Helvetica, Arial, sans-serif`;
+  const textW = ctx.measureText(label).width;
+  off.width = Math.ceil(textW + padX * 2);
+  off.height = Math.ceil(fontSize + padY * 2);
+  ctx = off.getContext('2d'); // re-fetch after resize (resizing clears the context state)
+  ctx.font = `bold ${fontSize}px Helvetica, Arial, sans-serif`;
+  const lw = 4;
+  ctx.strokeStyle = color;
+  ctx.lineWidth = lw;
+  ctx.strokeRect(lw/2, lw/2, off.width - lw, off.height - lw);
+  ctx.fillStyle = color;
+  ctx.textBaseline = 'middle';
+  ctx.textAlign = 'center';
+  ctx.fillText(label, off.width / 2, off.height / 2);
+  const dataUrl = off.toDataURL('image/png');
+  pushUndo();
+  if(!edits[currentPageNum]) edits[currentPageNum] = [];
+  const wRatio = Math.min(0.35, (off.width / pdfCanvas.width) * 1.3);
+  edits[currentPageNum].push({
+    type: 'image',
+    xRatio: 0.38, yRatio: 0.38,
+    wRatio,
+    hRatio: wRatio * (off.height / off.width),
+    dataUrl
+  });
+  rebuildOverlay();
+  scheduleAutosave();
+});
+
+// ---- Insert image (stamp, logo, photo) ----
+imageInput.addEventListener('change', (e) => {
+  const file = e.target.files[0];
+  if(!file) return;
+  const reader = new FileReader();
+  reader.onload = () => {
+    const img = new Image();
+    img.onload = () => {
+      // Normalize every uploaded format (webp, gif, bmp, etc.) to PNG via canvas,
+      // so embedding into the PDF later always works regardless of source format.
+      const off = document.createElement('canvas');
+      off.width = img.naturalWidth;
+      off.height = img.naturalHeight;
+      off.getContext('2d').drawImage(img, 0, 0);
+      const dataUrl = off.toDataURL('image/png');
+      const aspect = img.naturalHeight / img.naturalWidth;
+      pushUndo();
+      if(!edits[currentPageNum]) edits[currentPageNum] = [];
+      const wRatio = 0.3;
+      edits[currentPageNum].push({
+        type: 'image',
+        xRatio: 0.35, yRatio: 0.35,
+        wRatio: wRatio,
+        hRatio: wRatio * aspect * (pdfCanvas.width / pdfCanvas.height),
+        dataUrl
+      });
+      rebuildOverlay();
+      scheduleAutosave();
+    };
+    img.src = reader.result;
+  };
+  reader.readAsDataURL(file);
+  imageInput.value = '';
+});
+
+// Navigation walks the *display* order (pageOrder), not raw page numbers, so moving
+// a page with the reorder buttons below actually changes what prev/next visit next.
+prevPageBtn.addEventListener('click', async () => {
+  ensurePageOrder();
+  const pos = pageOrder.indexOf(currentPageNum);
+  if(pos > 0){ currentPageNum = pageOrder[pos - 1]; await renderPage(currentPageNum); }
+});
+nextPageBtn.addEventListener('click', async () => {
+  ensurePageOrder();
+  const pos = pageOrder.indexOf(currentPageNum);
+  if(pos < pageOrder.length - 1){ currentPageNum = pageOrder[pos + 1]; await renderPage(currentPageNum); }
+});
+
+// ---- Reorder pages: swap the current page with its left/right neighbour in the
+// display order. The underlying page content and its edits stay keyed by the
+// original page number — only the order they're displayed/saved in changes. ----
+movePageLeftBtn.addEventListener('click', () => {
+  ensurePageOrder();
+  const pos = pageOrder.indexOf(currentPageNum);
+  if(pos > 0){
+    pushUndo();
+    [pageOrder[pos - 1], pageOrder[pos]] = [pageOrder[pos], pageOrder[pos - 1]];
+    updatePageInfo();
+    scheduleAutosave();
+  }
+});
+movePageRightBtn.addEventListener('click', () => {
+  ensurePageOrder();
+  const pos = pageOrder.indexOf(currentPageNum);
+  if(pos < pageOrder.length - 1){
+    pushUndo();
+    [pageOrder[pos], pageOrder[pos + 1]] = [pageOrder[pos + 1], pageOrder[pos]];
+    updatePageInfo();
+    scheduleAutosave();
+  }
+});
+
+// ---- Rotate / delete current page (applied at save time) ----
+rotateBtn.addEventListener('click', () => {
+  pushUndo();
+  rotations[currentPageNum] = ((rotations[currentPageNum] || 0) + 90) % 360;
+  updatePageInfo();
+  scheduleAutosave();
+});
+deleteBtn.addEventListener('click', () => {
+  pushUndo();
+  if(deletedPages.has(currentPageNum)) deletedPages.delete(currentPageNum);
+  else deletedPages.add(currentPageNum);
+  updateDeletedBanner();
+  scheduleAutosave();
+});
+restoreBtn.addEventListener('click', () => {
+  pushUndo();
+  deletedPages.delete(currentPageNum);
+  updateDeletedBanner();
+  scheduleAutosave();
+});
+
+// ---- Merge other PDFs: appended as extra pages at save time ----
+mergeInput.addEventListener('change', async (e) => {
+  const files = Array.from(e.target.files || []);
+  for(const file of files){
+    const bytes = await file.arrayBuffer();
+    pendingMerges.push({ name: file.name, bytes });
+  }
+  updateMergeBadge();
+  mergeInput.value = '';
+});
+
+function updateMergeBadge(){
+  if(pendingMerges.length === 0){
+    mergeBadge.style.display = 'none';
+    mergeBadge.innerHTML = '';
+    return;
+  }
+  mergeBadge.style.display = 'flex';
+  mergeBadge.innerHTML = '';
+  const span = document.createElement('span');
+  span.textContent = t('mergePending', pendingMerges.length);
+  const clear = document.createElement('a');
+  clear.textContent = t('mergeClear');
+  clear.addEventListener('click', () => { pendingMerges = []; updateMergeBadge(); });
+  mergeBadge.appendChild(span);
+  mergeBadge.appendChild(clear);
+}
+
+// ---- Signature modal ----
+const sigModal = document.getElementById('sigModal');
+const sigCanvas = document.getElementById('sigCanvas');
+const sigCtx = sigCanvas.getContext('2d');
+let sigDrawing = false;
+
+function sizeSigCanvas(){
+  const rect = sigCanvas.getBoundingClientRect();
+  sigCanvas.width = rect.width * 2;
+  sigCanvas.height = rect.height * 2;
+  sigCtx.scale(2,2);
+  sigCtx.lineWidth = 2;
+  sigCtx.lineCap = 'round';
+  sigCtx.strokeStyle = '#111';
+}
+
+addSigBtn.addEventListener('click', () => {
+  sigModal.classList.add('open');
+  requestAnimationFrame(() => {
+    sizeSigCanvas();
+    sigCtx.clearRect(0,0,sigCanvas.width,sigCanvas.height);
+  });
+});
+
+function sigPos(e){
+  const rect = sigCanvas.getBoundingClientRect();
+  return { x: e.clientX - rect.left, y: e.clientY - rect.top };
+}
+sigCanvas.addEventListener('pointerdown', (e) => {
+  sigDrawing = true;
+  const p = sigPos(e);
+  sigCtx.beginPath();
+  sigCtx.moveTo(p.x, p.y);
+  sigCanvas.setPointerCapture(e.pointerId);
+});
+sigCanvas.addEventListener('pointermove', (e) => {
+  if(!sigDrawing) return;
+  const p = sigPos(e);
+  sigCtx.lineTo(p.x, p.y);
+  sigCtx.stroke();
+});
+sigCanvas.addEventListener('pointerup', () => { sigDrawing = false; });
+
+document.getElementById('sigClear').addEventListener('click', () => {
+  sigCtx.clearRect(0,0,sigCanvas.width,sigCanvas.height);
+});
+document.getElementById('sigCancel').addEventListener('click', () => {
+  sigModal.classList.remove('open');
+});
+document.getElementById('sigDone').addEventListener('click', () => {
+  pushUndo();
+  const dataUrl = sigCanvas.toDataURL('image/png');
+  if(!edits[currentPageNum]) edits[currentPageNum] = [];
+  edits[currentPageNum].push({
+    type: 'sig',
+    xRatio: 0.3, yRatio: 0.6,
+    wRatio: 0.25,
+    dataUrl
+  });
+  sigModal.classList.remove('open');
+  rebuildOverlay();
+  scheduleAutosave();
+  // Remember this signature so it can be dropped onto later documents with one click.
+  try{
+    localStorage.setItem('pdfEditorSavedSig', dataUrl);
+    useSavedSigBtn.style.display = '';
+    useSavedSigBtn.disabled = false;
+  }catch(err){}
+});
+
+// ---- Reuse a previously-drawn signature without opening the drawing modal again ----
+useSavedSigBtn.addEventListener('click', () => {
+  const dataUrl = localStorage.getItem('pdfEditorSavedSig');
+  if(!dataUrl) return;
+  pushUndo();
+  if(!edits[currentPageNum]) edits[currentPageNum] = [];
+  edits[currentPageNum].push({ type: 'sig', xRatio: 0.3, yRatio: 0.6, wRatio: 0.25, dataUrl });
+  rebuildOverlay();
+  scheduleAutosave();
+});
+
+// ---- Export current page as an image (PNG/JPEG), flattening all edits onto it ----
+exportPageBtn.addEventListener('click', async () => {
+  setStatus(t('statusExportPage'));
+  try{
+    const blob = await renderFlattenedPageBlob(currentPageNum);
+    const ext = exportFormatSel.value === 'jpeg' ? 'jpg' : 'png';
+    downloadBlob(await blob.arrayBuffer(), `page-${currentPageNum}.${ext}`, blob.type);
+    setStatus(t('statusReady'));
+  }catch(err){
+    console.error(err);
+    setStatus(t('statusExportError'));
+  }
+});
+
+// ---- Export all pages as images, zipped ----
+exportAllBtn.addEventListener('click', async () => {
+  setStatus(t('statusExportAll'));
+  try{
+    const zip = new JSZip();
+    const ext = exportFormatSel.value === 'jpeg' ? 'jpg' : 'png';
+    for(let i = 1; i <= totalPages; i++){
+      setStatus(t('statusExportOf', i, totalPages));
+      const blob = await renderFlattenedPageBlob(i);
+      zip.file(`page-${i}.${ext}`, blob);
+    }
+    const zipBlob = await zip.generateAsync({ type: 'blob' });
+    downloadBlob(await zipBlob.arrayBuffer(), 'pages.zip', 'application/zip');
+    setStatus(t('statusReady'));
+  }catch(err){
+    console.error(err);
+    setStatus(t('statusExportError'));
+  }
+});
+
+// Renders one page to an offscreen canvas, draws all its edits on top (text, masks,
+// signatures, images, highlights), and returns it as a PNG/JPEG blob.
+async function renderFlattenedPageBlob(pageNum){
+  const page = await pdfJsDoc.getPage(pageNum);
+  const viewport = page.getViewport({ scale: currentScale });
+  const off = document.createElement('canvas');
+  off.width = viewport.width;
+  off.height = viewport.height;
+  const ctx = off.getContext('2d');
+  await page.render({ canvasContext: ctx, viewport }).promise;
+
+  const items = edits[pageNum] || [];
+  for(const item of items){
+    if(item.type === 'mask'){
+      ctx.fillStyle = '#ffffff';
+      ctx.fillRect(item.xRatio * off.width, item.yRatio * off.height, item.wRatio * off.width, item.hRatio * off.height);
+    } else if(item.type === 'highlight'){
+      ctx.fillStyle = item.color || '#ffe36b';
+      ctx.globalAlpha = 0.45;
+      ctx.fillRect(item.xRatio * off.width, item.yRatio * off.height, item.wRatio * off.width, item.hRatio * off.height);
+      ctx.globalAlpha = 1;
+    } else if(item.type === 'text'){
+      ctx.fillStyle = item.color;
+      ctx.font = `${item.fontSize}px Helvetica, Arial, sans-serif`;
+      ctx.textBaseline = 'top';
+      ctx.fillText(item.text || '', item.xRatio * off.width, item.yRatio * off.height);
+    } else if(item.type === 'sig' || item.type === 'image'){
+      await new Promise((resolve) => {
+        const im = new Image();
+        im.onload = () => {
+          const w = item.wRatio * off.width;
+          const h = item.hRatio ? item.hRatio * off.height : w * (im.naturalHeight / im.naturalWidth);
+          ctx.drawImage(im, item.xRatio * off.width, item.yRatio * off.height, w, h);
+          resolve();
+        };
+        im.src = item.dataUrl;
+      });
+    } else if(item.type === 'draw'){
+      ctx.strokeStyle = item.color || '#e0393b';
+      ctx.lineWidth = (item.lineWidth || 3) * (off.width / pdfCanvas.width);
+      ctx.lineCap = 'round';
+      ctx.lineJoin = 'round';
+      ctx.beginPath();
+      item.points.forEach((p, i) => {
+        const x = p.x * off.width, y = p.y * off.height;
+        if(i === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+      });
+      ctx.stroke();
+    } else if(item.type === 'shape'){
+      renderShapeOnCanvas(ctx, item, off.width, off.height);
+    }
+  }
+
+  const mime = exportFormatSel.value === 'jpeg' ? 'image/jpeg' : 'image/png';
+  if(mime === 'image/jpeg'){
+    // flatten onto white background first, JPEG has no transparency
+    const flat = document.createElement('canvas');
+    flat.width = off.width; flat.height = off.height;
+    const fctx = flat.getContext('2d');
+    fctx.fillStyle = '#fff';
+    fctx.fillRect(0, 0, flat.width, flat.height);
+    fctx.drawImage(off, 0, 0);
+    return new Promise((resolve) => flat.toBlob(resolve, mime, 0.92));
+  }
+  return new Promise((resolve) => off.toBlob(resolve, mime));
+}
+
+// Draws every stored edit (mask/text/sig/image/highlight/draw/shape) for every page
+// that has any, plus accumulated page rotations, directly onto pdfDoc's own pages.
+// Shared by the normal "Save PDF" flow and the "pages -> separate PDF" (split) flow,
+// so both stay in sync automatically.
+async function applyEditsAndRotations(pdfDoc){
+  const pages = pdfDoc.getPages();
+
+  for(const pageNumStr of Object.keys(edits)){
+    const pageNum = parseInt(pageNumStr, 10);
+    if(deletedPages.has(pageNum)) continue; // skip edits on pages that will be removed
+    const pageIndex = pageNum - 1;
+    if(pageIndex < 0 || pageIndex >= pages.length) continue;
+    const page = pages[pageIndex];
+    const { width: pw, height: ph } = page.getSize();
+    const items = edits[pageNum];
+
+    for(const item of items){
+      if(item.type === 'mask'){
+        const x = item.xRatio * pw;
+        const yTop = item.yRatio * ph;
+        const w = item.wRatio * pw;
+        const h = item.hRatio * ph;
+        const y = ph - yTop - h;
+        page.drawRectangle({ x, y, width: w, height: h, color: rgb(1, 1, 1) });
+      } else if(item.type === 'text'){
+        const x = item.xRatio * pw;
+        const yTop = item.yRatio * ph;
+        const fontSize = item.fontSize * (pw / pdfCanvas.width);
+        const y = ph - yTop - fontSize; // pdf-lib origin is bottom-left
+        const { r, g, b } = hexToRgb(item.color);
+        page.drawText(item.text || '', {
+          x, y, size: fontSize,
+          color: rgb(r, g, b)
+        });
+      } else if(item.type === 'sig'){
+        const pngBytes = dataUrlToBytes(item.dataUrl);
+        const pngImage = await pdfDoc.embedPng(pngBytes);
+        const w = item.wRatio * pw;
+        const h = w * (pngImage.height / pngImage.width);
+        const x = item.xRatio * pw;
+        const yTop = item.yRatio * ph;
+        const y = ph - yTop - h;
+        page.drawImage(pngImage, { x, y, width: w, height: h });
+      } else if(item.type === 'image'){
+        const isPng = item.dataUrl.startsWith('data:image/png');
+        const bytes = dataUrlToBytes(item.dataUrl);
+        const embedded = isPng ? await pdfDoc.embedPng(bytes) : await pdfDoc.embedJpg(bytes);
+        const w = item.wRatio * pw;
+        const h = item.hRatio * ph;
+        const x = item.xRatio * pw;
+        const yTop = item.yRatio * ph;
+        const y = ph - yTop - h;
+        page.drawImage(embedded, { x, y, width: w, height: h });
+      } else if(item.type === 'highlight'){
+        const x = item.xRatio * pw;
+        const yTop = item.yRatio * ph;
+        const w = item.wRatio * pw;
+        const h = item.hRatio * ph;
+        const y = ph - yTop - h;
+        const { r, g, b } = hexToRgb(item.color || '#ffe36b');
+        page.drawRectangle({ x, y, width: w, height: h, color: rgb(r, g, b), opacity: 0.45 });
+      } else if(item.type === 'draw'){
+        const { r, g, b } = hexToRgb(item.color || '#e0393b');
+        const thickness = (item.lineWidth || 3) * (pw / pdfCanvas.width);
+        for(let i = 1; i < item.points.length; i++){
+          const p0 = item.points[i - 1], p1 = item.points[i];
+          page.drawLine({
+            start: { x: p0.x * pw, y: ph - p0.y * ph },
+            end: { x: p1.x * pw, y: ph - p1.y * ph },
+            thickness, color: rgb(r, g, b)
+          });
+        }
+      } else if(item.type === 'shape'){
+        const { r, g, b } = hexToRgb(item.color || '#e0393b');
+        const thickness = (item.lineWidth || 3) * (pw / pdfCanvas.width);
+        const x1 = item.x1Ratio * pw, y1 = ph - item.y1Ratio * ph;
+        const x2 = item.x2Ratio * pw, y2 = ph - item.y2Ratio * ph;
+        if(item.shapeType === 'rect'){
+          page.drawRectangle({
+            x: Math.min(x1, x2), y: Math.min(y1, y2),
+            width: Math.abs(x2 - x1), height: Math.abs(y2 - y1),
+            borderColor: rgb(r, g, b), borderWidth: thickness
+          });
+        } else if(item.shapeType === 'oval'){
+          page.drawEllipse({
+            x: (x1 + x2) / 2, y: (y1 + y2) / 2,
+            xScale: Math.abs(x2 - x1) / 2, yScale: Math.abs(y2 - y1) / 2,
+            borderColor: rgb(r, g, b), borderWidth: thickness
+          });
+        } else { // arrow: shaft + two short flank lines for the head (avoids SVG-path y-flip ambiguity)
+          page.drawLine({ start: { x: x1, y: y1 }, end: { x: x2, y: y2 }, thickness, color: rgb(r, g, b) });
+          const angle = Math.atan2(y2 - y1, x2 - x1);
+          const headLen = Math.max(10, thickness * 4);
+          const a1 = angle + Math.PI - Math.PI / 7, a2 = angle + Math.PI + Math.PI / 7;
+          page.drawLine({ start: { x: x2, y: y2 }, end: { x: x2 + headLen * Math.cos(a1), y: y2 + headLen * Math.sin(a1) }, thickness, color: rgb(r, g, b) });
+          page.drawLine({ start: { x: x2, y: y2 }, end: { x: x2 + headLen * Math.cos(a2), y: y2 + headLen * Math.sin(a2) }, thickness, color: rgb(r, g, b) });
+        }
+      }
+    }
+  }
+
+  // Apply rotations (added on top of each page's existing rotation)
+  for(const pageNumStr of Object.keys(rotations)){
+    const pageNum = parseInt(pageNumStr, 10);
+    if(deletedPages.has(pageNum)) continue;
+    const pageIndex = pageNum - 1;
+    if(pageIndex < 0 || pageIndex >= pages.length) continue;
+    const extra = rotations[pageNum];
+    if(!extra) continue;
+    const page = pages[pageIndex];
+    const current = page.getRotation().angle;
+    page.setRotation(degrees((current + extra) % 360));
+  }
+}
+
+// ---- Save / export ----
+saveBtn.addEventListener('click', async () => {
+  setStatus(t('statusSaving'));
+  try{
+    const pdfDoc = await PDFDocument.load(originalBytes.slice(0));
+    await applyEditsAndRotations(pdfDoc);
+
+    // Reorder + remove deleted pages together, respecting pageOrder if the person
+    // used the "Порядок" (reorder) buttons — otherwise keep the simpler/faster
+    // in-place removePage path. Rotations above were already applied to pdfDoc's
+    // own pages by original page number, so they carry over through the copy either way.
+    ensurePageOrder();
+    const naturalOrder = pageOrder.every((n, i) => n === i + 1);
+    let finalDoc = pdfDoc;
+    if(!naturalOrder){
+      const orderedIndices = pageOrder
+        .filter((n) => !deletedPages.has(n))
+        .map((n) => n - 1)
+        .filter((i) => i >= 0 && i < pdfDoc.getPageCount());
+      finalDoc = await PDFDocument.create();
+      const copied = await finalDoc.copyPages(pdfDoc, orderedIndices);
+      copied.forEach((p) => finalDoc.addPage(p));
+    } else {
+      const toRemove = Array.from(deletedPages)
+        .map((n) => n - 1)
+        .filter((i) => i >= 0 && i < pdfDoc.getPageCount())
+        .sort((a, b) => b - a);
+      for(const idx of toRemove) pdfDoc.removePage(idx);
+    }
+
+    // Append merged PDFs, in the order they were added
+    for(const merge of pendingMerges){
+      const mergeDoc = await PDFDocument.load(merge.bytes.slice(0));
+      const copied = await finalDoc.copyPages(mergeDoc, mergeDoc.getPageIndices());
+      copied.forEach((p) => finalDoc.addPage(p));
+    }
+
+    // Write form-field values back in, if the PDF has an AcroForm.
+    try{
+      const form = finalDoc.getForm();
+      Object.entries(formFieldValues).forEach(([name, val]) => {
+        try{ form.getTextField(name).setText(String(val ?? '')); return; }catch(e1){}
+        try{ const cb = form.getCheckBox(name); if(val) cb.check(); else cb.uncheck(); }catch(e2){}
+      });
+    }catch(formErr){ /* no AcroForm, or pdf-lib couldn't parse it — skip, not fatal */ }
+
+
+    const outBytes = await finalDoc.save();
+    downloadBlob(outBytes, 'edited.pdf', 'application/pdf');
+    setStatus(t('statusSaved'));
+  }catch(err){
+    console.error(err);
+    setStatus(t('statusSaveError'));
+    alert(t('saveErrorAlert', err.message));
+  }
+});
+
+// ---- Split: export a chosen set of pages (as currently shown/ordered in the
+// viewer — "1-3,5" refers to display position, same numbers the page counter
+// shows) into their own standalone PDF, edits/rotations included. ----
+function parsePageRange(rangeStr, maxPos){
+  const out = [];
+  const seen = new Set();
+  const parts = rangeStr.split(',').map((s) => s.trim()).filter(Boolean);
+  for(const part of parts){
+    const m = part.match(/^(\d+)(?:-(\d+))?$/);
+    if(!m) return null;
+    let a = parseInt(m[1], 10), b = m[2] ? parseInt(m[2], 10) : a;
+    if(a > b){ const tmp = a; a = b; b = tmp; }
+    for(let n = a; n <= b; n++){
+      if(n >= 1 && n <= maxPos && !seen.has(n)){ seen.add(n); out.push(n); }
+    }
+  }
+  return out.length ? out : null;
+}
+
+exportRangeBtn.addEventListener('click', async () => {
+  const raw = splitRangeInput.value.trim();
+  if(!raw){ setStatus(t('statusRangeEmpty')); return; }
+  ensurePageOrder();
+  const positions = parsePageRange(raw, totalPages);
+  if(!positions){ setStatus(t('statusRangeInvalid')); return; }
+  setStatus(t('statusSaving'));
+  try{
+    const pdfDoc = await PDFDocument.load(originalBytes.slice(0));
+    await applyEditsAndRotations(pdfDoc);
+    const originalNums = positions.map((pos) => pageOrder[pos - 1]).filter((n) => n && !deletedPages.has(n));
+    const indices = originalNums.map((n) => n - 1).filter((i) => i >= 0 && i < pdfDoc.getPageCount());
+    if(!indices.length){ setStatus(t('statusRangeInvalid')); return; }
+    const outDoc = await PDFDocument.create();
+    const copied = await outDoc.copyPages(pdfDoc, indices);
+    copied.forEach((p) => outDoc.addPage(p));
+    const outBytes = await outDoc.save();
+    downloadBlob(outBytes, 'pages.pdf', 'application/pdf');
+    setStatus(t('statusRangeSaved'));
+  }catch(err){
+    console.error(err);
+    setStatus(t('statusSaveError'));
+    alert(t('saveErrorAlert', err.message));
+  }
+});
+
+function hexToRgb(hex){
+  const m = hex.replace('#','');
+  const bigint = parseInt(m, 16);
+  return {
+    r: ((bigint >> 16) & 255) / 255,
+    g: ((bigint >> 8) & 255) / 255,
+    b: (bigint & 255) / 255
+  };
+}
+
+function dataUrlToBytes(dataUrl){
+  const base64 = dataUrl.split(',')[1];
+  const binary = atob(base64);
+  const bytes = new Uint8Array(binary.length);
+  for(let i=0;i<binary.length;i++) bytes[i] = binary.charCodeAt(i);
+  return bytes;
+}
+
+function downloadBlob(bytes, filename, mime){
+  const blob = new Blob([bytes], { type: mime });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = filename;
+  document.body.appendChild(a);
+  a.click();
+  document.body.removeChild(a);
+  setTimeout(() => URL.revokeObjectURL(url), 2000);
+}
+
+// ==========================================================================
+// ---- DOCX mode: a basic Word-document editor (open / format / export) ----
+// Separate from the PDF tooling above. Opens a .docx via mammoth.js (converts
+// it to clean HTML), lets the person edit that HTML with the browser's own
+// rich-text editing (document.execCommand — old API, but small and reliable
+// for this), then rebuilds a real .docx from the edited HTML with the `docx`
+// library on export. This is a basic round trip: paragraphs, headings, bold/
+// italic/underline survive. Tables and images now round-trip too (basic
+// grids and inline pictures); comments and tracked changes still do not —
+// honest limitation, not a bug.
+// ==========================================================================
+const mainEl = document.querySelector('main');
+const docxModeBtn = document.getElementById('docxModeBtn');
+const docxBackBtn = document.getElementById('docxBackBtn');
+const docxSection = document.getElementById('docxSection');
+const docxInput = document.getElementById('docxInput');
+const docxEditor = document.getElementById('docxEditor');
+const docxBoldBtn = document.getElementById('docxBoldBtn');
+const docxItalicBtn = document.getElementById('docxItalicBtn');
+const docxUnderlineBtn = document.getElementById('docxUnderlineBtn');
+const docxHeadingSel = document.getElementById('docxHeadingSel');
+const docxExportBtn = document.getElementById('docxExportBtn');
+const docxStatusEl = document.getElementById('docxStatus');
+const docxInsertTableBtn = document.getElementById('docxInsertTableBtn');
+const docxImageInput = document.getElementById('docxImageInput');
+
+function setDocxStatus(msg){ docxStatusEl.textContent = msg || ''; }
+
+function docxLibsReady(){
+  return typeof window.mammoth !== 'undefined' && typeof window.docx !== 'undefined';
+}
+
+docxModeBtn.addEventListener('click', () => showView('docx'));
+docxBackBtn.addEventListener('click', () => showView('pdf'));
+xlsxModeBtn.addEventListener('click', () => { showView('xlsx'); if(!sheetBuilt) initSheet(); });
+xlsxBackBtn.addEventListener('click', () => showView('pdf'));
+
+// ---- Autosave the Word editor's content (debounced), independent of any "file"
+// identity — it's just free-form text, so one localStorage slot is enough. ----
+function scheduleDocxAutosave(){
+  clearTimeout(docxAutosaveTimer);
+  docxAutosaveTimer = setTimeout(() => {
+    try{ localStorage.setItem('pdfEditorDocxAutosave', docxEditor.innerHTML); }catch(err){}
+  }, 800);
+}
+let docxAutosaveTimer = null;
+docxEditor.addEventListener('input', scheduleDocxAutosave);
+(function restoreDocxAutosave(){
+  try{
+    const saved = localStorage.getItem('pdfEditorDocxAutosave');
+    if(saved && saved.trim()) docxEditor.innerHTML = saved;
+  }catch(err){}
+})();
+
+docxInput.addEventListener('change', async (e) => {
+  const file = e.target.files[0];
+  if(!file) return;
+  if(!docxLibsReady()){ setDocxStatus(t('docxLibMissing')); docxInput.value = ''; return; }
+  setDocxStatus(t('docxStatusLoading'));
+  try{
+    const arrayBuffer = await file.arrayBuffer();
+    const result = await window.mammoth.convertToHtml({ arrayBuffer });
+    docxEditor.innerHTML = result.value || '<p></p>';
+    setDocxStatus(t('docxStatusLoaded'));
+    scheduleDocxAutosave();
+  }catch(err){
+    console.error(err);
+    setDocxStatus(t('docxStatusError'));
+  }
+  docxInput.value = '';
+});
+
+docxBoldBtn.addEventListener('click', () => { docxEditor.focus(); document.execCommand('bold'); });
+docxItalicBtn.addEventListener('click', () => { docxEditor.focus(); document.execCommand('italic'); });
+docxUnderlineBtn.addEventListener('click', () => { docxEditor.focus(); document.execCommand('underline'); });
+docxHeadingSel.addEventListener('change', () => {
+  docxEditor.focus();
+  document.execCommand('formatBlock', false, docxHeadingSel.value === 'P' ? 'P' : docxHeadingSel.value);
+});
+
+// Insert a basic 3x3 table at the caret. Right-click a cell for a tiny
+// context menu to add/remove the row or column under the pointer.
+docxInsertTableBtn.addEventListener('click', () => {
+  docxEditor.focus();
+  const rows = 3, cols = 3;
+  let html = '<table>';
+  for(let r = 0; r < rows; r++){
+    html += '<tr>';
+    for(let c = 0; c < cols; c++) html += '<td>&nbsp;</td>';
+    html += '</tr>';
+  }
+  html += '</table><p><br></p>';
+  if(!document.execCommand('insertHTML', false, html)){
+    docxEditor.insertAdjacentHTML('beforeend', html);
+  }
+});
+
+// Tiny table context menu: right-click a cell to add/remove its row/column.
+let docxTableMenuEl = null;
+function closeDocxTableMenu(){
+  if(docxTableMenuEl){ docxTableMenuEl.remove(); docxTableMenuEl = null; }
+}
+document.addEventListener('click', closeDocxTableMenu);
+docxEditor.addEventListener('contextmenu', (e) => {
+  const cell = e.target.closest('td,th');
+  if(!cell) return;
+  e.preventDefault();
+  closeDocxTableMenu();
+  const row = cell.parentElement;
+  const table = cell.closest('table');
+  const cellIndex = Array.prototype.indexOf.call(row.children, cell);
+  const menu = document.createElement('div');
+  menu.className = 'card';
+  menu.style.position = 'fixed';
+  menu.style.left = e.clientX + 'px';
+  menu.style.top = e.clientY + 'px';
+  menu.style.zIndex = 60;
+  menu.style.display = 'flex';
+  menu.style.flexDirection = 'column';
+  menu.style.gap = '4px';
+  menu.style.padding = '6px';
+  const addBtn = (label, fn) => {
+    const b = document.createElement('button');
+    b.className = 'secondary';
+    b.textContent = label;
+    b.style.whiteSpace = 'nowrap';
+    b.addEventListener('click', (ev) => { ev.stopPropagation(); fn(); closeDocxTableMenu(); });
+    menu.appendChild(b);
+  };
+  addBtn(t('docxRowBelow'), () => {
+    const nr = row.cloneNode(true);
+    Array.from(nr.children).forEach(td => td.innerHTML = '&nbsp;');
+    row.after(nr);
+  });
+  addBtn(t('docxRowDelete'), () => {
+    if(table.querySelectorAll('tr').length > 1) row.remove();
+  });
+  addBtn(t('docxColRight'), () => {
+    table.querySelectorAll('tr').forEach(tr => {
+      const ref = tr.children[cellIndex];
+      const nc = document.createElement(ref.tagName.toLowerCase());
+      nc.innerHTML = '&nbsp;';
+      ref.after(nc);
+    });
+  });
+  addBtn(t('docxColDelete'), () => {
+    if(row.children.length > 1){
+      table.querySelectorAll('tr').forEach(tr => { if(tr.children[cellIndex]) tr.children[cellIndex].remove(); });
+    }
+  });
+  document.body.appendChild(menu);
+  docxTableMenuEl = menu;
+});
+
+// Insert an inline image at the caret (stored as a data URL in the HTML,
+// same as what mammoth gives us on import).
+docxImageInput.addEventListener('change', async (e) => {
+  const file = e.target.files[0];
+  if(!file) return;
+  const reader = new FileReader();
+  reader.onload = () => {
+    docxEditor.focus();
+    const html = `<img src="${reader.result}" style="max-width:100%;">`;
+    if(!document.execCommand('insertHTML', false, html)){
+      docxEditor.insertAdjacentHTML('beforeend', html);
+    }
+  };
+  reader.readAsDataURL(file);
+  docxImageInput.value = '';
+});
+
+// Reads a <img> element's natural pixel size (from a data: URL this is
+// instant — the browser already decoded it to show it on the page).
+function imageNaturalSize(imgEl){
+  return new Promise((resolve) => {
+    if(imgEl.naturalWidth) { resolve({ w: imgEl.naturalWidth, h: imgEl.naturalHeight }); return; }
+    const probe = new Image();
+    probe.onload = () => resolve({ w: probe.naturalWidth || 200, h: probe.naturalHeight || 200 });
+    probe.onerror = () => resolve({ w: 200, h: 200 });
+    probe.src = imgEl.src;
+  });
+}
+
+docxExportBtn.addEventListener('click', async () => {
+  if(!docxLibsReady()){ setDocxStatus(t('docxLibMissing')); return; }
+  setDocxStatus(t('docxStatusExporting'));
+  try{
+    const { Document, Packer, Paragraph, TextRun, ImageRun, Table, TableRow, TableCell, HeadingLevel, WidthType } = window.docx;
+    const headingMap = { H1: HeadingLevel.HEADING_1, H2: HeadingLevel.HEADING_2, H3: HeadingLevel.HEADING_3, H4: HeadingLevel.HEADING_4 };
+    const MAX_IMG_WIDTH = 500; // points-ish px cap so a big photo doesn't blow out the page
+
+    // Walks inline content (text, b/i/u, line breaks, inline images) of a
+    // block-level node and collects docx "runs" for it. Async because an
+    // image run needs its bytes decoded first.
+    async function walkInline(node, fmt, runs){
+      for(const child of Array.from(node.childNodes)){
+        if(child.nodeType === 3){ // text node
+          if(child.textContent) runs.push(new TextRun({ text: child.textContent, bold: fmt.bold, italics: fmt.italic, underline: fmt.underline ? {} : undefined }));
+        } else if(child.nodeType === 1){
+          const tag = child.tagName;
+          if(tag === 'BR'){ runs.push(new TextRun({ text: '', break: 1 })); continue; }
+          if(tag === 'IMG'){
+            try{
+              const { w, h } = await imageNaturalSize(child);
+              const scale = w > MAX_IMG_WIDTH ? MAX_IMG_WIDTH / w : 1;
+              const bytes = dataUrlToBytes(child.src);
+              const isPng = /image\/png/i.test(child.src);
+              runs.push(new ImageRun({
+                data: bytes,
+                type: isPng ? 'png' : 'jpg',
+                transformation: { width: Math.round(w * scale), height: Math.round(h * scale) }
+              }));
+            }catch(imgErr){ console.error('image export failed', imgErr); }
+            continue;
+          }
+          const nf = { ...fmt };
+          if(tag === 'B' || tag === 'STRONG') nf.bold = true;
+          if(tag === 'I' || tag === 'EM') nf.italic = true;
+          if(tag === 'U') nf.underline = true;
+          await walkInline(child, nf, runs);
+        }
+      }
+    }
+
+    // Builds a paragraph for one block-level element (p/h1-h4/li/div/...).
+    async function buildParagraph(node){
+      const tag = node.tagName;
+      const runs = [];
+      await walkInline(node, { bold: false, italic: false, underline: false }, runs);
+      return new Paragraph({
+        heading: headingMap[tag] || undefined,
+        bullet: tag === 'LI' ? { level: 0 } : undefined,
+        children: runs.length ? runs : [new TextRun('')]
+      });
+    }
+
+    // Builds a docx Table from an HTML <table>: one paragraph per cell
+    // (a cell's own inline formatting/images survive; nested tables don't).
+    async function buildTable(tableEl){
+      const rows = [];
+      for(const tr of Array.from(tableEl.querySelectorAll('tr'))){
+        const cells = [];
+        for(const cell of Array.from(tr.children)){
+          const runs = [];
+          await walkInline(cell, { bold: false, italic: false, underline: false }, runs);
+          cells.push(new TableCell({
+            children: [new Paragraph({ children: runs.length ? runs : [new TextRun('')] })]
+          }));
+        }
+        rows.push(new TableRow({ children: cells }));
+      }
+      return new Table({ rows, width: { size: 100, type: WidthType.PERCENTAGE } });
+    }
+
+    const blocks = [];
+    for(const node of Array.from(docxEditor.childNodes)){
+      if(node.nodeType !== 1) continue; // skip stray top-level text nodes
+      if(node.tagName === 'TABLE'){
+        blocks.push(await buildTable(node));
+      } else if(node.tagName === 'UL' || node.tagName === 'OL'){
+        for(const li of Array.from(node.children)) blocks.push(await buildParagraph(li));
+      } else {
+        blocks.push(await buildParagraph(node));
+      }
+    }
+    if(blocks.length === 0) blocks.push(new Paragraph({ children: [new TextRun(docxEditor.textContent || '')] }));
+
+    const doc = new Document({ sections: [{ children: blocks }] });
+    const blob = await Packer.toBlob(doc);
+    downloadBlob(await blob.arrayBuffer(), 'document.docx', blob.type);
+    setDocxStatus(t('docxStatusExported'));
+  }catch(err){
+    console.error(err);
+    setDocxStatus(t('docxStatusError'));
+  }
+});
+
+// ==========================================================================
+// ---- PDF → Word: pulls text out of the currently-open PDF (via pdf.js's
+// getTextContent, grouped into lines by y-position) and drops it into the Word
+// editor as plain paragraphs. This is a text extraction, not a layout-preserving
+// conversion — columns, tables, and images in the PDF don't survive. ----
+// ==========================================================================
+function escapeHtml(s){
+  return s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+}
+async function convertPdfToDocxHtml(){
+  let html = '';
+  for(let p = 1; p <= totalPages; p++){
+    const page = await pdfJsDoc.getPage(p);
+    const content = await page.getTextContent();
+    const lines = {};
+    content.items.forEach((item) => {
+      if(!item.str) return;
+      const y = Math.round(item.transform[5]);
+      if(!lines[y]) lines[y] = [];
+      lines[y].push({ x: item.transform[4], str: item.str });
+    });
+    Object.keys(lines).map(Number).sort((a, b) => b - a).forEach((y) => {
+      const text = lines[y].sort((a, b) => a.x - b.x).map((it) => it.str).join(' ').trim();
+      if(text) html += '<p>' + escapeHtml(text) + '</p>';
+    });
+    if(p < totalPages) html += '<p><br></p>';
+  }
+  return html || '<p></p>';
+}
+pdfToDocxBtn.addEventListener('click', async () => {
+  if(!pdfJsDoc) return;
+  setStatus(t('statusLoading'));
+  try{
+    const html = await convertPdfToDocxHtml();
+    docxEditor.innerHTML = html;
+    scheduleDocxAutosave();
+    showView('docx');
+    setDocxStatus(t('docxStatusLoaded'));
+  }finally{
+    setStatus('');
+  }
+});
+
+// ==========================================================================
+// ---- Spreadsheet (.xlsx) mode: a basic grid with formula support (SUM,
+// AVERAGE, MIN, MAX, and plain arithmetic between cell refs), built with the
+// SheetJS (xlsx) library for real .xlsx import/export, including formulas. ----
+// ==========================================================================
+let SHEET_ROWS = 20, SHEET_COLS = 10;
+let sheetData = {};      // 'r_c' -> raw string (literal or "=FORMULA")
+let sheetComputed = {};  // 'r_c' -> last computed display value
+let sheetBuilt = false;
+const sheetTable = document.getElementById('sheetTable');
+const xlsxInput = document.getElementById('xlsxInput');
+const xlsxAddRowBtn = document.getElementById('xlsxAddRowBtn');
+const xlsxAddColBtn = document.getElementById('xlsxAddColBtn');
+const xlsxExportBtn = document.getElementById('xlsxExportBtn');
+const xlsxStatusEl = document.getElementById('xlsxStatus');
+function setXlsxStatus(msg){ xlsxStatusEl.textContent = msg || ''; }
+
+function cellKey(r, c){ return r + '_' + c; }
+function colLetterToIndex(letters){
+  let n = 0;
+  for(const ch of letters.toUpperCase()) n = n * 26 + (ch.charCodeAt(0) - 64);
+  return n - 1;
+}
+function indexToColLetter(idx){
+  let s = '', i = idx + 1;
+  while(i > 0){ const rem = (i - 1) % 26; s = String.fromCharCode(65 + rem) + s; i = Math.floor((i - 1) / 26); }
+  return s;
+}
+function parseRef(ref){
+  const m = /^([A-Za-z]+)(\d+)$/.exec(ref);
+  return m ? { r: parseInt(m[2], 10) - 1, c: colLetterToIndex(m[1]) } : null;
+}
+
+function initSheet(){
+  (function restoreXlsxAutosave(){
+    try{
+      const raw = localStorage.getItem('pdfEditorXlsxAutosave');
+      if(raw) sheetData = JSON.parse(raw) || {};
+    }catch(err){}
+  })();
+  buildSheetGrid();
+  recomputeSheet();
+  sheetBuilt = true;
+}
+
+let xlsxAutosaveTimer = null;
+function scheduleXlsxAutosave(){
+  clearTimeout(xlsxAutosaveTimer);
+  xlsxAutosaveTimer = setTimeout(() => {
+    try{ localStorage.setItem('pdfEditorXlsxAutosave', JSON.stringify(sheetData)); }catch(err){}
+  }, 800);
+}
+
+function buildSheetGrid(){
+  sheetTable.innerHTML = '';
+  const headRow = document.createElement('tr');
+  headRow.appendChild(document.createElement('th'));
+  for(let c = 0; c < SHEET_COLS; c++){
+    const th = document.createElement('th');
+    th.textContent = indexToColLetter(c);
+    headRow.appendChild(th);
+  }
+  sheetTable.appendChild(headRow);
+  for(let r = 0; r < SHEET_ROWS; r++){
+    const tr = document.createElement('tr');
+    const rowHead = document.createElement('th');
+    rowHead.textContent = r + 1;
+    tr.appendChild(rowHead);
+    for(let c = 0; c < SHEET_COLS; c++){
+      const td = document.createElement('td');
+      td.contentEditable = 'true';
+      const key = cellKey(r, c);
+      td.dataset.key = key;
+      td.addEventListener('focus', () => { td.textContent = sheetData[key] || ''; });
+      td.addEventListener('blur', () => {
+        sheetData[key] = td.textContent;
+        recomputeSheet();
+        scheduleXlsxAutosave();
+      });
+      td.addEventListener('keydown', (e) => { if(e.key === 'Enter'){ e.preventDefault(); td.blur(); } });
+      tr.appendChild(td);
+    }
+    sheetTable.appendChild(tr);
+  }
+}
+
+function rangeValues(a, b, computed){
+  const pa = parseRef(a), pb = parseRef(b);
+  if(!pa || !pb) return [];
+  const r1 = Math.min(pa.r, pb.r), r2 = Math.max(pa.r, pb.r);
+  const c1 = Math.min(pa.c, pb.c), c2 = Math.max(pa.c, pb.c);
+  const vals = [];
+  for(let r = r1; r <= r2; r++) for(let c = c1; c <= c2; c++){
+    const n = parseFloat(computed[cellKey(r, c)]);
+    if(!isNaN(n)) vals.push(n);
+  }
+  return vals;
+}
+function cellNumericValue(ref, computed){
+  const p = parseRef(ref);
+  if(!p) return 0;
+  const n = parseFloat(computed[cellKey(p.r, p.c)]);
+  return isNaN(n) ? 0 : n;
+}
+function evalFormulaRaw(raw, computed){
+  let expr = raw.slice(1);
+  expr = expr.replace(/(SUM|AVERAGE|MIN|MAX)\(([A-Za-z]+\d+):([A-Za-z]+\d+)\)/gi, (m, fn, a, b) => {
+    const vals = rangeValues(a, b, computed);
+    fn = fn.toUpperCase();
+    if(fn === 'SUM') return String(vals.reduce((s, v) => s + v, 0));
+    if(fn === 'AVERAGE') return String(vals.length ? vals.reduce((s, v) => s + v, 0) / vals.length : 0);
+    if(fn === 'MIN') return String(vals.length ? Math.min(...vals) : 0);
+    return String(vals.length ? Math.max(...vals) : 0); // MAX
+  });
+  expr = expr.replace(/[A-Za-z]+\d+/g, (ref) => String(cellNumericValue(ref, computed)));
+  if(!/^[\d+\-*/().\s]*$/.test(expr)) return '#ERR';
+  try{ const r = Function('"use strict";return (' + expr + ')')(); return isFinite(r) ? r : '#ERR'; }catch(e){ return '#ERR'; }
+}
+function recomputeSheet(){
+  const computed = {};
+  Object.keys(sheetData).forEach((key) => {
+    const raw = sheetData[key];
+    if(typeof raw === 'string' && raw.startsWith('=')) return;
+    if(raw === undefined || raw === ''){ computed[key] = ''; return; }
+    const num = parseFloat(raw);
+    computed[key] = isNaN(num) ? raw : num;
+  });
+  Object.keys(sheetData).forEach((key) => {
+    const raw = sheetData[key];
+    if(typeof raw === 'string' && raw.startsWith('=')) computed[key] = evalFormulaRaw(raw, computed);
+  });
+  sheetTable.querySelectorAll('td[data-key]').forEach((td) => {
+    if(document.activeElement === td) return;
+    const v = computed[td.dataset.key];
+    td.textContent = (v === undefined || v === '') ? '' : v;
+  });
+  sheetComputed = computed;
+}
+
+xlsxAddRowBtn.addEventListener('click', () => { SHEET_ROWS++; buildSheetGrid(); recomputeSheet(); });
+xlsxAddColBtn.addEventListener('click', () => { SHEET_COLS++; buildSheetGrid(); recomputeSheet(); });
+
+xlsxInput.addEventListener('change', async (e) => {
+  const file = e.target.files[0];
+  if(!file) return;
+  setXlsxStatus(t('docxStatusLoading'));
+  try{
+    const buf = await file.arrayBuffer();
+    const wb = XLSX.read(buf, { type: 'array' });
+    const ws = wb.Sheets[wb.SheetNames[0]];
+    sheetData = {};
+    let maxR = SHEET_ROWS - 1, maxC = SHEET_COLS - 1;
+    Object.keys(ws).forEach((addr) => {
+      if(addr[0] === '!') return;
+      const cell = XLSX.utils.decode_cell(addr);
+      maxR = Math.max(maxR, cell.r);
+      maxC = Math.max(maxC, cell.c);
+      const cellObj = ws[addr];
+      sheetData[cellKey(cell.r, cell.c)] = cellObj.f ? ('=' + cellObj.f) : (cellObj.v !== undefined ? String(cellObj.v) : '');
+    });
+    SHEET_ROWS = maxR + 1;
+    SHEET_COLS = maxC + 1;
+    buildSheetGrid();
+    recomputeSheet();
+    scheduleXlsxAutosave();
+    setXlsxStatus(t('xlsxStatusLoaded'));
+  }catch(err){
+    console.error(err);
+    setXlsxStatus(t('xlsxStatusError'));
+  }
+  xlsxInput.value = '';
+});
+
+xlsxExportBtn.addEventListener('click', () => {
+  try{
+    recomputeSheet();
+    const ws = {};
+    let maxR = SHEET_ROWS - 1, maxC = SHEET_COLS - 1;
+    Object.keys(sheetData).forEach((key) => {
+      const [r, c] = key.split('_').map(Number);
+      maxR = Math.max(maxR, r); maxC = Math.max(maxC, c);
+    });
+    for(let r = 0; r <= maxR; r++){
+      for(let c = 0; c <= maxC; c++){
+        const key = cellKey(r, c);
+        const raw = sheetData[key];
+        if(raw === undefined || raw === '') continue;
+        const addr = XLSX.utils.encode_cell({ r, c });
+        if(typeof raw === 'string' && raw.startsWith('=')){
+          ws[addr] = { t: 'n', f: raw.slice(1), v: Number(sheetComputed[key]) || 0 };
+        } else {
+          const num = parseFloat(raw);
+          ws[addr] = isNaN(num) ? { t: 's', v: raw } : { t: 'n', v: num };
+        }
+      }
+    }
+    ws['!ref'] = XLSX.utils.encode_range({ s: { r: 0, c: 0 }, e: { r: maxR, c: maxC } });
+    const wb = XLSX.utils.book_new();
+    XLSX.utils.book_append_sheet(wb, ws, 'Sheet1');
+    const wbout = XLSX.write(wb, { bookType: 'xlsx', type: 'array' });
+    downloadBlob(wbout, 'spreadsheet.xlsx', 'application/octet-stream');
+    setXlsxStatus(t('xlsxStatusExported'));
+  }catch(err){
+    console.error(err);
+    setXlsxStatus(t('xlsxStatusError'));
+  }
+});
+</script>
+
+<div data-legal-strip style="text-align:center;padding:14px 12px 22px;font-size:13px;line-height:1.9;opacity:.9"><div role="navigation" aria-label="Legal" style="display:flex;flex-wrap:wrap;justify-content:center"><a href="/privacy.html" style="color:inherit;text-decoration:underline;margin:0 8px;white-space:nowrap">Privacy · Конфиденциальность · פרטיות</a><a href="/terms.html" style="color:inherit;text-decoration:underline;margin:0 8px;white-space:nowrap">Terms · Условия · תנאי שימוש</a><a href="/accessibility.html" style="color:inherit;text-decoration:underline;margin:0 8px;white-space:nowrap">Accessibility · Доступность · נגישות</a></div></div>
+<script src="/vp-config.js"></script><script src="/vp-gate.js" defer></script>
+</body>
+</html>

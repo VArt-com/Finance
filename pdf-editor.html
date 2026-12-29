@@ -12,6 +12,9 @@
 <script src="https://cdn.jsdelivr.net/npm/mammoth@1.6.0/mammoth.browser.min.js" integrity="sha384-nFoSjZIoH3CCp8W639jJyQkuPHinJ2NHe7on1xvlUA7SuGfJAfvMldrsoAVm6ECz" crossorigin="anonymous"></script>
 <script src="https://cdn.jsdelivr.net/npm/docx@8.5.0/build/index.umd.js" integrity="sha384-4xaIisuLEy2lo2HkB2C4rEf7v8jbTb2kuogX6TkuEt9feTWKBSFSOzsqNNbV+sKh" crossorigin="anonymous"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js" integrity="sha384-vtjasyidUo0kW94K5MXDXntzOJpQgBKXmE7e2Ga4LG0skTTLeBi97eFAXsqewJjw" crossorigin="anonymous"></script>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Dela+Gothic+One&family=Golos+Text:wght@400;500;600;700;800&family=Rubik:wght@400;500;700;800;900&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/vart-kit/vart-magazine.css">
 <style>
   :root{
     --bg:#f4f4f6; --panel:#ffffff; --ink:#1c1c1e; --muted:#6b6b70;
@@ -203,6 +206,58 @@
 @media(max-width:760px),(max-height:500px){
   header{max-height:38vh;max-height:38dvh;overflow-y:auto;overscroll-behavior:contain;border-bottom:2px solid var(--accent)}
   main{overflow:auto}
+}
+</style>
+<style id="vart-mag">
+/* ===== Редактор документов · спокойный «Журнал» (семья VArt, /vart-kit/vart-magazine.css) ===== */
+:root{--bg:#f3ece0;--panel:#fffaf0;--ink:#141414;--muted:#5b544a;--accent:#2f4bff;--accent-ink:#fff;--border:#141414;--danger:#e5361a}
+body{background:var(--vm-paper);color:var(--vm-ink);font-family:var(--vm-body)}
+html[dir="rtl"] body{font-family:"Rubik",system-ui,sans-serif}
+header{background:var(--vm-paper);border-bottom:3px solid var(--vm-ink);padding:12px 14px;gap:8px}
+header h1{display:flex!important;align-items:center;gap:8px;font:400 17px/1 var(--vm-display);text-transform:uppercase;letter-spacing:-.01em;margin-inline-end:10px}
+header h1::before{content:"";width:12px;height:12px;border-radius:50%;background:var(--vm-red);box-shadow:6px 0 0 var(--vm-blue);margin-inline-end:6px;flex:none}
+html[dir="rtl"] header h1{font-family:"Rubik",sans-serif;font-weight:900}
+.toolbar-group{background:var(--vm-paper-2);border:2px solid var(--vm-ink)!important;border-radius:14px;padding:5px 6px;gap:5px;flex-wrap:wrap}
+button,.file-btn{background:var(--vm-blue);color:#fff;border:2px solid var(--vm-ink);border-radius:11px;padding:8px 12px;font:700 13px/1.15 var(--vm-body);box-shadow:2px 2px 0 var(--vm-ink);transition:transform .1s,box-shadow .1s}
+html[dir="rtl"] button,html[dir="rtl"] .file-btn{font-family:"Rubik",sans-serif}
+button:active,.file-btn:active{transform:translate(2px,2px);box-shadow:0 0 0 var(--vm-ink)}
+button.secondary{background:#fff;color:var(--vm-ink);border:2px solid var(--vm-ink)}
+button.danger{background:var(--vm-red)}
+button:disabled{opacity:.35;box-shadow:none}
+#saveBtn{background:var(--vm-mint);color:var(--vm-ink)}
+.file-btn:has(#fileInput){background:var(--vm-red)}
+select,input[type=color],input[type=text]{border:2px solid var(--vm-ink);border-radius:10px;background:#fff;color:var(--vm-ink);font-family:var(--vm-body);font-weight:600}
+input[type=color]{height:34px;padding:2px}
+main{background:transparent}
+#empty{max-width:420px;margin-top:28px;padding:28px 22px;border:3px dashed var(--vm-ink);border-radius:22px;background:var(--vm-paper-2);color:var(--vm-ink);font-size:15px;font-weight:500;line-height:1.5}
+#empty::before{content:"PDF · Word · Excel";display:block;margin-bottom:12px;font:400 22px/1.1 var(--vm-display);color:var(--vm-ink)}
+#empty small,#empty p{color:var(--vm-ink-2)}
+.page-wrap{border:2px solid var(--vm-ink);box-shadow:6px 6px 0 var(--vm-ink);border-radius:4px}
+.resize-handle{background:var(--vm-blue);border-color:#fff}
+.del-btn{background:var(--vm-red);border-color:#fff}
+.text-box:hover,.text-box:focus{border-color:var(--vm-blue)}
+#deletedBanner .card{background:var(--vm-paper-2);border:2px solid var(--vm-red);border-radius:14px}
+.merge-badge{color:var(--vm-ink-2);font-weight:600}
+.merge-badge a{color:var(--vm-blue)}
+.docx-toolbar,.xlsx-toolbar{background:var(--vm-paper-2);border:2px solid var(--vm-ink);border-radius:14px;box-shadow:4px 4px 0 var(--vm-ink)}
+.docx-toolbar button.ghost{background:#fff;color:var(--vm-ink);border:2px solid var(--vm-ink)}
+#docxEditor{border:2px solid var(--vm-ink);box-shadow:6px 6px 0 var(--vm-ink);border-radius:4px}
+#sigModal{background:rgba(20,20,20,.55)}
+.sig-card{background:var(--vm-paper-2);border:3px solid var(--vm-ink);border-radius:20px;box-shadow:6px 6px 0 var(--vm-ink)}
+.sig-card h2{font:400 17px/1.15 var(--vm-display);text-transform:uppercase}
+html[dir="rtl"] .sig-card h2{font-family:"Rubik",sans-serif;font-weight:900}
+#sigCanvas{border:2px solid var(--vm-ink);border-radius:12px}
+small.hint{color:var(--vm-ink-2)}
+.status{color:var(--vm-ink-2);font-weight:600}
+.support-link{background:var(--vm-yellow);color:var(--vm-ink);border:2px solid var(--vm-ink);font-weight:800;box-shadow:2px 2px 0 var(--vm-ink)}
+#sheetTable{border:2px solid var(--vm-ink)}
+#sheetTable th{background:var(--vm-yellow);font-weight:800}
+.form-field-input{border-color:var(--vm-blue)}
+@media(max-width:760px),(max-height:500px){
+  header{border-bottom:3px solid var(--vm-ink)}
+}
+@media (max-width:420px){
+  header h1{width:100%;margin:0 0 2px}
 }
 </style>
 </head>
