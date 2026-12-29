@@ -8,6 +8,8 @@
 <meta name="description" content="Отправляйся в прошлое и поговори с жителями разных эпох: Египет, Иерусалим царя Давида, Греция, Рим, Китай, Багдад, Флоренция, Лондон, полёт на Луну.">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Rubik:wght@400;500;700;800&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Dela+Gothic+One&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/vart-kit/vart-neon.css">
 <style>
 :root{--bg:#1d1230;--bg2:#2a1b3d;--panel:rgba(22,13,36,.78);--line:rgba(255,236,210,.14);--tx:#fff6ea;--mu:#cbb9d6;--ac:#3fd0c9;--co:#ff7a59;--go:#f2c35b;--r:18px}
 *{box-sizing:border-box}
@@ -203,6 +205,85 @@ body.m3 #scene:after{background:linear-gradient(to bottom,rgba(20,11,33,.35),tra
 .ck3 input{width:20px;height:20px}
 a.btn{text-decoration:none;color:inherit;display:inline-block}
 @media (prefers-reduced-motion:reduce){body.m3 #who{animation:none}}
+</style>
+<style id="vart-neon">
+/* ===== Машина времени · неоновый облик (семья VArt, /vart-kit/vart-neon.css) ===== */
+:root{--bg:#07060f;--bg2:#0d0b1c;--panel:rgba(13,11,28,.8);--line:rgba(255,255,255,.13);--tx:#eceaf8;--mu:#a39fc4;--ac:#2dd4bf;--co:#f472b6;--go:#ffd23f}
+body{font-family:var(--vn-body);background:var(--vn-bg)}
+header{background:linear-gradient(to bottom,rgba(7,6,15,.95),rgba(7,6,15,.55) 70%,rgba(7,6,15,0))}
+.logo{font:400 15px/1 var(--vn-display);text-transform:uppercase;letter-spacing:.02em}
+.logo svg{filter:drop-shadow(0 0 10px rgba(255,210,63,.6))}
+.hb{border:1px solid var(--vn-line);background:rgba(255,255,255,.06);font-weight:700}
+.hb.on{border-color:#fff;color:#07060f;background:var(--vn-teal);box-shadow:3px 3px 0 var(--vn-pink),var(--vn-glow-t)}
+select.hb{background:rgba(255,255,255,.06);font-weight:800}
+/* главная */
+.sky{background:
+  radial-gradient(70% 40% at 0% 0%,rgba(124,58,237,.5),transparent 70%),
+  radial-gradient(60% 35% at 100% 30%,rgba(20,184,166,.28),transparent 70%),
+  radial-gradient(70% 40% at 0% 85%,rgba(219,39,119,.26),transparent 70%),
+  var(--vn-bg)}
+.dial{opacity:.22;filter:drop-shadow(0 0 12px rgba(45,212,191,.6))}
+.hero h1{font:400 clamp(36px,10.5vw,80px)/1 var(--vn-display);text-transform:uppercase;letter-spacing:-.01em;background:linear-gradient(100deg,#ffe28a,#f472b6 45%,#2dd4bf 85%);-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 0 26px rgba(244,114,182,.35))}
+[dir=rtl] .hero h1{font-weight:900}
+.hero p{color:var(--vn-mut)}
+.hero::after{content:"VArt Tools";display:block;margin-top:14px;font:400 10px/1 "Dela Gothic One",sans-serif;letter-spacing:.2em;text-transform:uppercase;color:#6f6a94}
+.tlw:before{height:2px;background:linear-gradient(90deg,transparent,var(--vn-yellow) 8%,var(--vn-teal) 50%,var(--vn-pink) 92%,transparent);opacity:.9;box-shadow:0 0 14px rgba(45,212,191,.9),0 0 30px rgba(244,114,182,.5)}
+.pw{border-width:3px;box-shadow:0 0 0 5px rgba(7,6,15,.9),0 0 0 6px color-mix(in srgb,var(--c) 55%,transparent),0 0 36px color-mix(in srgb,var(--c) 60%,transparent),0 18px 40px rgba(0,0,0,.55)}
+.portal b{font:400 13px/1.2 var(--vn-display);color:var(--vn-yellow);text-shadow:0 0 12px rgba(255,210,63,.5)}
+[dir=rtl] .portal b{font-weight:800}
+.pn{font-weight:800;color:#fff}
+.pr{color:var(--vn-mut)}
+.pass{background:linear-gradient(180deg,rgba(255,255,255,.07),rgba(255,255,255,.025));border:1px solid var(--vn-line);border-radius:22px;box-shadow:inset 0 1px 0 rgba(255,255,255,.07)}
+.pass h2{font:400 17px/1.2 var(--vn-display);text-transform:uppercase;color:#fff}
+[dir=rtl] .pass h2{font-weight:900}
+.pass .cnt{color:var(--vn-yellow);font-weight:800}
+.slot{border:1.5px dashed rgba(167,139,250,.45);color:#8c87b3;font-weight:700;box-shadow:inset 0 0 14px rgba(167,139,250,.12)}
+.how div{background:rgba(255,255,255,.04);border:1px solid var(--vn-line);border-radius:18px;color:var(--vn-mut)}
+.how b{font:400 34px/1 var(--vn-display);color:var(--vn-teal);text-shadow:0 0 16px rgba(45,212,191,.6);margin-bottom:8px}
+/* эпоха */
+#scene:after{background:linear-gradient(to bottom,rgba(7,6,15,.55),transparent 22%,transparent 68%,rgba(7,6,15,.6))}
+body.m3 #scene:after{background:linear-gradient(to bottom,rgba(7,6,15,.5),transparent 18%,transparent 76%,rgba(7,6,15,.45))}
+.plate{background:rgba(10,8,22,.82);border:1px solid rgba(255,210,63,.45);box-shadow:0 0 22px rgba(255,210,63,.2);border-radius:16px}
+.plate b{font:400 17px/1.15 var(--vn-display);text-transform:uppercase;color:#fff}
+[dir=rtl] .plate b{font-weight:900}
+.plate .yr{color:var(--vn-yellow)}
+#chat{background:linear-gradient(180deg,rgba(16,13,34,.9),rgba(9,8,20,.94));border:1px solid rgba(167,139,250,.35);border-radius:22px;box-shadow:0 0 30px rgba(124,58,237,.25),inset 0 1px 0 rgba(255,255,255,.08)}
+.msg.bot{background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.08)}
+.msg.me{background:linear-gradient(135deg,var(--vn-teal),#5eead4);color:#062b2a;font-weight:700;box-shadow:0 0 18px rgba(45,212,191,.35)}
+.msg .nm{color:var(--vn-yellow);font-weight:800;letter-spacing:.02em}
+.msg.sys{border-color:rgba(167,139,250,.35);background:rgba(167,139,250,.07)}
+.chip{border:1px solid var(--vn-line);background:rgba(255,255,255,.06);font-weight:700}
+.chip.qz{background:var(--vn-yellow);color:#07060f;border:2px solid #fff;box-shadow:3px 3px 0 var(--vn-pink),0 0 18px rgba(255,210,63,.45)}
+#q{background:rgba(255,255,255,.05);border:1.5px solid var(--vn-line);color:#fff}
+#q:focus{border-color:var(--vn-teal);box-shadow:0 0 0 3px rgba(45,212,191,.18)}
+#send{border:2px solid #fff;background:var(--vn-pink);color:#07060f;font:400 13px/1 var(--vn-display);text-transform:uppercase;box-shadow:3px 3px 0 var(--vn-teal),0 0 18px rgba(244,114,182,.4);transition:transform .1s,box-shadow .1s}
+#send:active{transform:translate(3px,3px);box-shadow:0 0 0 var(--vn-teal)}
+[dir=rtl] #send{font-weight:800}
+/* переход */
+#warp{background:radial-gradient(circle at 50% 50%,rgba(167,139,250,.25) 0,#0d0b1c 40%,#030208 100%)}
+#warp .rg{background:repeating-radial-gradient(circle at 50% 50%,transparent 0 38px,rgba(45,212,191,.45) 40px,transparent 44px,transparent 80px,rgba(244,114,182,.4) 82px,transparent 86px)}
+#wy{font-family:"Dela Gothic One",sans-serif;font-weight:400;text-shadow:0 0 30px var(--vn-teal),0 0 60px var(--vn-pink)}
+/* окна */
+.mod{background:rgba(3,2,8,.72);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px)}
+.box{background:linear-gradient(180deg,#171332,#0c0a1c);border:1px solid rgba(167,139,250,.4);box-shadow:0 30px 80px rgba(0,0,0,.6),0 0 40px rgba(124,58,237,.25)}
+.box h3{font:400 18px/1.25 var(--vn-display);text-transform:uppercase;color:#fff}
+[dir=rtl] .box h3{font-weight:900}
+.box p{color:var(--vn-mut)}
+.qn{color:var(--vn-yellow)}
+.opts button{border:1.5px solid var(--vn-line);background:rgba(255,255,255,.05);font-weight:600}
+.opts .ok{background:rgba(52,211,153,.2);border-color:var(--vn-ok);box-shadow:0 0 16px rgba(52,211,153,.35)}
+.opts .bad{background:rgba(251,113,133,.18);border-color:var(--vn-bad)}
+.btn{border:1.5px solid var(--vn-line);background:rgba(255,255,255,.07);border-radius:14px;font-weight:800}
+.btn.pri,.btn.ac{border:2px solid #fff;font:400 14px/1.1 var(--vn-display);text-transform:uppercase;transition:transform .1s,box-shadow .1s}
+.btn.pri{background:var(--vn-pink);color:#07060f;box-shadow:4px 4px 0 var(--vn-teal),0 0 20px rgba(244,114,182,.4)}
+.btn.ac{background:var(--vn-teal);color:#07060f;box-shadow:4px 4px 0 var(--vn-pink),var(--vn-glow-t)}
+.btn.pri:active,.btn.ac:active{transform:translate(3px,3px);box-shadow:none}
+[dir=rtl] .btn.pri,[dir=rtl] .btn.ac{font-weight:800}
+.mopt{border:1.5px solid var(--vn-line);background:rgba(255,255,255,.04)}
+.mopt.sel{border-color:var(--vn-teal);background:rgba(45,212,191,.12);box-shadow:var(--vn-glow-t)}
+.bar i{background:linear-gradient(90deg,var(--vn-teal),var(--vn-violet),var(--vn-pink));box-shadow:0 0 10px rgba(167,139,250,.7)}
+.warn{background:rgba(244,114,182,.12);border:1px solid rgba(244,114,182,.35)}
+.x{background:rgba(255,255,255,.1)}
 </style>
 </head>
 <body>
