@@ -1,11 +1,13 @@
 <!DOCTYPE html>
 <html lang="ru"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
-<meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="theme-color" content="#0a0910">
+<meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="theme-color" content="#07060f">
 <title>Anime World: Легенды</title>
 <meta name="description" content="Бесплатная аниме action-RPG в браузере: огромный открытый мир, 3 класса героев, умения, боссы, снаряжение и эволюция каждые 5 уровней. Играй на компьютере, телефоне и планшете.">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Oswald:wght@500;600;700&family=Exo+2:wght@500;600;700;800&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Dela+Gothic+One&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/vart-kit/vart-neon.css">
 <style>
 :root{--bg:#0a0910;--pan:rgba(13,12,20,.84);--pan2:rgba(22,20,32,.9);--ln:rgba(201,164,92,.34);--ln2:rgba(201,164,92,.7);--ac:#e2bf6c;--ac2:#f4dc9c;--tx:#ece6da;--mut:#9d968a;--hp:#c4283c;--mp:#2f6fd6}
 *{box-sizing:border-box;margin:0;padding:0;min-width:0}
@@ -176,6 +178,86 @@ body.small .cls{grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin-bot
 body.small .cl{padding:6px}body.small .cl canvas{width:72px;height:72px}body.small .cl b{font-size:13px;letter-spacing:.06em}body.small .cl small{font-size:10px;display:block;line-height:1.25}
 body.small .btn{padding:9px 14px}
 body.small #dead h2{font-size:36px}
+</style>
+<style id="vart-neon">
+/* ===== Anime World: Легенды · неоновый облик (семья VArt, /vart-kit/vart-neon.css) ===== */
+:root{--bg:#07060f;--pan:rgba(12,10,26,.82);--pan2:rgba(22,18,44,.92);--ln:rgba(167,139,250,.32);--ln2:rgba(167,139,250,.75);--ac:#5eead4;--ac2:#d8ccff;--tx:#eceaf8;--mut:#a39fc4}
+html,body{font-family:var(--vn-body),'Exo 2',sans-serif}
+.btn.s.on{border-color:var(--vn-teal);color:#fff;background:rgba(45,212,191,.16);box-shadow:var(--vn-glow-t)}
+/* HUD */
+.bars{border-radius:14px;border-color:rgba(167,139,250,.35);box-shadow:0 8px 24px #0009,0 0 22px rgba(124,58,237,.22),inset 0 1px 0 #ffffff12}
+.bars:before{background:linear-gradient(90deg,transparent,var(--vn-teal),var(--vn-pink),transparent)}
+.nm{font-family:"Dela Gothic One",sans-serif;font-weight:400;letter-spacing:.03em;color:#fff;text-shadow:0 0 12px rgba(167,139,250,.6)}
+.bar{border-radius:6px;background:#05040c;border-color:rgba(255,255,255,.12)}
+#hpb i{background:linear-gradient(90deg,#ff3d6e,#ff7aa2);box-shadow:0 0 10px rgba(255,61,110,.7)}
+#mpb i{background:linear-gradient(90deg,#3b82f6,#67e8f9);box-shadow:0 0 10px rgba(56,189,248,.7)}
+#xpb i{background:linear-gradient(90deg,var(--vn-teal),var(--vn-violet),var(--vn-pink))}
+#mini{border-color:var(--vn-violet);outline-color:#0c0a1acc;box-shadow:0 0 0 5px rgba(167,139,250,.35),0 0 26px rgba(124,58,237,.5),0 8px 24px #000b}
+body.touch #mini{box-shadow:0 0 0 4px rgba(167,139,250,.35),0 0 20px rgba(124,58,237,.45)}
+#zone{font-family:"Dela Gothic One",sans-serif;letter-spacing:.04em;color:#fff;text-shadow:0 0 12px rgba(45,212,191,.7),0 1px 3px #000}
+#goal{border-radius:0 10px 10px 0;border-left:2px solid var(--vn-teal);box-shadow:-6px 0 16px -8px rgba(45,212,191,.8)}
+#goal b{color:var(--vn-teal)}
+#qtr{border-radius:10px}
+#qtr .qh{font-family:"Dela Gothic One",sans-serif;letter-spacing:.06em;color:var(--vn-teal)}
+#qtr .q i{background:linear-gradient(90deg,var(--vn-teal),var(--vn-violet))}
+#combo{font-family:"Dela Gothic One",sans-serif;font-weight:400;color:#fff;text-shadow:0 0 18px var(--vn-pink),0 0 34px var(--vn-violet),0 2px 2px #000}
+.menu button{border-radius:12px;border-color:rgba(255,255,255,.14);background:rgba(12,10,26,.82)}
+.menu button:hover{border-color:var(--vn-violet);box-shadow:var(--vn-glow-v)}
+.menu button i{background:var(--vn-pink);border-color:#fff;color:#07060f;border-radius:999px;box-shadow:0 0 10px var(--vn-pink)}
+#sk{border-radius:16px;border-color:rgba(167,139,250,.35);box-shadow:0 10px 30px #000a,0 0 24px rgba(124,58,237,.25)}
+#sk:before{background:linear-gradient(90deg,transparent,var(--vn-teal),var(--vn-pink),transparent)}
+.sl{border-radius:12px;background:radial-gradient(circle at 50% 30%,#2a2150,#0b0918);border-color:rgba(255,255,255,.14)}
+.sl:hover{border-color:var(--vn-teal)}
+.sl.auto .al{font-family:"Dela Gothic One",sans-serif;letter-spacing:.04em}
+.sl.auto.on{border-color:var(--vn-teal);box-shadow:inset 0 0 14px rgba(45,212,191,.35),0 0 14px rgba(45,212,191,.45)}
+.sl.auto.on .al{color:#fff}.sl.auto.on .av{color:var(--vn-teal)}
+#bossb{border-radius:12px;border-color:rgba(255,61,110,.6);box-shadow:0 0 24px rgba(255,61,110,.35)}
+#bossb i{background:linear-gradient(90deg,#ff3d6e,#f472b6)}
+#bossb div:first-child{font-family:"Dela Gothic One",sans-serif;letter-spacing:.06em;color:#ffd1dc}
+#ban h2{font-family:"Dela Gothic One",sans-serif;font-weight:400;letter-spacing:.06em;color:#fff;text-shadow:0 0 22px var(--vn-violet),0 0 44px var(--vn-pink),0 3px 0 #000}
+#ban h2:before,#ban h2:after{background:linear-gradient(90deg,transparent,var(--vn-teal))}
+#toast{border-radius:12px;border-color:rgba(167,139,250,.45);box-shadow:0 8px 20px #0009,var(--vn-glow-v)}
+#stick{border-color:rgba(167,139,250,.6);background:rgba(167,139,250,.06)}
+#stick i{background:rgba(45,212,191,.3);border-color:var(--vn-teal);box-shadow:0 0 14px rgba(45,212,191,.6)}
+.tb{border-color:rgba(167,139,250,.6);background:rgba(12,10,26,.82)}
+#bAtk{border:2px solid #fff;background:radial-gradient(circle at 40% 35%,#ff7aa2,#e11d74);box-shadow:0 0 0 4px rgba(244,114,182,.25),0 0 28px rgba(244,114,182,.6),0 6px 16px #000a}
+#bDodge{border-color:var(--vn-teal);box-shadow:0 0 18px rgba(45,212,191,.45)}
+/* экраны */
+.scr{background:
+  radial-gradient(70% 40% at 0% 0%,rgba(124,58,237,.42),transparent 70%),
+  radial-gradient(60% 35% at 100% 40%,rgba(20,184,166,.22),transparent 70%),
+  radial-gradient(70% 40% at 0% 100%,rgba(219,39,119,.24),transparent 70%),
+  #07060f}
+.hd{border-bottom:1px solid rgba(167,139,250,.3)}
+.hd h2{font-family:"Dela Gothic One",sans-serif;font-weight:400;letter-spacing:.04em;color:#fff;text-shadow:0 0 16px rgba(167,139,250,.55)}
+.x{border-radius:12px;border-color:var(--vn-line);color:#fff}
+.x:hover{border-color:var(--vn-violet)}
+.btn{border-radius:14px;border:2px solid #fff;background:var(--vn-teal);color:#07060f;font-family:"Dela Gothic One",sans-serif;font-weight:400;text-transform:uppercase;letter-spacing:.03em;box-shadow:4px 4px 0 var(--vn-pink),var(--vn-glow-t);transition:transform .1s,box-shadow .1s}
+.btn:active{transform:translate(3px,3px);box-shadow:1px 1px 0 var(--vn-pink)}
+.btn.s{background:rgba(255,255,255,.06);color:#fff;border:1.5px solid var(--vn-line);box-shadow:none;font-family:var(--vn-body);font-weight:700;text-transform:none;letter-spacing:0}
+.btn.s:hover{border-color:var(--vn-violet);color:#fff}
+.btn.warn{border-color:var(--vn-bad);color:#ffd1dc;background:rgba(251,113,133,.14)}
+#title .orn{height:2px;background:linear-gradient(90deg,transparent,var(--vn-teal),var(--vn-violet),var(--vn-pink),transparent);box-shadow:0 0 14px rgba(167,139,250,.8)}
+#title h1{font-family:"Dela Gothic One",sans-serif;font-weight:400;letter-spacing:.02em;background:linear-gradient(100deg,#ffe28a,#f472b6 40%,#a78bfa 65%,#2dd4bf);-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 0 26px rgba(244,114,182,.4))}
+#title h1 span{letter-spacing:.32em;margin-top:12px}
+#title .sub{color:var(--vn-mut)}
+#title .wrap::before{content:"VArt Tools";display:block;margin-bottom:14px;font:400 10px/1 "Dela Gothic One",sans-serif;letter-spacing:.2em;text-transform:uppercase;color:#6f6a94}
+.cl{border-radius:18px;background:linear-gradient(180deg,rgba(255,255,255,.07),rgba(255,255,255,.02));border-color:var(--vn-line)}
+.cl:hover{border-color:rgba(167,139,250,.6)}
+.cl.on{border-color:var(--vn-violet);box-shadow:0 0 0 1px var(--vn-violet),0 0 30px rgba(167,139,250,.45);background:linear-gradient(180deg,rgba(167,139,250,.18),rgba(167,139,250,.04))}
+.cl b{font-family:"Dela Gothic One",sans-serif;font-weight:400;letter-spacing:.03em;color:#fff}
+.box{border-radius:16px;background:linear-gradient(180deg,rgba(255,255,255,.06),rgba(255,255,255,.02));border-color:var(--vn-line)}
+.box>b:first-child,#bagt{font-family:"Dela Gothic One",sans-serif;font-weight:400;letter-spacing:.04em;color:var(--vn-teal)}
+.it{border-radius:10px;background:rgba(5,4,12,.6)}
+.bag .it{background:radial-gradient(circle at 50% 30%,#241d45,#07060c)}
+.it.sel{outline:2px solid var(--vn-teal);box-shadow:var(--vn-glow-t)}
+.sc .ic{border-radius:14px;background:radial-gradient(circle at 50% 30%,#2a2150,#0b0918);border-color:var(--vn-line)}
+.sc .bt button{border-radius:10px;border-color:var(--vn-line)}
+.sc .bt button.on{background:var(--vn-teal);color:#07060f;border-color:#fff;box-shadow:var(--vn-glow-t)}
+#mapc{border-radius:14px;border-color:var(--vn-violet);box-shadow:0 0 0 5px #0c0a1a,0 0 0 6px rgba(167,139,250,.4),0 0 30px rgba(124,58,237,.4)}
+#dead h2{font-family:"Dela Gothic One",sans-serif;font-weight:400;letter-spacing:.06em;color:#ff7aa2;text-shadow:0 0 24px rgba(255,61,110,.7)}
+body.small .hd h2{letter-spacing:.03em}
+body.small .cl b{letter-spacing:.01em}
 </style></head><body>
 <canvas id="c3"></canvas>
 <canvas id="c" tabindex="0" style="outline:none"></canvas>
