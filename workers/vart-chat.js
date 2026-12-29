@@ -89,7 +89,16 @@ export default {
 
     if (url.pathname.startsWith('/admin/')) {
       if (!originOk(origin)) return json({ ok: false }, origin, 403);
-      if (!(await passOk(req, env))) return json({ ok: false, error: 'password' }, origin, 401);
+      // защита от подбора пароля: 5 ошибок с одного IP за 15 минут — вход закрыт на 15 минут, дальше дольше (до суток)
+      const ah = await hashIp(req.headers.get('CF-Connecting-IP') || 'local');
+      const lk = await (await reportsDO(env).fetch('https://reports/af?op=check&h=' + ah)).json();
+      if (lk.wait > 0) return json({ ok: false, error: 'locked', wait: lk.wait }, origin, 429);
+      if (!(await passOk(req, env))) {
+        const f = await (await reportsDO(env).fetch('https://reports/af?op=fail&h=' + ah)).json();
+        await new Promise((r) => setTimeout(r, 700));
+        return f.wait > 0 ? json({ ok: false, error: 'locked', wait: f.wait }, origin, 429) : json({ ok: false, error: 'password' }, origin, 401);
+      }
+      if (lk.n) await reportsDO(env).fetch('https://reports/af?op=ok&h=' + ah);
       const out = await reportsDO(env).fetch('https://reports' + url.pathname.slice(6) + url.search, { method: req.method, body: req.method === 'POST' ? await req.text() : undefined });
       return json(await out.json(), origin, out.status);
     }
@@ -113,6 +122,22 @@ export class Room {
     const [client, server] = Object.values(new WebSocketPair());
     server.accept(); server.send(JSON.stringify({ t: 'error', code })); server.close(4003, code);
     return new Response(null, { status: 101, webSocket: client });
+  }
+
+  // неудачные входы в админку по хешу IP
+  adminFail(op, h) {
+    const now = Date.now(), WIN = 15 * 60 * 1000, MAXF = 5;
+    this.sql('DELETE FROM afails WHERE until < ? AND first < ?', now - 24 * 3600 * 1000, now - 24 * 3600 * 1000);
+    let r = this.sql('SELECT n, first, until, locks FROM afails WHERE h = ?', h)[0];
+    if (op === 'ok') { if (r) this.sql('DELETE FROM afails WHERE h = ?', h); return Response.json({ ok: true }); }
+    if (r && r.until > now) return Response.json({ wait: Math.ceil((r.until - now) / 1000), n: r.n });
+    if (op === 'check') return Response.json({ wait: 0, n: r ? r.n : 0 });
+    // op === 'fail'
+    if (!r || now - r.first > WIN) r = { n: 0, first: now, until: 0, locks: r ? r.locks : 0 };
+    r.n++;
+    if (r.n >= MAXF) { r.locks++; r.until = now + Math.min(WIN * 2 ** (r.locks - 1), 24 * 3600 * 1000); r.n = 0; r.first = now; }
+    this.sql('INSERT OR REPLACE INTO afails (h, n, first, until, locks) VALUES (?, ?, ?, ?, ?)', h, r.n, r.first, r.until, r.locks);
+    return Response.json({ wait: r.until > now ? Math.ceil((r.until - now) / 1000) : 0, n: r.n });
   }
 
   async fetch(req) {
@@ -222,12 +247,29 @@ export class Reports {
     this.ctx = ctx; this.env = env;
     ctx.storage.sql.exec(`CREATE TABLE IF NOT EXISTS reports (id TEXT PRIMARY KEY, at INTEGER, room TEXT, nick TEXT, th TEXT, by TEXT, reason TEXT, note TEXT, evidence TEXT, score REAL, level TEXT, cats TEXT, repeats INTEGER, mailed INTEGER DEFAULT 0)`);
     ctx.storage.sql.exec(`CREATE TABLE IF NOT EXISTS bans (h TEXT PRIMARY KEY, until INTEGER, nick TEXT)`);
+    ctx.storage.sql.exec(`CREATE TABLE IF NOT EXISTS afails (h TEXT PRIMARY KEY, n INTEGER, first INTEGER, until INTEGER, locks INTEGER DEFAULT 0)`);
   }
   sql(q, ...a) { return this.ctx.storage.sql.exec(q, ...a).toArray(); }
   clean() {
     const now = Date.now();
     this.sql('DELETE FROM reports WHERE at < ?', now - REPORT_TTL);
     this.sql('DELETE FROM bans WHERE until < ?', now);
+  }
+
+  // неудачные входы в админку по хешу IP
+  adminFail(op, h) {
+    const now = Date.now(), WIN = 15 * 60 * 1000, MAXF = 5;
+    this.sql('DELETE FROM afails WHERE until < ? AND first < ?', now - 24 * 3600 * 1000, now - 24 * 3600 * 1000);
+    let r = this.sql('SELECT n, first, until, locks FROM afails WHERE h = ?', h)[0];
+    if (op === 'ok') { if (r) this.sql('DELETE FROM afails WHERE h = ?', h); return Response.json({ ok: true }); }
+    if (r && r.until > now) return Response.json({ wait: Math.ceil((r.until - now) / 1000), n: r.n });
+    if (op === 'check') return Response.json({ wait: 0, n: r ? r.n : 0 });
+    // op === 'fail'
+    if (!r || now - r.first > WIN) r = { n: 0, first: now, until: 0, locks: r ? r.locks : 0 };
+    r.n++;
+    if (r.n >= MAXF) { r.locks++; r.until = now + Math.min(WIN * 2 ** (r.locks - 1), 24 * 3600 * 1000); r.n = 0; r.first = now; }
+    this.sql('INSERT OR REPLACE INTO afails (h, n, first, until, locks) VALUES (?, ?, ?, ?, ?)', h, r.n, r.first, r.until, r.locks);
+    return Response.json({ wait: r.until > now ? Math.ceil((r.until - now) / 1000) : 0, n: r.n });
   }
 
   async fetch(req) {
@@ -237,6 +279,7 @@ export class Reports {
       const r = this.sql('SELECT until FROM bans WHERE h = ?', url.searchParams.get('h') || '');
       return Response.json({ banned: !!(r[0] && r[0].until > Date.now()) });
     }
+    if (p === '/af') return this.adminFail(url.searchParams.get('op'), url.searchParams.get('h') || '');
     if (p === '/add') return this.add(await req.json());
     if (p === '/daily') { this.clean(); await this.digest(); return Response.json({ ok: true }); }
     if (p === '/list') {
