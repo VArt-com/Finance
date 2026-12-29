@@ -1,0 +1,65 @@
+/* =====================================================================
+   VArt Tools · вариант «Неон» для игр (vart-neon.css)
+   Та же семья, что и «Яркий журнал» (/vart-kit/vart-magazine.css):
+   заголовки Dela Gothic One ЗАГЛАВНЫМИ, кнопки со скруглением 14px, рамкой и
+   жёсткой тенью, знак VArt из двух точек. Отличие: тёмный фон и свечение.
+   Шрифты (в <head>):
+   <link href="https://fonts.googleapis.com/css2?family=Dela+Gothic+One&family=Manrope:wght@400;500;600;700;800&family=Rubik:wght@400;500;700;800;900&family=Noto+Sans+Arabic:wght@400;600;800&display=swap" rel="stylesheet">
+   <link rel="stylesheet" href="/vart-kit/vart-neon.css">
+   Руководство: /vart-kit/README.md
+   © 2025-2026 VArt Tools (VArt-com). All rights reserved.
+   ===================================================================== */
+:root{
+  --vn-bg:#07060f;          /* фон */
+  --vn-bg-2:#0d0b1c;        /* фон панелей и чата */
+  --vn-panel:rgba(255,255,255,.06);
+  --vn-panel-2:rgba(255,255,255,.1);
+  --vn-line:rgba(255,255,255,.13);
+  --vn-text:#eceaf8;
+  --vn-mut:#a39fc4;
+  --vn-violet:#a78bfa;
+  --vn-teal:#2dd4bf;
+  --vn-pink:#f472b6;
+  --vn-yellow:#ffd23f;
+  --vn-red:#ff4b2b;
+  --vn-ok:#34d399;
+  --vn-bad:#fb7185;
+  --vn-glow-v:0 0 22px rgba(167,139,250,.45);
+  --vn-glow-t:0 0 22px rgba(45,212,191,.4);
+  --vn-display:"Dela Gothic One","Rubik","Noto Sans Arabic",system-ui,sans-serif;
+  --vn-body:"Manrope","Rubik","Noto Sans Arabic",system-ui,sans-serif;
+  --vn-radius:20px;
+}
+:lang(he),[dir="rtl"]{--vn-display:"Rubik","Noto Sans Arabic",system-ui,sans-serif;--vn-body:"Rubik","Noto Sans Arabic",system-ui,sans-serif}
+:lang(ar){--vn-display:"Noto Sans Arabic",system-ui,sans-serif;--vn-body:"Noto Sans Arabic",system-ui,sans-serif}
+
+/* фон со светящимися пятнами */
+.vn-bg{background:
+  radial-gradient(70% 45% at 0% 0%,rgba(124,58,237,.5),transparent 70%),
+  radial-gradient(60% 40% at 100% 45%,rgba(20,184,166,.3),transparent 70%),
+  radial-gradient(70% 45% at 0% 100%,rgba(219,39,119,.28),transparent 70%),
+  var(--vn-bg);color:var(--vn-text);font-family:var(--vn-body)}
+
+/* стеклянная панель */
+.vn-panel{background:linear-gradient(180deg,rgba(255,255,255,.08),rgba(255,255,255,.03));border:1px solid var(--vn-line);border-radius:var(--vn-radius);box-shadow:0 24px 60px rgba(0,0,0,.45),inset 0 1px 0 rgba(255,255,255,.08)}
+
+/* заголовок */
+.vn-h{font-family:var(--vn-display);font-weight:400;text-transform:uppercase;letter-spacing:.01em;color:#fff}
+[dir="rtl"] .vn-h,:lang(ar) .vn-h{font-weight:800;letter-spacing:0}
+
+/* знак VArt: две точки */
+.vn-mark{display:inline-flex;align-items:center;gap:7px;font:400 12px/1 "Dela Gothic One",sans-serif;letter-spacing:.06em;color:var(--vn-mut);text-transform:uppercase;text-decoration:none}
+.vn-mark::before{content:"";width:10px;height:10px;border-radius:50%;background:var(--vn-red);box-shadow:6px 0 0 #2f4bff;margin-right:6px}
+
+/* кнопки: форма как в «Журнале», цвет и тень светятся */
+.vn-btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:48px;padding:12px 20px;border-radius:14px;border:2px solid rgba(255,255,255,.9);background:var(--vn-teal);color:#07060f;font:400 14px/1 var(--vn-display);text-transform:uppercase;letter-spacing:.02em;box-shadow:4px 4px 0 var(--vn-pink),var(--vn-glow-t);cursor:pointer;transition:transform .1s,box-shadow .1s}
+.vn-btn:active{transform:translate(3px,3px);box-shadow:1px 1px 0 var(--vn-pink)}
+.vn-btn--violet{background:var(--vn-violet);box-shadow:4px 4px 0 var(--vn-teal),var(--vn-glow-v)}
+.vn-btn--violet:active{box-shadow:1px 1px 0 var(--vn-teal)}
+.vn-btn--ghost{background:var(--vn-panel);color:#fff;border:1.5px solid var(--vn-line);box-shadow:none}
+.vn-chip{display:inline-flex;align-items:center;gap:5px;padding:6px 11px;border-radius:999px;background:var(--vn-panel);border:1px solid var(--vn-line);color:#fff;font:700 12px/1 var(--vn-body)}
+.vn-chip--on{border-color:var(--vn-violet);background:rgba(167,139,250,.16);box-shadow:var(--vn-glow-v)}
+
+/* полоса прогресса */
+.vn-bar{height:10px;border-radius:9px;background:rgba(255,255,255,.1);overflow:hidden}
+.vn-bar>i{display:block;height:100%;background:linear-gradient(90deg,var(--vn-teal),var(--vn-violet),var(--vn-pink));box-shadow:0 0 12px rgba(167,139,250,.7)}

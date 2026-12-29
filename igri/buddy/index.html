@@ -3,12 +3,14 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="theme-color" content="#2b1b4a">
+<meta name="theme-color" content="#07060f">
 <title>VArt Buddy — друг, который учит языкам</title>
 <meta name="claude:search" content="A cozy browser game where you create a cute companion (cat, fox, bunny, panda, owl, dragon or a child) and chat with it. The companion teaches Russian, English, Hebrew or Arabic through conversation and quizzes, blinks and shows emotions, and grows and unlocks outfits as you learn, like a smart tamagotchi. An optional AI mode runs fully in the browser.">
 <meta name="description" content="Создай своего друга и учи русский, английский, иврит или арабский в разговоре. Друг растёт, меняет наряды и радуется вместе с тобой. Для детей и взрослых.">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Rubik:wght@400;500;700;800&family=Noto+Sans+Arabic:wght@400;600;800&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Dela+Gothic+One&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/vart-kit/vart-neon.css">
 <style>
 :root{--ink:#2a1f3d;--mut:#6f6487;--pan:#fffaf3;--pan2:#fff;--ac:#ff7a59;--ac2:#7a5cff;--ok:#2fb67c;--bad:#ef5b6b;--ln:#eadfce;--sh:0 10px 30px rgba(43,27,74,.18)}
 *{box-sizing:border-box;min-width:0}
@@ -142,6 +144,92 @@ body.m3 .stage .pet,body.m3 .stage .bgs{display:none}
 .seg{display:flex;gap:6px;flex-wrap:wrap}.seg .btn{flex:1 1 120px;min-height:42px;padding:8px 10px;font-size:14px}
 .setlbl{font-weight:700;margin:12px 0 6px;font-size:14px;color:var(--mut)}
 @media (prefers-reduced-motion:reduce){*,*:before,*:after{animation:none!important;transition:none!important}}
+</style>
+<style id="vart-neon">
+/* ===== VArt Buddy · неоновый облик (семья VArt, /vart-kit/vart-neon.css) ===== */
+body{background:var(--vn-bg);color:var(--vn-text);font-family:var(--vn-body)}
+:root{--ink:#eceaf8;--mut:#a39fc4;--ln:rgba(255,255,255,.14);--sh:0 24px 60px rgba(0,0,0,.45)}
+.intro{background:
+  radial-gradient(70% 40% at 0% 0%,rgba(124,58,237,.55),transparent 70%),
+  radial-gradient(60% 35% at 100% 38%,rgba(20,184,166,.32),transparent 70%),
+  radial-gradient(70% 40% at 0% 100%,rgba(219,39,119,.32),transparent 70%),
+  var(--vn-bg)}
+.intro::before{content:"";position:fixed;inset:0;pointer-events:none;background-image:radial-gradient(rgba(255,255,255,.1) 1px,transparent 1px);background-size:22px 22px;-webkit-mask-image:linear-gradient(#000,transparent 70%);mask-image:linear-gradient(#000,transparent 70%)}
+.card{position:relative;background:linear-gradient(180deg,rgba(23,19,46,.92),rgba(12,10,26,.94));border:1px solid var(--vn-line);border-radius:26px;box-shadow:0 24px 60px rgba(0,0,0,.5),inset 0 1px 0 rgba(255,255,255,.08);color:var(--vn-text)}
+#sLang .card::before{content:"VArt Tools";display:block;text-align:center;font:400 11px/1 "Dela Gothic One",sans-serif;letter-spacing:.14em;text-transform:uppercase;color:var(--vn-mut);margin-bottom:14px}
+.logo{font:400 26px/1.1 var(--vn-display);text-transform:uppercase;color:#fff;letter-spacing:.01em;text-shadow:0 0 24px rgba(167,139,250,.55)}
+.logo svg{filter:drop-shadow(0 0 12px rgba(255,140,90,.6))}
+.sub,.note{color:var(--vn-mut)}
+h2{font:400 15px/1.25 var(--vn-display);text-transform:uppercase;letter-spacing:.02em;color:#fff}
+[dir=rtl] h2,[lang=ar] h2,[dir=rtl] .logo{font-weight:800;letter-spacing:0}
+#tMake{font-size:20px!important;text-shadow:0 0 20px rgba(167,139,250,.5)}
+.opt{background:rgba(255,255,255,.05);border:1.5px solid var(--vn-line);color:#fff;border-radius:16px}
+.opt:hover{border-color:rgba(167,139,250,.6)}
+.opt.sel{border-color:var(--vn-violet);background:rgba(167,139,250,.16);box-shadow:0 0 0 1px var(--vn-violet),var(--vn-glow-v)}
+.opt small{color:var(--vn-mut)}
+.sp svg{filter:drop-shadow(0 6px 14px rgba(0,0,0,.35))}
+.prev{background:radial-gradient(closest-side,rgba(167,139,250,.28),transparent);border-radius:24px}
+.sw button{border-color:#120f25;box-shadow:0 0 0 2px rgba(255,255,255,.16)}
+.sw button.sel{box-shadow:0 0 0 3px var(--vn-teal),var(--vn-glow-t)}
+.txt{background:rgba(255,255,255,.06);border:1.5px solid var(--vn-line);color:#fff}
+.txt::placeholder{color:#7f7aa3}
+.txt:focus,.opt:focus-visible,.btn:focus-visible{outline:2px solid var(--vn-teal);outline-offset:2px}
+.btn{border:2px solid rgba(255,255,255,.92);border-radius:14px;background:var(--vn-teal);color:#07060f;font:400 14px/1.1 var(--vn-display);text-transform:uppercase;letter-spacing:.02em;box-shadow:4px 4px 0 var(--vn-pink),var(--vn-glow-t);transition:transform .1s,box-shadow .1s}
+.btn:active{transform:translate(3px,3px);box-shadow:1px 1px 0 var(--vn-pink)}
+.btn.v{background:var(--vn-violet);color:#07060f;box-shadow:4px 4px 0 var(--vn-teal),var(--vn-glow-v)}
+.btn.v:active{box-shadow:1px 1px 0 var(--vn-teal)}
+.btn.g{background:rgba(255,255,255,.07);color:#fff;border:1.5px solid var(--vn-line);box-shadow:none}
+.btn.g:active{box-shadow:none}
+[dir=rtl] .btn,[lang=ar] .btn{font-weight:800;letter-spacing:0}
+.btn[disabled]{opacity:.35}
+.row[style*="column"]>.btn{flex:0 0 auto}
+/* ---------- игра ---------- */
+#game{background:var(--vn-bg)}
+.top{background:rgba(10,8,22,.92);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);border-bottom:1px solid rgba(255,255,255,.08);box-shadow:0 8px 30px rgba(0,0,0,.35)}
+.top .nm{font:400 16px/1.15 var(--vn-display);text-transform:uppercase;color:#fff}
+.top .nm small{font:600 11px/1.3 var(--vn-body);text-transform:none;color:var(--vn-mut);opacity:1}
+[dir=rtl] .top .nm{font-weight:800}
+.xp .b{background:rgba(255,255,255,.1);height:9px}
+.xp .b i{background:linear-gradient(90deg,var(--vn-teal),var(--vn-violet),var(--vn-pink));box-shadow:0 0 12px rgba(167,139,250,.8)}
+.xp span{color:var(--vn-mut);opacity:1}
+.stats b{background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.1);border-radius:999px;padding:3px 8px}
+.ib{background:rgba(255,255,255,.07);border:1px solid var(--vn-line);border-radius:12px}
+.ib:active{background:rgba(167,139,250,.25)}
+.stage::after{content:"";position:absolute;left:0;right:0;bottom:0;height:46px;background:linear-gradient(transparent,var(--vn-bg-2));z-index:2;pointer-events:none}
+.bubble{background:rgba(13,11,28,.88);color:#fff;border:1px solid rgba(167,139,250,.6);box-shadow:0 0 26px rgba(167,139,250,.4);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px)}
+.bubble:after{border-top-color:rgba(167,139,250,.6)}
+.lvlbadge{background:rgba(13,11,28,.82);color:#fff;border:1px solid rgba(255,210,63,.55);box-shadow:0 0 16px rgba(255,210,63,.3);z-index:3}
+.chat{background:radial-gradient(80% 50% at 100% 100%,rgba(124,58,237,.18),transparent 70%),var(--vn-bg-2);color:var(--vn-text)}
+.msg{background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.09);color:var(--vn-text);box-shadow:none}
+.msg.me{background:linear-gradient(135deg,rgba(167,139,250,.38),rgba(45,212,191,.22));border-color:rgba(167,139,250,.55)}
+.msg .who{color:var(--vn-teal);font-weight:800;letter-spacing:.02em}
+.wc{background:linear-gradient(135deg,rgba(45,212,191,.13),rgba(167,139,250,.18));border:1px solid rgba(167,139,250,.4);box-shadow:inset 0 0 30px rgba(167,139,250,.08)}
+.wc .tw{font:400 22px/1.15 var(--vn-display);color:#fff;text-shadow:0 0 18px rgba(167,139,250,.6)}
+[dir=rtl] .wc .tw,[lang=ar] .wc .tw{font-weight:800}
+.wc .tl{color:var(--vn-mut)}
+.wc .nw{color:var(--vn-text)}
+.say{background:rgba(255,255,255,.1);border:1px solid var(--vn-line);box-shadow:none}
+.qopts button{background:rgba(255,255,255,.06);border:1.5px solid var(--vn-line);color:#fff}
+.qopts button.ok{background:rgba(52,211,153,.18);border-color:var(--vn-ok);box-shadow:0 0 16px rgba(52,211,153,.35)}
+.qopts button.no{background:rgba(251,113,133,.16);border-color:var(--vn-bad)}
+.typing i{background:var(--vn-violet)}
+.quick button{background:rgba(255,255,255,.05);border:1.5px solid var(--vn-line);color:#fff}
+.quick button.hl{border-color:var(--vn-violet);background:rgba(167,139,250,.18);box-shadow:0 0 16px rgba(167,139,250,.35)}
+.inp{border-top:1px solid rgba(255,255,255,.06)}
+.inp .btn{box-shadow:3px 3px 0 var(--vn-teal),var(--vn-glow-v)}
+/* ---------- окна ---------- */
+.dlg{background:rgba(4,3,10,.72);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px)}
+.out{background:rgba(255,255,255,.05);border:1.5px solid var(--vn-line);color:#fff}
+.out.on{border-color:var(--vn-teal);background:rgba(45,212,191,.14);box-shadow:var(--vn-glow-t)}
+.out small{color:var(--vn-mut)}
+.prog{background:rgba(255,255,255,.1)}
+.prog i{background:linear-gradient(90deg,var(--vn-teal),var(--vn-violet),var(--vn-pink))}
+.ai-pill{background:rgba(52,211,153,.18);color:#6ee7b7}
+.setlbl{color:var(--vn-mut)}
+.seg .btn{font-size:12px}
+.ld3 i{border-color:rgba(255,255,255,.25);border-top-color:var(--vn-teal)}
+.prev .ld3{color:var(--vn-mut)}
+.conf{box-shadow:0 0 8px currentColor}
 </style>
 </head>
 <body class="m3">
