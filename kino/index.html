@@ -179,6 +179,43 @@ footer{border-top:1px solid var(--vk-line)}
 html[lang=he] h2,html[lang=he] .grid>.card:first-child .t,html[lang=he] .logo{font-family:"Rubik",sans-serif;font-weight:900}
 html[lang=he] .logo{font-family:"Dela Gothic One","Rubik",sans-serif;font-weight:400}
 </style>
+<style id="vart-vc">
+/* свои кнопки плеера: панель под видео, ничего не лежит поверх плеера YouTube */
+.vwrap{background:#000;border-radius:16px;border:1px solid var(--vk-line);overflow:hidden;margin-bottom:10px}
+.vwrap iframe{display:block;border-radius:0;max-height:70vh;max-height:70dvh}
+.vc{display:flex;flex-direction:column;gap:6px;padding:8px 10px 10px;background:#111114;border-top:1px solid var(--vk-line);direction:ltr}
+.vcr{display:flex;align-items:center;gap:8px}
+.vcr2{justify-content:center;gap:6px}
+.vct{flex:none;min-width:44px;font-size:calc(12.5px*var(--fs));color:#c9c9d1;font-variant-numeric:tabular-nums;text-align:center}
+#vcseek{flex:1;min-width:0;height:28px;margin:0;accent-color:var(--ac);cursor:pointer;background:transparent}
+.vcb{flex:none;display:inline-flex;align-items:center;justify-content:center;width:44px;height:44px;padding:0;border-radius:50%;border:1px solid var(--vk-line);background:#1b1b20;color:#fff;cursor:pointer;font:700 13px/1 inherit;font-family:inherit}
+.vcb:hover{background:#26262d}
+.vcb:focus-visible{outline:2px solid #fff;outline-offset:2px}
+.vcb svg{width:22px;height:22px;fill:currentColor}
+.vcb.vcp{width:56px;height:56px;background:var(--ac);border-color:var(--ac);box-shadow:3px 3px 0 #000}
+.vcb.vcp svg{width:28px;height:28px}
+.vcsp{flex:1;max-width:40px}
+.vcb[disabled]{opacity:.4;cursor:default}
+#plwrap #plplayer iframe{border-radius:0}
+#plwrap:fullscreen,.vwrap:fullscreen,.vfs{display:flex;flex-direction:column;background:#000;border:0;border-radius:0;margin:0;width:100%;height:100%}
+.vfs{position:fixed;inset:0;z-index:2147483000;height:100vh;height:100dvh}
+#plwrap:fullscreen #plplayer,.vfs #plplayer{flex:1;min-height:0;height:auto}
+#plwrap:fullscreen #plplayer iframe,.vfs #plplayer iframe,.vwrap:fullscreen iframe,.vwrap.vfs iframe{aspect-ratio:auto;width:100%;height:100%;max-height:none;flex:1;min-height:0}
+#plwrap:fullscreen #plstrip,.vfs #plstrip{display:none}
+:fullscreen .vc,.vfs .vc{flex:none;padding-bottom:max(10px,env(safe-area-inset-bottom))}
+@media (orientation:landscape) and (max-height:500px){
+ .vc{flex-direction:row;align-items:center;padding:4px 8px}
+ .vc .vcr:first-child{flex:1;min-width:0}
+ .vcb{width:38px;height:38px}.vcb.vcp{width:44px;height:44px}
+ .vcsp{display:none}
+}
+@media (max-width:420px){
+ .vc{padding:8px 6px 10px}
+ .vcr2{gap:4px}
+ .vcb{width:38px;height:38px}.vcb.vcp{width:48px;height:48px}
+ .vcsp{max-width:10px}
+}
+</style>
 </head>
 <body>
 <header>
@@ -230,7 +267,7 @@ ru:{search:'Найти фильм, сериал, аниме…',home:'Главн
   mine:'добавлено мной',del:'Удалить',mineNote:'Ссылка сразу появится у всех посетителей.',
   services:'Сервисы',svcTitle:'Легальные сервисы',svcNote:'Бесплатные и легальные площадки. Кнопка откроет сервис на его сайте. Какие фильмы доступны в Израиле, зависит от самого сервиса, проверяйте на его сайте.',svcOpen:'Открыть',svcFree:'Бесплатно',svcAds:'Бесплатно с рекламой',svcLimited:'Каталог зависит от страны',
   admin:'🔒 Админ',logout:'Выйти',pwLbl:'Пароль админа',login:'Войти',badPw:'Неверный пароль (после 8 ошибок вход блокируется на 15 минут)',saveErr:'Не удалось сохранить, попробуйте ещё раз',saving:'Сохраняю…',
-  mySubs:'Мои подписки',costLbl:'Сколько вы платите за подписки',costHint:'Впишите цену каждой подписки в месяц. Данные хранятся только на вашем устройстве.',costTotal:'Итого в месяц',costYear:'в год',perMonth:'₪/мес',onMine:'✓ есть у вас',mySubsNote:'Отметьте платформы, на которые вы уже подписаны. В карточке фильма Kino покажет, что из этого доступно именно вам, и откроет фильм на нужной платформе. Выбор хранится только на этом устройстве.',haveIt:'Есть у вас',openOn:'Открыть на',notMine:'Не из ваших подписок',noneMine:'Этого нет на ваших платформах.',pickSubs:'Выбрать мои подписки',launch:'Открыть мои сервисы',subscribe:'Оформить подписку',plMore:'Показать ещё',plNow:'▶ Выбран сейчас',plSkip:'Видео, которое нельзя посмотреть здесь, убрано из списка.',plNone:'В этом плейлисте нет фильмов, которые можно смотреть здесь.',plErr:'Не удалось загрузить список, показываю обычный плеер.',plNote:'Показаны только фильмы, которые владелец разрешил встраивать.',affNote:'Партнёрская ссылка: Kino может получить комиссию, для вас цена не меняется.'},
+  mySubs:'Мои подписки',costLbl:'Сколько вы платите за подписки',costHint:'Впишите цену каждой подписки в месяц. Данные хранятся только на вашем устройстве.',costTotal:'Итого в месяц',costYear:'в год',perMonth:'₪/мес',onMine:'✓ есть у вас',mySubsNote:'Отметьте платформы, на которые вы уже подписаны. В карточке фильма Kino покажет, что из этого доступно именно вам, и откроет фильм на нужной платформе. Выбор хранится только на этом устройстве.',haveIt:'Есть у вас',openOn:'Открыть на',notMine:'Не из ваших подписок',noneMine:'Этого нет на ваших платформах.',pickSubs:'Выбрать мои подписки',launch:'Открыть мои сервисы',subscribe:'Оформить подписку',plMore:'Показать ещё',plNow:'▶ Выбран сейчас',plSkip:'Видео, которое нельзя посмотреть здесь, убрано из списка.',plNone:'В этом плейлисте нет фильмов, которые можно смотреть здесь.',plErr:'Не удалось загрузить список, показываю обычный плеер.',plNote:'Показаны только фильмы, которые владелец разрешил встраивать.',vcPlay:'Смотреть',vcPause:'Пауза',vcBack:'Назад на 10 секунд',vcFwd:'Вперёд на 10 секунд',vcMute:'Выключить звук',vcUnmute:'Включить звук',vcFs:'Во весь экран',vcFsOff:'Выйти из полноэкранного режима',vcSeek:'Перемотка',vcPrev:'Предыдущий фильм',vcNext:'Следующий фильм',affNote:'Партнёрская ссылка: Kino может получить комиссию, для вас цена не меняется.'},
 he:{search:'חיפוש סרט, סדרה או אנימה…',home:'ראשי',movies:'סרטים',tv:'סדרות',anime:'אנימה',free:'בחינם',list:'הרשימה שלי',
   trend:'פופולרי עכשיו',results:'תוצאות חיפוש',nores:'לא נמצא דבר',where:'איפה לצפות',stream:'במנוי',freeP:'חינם',ads:'חינם עם פרסומות',rent:'השכרה',buy:'רכישה',
   none:'אין מידע על זמינות במדינה זו. נסו מדינה אחרת למעלה.',open:'פתיחת עמוד השירותים',add:'＋ לרשימה שלי',rm:'✓ ברשימה, להסיר',close:'סגירה',
@@ -245,7 +282,7 @@ he:{search:'חיפוש סרט, סדרה או אנימה…',home:'ראשי',movi
   mine:'נוסף על ידי',del:'מחיקה',mineNote:'הקישור יופיע מיד אצל כל המבקרים.',
   services:'שירותים',svcTitle:'שירותים חוקיים',svcNote:'פלטפורמות חינמיות וחוקיות. הכפתור פותח את השירות באתר שלו. הזמינות בישראל תלויה בשירות עצמו, יש לבדוק באתר שלו.',svcOpen:'פתיחה',svcFree:'חינם',svcAds:'חינם עם פרסומות',svcLimited:'הקטלוג תלוי במדינה',
   admin:'🔒 מנהל',logout:'יציאה',pwLbl:'סיסמת מנהל',login:'כניסה',badPw:'סיסמה שגויה (אחרי 8 טעויות הכניסה נחסמת ל-15 דקות)',saveErr:'השמירה נכשלה, נסו שוב',saving:'שומר…',
-  mySubs:'המנויים שלי',costLbl:'כמה אתם משלמים על מנויים',costHint:'הזינו את המחיר החודשי של כל מנוי. הנתונים נשמרים רק במכשיר שלכם.',costTotal:'סה״כ לחודש',costYear:'בשנה',perMonth:'₪/חודש',onMine:'✓ זמין לכם',mySubsNote:'סמנו את הפלטפורמות שאתם כבר מנויים עליהן. בכרטיס הסרט Kino יציג מה זמין לכם ויפתח את הסרט בפלטפורמה המתאימה. הבחירה נשמרת רק במכשיר זה.',haveIt:'זמין לכם',openOn:'פתיחה ב-',notMine:'לא מהמנויים שלכם',noneMine:'זה לא זמין בפלטפורמות שלכם.',pickSubs:'בחירת המנויים שלי',launch:'פתיחת השירותים שלי',subscribe:'הרשמה למנוי',plMore:'הצג עוד',plNow:'▶ נבחר עכשיו',plSkip:'סרטון שלא ניתן לצפות בו כאן הוסר מהרשימה.',plNone:'אין ברשימה סרטים שאפשר לצפות בהם כאן.',plErr:'טעינת הרשימה נכשלה, מוצג נגן רגיל.',plNote:'מוצגים רק סרטים שהבעלים אישר להטמיע.',affNote:'קישור שותפים: Kino עשויה לקבל עמלה, המחיר עבורכם לא משתנה.'}
+  mySubs:'המנויים שלי',costLbl:'כמה אתם משלמים על מנויים',costHint:'הזינו את המחיר החודשי של כל מנוי. הנתונים נשמרים רק במכשיר שלכם.',costTotal:'סה״כ לחודש',costYear:'בשנה',perMonth:'₪/חודש',onMine:'✓ זמין לכם',mySubsNote:'סמנו את הפלטפורמות שאתם כבר מנויים עליהן. בכרטיס הסרט Kino יציג מה זמין לכם ויפתח את הסרט בפלטפורמה המתאימה. הבחירה נשמרת רק במכשיר זה.',haveIt:'זמין לכם',openOn:'פתיחה ב-',notMine:'לא מהמנויים שלכם',noneMine:'זה לא זמין בפלטפורמות שלכם.',pickSubs:'בחירת המנויים שלי',launch:'פתיחת השירותים שלי',subscribe:'הרשמה למנוי',plMore:'הצג עוד',plNow:'▶ נבחר עכשיו',plSkip:'סרטון שלא ניתן לצפות בו כאן הוסר מהרשימה.',plNone:'אין ברשימה סרטים שאפשר לצפות בהם כאן.',plErr:'טעינת הרשימה נכשלה, מוצג נגן רגיל.',plNote:'מוצגים רק סרטים שהבעלים אישר להטמיע.',vcPlay:'הפעלה',vcPause:'השהיה',vcBack:'אחורה 10 שניות',vcFwd:'קדימה 10 שניות',vcMute:'השתקה',vcUnmute:'ביטול השתקה',vcFs:'מסך מלא',vcFsOff:'יציאה ממסך מלא',vcSeek:'דילוג',vcPrev:'הסרט הקודם',vcNext:'הסרט הבא',affNote:'קישור שותפים: Kino עשויה לקבל עמלה, המחיר עבורכם לא משתנה.'}
 };
 const LS = {get(k,d){try{const v=localStorage.getItem(k);return v===null?d:v}catch(e){return d}},set(k,v){try{localStorage.setItem(k,v)}catch(e){}}};
 let lang = LS.get('kino_lang','ru'), region = LS.get('kino_region','IL'), tab = 'home', query = '';
@@ -613,10 +650,10 @@ function plPlay(id, auto){
     plSend(f, {event:'command', func: auto?'loadVideoById':'cueVideoById', args:[id]});
   } else {
     plSt.ready = false;
-    const src = embedSrc({source:'youtube',ref:id}) + '&enablejsapi=1&origin=' + encodeURIComponent(location.origin) + (auto?'&autoplay=1':'');
+    const src = embedSrc({source:'youtube',ref:id}) + '&controls=0&enablejsapi=1&origin=' + encodeURIComponent(location.origin) + (auto?'&autoplay=1':'');
     box.innerHTML = `<iframe src="${esc(src)}" allow="autoplay; fullscreen; encrypted-media; picture-in-picture" allowfullscreen sandbox="allow-scripts allow-same-origin allow-presentation allow-popups allow-popups-to-escape-sandbox" referrerpolicy="strict-origin-when-cross-origin" title="video"></iframe>`;
     f = box.querySelector('iframe');
-    f.addEventListener('load', ()=> plSend(f, {event:'listening'}));
+    vcAttach(f);
   }
   const v = plSt.items.find(x=>x.id===id), name = v ? v.title : '';
   const tt = $('pltitle'); if (tt) tt.textContent = name;
@@ -649,6 +686,86 @@ window.addEventListener('message', e=>{
   if (d.event==='onStateChange' && d.info===0) plStep(1);
   // 100: видео удалено или закрыто; 101 и 150: владелец не разрешает показ на других сайтах
   if (d.event==='onError' && [100,101,150].includes(Number(d.info))) plDrop();
+});
+
+/* ===== Свои кнопки плеера =====
+   Видео YouTube показываем без его нижней панели: это официальная настройка плеера controls=0.
+   Кнопки лежат под видео, а не поверх него. Ссылки, которые YouTube сам оставляет в плеере
+   (название фильма, «Смотреть на YouTube»), не скрываем и не блокируем: этого требуют правила YouTube. */
+const VI = {
+  play:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg>',
+  pause:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 5h4v14H6zM14 5h4v14h-4z"/></svg>',
+  prev:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6h2v12H6zM9.5 12 18 18V6z"/></svg>',
+  next:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M16 6h2v12h-2zM6 18l8.5-6L6 6z"/></svg>',
+  vol:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 9v6h4l5 5V4L7 9H3zm13.5 3A4.5 4.5 0 0 0 14 7.97v8.05A4.5 4.5 0 0 0 16.5 12zM14 3.23v2.06a7 7 0 0 1 0 13.42v2.06a9 9 0 0 0 0-17.54z"/></svg>',
+  mute:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 9v6h4l5 5V4L7 9H3zm12.6 1.4L17.2 12l-1.6 1.6 1.4 1.4 1.6-1.6 1.6 1.6 1.4-1.4-1.6-1.6 1.6-1.6-1.4-1.4-1.6 1.6-1.6-1.6z"/></svg>',
+  fs:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4h6v2H6v4H4zM14 4h6v6h-2V6h-4zM4 14h2v4h4v2H4zM18 14h2v6h-6v-2h4z"/></svg>',
+  fsOff:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 4h2v6H4V8h4zM14 4h2v4h4v2h-6zM4 14h6v6H8v-4H4zM14 14h6v2h-4v4h-2z"/></svg>'
+};
+const VC = {f:null, st:-1, cur:0, dur:0, muted:false, drag:false, ready:false};
+function vcHtml(pl){
+  const b = (act,ic,lab,cls)=>`<button class="vcb${cls?' '+cls:''}" data-act="${act}" ${cls==='vcp'?'id="vcplay" ':''}${act==='vcmute'?'id="vcmute" ':''}${act==='vcfs'?'id="vcfs" ':''}aria-label="${esc(t(lab))}" title="${esc(t(lab))}">${ic}</button>`;
+  return `<div class="vc" dir="ltr"><div class="vcr"><span class="vct" id="vccur">0:00</span><input type="range" id="vcseek" min="0" max="1000" step="1" value="0" aria-label="${esc(t('vcSeek'))}"><span class="vct" id="vcdur">0:00</span></div>`
+   + `<div class="vcr vcr2">${pl?b('plprev',VI.prev,'vcPrev'):''}${b('vcback','−10','vcBack')}${b('vcplay',VI.play,'vcPlay','vcp')}${b('vcfwd','+10','vcFwd')}${pl?b('plnext',VI.next,'vcNext'):''}<span class="vcsp"></span>${b('vcmute',VI.vol,'vcMute')}${b('vcfs',VI.fs,'vcFs')}</div></div>`;
+}
+function vcReset(){ Object.assign(VC,{f:null,st:-1,cur:0,dur:0,drag:false,ready:false}); }
+function vcAttach(f){
+  if (!f) return;
+  Object.assign(VC,{f, st:-1, cur:0, dur:0, drag:false, ready:false});
+  f.addEventListener('load', ()=> plSend(f, {event:'listening'}));
+  vcDraw();
+}
+function vcTime(x){ x = Math.max(0, Math.floor(x||0)); const h=Math.floor(x/3600), m=Math.floor(x%3600/60), s2=x%60; return (h? h+':'+String(m).padStart(2,'0') : m) + ':' + String(s2).padStart(2,'0'); }
+function vcWrap(){ return VC.f ? VC.f.closest('.vwrap,#plwrap') : null; }
+function vcIsFs(){ const w = vcWrap(); return !!w && (document.fullscreenElement===w || document.webkitFullscreenElement===w || w.classList.contains('vfs')); }
+function vcDraw(){
+  const playing = VC.st===1 || VC.st===3;
+  const p = $('vcplay'); if (p){ p.innerHTML = playing?VI.pause:VI.play; const l=t(playing?'vcPause':'vcPlay'); p.setAttribute('aria-label',l); p.title=l; }
+  const m = $('vcmute'); if (m){ m.innerHTML = VC.muted?VI.mute:VI.vol; const l=t(VC.muted?'vcUnmute':'vcMute'); m.setAttribute('aria-label',l); m.title=l; }
+  const fsb = $('vcfs'); if (fsb){ const on=vcIsFs(); fsb.innerHTML = on?VI.fsOff:VI.fs; const l=t(on?'vcFsOff':'vcFs'); fsb.setAttribute('aria-label',l); fsb.title=l; }
+  const r = $('vcseek'); if (r && !VC.drag) r.value = VC.dur ? Math.round(VC.cur/VC.dur*1000) : 0;
+  const c = $('vccur'); if (c && !VC.drag) c.textContent = vcTime(VC.cur);
+  const d = $('vcdur'); if (d) d.textContent = vcTime(VC.dur);
+}
+function vcCmd(func, args){ if (VC.f) plSend(VC.f, {event:'command', func, args:args||[]}); }
+function vcSeek(sec){ if (!VC.dur) return; sec = Math.max(0, Math.min(VC.dur-1, sec)); VC.cur = sec; vcCmd('seekTo',[sec,true]); vcDraw(); }
+function vcFs(){
+  const w = vcWrap(); if (!w) return;
+  if (document.fullscreenElement || document.webkitFullscreenElement){ (document.exitFullscreen||document.webkitExitFullscreen).call(document); return; }
+  if (w.classList.contains('vfs')){ w.classList.remove('vfs'); vcDraw(); return; }
+  const rq = w.requestFullscreen || w.webkitRequestFullscreen;
+  const fake = ()=>{ w.classList.add('vfs'); vcDraw(); };
+  if (!rq) return fake();
+  try{
+    const pr = rq.call(w);
+    if (pr && pr.then) pr.then(()=>{ try{ screen.orientation.lock('landscape').catch(()=>{}); }catch(e){} }).catch(fake);
+  }catch(e){ fake(); }
+}
+document.addEventListener('fullscreenchange', vcDraw);
+document.addEventListener('webkitfullscreenchange', vcDraw);
+document.addEventListener('input', e=>{
+  if (e.target.id!=='vcseek') return;
+  VC.drag = true; const c=$('vccur'); if (c) c.textContent = vcTime(VC.dur*e.target.value/1000);
+});
+document.addEventListener('change', e=>{
+  if (e.target.id!=='vcseek') return;
+  VC.drag = false; vcSeek(VC.dur*e.target.value/1000);
+});
+window.addEventListener('message', e=>{
+  if (!VC.f || e.source !== VC.f.contentWindow) return;
+  if (!/^https:\/\/www\.youtube(-nocookie)?\.com$/.test(e.origin)) return;
+  let d; try{ d = typeof e.data==='string' ? JSON.parse(e.data) : e.data; }catch(x){ return; }
+  if (!d || typeof d!=='object') return;
+  const i = d.info;
+  if (!VC.ready && (d.event==='onReady' || d.event==='initialDelivery')){ VC.ready = true; vcCmd('addEventListener',['onStateChange']); }
+  if (d.event==='onStateChange' && typeof i==='number') VC.st = i;
+  if ((d.event==='infoDelivery' || d.event==='initialDelivery') && i && typeof i==='object'){
+    if (typeof i.playerState==='number') VC.st = i.playerState;
+    if (typeof i.currentTime==='number') VC.cur = i.currentTime;
+    if (typeof i.duration==='number' && i.duration>0) VC.dur = i.duration;
+    if (typeof i.muted==='boolean') VC.muted = i.muted;
+  }
+  vcDraw();
 });
 async function plLoad(){
   const st = plSt; if (!st || st.busy) return; st.busy = true;
@@ -687,12 +804,14 @@ function openFree(id){
   d.className = isPl ? 'pl' : '';
   d.innerHTML = isPl
    ? `<div class="plhead"><h2 dir="auto">${esc(ti)} <span class="muted">${esc(it.year||'')}</span></h2><button class="btn sec" data-act="close">${esc(t('close'))}</button></div>
-      <div class="plbody"><div class="plmain"><div id="plwrap"><div id="plplayer"></div><div id="plbar"><button class="btn sec" data-act="plprev" aria-label="prev">◀</button><span class="ttl" id="pltitle"></span><button class="btn sec" data-act="plnext" aria-label="next">▶</button></div><div id="plstrip"></div></div><div id="plnow" dir="auto"></div></div>
+      <div class="plbody"><div class="plmain"><div id="plwrap"><div id="plplayer"></div>${vcHtml(true)}<div id="plstrip"></div></div><div id="plnow" dir="auto"></div></div>
       <div class="plside"><div id="plgrid"></div><p><button class="btn sec" id="plmore" data-act="plmore" style="display:none">${esc(t('plMore'))}</button></p><p id="plmsg" class="small muted">${esc(t('plNote'))}</p>${foot}</div></div>`
-   : `<button class="btn sec x" data-act="close">${esc(t('close'))}</button><h2 style="margin-top:0">${esc(ti)} <span class="muted">${esc(it.year||'')}</span></h2>
-    <iframe src="${esc(src)}" allow="fullscreen; encrypted-media; picture-in-picture" allowfullscreen sandbox="allow-scripts allow-same-origin allow-presentation allow-popups allow-popups-to-escape-sandbox" referrerpolicy="strict-origin-when-cross-origin" title="${esc(ti)}"></iframe>` + foot;
-  plSt = null;
+   : `<button class="btn sec x" data-act="close">${esc(t('close'))}</button><h2 style="margin-top:0">${esc(ti)} <span class="muted">${esc(it.year||'')}</span></h2>` + (it.source==='youtube'
+    ? `<div class="vwrap"><iframe src="${esc(src + '&controls=0&enablejsapi=1&origin=' + encodeURIComponent(location.origin))}" allow="autoplay; fullscreen; encrypted-media; picture-in-picture" allowfullscreen sandbox="allow-scripts allow-same-origin allow-presentation allow-popups allow-popups-to-escape-sandbox" referrerpolicy="strict-origin-when-cross-origin" title="${esc(ti)}"></iframe>${vcHtml(false)}</div>` + foot
+    : `<iframe src="${esc(src)}" allow="fullscreen; encrypted-media; picture-in-picture" allowfullscreen sandbox="allow-scripts allow-same-origin allow-presentation allow-popups allow-popups-to-escape-sandbox" referrerpolicy="strict-origin-when-cross-origin" title="${esc(ti)}"></iframe>` + foot);
+  plSt = null; vcReset();
   d.showModal();
+  if (!isPl && it.source==='youtube') vcAttach(d.querySelector('.vwrap iframe'));
   if (isPl){ plSt = {ref:it.ref,next:'',shown:0,auto:0,started:false,busy:false,ready:false,items:[],cur:''}; plLoad(); }
 }
 function openSettings(){
@@ -718,6 +837,11 @@ document.addEventListener('click', e=>{
   else if (a==='plprev') plStep(-1);
   else if (a==='plnext') plStep(1);
   else if (a==='plfs') plFs();
+  else if (a==='vcplay'){ const on = VC.st===1||VC.st===3; vcCmd(on?'pauseVideo':'playVideo'); VC.st = on?2:3; vcDraw(); }
+  else if (a==='vcback') vcSeek(VC.cur-10);
+  else if (a==='vcfwd') vcSeek(VC.cur+10);
+  else if (a==='vcmute'){ vcCmd(VC.muted?'unMute':'mute'); VC.muted = !VC.muted; vcDraw(); }
+  else if (a==='vcfs') vcFs();
   else if (a==='plmenu'){ const w=$('plwrap'); if (w) w.classList.toggle('show'); }
   else if (a==='togglesub'){ e.preventDefault(); const k=c.dataset.k; let s=getSubs(); s = s.includes(k)?s.filter(x=>x!==k):s.concat(k); setSubs(s); render(); }
   else if (a==='mysubs'){ e.preventDefault(); $('dlg').close(); $('dlg').innerHTML=''; tab='services'; query=''; $('q').value=''; render(); window.scrollTo(0,0); }
@@ -734,7 +858,8 @@ document.addEventListener('click', e=>{
     setList(l); openTitle(m,String(id)); if (tab==='list') render();
   }
 });
-$('dlg').addEventListener('close', ()=>{ if ($('dlg').open) return; $('dlg').innerHTML=''; $('dlg').className=''; plSt=null; });
+$('dlg').addEventListener('close', ()=>{ if ($('dlg').open) return; if (document.fullscreenElement) document.exitFullscreen().catch(()=>{}); $('dlg').innerHTML=''; $('dlg').className=''; plSt=null; vcReset(); });
+$('dlg').addEventListener('cancel', e=>{ const w = vcWrap(); if (w && w.classList.contains('vfs')){ e.preventDefault(); w.classList.remove('vfs'); vcDraw(); } });
 let tmr; $('q').addEventListener('input', e=>{ clearTimeout(tmr); tmr=setTimeout(()=>{ query=e.target.value.trim(); render(); },400); });
 $('region').innerHTML = Object.entries(REGIONS).map(([k,v])=>`<option value="${k}">${k} · ${v}</option>`).join('');
 document.addEventListener('change', e=>{
