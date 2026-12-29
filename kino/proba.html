@@ -680,6 +680,8 @@ window.addEventListener('message', e=>{
   }
   if (d.event==='onStateChange' && d.info===0) plStep(1);
   // 100: видео удалено или закрыто; 101 и 150: владелец не разрешает показ на других сайтах
+  if (d.event==='onError' && /dbg/.test(location.search)){ const m=$('plmsg'); if (m) m.textContent += ' [err '+d.info+']'; return; }
+  if (d.event==='onStateChange' && /dbg/.test(location.search)){ const m=$('plmsg'); if (m) m.textContent += ' [st '+d.info+']'; }
   if (d.event==='onError' && [100,101,150].includes(Number(d.info))) plDrop();
 });
 
