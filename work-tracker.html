@@ -5,12 +5,14 @@
 <meta name="copyright" content="© 2025-2026 VArt Tools. All rights reserved.">
 <meta charset="UTF-8"/>
 <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<link rel="manifest" href="/icons/apps/work-tracker/manifest.webmanifest" id="pwa-manifest">
+<link rel="icon" type="image/png" sizes="32x32" href="/icons/apps/work-tracker/favicon-32.png">
+<link rel="apple-touch-icon" href="/icons/apps/work-tracker/apple-touch-icon.png">
+<meta name="apple-mobile-web-app-title" content="Трекер часов">
 <meta name="theme-color" content="#f3ece0">
 <meta name="apple-mobile-web-app-capable" content="yes"/>
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"/>
-<meta name="apple-mobile-web-app-title" content="שעות עבודה"/>
 <title>מעקב שעות עבודה | Трекер часов</title>
-<link rel="manifest" id="pwa-manifest"/>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Dela+Gothic+One&family=Golos+Text:wght@400;500;600;700;800&family=Rubik:wght@400;500;700;800;900&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="/vart-kit/vart-magazine.css">
@@ -708,7 +710,7 @@ const manifest = {
   }]
 };
 const mblob = new Blob([JSON.stringify(manifest)], {type:'application/json'});
-document.getElementById('pwa-manifest').href = URL.createObjectURL(mblob);
+/* manifest: static file in /icons/apps/ (blob manifests can't be installed with an icon) */
 
 // SERVICE WORKER
 if ('serviceWorker' in navigator) {

@@ -1,0 +1,62 @@
+{
+ "id": "/",
+ "name": "VArt Tools",
+ "short_name": "VArt Tools",
+ "start_url": "/",
+ "scope": "/",
+ "display": "standalone",
+ "background_color": "#f3ece0",
+ "theme_color": "#f3ece0",
+ "icons": [
+  {
+   "src": "icon-192.png",
+   "sizes": "192x192",
+   "type": "image/png",
+   "purpose": "any"
+  },
+  {
+   "src": "icon-512.png",
+   "sizes": "512x512",
+   "type": "image/png",
+   "purpose": "any"
+  },
+  {
+   "src": "maskable-192.png",
+   "sizes": "192x192",
+   "type": "image/png",
+   "purpose": "maskable"
+  },
+  {
+   "src": "maskable-512.png",
+   "sizes": "512x512",
+   "type": "image/png",
+   "purpose": "maskable"
+  }
+ ],
+ "shortcuts": [
+  {
+   "name": "Трекер часов",
+   "short_name": "Трекер",
+   "url": "/work-tracker.html",
+   "icons": [
+    {
+     "src": "/icons/apps/work-tracker/icon-192.png",
+     "sizes": "192x192"
+    }
+   ]
+  },
+  {
+   "name": "Radio World",
+   "short_name": "Радио",
+   "url": "/radio.html",
+   "icons": [
+    {
+     "src": "/icons/apps/radio/icon-192.png",
+     "sizes": "192x192"
+    }
+   ]
+  }
+ ],
+ "description": "Бесплатные веб-приложения для продуктивности и повседневных задач",
+ "lang": "ru"
+}

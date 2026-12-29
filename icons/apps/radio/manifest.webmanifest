@@ -1,0 +1,36 @@
+{
+ "id": "/radio.html",
+ "name": "Radio World",
+ "short_name": "Радио",
+ "start_url": "/radio.html",
+ "scope": "/radio.html",
+ "display": "standalone",
+ "background_color": "#08080a",
+ "theme_color": "#08080a",
+ "icons": [
+  {
+   "src": "icon-192.png",
+   "sizes": "192x192",
+   "type": "image/png",
+   "purpose": "any"
+  },
+  {
+   "src": "icon-512.png",
+   "sizes": "512x512",
+   "type": "image/png",
+   "purpose": "any"
+  },
+  {
+   "src": "maskable-192.png",
+   "sizes": "192x192",
+   "type": "image/png",
+   "purpose": "maskable"
+  },
+  {
+   "src": "maskable-512.png",
+   "sizes": "512x512",
+   "type": "image/png",
+   "purpose": "maskable"
+  }
+ ]
+}
