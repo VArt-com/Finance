@@ -1,0 +1,110 @@
+/* =====================================================================
+   VArt Tools · дизайн-набор «Яркий журнал» (vart-magazine.css)
+   Общий стиль для всех проектов org-va.com. Руководство: /vart-kit/README.md
+   Подключение (в <head>):
+     <link rel="preconnect" href="https://fonts.googleapis.com">
+     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+     <link href="https://fonts.googleapis.com/css2?family=Dela+Gothic+One&family=Golos+Text:wght@400;500;600;700;800&family=Rubik:wght@400;500;700;800;900&display=swap" rel="stylesheet">
+     <link rel="stylesheet" href="/vart-kit/vart-magazine.css">
+   и <body class="vm">
+   © 2025-2026 VArt Tools (VArt-com). All rights reserved.
+   ===================================================================== */
+
+:root{
+  /* бумага и чернила */
+  --vm-paper:#f3ece0;      /* фон страницы */
+  --vm-paper-2:#fffaf0;    /* фон карточек и полей */
+  --vm-ink:#141414;        /* текст, рамки, тени */
+  --vm-ink-2:#5b544a;      /* второстепенный текст */
+  /* яркие цвета блоков */
+  --vm-red:#ff4b2b;
+  --vm-yellow:#ffd23f;
+  --vm-blue:#2f4bff;
+  --vm-mint:#3ddc97;
+  --vm-pink:#ff9ec4;
+  --vm-lilac:#b9a6ff;
+  --vm-green-ink:#0aa36b;  /* зелёный для цифр на светлом */
+  --vm-purple-ink:#c026d3; /* фиолетовый для цифр на светлом */
+  /* форма */
+  --vm-line:3px;           /* толстая рамка */
+  --vm-line-thin:2px;
+  --vm-radius:18px;
+  --vm-radius-s:12px;
+  --vm-shadow:5px 5px 0 var(--vm-ink);
+  --vm-shadow-press:1px 1px 0 var(--vm-ink);
+  /* шрифты */
+  --vm-display:"Dela Gothic One","Rubik",system-ui,sans-serif;
+  --vm-body:"Golos Text","Rubik",system-ui,sans-serif;
+}
+/* иврит: у Dela Gothic One и Golos Text нет еврейских букв */
+:lang(he),[dir="rtl"]{--vm-display:"Rubik",system-ui,sans-serif;--vm-body:"Rubik",system-ui,sans-serif}
+
+/* ---------- основа ---------- */
+body.vm{margin:0;background:var(--vm-paper);color:var(--vm-ink);font:400 15px/1.55 var(--vm-body);-webkit-text-size-adjust:100%;overflow-x:hidden}
+body.vm *,body.vm *::before,body.vm *::after{box-sizing:border-box}
+body.vm::before{content:"";position:fixed;inset:0;pointer-events:none;z-index:0;opacity:.35;mix-blend-mode:multiply;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='200' height='200'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.75' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .55 0 0 0 0 .45 0 0 0 0 .3 0 0 0 .35 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E")}
+body.vm>*{position:relative;z-index:1}
+:where(.vm) a{color:inherit}
+html:has(> body.vm){overflow-x:hidden}
+.vm-wrap{max-width:1100px;margin:0 auto;padding:0 20px}
+
+/* заголовки */
+.vm-h1{font:400 clamp(29px,8.5vw,84px)/1 var(--vm-display);text-transform:uppercase;letter-spacing:-.025em;margin:0}
+.vm-h2{font:400 clamp(22px,6vw,36px)/1.05 var(--vm-display);text-transform:uppercase;margin:0}
+.vm-h3{font:400 18px/1.15 var(--vm-display);text-transform:uppercase;margin:0}
+[dir="rtl"] .vm-h1,[dir="rtl"] .vm-h2,[dir="rtl"] .vm-h3{font-weight:900;letter-spacing:0}
+.vm-mark{background:var(--vm-red);color:var(--vm-paper-2);padding:0 .18em;-webkit-box-decoration-break:clone;box-decoration-break:clone;box-shadow:.12em .12em 0 var(--vm-ink)}
+.vm-hl{background:linear-gradient(transparent 62%,var(--vm-yellow) 62%,var(--vm-yellow) 92%,transparent 92%)}
+.vm-label{font:700 11px/1.2 var(--vm-body);text-transform:uppercase;letter-spacing:.12em}
+
+/* кнопки */
+.vm-btn{display:inline-flex;align-items:center;gap:10px;padding:15px 22px;border-radius:14px;font:400 15px/1 var(--vm-display);text-transform:uppercase;text-decoration:none;background:var(--vm-blue);color:#fff;border:var(--vm-line) solid var(--vm-ink);box-shadow:var(--vm-shadow);cursor:pointer;transition:transform .12s,box-shadow .12s}
+.vm-btn:active{transform:translate(4px,4px);box-shadow:var(--vm-shadow-press)}
+.vm-btn--light{background:var(--vm-paper-2);color:var(--vm-ink)}
+.vm-btn--dark{background:var(--vm-ink);color:var(--vm-yellow)}
+.vm-btn--red{background:var(--vm-red);color:#fff}
+
+/* метки-таблетки */
+.vm-chip{display:inline-block;font:700 10px/1 var(--vm-body);text-transform:uppercase;letter-spacing:.05em;padding:5px 8px;border:1.5px solid currentColor;border-radius:999px}
+.vm-sticker{display:inline-block;font:400 11px/1 var(--vm-display);text-transform:uppercase;padding:6px 9px;background:var(--vm-paper-2);color:var(--vm-ink);border:2px solid var(--vm-ink);border-radius:999px;transform:rotate(-4deg)}
+
+/* карточки-блоки: цвет задаётся через --vm-bg и --vm-fg, наклон через --vm-tilt */
+.vm-card{position:relative;display:flex;flex-direction:column;padding:16px;border:2.5px solid var(--vm-ink);border-radius:var(--vm-radius);background:var(--vm-bg,var(--vm-paper-2));color:var(--vm-fg,var(--vm-ink));box-shadow:var(--vm-shadow);transform:rotate(var(--vm-tilt,0deg));text-decoration:none;transition:transform .15s,box-shadow .15s}
+a.vm-card:active{transform:rotate(0) translate(3px,3px);box-shadow:2px 2px 0 var(--vm-ink)}
+.vm-card--red{--vm-bg:var(--vm-red);--vm-fg:#fff8ea}
+.vm-card--yellow{--vm-bg:var(--vm-yellow)}
+.vm-card--blue{--vm-bg:var(--vm-blue);--vm-fg:#fff8ea}
+.vm-card--mint{--vm-bg:var(--vm-mint)}
+.vm-card--pink{--vm-bg:var(--vm-pink)}
+.vm-card--lilac{--vm-bg:var(--vm-lilac)}
+.vm-card--dark{--vm-bg:var(--vm-ink);--vm-fg:#fff8ea}
+.vm-icon{width:40px;height:40px;padding:9px;border-radius:50%;background:var(--vm-ink);color:var(--vm-bg,var(--vm-yellow));display:inline-grid;place-items:center;flex:none}
+.vm-icon svg{width:100%;height:100%;stroke-width:2.2}
+
+/* рамка-коробка (поля, блоки текста) */
+.vm-box{border:var(--vm-line) solid var(--vm-ink);border-radius:var(--vm-radius);background:var(--vm-paper-2);padding:18px}
+
+/* цифры-статистика: сетка с чёрными линиями между ячейками */
+.vm-stats{display:grid;grid-template-columns:1fr 1fr;gap:var(--vm-line);background:var(--vm-ink);border:var(--vm-line) solid var(--vm-ink);border-radius:var(--vm-radius);overflow:hidden}
+.vm-stats>*{background:var(--vm-paper-2);padding:14px}
+.vm-stats b{display:block;font:400 34px/1 var(--vm-display)}
+
+/* заголовок раздела с большим номером */
+.vm-section{display:flex;align-items:flex-end;gap:12px;margin:48px 0 20px;padding-bottom:10px;border-bottom:var(--vm-line) solid var(--vm-ink)}
+.vm-section__no{font:400 46px/.8 var(--vm-display);color:var(--vm-red)}
+
+/* бегущая строка */
+.vm-ticker{background:var(--vm-ink);color:var(--vm-yellow);overflow:hidden;white-space:nowrap;padding:12px 0;transform:rotate(-2deg);margin:24px -20px 0}
+.vm-ticker>div{display:inline-block;font:400 18px/1 var(--vm-display);text-transform:uppercase;animation:vm-marquee 36s linear infinite}
+.vm-ticker i{font-style:normal;color:var(--vm-red);margin:0 14px}
+[dir="rtl"] .vm-ticker>div{animation-name:vm-marquee-rtl}
+@keyframes vm-marquee-rtl{to{transform:translateX(50%)}}
+@keyframes vm-marquee{to{transform:translateX(-50%)}}
+
+/* круглая наклейка с текстом по кругу (см. README) */
+.vm-badge-round{width:84px;height:84px;animation:vm-spin 22s linear infinite}
+@keyframes vm-spin{to{transform:rotate(360deg)}}
+
+@media (prefers-reduced-motion:reduce){
+  .vm-ticker>div,.vm-badge-round{animation:none}
+}
