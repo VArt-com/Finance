@@ -4,6 +4,7 @@
 <head>
 <meta name="copyright" content="© 2025-2026 VArt Tools. All rights reserved.">
 <meta charset="UTF-8"/>
+<meta http-equiv="Content-Security-Policy" content="upgrade-insecure-requests">
 <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
 <link rel="manifest" href="/icons/apps/radio/manifest.webmanifest" id="pwa-manifest">
 <link rel="icon" type="image/png" sizes="32x32" href="/icons/apps/radio/favicon-32.png">
@@ -312,7 +313,7 @@ function renderAll(){
 function renderCard(s){
   const active=currentStation&&currentStation.stationuuid===s.stationuuid;
   const favicon=s.favicon&&s.favicon.startsWith('http')
-    ?`<img src="${esc(s.favicon)}" onerror="this.style.display='none';this.nextSibling.style.display='flex'" style="width:100%;height:100%;object-fit:cover;border-radius:9px"/><span style="display:none;align-items:center;justify-content:center;width:100%;height:100%;font-size:20px">📻</span>`
+    ?`<img src="${esc(s.favicon.replace(/^http:\/\//i,'https://'))}" onerror="this.style.display='none';this.nextSibling.style.display='flex'" style="width:100%;height:100%;object-fit:cover;border-radius:9px"/><span style="display:none;align-items:center;justify-content:center;width:100%;height:100%;font-size:20px">📻</span>`
     :'📻';
   const genre=(s.tags||'').split(',').slice(0,2).join(', ')||'Radio';
   return `<div class="rc${active?' active':''}" onclick="playStation('${esc(s.stationuuid)}')">
@@ -342,7 +343,7 @@ function playStation(uuid){
   const artEl=document.getElementById('np-art');
   const emojiEl=document.getElementById('np-art-emoji');
   if(s.favicon&&s.favicon.startsWith('http')){
-    artEl.innerHTML=`<img src="${esc(s.favicon)}" style="width:100%;height:100%;object-fit:cover;border-radius:12px" onerror="this.parentElement.innerHTML='<span id=np-art-emoji>📻</span>'"/>`;
+    artEl.innerHTML=`<img src="${esc(s.favicon.replace(/^http:\/\//i,'https://'))}" style="width:100%;height:100%;object-fit:cover;border-radius:12px" onerror="this.parentElement.innerHTML='<span id=np-art-emoji>📻</span>'"/>`;
   }else{
     emojiEl&&(emojiEl.textContent='📻');
   }
@@ -372,7 +373,7 @@ function playStation(uuid){
     }).catch(()=>{
       // Try original url as fallback
       if(s.url&&s.url!==s.url_resolved){
-        audio.src=s.url;
+        audio.src=s.url.replace(/^http:\/\//i,'https://');
         audio.play().then(()=>{
           isPlaying=true;
           artEl.className='np-art on';
