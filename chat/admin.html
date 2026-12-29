@@ -6,6 +6,7 @@
 <meta name="referrer" content="no-referrer">
 <meta name="robots" content="noindex,nofollow">
 <title>VArt Chat — жалобы</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Dela+Gothic+One&family=Golos+Text:wght@400;500;600;700;800&family=Rubik:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
 <style>
 :root{--bg:#0f1420;--panel:#171e2e;--panel2:#1f2840;--line:#2a3550;--text:#e8ecf5;--muted:#8d98b3;--acc:#4f8cff;--danger:#e5484d;--ok:#2fb36d;--warn:#e8a23a}
 *{box-sizing:border-box}
@@ -31,6 +32,33 @@ button.dng{background:var(--danger);color:#fff}
 .err{color:#ff8a8d;margin-top:8px;min-height:1em}
 .langs{display:flex;gap:4px}.langs button{padding:5px 9px;font-size:13px}.langs button.on{background:var(--acc);color:#fff}
 .bar{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:14px}
+</style>
+<style id="vart-dark">
+/* VArt Chat — админка, тёмный строгий стиль (семья VArt). Только вид. */
+:root{--bg:#0a0b0e;--panel:#111318;--panel2:#1a1d24;--line:#262a33;--text:#eef0f4;--muted:#8b919d;--acc:#4d66ff;--danger:#ff4b2b;--ok:#2fd27a;--warn:#ffb020;--vd-blue:#2f4bff;--vd-disp:"Dela Gothic One","Rubik",system-ui,sans-serif}
+body{font-family:"Golos Text",system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;background:var(--bg) radial-gradient(120% 50% at 50% -10%,rgba(47,75,255,.14),transparent 60%) no-repeat fixed}
+[dir=rtl] body{font-family:"Rubik","Golos Text",system-ui,sans-serif}
+.wrap{padding:22px 16px 40px}
+.wrap:before{content:"";display:block;height:4px;border-radius:4px;margin-bottom:18px;background:linear-gradient(90deg,#ff4b2b 0 50%,#2f4bff 50%)}
+h1{font:400 22px/1.2 var(--vd-disp);letter-spacing:.01em}
+h2{font-family:var(--vd-disp);font-weight:400}
+input{background:#0e1014;border:2px solid var(--line);border-radius:14px}
+input:focus{outline:none;border-color:var(--acc)}
+button{border-radius:14px;border:2px solid var(--line);font-weight:600}
+button.pri{background:var(--text);color:#0a0b0e;border-color:var(--text);font-weight:800;box-shadow:4px 4px 0 var(--vd-blue);padding:11px 18px}
+button.pri:active{transform:translate(2px,2px);box-shadow:2px 2px 0 var(--vd-blue)}
+button.dng{background:var(--danger);border-color:var(--danger);color:#fff}
+.card{background:var(--panel);border:2px solid var(--line);border-radius:18px;box-shadow:6px 6px 0 #000}
+.card.urgent{border-color:var(--danger);box-shadow:6px 6px 0 var(--danger)}
+.card.high{border-color:var(--warn);box-shadow:6px 6px 0 #5a3d00}
+.lvl{border-radius:8px;letter-spacing:.04em;text-transform:uppercase;font-size:11px}
+.ev{background:#0e1014;border:1px solid var(--line)}
+.ev div{border-bottom-color:#1d2028}
+.ev b.me{color:#9fb0ff}
+.langs{background:#0e1014;border:1px solid var(--line);border-radius:11px;padding:3px}
+.langs button{border:0;border-radius:8px;background:transparent;color:var(--muted);font-size:12px;font-weight:700}
+.langs button.on{background:var(--text);color:#0a0b0e}
+.bar button{background:var(--panel2)}
 </style>
 </head>
 <body>
