@@ -658,12 +658,13 @@ body{overflow-wrap:break-word}
 document.documentElement.classList.add('js');
 
 /* ═══════════ CONFIG ═══════════
-   Регистрация, чат и видеоуроки работают через проект VA-Music (таблицы yulia_*).
+   Регистрация, чат и видеоуроки сейчас выключены (FEATURES ниже) и были в проекте VA-Music, который спит.
+   Перед включением accounts:true нужно сделать таблицы yulia_* в vart-page и поменять SUPABASE_URL/KEY.
    Ключ publishable — публичный, защита данных обеспечивается RLS в базе. */
 const CFG = {
   SUPABASE_URL: 'https://nlksyftconptpefeevrp.supabase.co',
   SUPABASE_KEY: 'sb_publishable_34X7G5besCp0eQ3M6vihMg_fQfmRCnp',
-  PHOTOS_FUNC: 'https://nlksyftconptpefeevrp.supabase.co/functions/v1/cloudinary-photos',
+  PHOTOS_FUNC: 'https://pybuiidfxnszfezxttyo.supabase.co/functions/v1/cloudinary-photos', // галерея теперь в проекте vart-page (VA-Music спит). Ключи Cloudinary: Secrets проекта vart-page
   WA: '972000000000',          // номер WhatsApp без «+». Пока стоит 972000000000, кнопка «Записаться» скрыта; впиши настоящий номер (например 972501234567) — и она появится
   // Отзывы и фото «до и после». Блок на сайте скрыт, пока оба списка пустые. Добавляй только настоящие, с согласия клиента. Пример:
   //   REVIEWS: [ {name:'Анна', ru:'Текст отзыва', he:'טקסט הביקורת'} ],

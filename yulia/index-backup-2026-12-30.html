@@ -1,0 +1,1239 @@
+<!DOCTYPE html>
+<!-- Copyright (c) 2025-2026 VArt Tools (VArt-com) - org-va.com. All rights reserved. Copying, republishing or reusing this code or design without written permission is prohibited. -->
+<html lang="ru" dir="ltr" data-theme="dark">
+<head>
+<meta name="robots" content="noindex">
+<meta name="copyright" content="© 2025-2026 VArt Tools. All rights reserved.">
+<meta charset="UTF-8"/>
+<meta http-equiv="Content-Security-Policy" content="upgrade-insecure-requests">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover"/>
+<script src="textsize.js"></script>
+<title>Yulia — тренер по натуральному бодибилдингу | Онлайн-тренировки и питание</title>
+<meta name="description" content="Yulia — персональный тренер по натуральному бодибилдингу. Персональные и онлайн-тренировки, программы, питание, цены. Связь в WhatsApp и Instagram."/>
+<meta property="og:title" content="Yulia — натуральный бодибилдинг, онлайн-тренировки и питание"/>
+<meta property="og:description" content="Персональные и онлайн-тренировки, программы, питание. Без химии и фанатизма."/>
+<meta property="og:image" content="https://org-va.com/yulia/img/hero.jpg"/>
+<meta name="theme-color" content="#0d0c0b"/>
+<link rel="preconnect" href="https://fonts.googleapis.com"/>
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin/>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,600;0,700;1,400;1,600&family=Jost:wght@300;400;500;600;700&family=Heebo:wght@300;400;500;600;700&display=swap" rel="stylesheet"/>
+<style>
+:root{
+  --bg:#0d0c0b;--bg2:#141210;--card:#1a1713;--card2:#211d18;
+  --line:rgba(255,255,255,.09);--text:#f3ede2;--text2:#c9bda5;--muted:#8d8170;
+  --gold:#d2ae55;--gold2:#ecd08a;--on-gold:#17120a;--red:#d12f45;--ok:#22c55e;
+  --r:16px;--shadow:0 18px 50px rgba(0,0,0,.45);
+}
+[data-theme="light"]{
+  --bg:#f7f2e9;--bg2:#efe7d8;--card:#fffdf8;--card2:#f3ecdd;
+  --line:rgba(0,0,0,.1);--text:#1c1814;--text2:#5b4a38;--muted:#8a7a66;
+  --gold:#9a7424;--gold2:#7d5d16;--on-gold:#fffdf8;--shadow:0 18px 40px rgba(60,40,10,.14);
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth;scroll-padding-top:76px}
+body{background:var(--bg);color:var(--text);font-family:'Jost','Heebo',sans-serif;font-weight:400;line-height:1.6;overflow-x:hidden;transition:background .3s,color .3s}
+html[lang="he"] body{font-family:'Heebo','Jost',sans-serif}
+img{max-width:100%;display:block}
+a{color:inherit}
+button{font-family:inherit}
+.wrap{max-width:1180px;margin:0 auto;padding:0 24px}
+section{padding:92px 0;position:relative}
+.alt{background:var(--bg2)}
+.serif{font-family:'Cormorant Garamond','Heebo',serif}
+
+/* ───── typography ───── */
+.eyebrow{display:inline-flex;align-items:center;gap:10px;font-size:calc(11px*var(--fs,1));font-weight:600;letter-spacing:.3em;text-transform:uppercase;color:var(--gold);margin-bottom:14px}
+.eyebrow::before{content:'';width:28px;height:1px;background:var(--gold)}
+.h2{font-family:'Cormorant Garamond','Heebo',serif;font-size:clamp(32px,4.6vw,54px);font-weight:600;line-height:1.08;margin-bottom:14px}
+.h2 em{font-style:italic;color:var(--gold);font-weight:600}
+.lead{color:var(--text2);font-size:calc(16px*var(--fs,1));max-width:640px}
+.sec-head{margin-bottom:44px}
+.sec-head.center{text-align:center}
+.sec-head.center .lead{margin:0 auto}
+.sec-head.center .eyebrow{justify-content:center}
+.sec-head.center .eyebrow::after{content:'';width:28px;height:1px;background:var(--gold)}
+
+/* ───── buttons ───── */
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;border:1px solid transparent;border-radius:100px;padding:13px 26px;font-size:calc(13px*var(--fs,1));font-weight:600;letter-spacing:.08em;text-transform:uppercase;text-decoration:none;cursor:pointer;transition:transform .2s,box-shadow .2s,background .2s,border-color .2s;white-space:nowrap}
+.btn:active{transform:scale(.97)}
+.btn-gold{background:linear-gradient(135deg,var(--gold2),var(--gold));color:var(--on-gold)}
+.btn-gold:hover{transform:translateY(-2px);box-shadow:0 10px 26px rgba(210,174,85,.32)}
+.btn-line{background:transparent;color:var(--text);border-color:var(--line)}
+.btn-line:hover{border-color:var(--gold);color:var(--gold)}
+.btn-wa{background:#25d366;color:#06240f}
+.btn-wa:hover{transform:translateY(-2px);box-shadow:0 10px 26px rgba(37,211,102,.3)}
+.btn-sm{padding:9px 18px;font-size:calc(12px*var(--fs,1))}
+.btn[disabled]{opacity:.55;cursor:not-allowed;transform:none;box-shadow:none}
+
+/* ───── nav ───── */
+nav{position:fixed;inset:0 0 auto 0;z-index:100;padding:14px 0;transition:background .3s,padding .3s,border-color .3s;border-bottom:1px solid transparent}
+nav.scrolled{background:color-mix(in srgb,var(--bg) 88%,transparent);backdrop-filter:blur(16px);padding:9px 0;border-bottom-color:var(--line)}
+.nav-in{display:flex;align-items:center;justify-content:space-between;gap:14px}
+.brand{text-decoration:none;display:flex;flex-direction:column;line-height:1.1}
+.brand b{font-family:'Cormorant Garamond','Heebo',serif;font-size:calc(26px*var(--fs,1));font-weight:700;letter-spacing:.04em}
+.brand small{font-size:calc(9px*var(--fs,1));letter-spacing:.28em;text-transform:uppercase;color:var(--gold);font-weight:600}
+.nav-links{display:flex;gap:26px;align-items:center}
+.nav-links a{font-size:calc(12px*var(--fs,1));font-weight:500;letter-spacing:.14em;text-transform:uppercase;text-decoration:none;color:var(--text2);transition:color .2s}
+.nav-links a:hover,.nav-links a.active{color:var(--gold)}
+.nav-right{display:flex;gap:8px;align-items:center}
+.chip{height:36px;min-width:36px;padding:0 12px;border-radius:100px;border:1px solid var(--line);background:transparent;color:var(--text2);font-size:calc(12px*var(--fs,1));font-weight:600;cursor:pointer;transition:all .2s;display:inline-flex;align-items:center;justify-content:center}
+.chip:hover{border-color:var(--gold);color:var(--gold)}
+.chip.active{background:var(--gold);border-color:var(--gold);color:var(--on-gold)}
+.burger{display:none;font-size:calc(18px*var(--fs,1))}
+
+/* ───── hero ───── */
+.hero{padding:132px 0 80px;min-height:100vh;display:flex;align-items:center;position:relative;overflow:hidden}
+.hero::before{content:'';position:absolute;inset:0;background:radial-gradient(900px 500px at 78% 30%,rgba(209,47,69,.16),transparent 60%),radial-gradient(700px 500px at 10% 90%,rgba(210,174,85,.12),transparent 60%);pointer-events:none}
+.hero-grid{display:grid;grid-template-columns:1.1fr .9fr;gap:56px;align-items:center;position:relative}
+.hero-tag{display:inline-flex;align-items:center;gap:8px;border:1px solid var(--line);background:var(--card);border-radius:100px;padding:7px 16px;font-size:calc(12px*var(--fs,1));color:var(--text2);margin-bottom:22px}
+.hero-tag i{width:8px;height:8px;border-radius:50%;background:var(--red);box-shadow:0 0 0 0 rgba(209,47,69,.6);animation:ping 2s infinite;display:block}
+@keyframes ping{70%{box-shadow:0 0 0 10px rgba(209,47,69,0)}100%{box-shadow:0 0 0 0 rgba(209,47,69,0)}}
+.hero h1{font-family:'Cormorant Garamond','Heebo',serif;font-size:clamp(64px,10vw,132px);font-weight:600;line-height:.9;letter-spacing:-.01em;margin-bottom:10px}
+.hero h1 em{color:var(--gold);font-style:italic}
+.hero-sub{font-size:calc(13px*var(--fs,1));font-weight:600;letter-spacing:.22em;text-transform:uppercase;color:var(--gold);margin-bottom:22px}
+.hero-desc{font-size:calc(17px*var(--fs,1));color:var(--text2);max-width:520px;margin-bottom:34px}
+.hero-btns{display:flex;gap:12px;flex-wrap:wrap;margin-bottom:38px}
+.hero-feats{display:flex;gap:22px;flex-wrap:wrap}
+.hero-feats span{display:flex;align-items:center;gap:8px;font-size:calc(13px*var(--fs,1));color:var(--text2)}
+.hero-feats svg{color:var(--gold)}
+.hero-photo{position:relative;justify-self:center;width:min(100%,420px)}
+.hero-photo::before{content:'';position:absolute;inset:-14px;border:1px solid color-mix(in srgb,var(--gold) 35%,transparent);border-radius:calc(var(--r) + 12px);transform:translate(14px,14px);z-index:0}
+[dir="rtl"] .hero-photo::before{transform:translate(-14px,14px)}
+.hero-photo img{position:relative;z-index:1;width:100%;aspect-ratio:2/3;object-fit:cover;border-radius:var(--r);box-shadow:var(--shadow)}
+.medal{position:absolute;z-index:2;bottom:22px;inset-inline-start:-20px;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px 16px;display:flex;align-items:center;gap:12px;box-shadow:var(--shadow)}
+.medal b{display:block;font-size:calc(13px*var(--fs,1))}
+.medal small{font-size:calc(11px*var(--fs,1));color:var(--muted)}
+.medal .m-ic{font-size:calc(26px*var(--fs,1))}
+
+/* ───── stats ───── */
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:1px;background:var(--line);border:1px solid var(--line);border-radius:var(--r);overflow:hidden;margin-top:-40px;position:relative;z-index:3}
+.stat{background:var(--card);padding:26px 20px;text-align:center}
+.stat b{display:block;font-family:'Cormorant Garamond',serif;font-size:calc(42px*var(--fs,1));font-weight:600;color:var(--gold);line-height:1}
+.stat span{font-size:calc(12px*var(--fs,1));letter-spacing:.12em;text-transform:uppercase;color:var(--muted)}
+
+/* ───── about ───── */
+.about-grid{display:grid;grid-template-columns:.85fr 1.15fr;gap:64px;align-items:center}
+.about-photo img{width:100%;aspect-ratio:3/4;object-fit:cover;object-position:center 18%;border-radius:var(--r);box-shadow:var(--shadow)}
+.about-body p{color:var(--text2);margin-bottom:14px}
+.points{display:grid;gap:12px;margin-top:24px}
+.point{display:flex;gap:14px;align-items:flex-start;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px 16px}
+.point svg{flex:none;color:var(--gold);margin-top:2px}
+.point b{display:block;font-size:calc(15px*var(--fs,1))}
+.point span{font-size:calc(13px*var(--fs,1));color:var(--muted)}
+
+/* ───── services (formats) ───── */
+.cards3{display:grid;grid-template-columns:repeat(3,1fr);gap:20px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:30px 26px;position:relative;transition:transform .25s,border-color .25s,box-shadow .25s}
+.card:hover{transform:translateY(-5px);border-color:color-mix(in srgb,var(--gold) 55%,transparent);box-shadow:var(--shadow)}
+.card .ic{width:50px;height:50px;border-radius:14px;background:color-mix(in srgb,var(--gold) 14%,transparent);color:var(--gold);display:flex;align-items:center;justify-content:center;margin-bottom:18px}
+.card h3{font-family:'Cormorant Garamond','Heebo',serif;font-size:calc(24px*var(--fs,1));margin-bottom:8px}
+.card p{color:var(--text2);font-size:calc(14px*var(--fs,1));margin-bottom:18px}
+.card ul{list-style:none;display:grid;gap:8px;margin-bottom:22px}
+.card li{font-size:calc(13px*var(--fs,1));color:var(--text2);display:flex;gap:8px}
+.card li::before{content:'✓';color:var(--gold);font-weight:700}
+.card.hot{border-color:var(--gold)}
+.ribbon{position:absolute;top:16px;inset-inline-end:16px;background:var(--red);color:#fff;font-size:calc(10px*var(--fs,1));font-weight:700;letter-spacing:.12em;text-transform:uppercase;padding:4px 10px;border-radius:100px}
+
+/* ───── programs ───── */
+.tabs{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:26px}
+.tab{border:1px solid var(--line);background:transparent;color:var(--text2);padding:10px 20px;border-radius:100px;font-size:calc(13px*var(--fs,1));font-weight:600;cursor:pointer;transition:all .2s}
+.tab:hover{border-color:var(--gold);color:var(--gold)}
+.tab.active{background:var(--gold);border-color:var(--gold);color:var(--on-gold)}
+.prog-meta{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:18px}
+.pill{font-size:calc(12px*var(--fs,1));border:1px solid var(--line);background:var(--card);border-radius:100px;padding:5px 14px;color:var(--text2)}
+.pill b{color:var(--gold)}
+.days{display:grid;grid-template-columns:repeat(auto-fill,minmax(270px,1fr));gap:16px}
+.day{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:20px}
+.day h4{font-family:'Cormorant Garamond','Heebo',serif;font-size:calc(20px*var(--fs,1));margin-bottom:12px;display:flex;justify-content:space-between;gap:10px;align-items:baseline}
+.day h4 small{font-family:'Jost','Heebo',sans-serif;font-size:calc(11px*var(--fs,1));color:var(--gold);letter-spacing:.14em;text-transform:uppercase}
+.ex{list-style:none}
+.ex li{display:flex;justify-content:space-between;gap:12px;padding:9px 0;border-top:1px solid var(--line);font-size:calc(14px*var(--fs,1))}
+.ex li:first-child{border-top:none}
+.ex li span:last-child{color:var(--gold);font-weight:600;white-space:nowrap}
+.appban{display:flex;align-items:center;gap:16px;margin:0 0 26px;padding:16px 18px;border:1px solid rgba(210,174,85,.45);border-radius:20px;background:linear-gradient(135deg,rgba(210,174,85,.14),rgba(210,174,85,.03));text-decoration:none;color:inherit;transition:.25s}
+.appban:hover{border-color:var(--gold);transform:translateY(-2px)}
+.appban img{border-radius:16px;flex:none}
+.appban-tx{flex:1;display:block;font-size:calc(14px*var(--fs,1));color:var(--text2);line-height:1.45}
+.appban-tx b{display:block;font-size:calc(16px*var(--fs,1));color:var(--gold2);margin-bottom:2px}
+@media(max-width:640px){.appban{flex-wrap:wrap}.appban .btn{width:100%}}
+.note{margin-top:20px;font-size:calc(13px*var(--fs,1));color:var(--muted);border-inline-start:2px solid var(--gold);padding-inline-start:14px}
+
+/* ───── video lessons ───── */
+.filters{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:24px}
+.vgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(290px,1fr));gap:20px}
+.vcard{background:var(--card);border:1px solid var(--line);border-radius:var(--r);overflow:hidden;display:flex;flex-direction:column}
+.vthumb{position:relative;aspect-ratio:16/9;background:linear-gradient(135deg,#2a2218,#15110c);cursor:pointer;overflow:hidden;border:0;width:100%;display:block}
+.vthumb img{width:100%;height:100%;object-fit:cover;transition:transform .4s}
+.vthumb:hover img{transform:scale(1.05)}
+.vthumb iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
+.play{position:absolute;inset:0;display:flex;align-items:center;justify-content:center}
+.play span{width:58px;height:58px;border-radius:50%;background:rgba(0,0,0,.55);backdrop-filter:blur(6px);border:1px solid rgba(255,255,255,.35);display:flex;align-items:center;justify-content:center;color:#fff;transition:transform .2s,background .2s}
+.vthumb:hover .play span{transform:scale(1.1);background:var(--red)}
+.vinfo{padding:16px 18px 18px;display:flex;flex-direction:column;gap:6px;flex:1}
+.vcat{font-size:calc(10px*var(--fs,1));font-weight:700;letter-spacing:.18em;text-transform:uppercase;color:var(--gold)}
+.vinfo h4{font-size:calc(17px*var(--fs,1));line-height:1.3}
+.vinfo p{font-size:calc(13px*var(--fs,1));color:var(--muted)}
+.vdel{margin-top:auto;align-self:flex-start;background:none;border:none;color:var(--red);font-size:calc(12px*var(--fs,1));cursor:pointer;padding-top:6px}
+.lock{position:relative;border:1px dashed color-mix(in srgb,var(--gold) 45%,transparent);border-radius:var(--r);padding:48px 24px;text-align:center;background:linear-gradient(135deg,color-mix(in srgb,var(--gold) 7%,transparent),transparent)}
+.lock .big{font-size:calc(38px*var(--fs,1));margin-bottom:8px}
+.lock h3{font-family:'Cormorant Garamond','Heebo',serif;font-size:calc(28px*var(--fs,1));margin-bottom:8px}
+.lock p{color:var(--text2);max-width:460px;margin:0 auto 20px}
+.empty{padding:40px;text-align:center;color:var(--muted);border:1px dashed var(--line);border-radius:var(--r)}
+.adminbox{background:var(--card);border:1px solid var(--gold);border-radius:var(--r);padding:20px;margin-bottom:24px}
+.adminbox h4{font-size:calc(14px*var(--fs,1));letter-spacing:.14em;text-transform:uppercase;color:var(--gold);margin-bottom:12px}
+.form-grid{display:grid;grid-template-columns:1.2fr 1.6fr .8fr;gap:10px;margin-bottom:10px}
+
+/* ───── inputs ───── */
+.inp{width:100%;background:var(--bg2);border:1px solid var(--line);border-radius:12px;padding:12px 14px;color:var(--text);font-family:inherit;font-size:calc(15px*var(--fs,1));outline:none;transition:border-color .2s}
+.inp:focus{border-color:var(--gold)}
+.inp::placeholder{color:var(--muted)}
+select.inp{appearance:auto}
+textarea.inp{resize:vertical;min-height:90px}
+.lbl{display:block;font-size:calc(11px*var(--fs,1));font-weight:600;letter-spacing:.14em;text-transform:uppercase;color:var(--muted);margin-bottom:6px}
+
+/* ───── nutrition ───── */
+.nut-grid{display:grid;grid-template-columns:.9fr 1.1fr;gap:28px;align-items:start}
+.panel{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:26px}
+.panel h3{font-family:'Cormorant Garamond','Heebo',serif;font-size:calc(26px*var(--fs,1));margin-bottom:16px}
+.row2{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:12px}
+.seg{display:flex;border:1px solid var(--line);border-radius:12px;overflow:hidden}
+.seg button{flex:1;padding:11px;background:transparent;border:none;color:var(--text2);font-size:calc(14px*var(--fs,1));font-weight:600;cursor:pointer}
+.seg button.active{background:var(--gold);color:var(--on-gold)}
+.res{display:grid;grid-template-columns:repeat(2,1fr);gap:12px;margin-top:6px}
+.res .big{grid-column:1/-1;background:linear-gradient(135deg,color-mix(in srgb,var(--gold) 16%,transparent),transparent);border:1px solid color-mix(in srgb,var(--gold) 40%,transparent)}
+.rbox{background:var(--bg2);border:1px solid var(--line);border-radius:12px;padding:14px 16px}
+.rbox span{display:block;font-size:calc(11px*var(--fs,1));letter-spacing:.14em;text-transform:uppercase;color:var(--muted)}
+.rbox b{font-family:'Cormorant Garamond',serif;font-size:calc(32px*var(--fs,1));color:var(--gold);line-height:1.1}
+.rbox small{font-size:calc(13px*var(--fs,1));color:var(--text2)}
+.meal{display:flex;gap:14px;padding:12px 0;border-top:1px solid var(--line)}
+.meal:first-child{border-top:none}
+.meal .t{flex:none;width:92px;font-size:calc(12px*var(--fs,1));font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--gold)}
+.meal .d{font-size:calc(14px*var(--fs,1));color:var(--text2)}
+.tips{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-top:28px}
+.tip{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:18px}
+.tip b{display:block;font-size:calc(26px*var(--fs,1));margin-bottom:6px}
+.tip span{font-size:calc(13px*var(--fs,1));color:var(--text2)}
+
+/* ───── community ───── */
+.comm{display:grid;grid-template-columns:1.5fr .9fr;gap:22px}
+.chat{background:var(--card);border:1px solid var(--line);border-radius:var(--r);display:flex;flex-direction:column;height:560px;overflow:hidden}
+.chat-top{display:flex;gap:6px;padding:12px;border-bottom:1px solid var(--line);flex-wrap:wrap}
+.chat-top .tab{padding:7px 16px;font-size:calc(12px*var(--fs,1))}
+.msgs{flex:1;overflow-y:auto;padding:16px;display:flex;flex-direction:column;gap:10px}
+.msg{max-width:82%;background:var(--bg2);border:1px solid var(--line);border-radius:14px;padding:9px 13px;align-self:flex-start}
+.msg.me{align-self:flex-end;background:color-mix(in srgb,var(--gold) 16%,var(--bg2));border-color:color-mix(in srgb,var(--gold) 40%,transparent)}
+.msg .who{font-size:calc(11px*var(--fs,1));font-weight:700;letter-spacing:.06em;color:var(--gold);display:flex;gap:8px;align-items:center}
+.msg .who time{color:var(--muted);font-weight:400}
+.msg .who .tr{background:var(--red);color:#fff;border-radius:100px;padding:0 8px;font-size:calc(9px*var(--fs,1));letter-spacing:.1em;text-transform:uppercase}
+.msg .who button{margin-inline-start:auto;background:none;border:none;color:var(--red);cursor:pointer;font-size:calc(12px*var(--fs,1))}
+.msg p{font-size:calc(14px*var(--fs,1));word-break:break-word;white-space:pre-wrap}
+.chat-form{display:flex;gap:8px;padding:12px;border-top:1px solid var(--line)}
+.chat-form .inp{flex:1}
+.side{display:flex;flex-direction:column;gap:16px}
+.room{background:linear-gradient(160deg,color-mix(in srgb,var(--red) 22%,var(--card)),var(--card));border:1px solid var(--line);border-radius:var(--r);padding:26px}
+.room h3{font-family:'Cormorant Garamond','Heebo',serif;font-size:calc(28px*var(--fs,1));margin-bottom:8px}
+.room p{color:var(--text2);font-size:calc(14px*var(--fs,1));margin-bottom:18px}
+.rules{padding:20px 22px}
+.rules h4{font-size:calc(13px*var(--fs,1));letter-spacing:.14em;text-transform:uppercase;color:var(--gold);margin-bottom:10px}
+.rules li{font-size:calc(13px*var(--fs,1));color:var(--text2);margin-inline-start:18px;margin-bottom:6px}
+
+/* ───── gallery ───── */
+.carousel{display:flex;gap:14px;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;padding-bottom:4px}
+.carousel::-webkit-scrollbar{display:none}
+.citem{flex:none;width:300px;height:430px;border-radius:var(--r);overflow:hidden;position:relative;scroll-snap-align:start;cursor:pointer;border:0;background:var(--card);padding:0}
+.citem .im{position:absolute;inset:0;background-size:cover;background-position:center top;transition:transform .5s}
+.citem:hover .im{transform:scale(1.06)}
+.citem .cap{position:absolute;inset:auto 0 0 0;padding:44px 16px 16px;background:linear-gradient(to top,rgba(0,0,0,.85),transparent);color:#fff;text-align:start}
+.citem .cap b{font-family:'Cormorant Garamond','Heebo',serif;font-size:calc(19px*var(--fs,1));display:block}
+.cnav{display:flex;gap:8px;justify-content:flex-end;margin-bottom:14px}
+.lb{position:fixed;inset:0;z-index:2000;background:rgba(0,0,0,.95);display:none;align-items:center;justify-content:center;flex-direction:column;gap:14px;padding:20px}
+.lb.open{display:flex}
+.lb img{max-width:92vw;max-height:80vh;object-fit:contain;border-radius:8px}
+.lb .x{position:fixed;top:14px;inset-inline-end:18px;font-size:calc(34px*var(--fs,1));background:none;border:none;color:#fff;cursor:pointer;line-height:1}
+.lb .lbnav{display:flex;gap:14px;align-items:center;color:#aaa;font-size:calc(13px*var(--fs,1))}
+.lb .lbnav button{width:44px;height:44px;border-radius:50%;background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.25);color:#fff;font-size:calc(20px*var(--fs,1));cursor:pointer}
+
+/* ───── contact ───── */
+.contact-grid{display:grid;grid-template-columns:.9fr 1.1fr;gap:48px}
+.ch{display:flex;align-items:center;gap:14px;padding:16px 18px;background:var(--card);border:1px solid var(--line);border-radius:14px;text-decoration:none;margin-bottom:12px;transition:border-color .2s,transform .2s}
+.ch:hover{border-color:var(--gold);transform:translateX(4px)}
+[dir="rtl"] .ch:hover{transform:translateX(-4px)}
+.ch .ic{width:42px;height:42px;border-radius:12px;display:flex;align-items:center;justify-content:center;flex:none;color:#fff}
+.ch small{display:block;font-size:calc(11px*var(--fs,1));letter-spacing:.14em;text-transform:uppercase;color:var(--muted)}
+.ch b{font-size:calc(15px*var(--fs,1))}
+
+/* ───── footer ───── */
+footer{border-top:1px solid var(--line);padding:34px 0;background:var(--bg2)}
+.foot{display:flex;justify-content:space-between;align-items:center;gap:18px;flex-wrap:wrap}
+.foot small{color:var(--muted);font-size:calc(12px*var(--fs,1))}
+.foot-links{display:flex;gap:20px;flex-wrap:wrap}
+.foot-links a{font-size:calc(12px*var(--fs,1));letter-spacing:.12em;text-transform:uppercase;text-decoration:none;color:var(--text2)}
+.foot-links a:hover{color:var(--gold)}
+
+/* ───── modal / toast ───── */
+.modal{position:fixed;inset:0;z-index:1500;background:rgba(0,0,0,.7);backdrop-filter:blur(6px);display:none;align-items:center;justify-content:center;padding:18px}
+.modal.open{display:flex}
+.mbox{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:30px;width:100%;max-width:420px;position:relative;box-shadow:var(--shadow);max-height:92vh;overflow-y:auto}
+.mbox h3{font-family:'Cormorant Garamond','Heebo',serif;font-size:calc(30px*var(--fs,1));margin-bottom:4px}
+.mbox .sub{color:var(--muted);font-size:calc(14px*var(--fs,1));margin-bottom:18px}
+.mbox .x{position:absolute;top:12px;inset-inline-end:14px;background:none;border:none;color:var(--muted);font-size:calc(26px*var(--fs,1));cursor:pointer;line-height:1}
+.mbox .fld{margin-bottom:12px}
+.msgbar{font-size:calc(13px*var(--fs,1));padding:10px 12px;border-radius:10px;margin-bottom:12px;display:none}
+.msgbar.err{display:block;background:rgba(209,47,69,.14);color:#ff8a98;border:1px solid rgba(209,47,69,.4)}
+.msgbar.ok{display:block;background:rgba(34,197,94,.12);color:#6ee79a;border:1px solid rgba(34,197,94,.4)}
+[data-theme="light"] .msgbar.err{color:#a3162a}
+[data-theme="light"] .msgbar.ok{color:#0f7a37}
+.linkbtn{background:none;border:none;color:var(--gold);cursor:pointer;font-size:calc(13px*var(--fs,1));text-decoration:underline;padding:4px 0}
+/* ───── отзывы, до/после, кнопка записи ───── */
+.revs{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:16px}
+.rev{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:22px}
+.rev p{color:var(--text2);font-size:calc(15px*var(--fs,1));margin-bottom:12px}
+.rev b{color:var(--gold2);font-size:calc(14px*var(--fs,1))}
+.ba-h{font-family:'Cormorant Garamond','Heebo',serif;font-size:calc(26px*var(--fs,1));margin:34px 0 16px}
+.bas{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:16px}
+.ba{background:var(--card);border:1px solid var(--line);border-radius:var(--r);overflow:hidden}
+.ba .pair{display:grid;grid-template-columns:1fr 1fr;gap:2px}
+.ba figure{position:relative;margin:0;aspect-ratio:3/4;background:#111}
+.ba img{width:100%;height:100%;object-fit:cover;display:block}
+.ba figcaption{position:absolute;top:8px;inset-inline-start:8px;background:rgba(0,0,0,.6);color:#fff;font-size:12px;font-weight:600;padding:3px 9px;border-radius:99px}
+.ba .cap{padding:12px 16px;color:var(--text2);font-size:calc(14px*var(--fs,1))}
+.book-fab{position:fixed;z-index:60;bottom:calc(18px + env(safe-area-inset-bottom));inset-inline-end:18px;display:inline-flex;align-items:center;gap:8px;padding:14px 20px;border-radius:100px;background:#25d366;color:#06240f;font-weight:700;font-size:calc(15px*var(--fs,1));text-decoration:none;box-shadow:0 10px 28px rgba(0,0,0,.35)}
+html.no-wa [data-wa],html.no-wa #contactForm,html.no-wa-join [data-join]{display:none!important}
+html.no-wa .contact-grid{grid-template-columns:1fr}
+.book-fab[hidden],#reviews[hidden],#revList[hidden],#baWrap[hidden]{display:none!important}
+#toast{position:fixed;bottom:24px;left:50%;transform:translate(-50%,30px);background:var(--card);border:1px solid var(--gold);color:var(--text);padding:12px 22px;border-radius:100px;font-size:calc(14px*var(--fs,1));opacity:0;pointer-events:none;transition:all .3s;z-index:3000;max-width:92vw;text-align:center}
+#toast.show{opacity:1;transform:translate(-50%,0)}
+
+/* ───── reveal ───── */
+.js .reveal{opacity:0;transform:translateY(22px);transition:opacity .8s,transform .8s}
+.js .reveal.in{opacity:1;transform:none}
+
+/* ───── nav socials / prices ───── */
+.ig-chip{width:36px;height:36px;border-radius:50%;background:linear-gradient(135deg,#833ab4,#fd1d1d,#fcb045);display:inline-flex;align-items:center;justify-content:center;color:#fff;text-decoration:none;transition:transform .2s}
+.ig-chip:hover{transform:translateY(-2px)}
+.nav-wa{gap:6px;padding:9px 14px}
+.pr{display:flex;justify-content:space-between;align-items:flex-start;gap:14px;padding:14px 0;border-top:1px solid var(--line);font-size:calc(14px*var(--fs,1));color:var(--text2)}
+.pr:first-of-type{border-top:none}
+.pr b{color:var(--gold);font-family:'Cormorant Garamond',serif;font-size:calc(26px*var(--fs,1));line-height:1;white-space:nowrap;text-align:end}
+.pr b small{display:block;font-family:'Jost','Heebo',sans-serif;font-size:calc(11px*var(--fs,1));font-weight:500;color:var(--muted);margin-top:4px}
+.pr em{display:block;font-style:normal;font-size:calc(12px*var(--fs,1));color:var(--muted);margin-top:2px}
+.card .ic.emoji{font-size:calc(26px*var(--fs,1))}
+.freebar{display:flex;gap:14px;align-items:center;justify-content:center;flex-wrap:wrap;margin-top:26px;padding:18px;border:1px dashed color-mix(in srgb,var(--gold) 50%,transparent);border-radius:var(--r);background:linear-gradient(135deg,color-mix(in srgb,var(--gold) 8%,transparent),transparent)}
+.freebar b{font-size:calc(16px*var(--fs,1))}
+/* ───── responsive ───── */
+@media(max-width:980px){
+  .hero-grid,.about-grid,.nut-grid,.comm,.contact-grid{grid-template-columns:1fr}
+  .hero-photo{order:-1;width:min(78%,340px)}
+  .hero{padding-top:110px;min-height:auto}
+  .cards3{grid-template-columns:1fr}
+  .tips{grid-template-columns:repeat(2,1fr)}
+  .stats{grid-template-columns:repeat(2,1fr);margin-top:30px}
+  .about-photo{max-width:380px;margin:0 auto}
+  .form-grid{grid-template-columns:1fr}
+}
+@media(max-width:820px){
+  .burger{display:inline-flex}
+  .nav-links{position:fixed;inset:60px 0 auto 0;background:var(--bg);border-bottom:1px solid var(--line);flex-direction:column;gap:0;padding:8px 24px 18px;display:none}
+  .nav-links.open{display:flex}
+  .nav-links a{padding:14px 0;width:100%;border-top:1px solid var(--line)}
+  .nav-links a:first-child{border-top:none}
+}
+nav{--fs:1}
+@media(max-width:360px){.chip{min-width:32px;padding:0 8px}.nav-right{gap:4px}}
+@media(max-width:480px){.nav-right{gap:6px}.ig-chip{display:none}}
+@media(max-width:400px){.nav-wa{display:none}}
+body{overflow-wrap:break-word}
+.contact-grid>*,.hero-grid>*,.about-grid>*,.nut-grid>*,.cards3>*,.row2>*{min-width:0}
+@media(max-width:560px){a{white-space:normal}.btn{white-space:normal;text-align:center}.ch{min-width:0;overflow-wrap:anywhere}}
+@media(max-width:560px){
+  .wrap{padding:0 16px}
+  section{padding:64px 0}
+  .brand small{display:none}
+  .row2{grid-template-columns:1fr}
+  .msg{max-width:92%}
+  .chat{height:520px}
+  .citem{width:240px;height:350px}
+  .medal{inset-inline-start:8px}
+  #btnAuth span.txt,.nav-wa .txt{display:none}
+  .nav-wa{padding:9px 11px}
+}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}html{scroll-behavior:auto}}
+</style>
+</head>
+<body>
+
+<!-- ═════ NAV ═════ -->
+<nav id="nav">
+  <div class="wrap nav-in">
+    <a href="#top" class="brand"><b>Yulia</b><small data-i18n="brandSub">Natural Bodybuilding</small></a>
+    <div class="nav-links" id="navLinks">
+      <a href="#about" data-i18n="nAbout">О тренере</a>
+      <a href="#prices" data-feature="prices" data-i18n="nPrices">Цены</a>
+      <a href="#programs" data-i18n="nPrograms">Программы</a>
+      <a href="#lessons" data-feature="lessons" data-i18n="nLessons">Видеоуроки</a>
+      <a href="#nutrition" data-i18n="nNutrition">Питание</a>
+      <a href="#community" data-feature="community" data-i18n="nCommunity">Сообщество</a>
+      <a href="#contact" data-i18n="nContact">Контакты</a>
+    </div>
+    <div class="nav-right">
+      <button class="chip" id="btnLang" aria-label="Language">עב</button>
+      <button class="chip" id="btnFs" aria-label="Размер текста / גודל טקסט">Aa</button>
+      <button class="chip" id="btnTheme" aria-label="Theme">☀️</button>
+      <a class="btn btn-wa btn-sm nav-wa" data-wa href="#" target="_blank" rel="noopener" aria-label="WhatsApp"><svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413z"/></svg><span class="txt">WhatsApp</span></a>
+      <a class="ig-chip" id="igNav" href="#" target="_blank" rel="noopener" aria-label="Instagram"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="2" width="20" height="20" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.5" r="1" fill="currentColor"/></svg></a>
+      <button class="btn btn-gold btn-sm" id="btnAuth" data-feature="accounts"><span>👤</span>&nbsp;<span class="txt" data-i18n="login">Войти</span></button>
+      <button class="chip burger" id="btnBurger" aria-label="Menu">☰</button>
+    </div>
+  </div>
+</nav>
+
+<!-- ═════ HERO ═════ -->
+<header class="hero" id="top">
+  <div class="wrap hero-grid">
+    <div>
+      <div class="hero-tag"><i></i><span data-i18n="heroTag">Онлайн и офлайн тренировки</span></div>
+      <h1><span data-i18n-html="heroTitle">Yulia</span></h1>
+      <div class="hero-sub" data-i18n="heroSub">Тренер по натуральному бодибилдингу</div>
+      <p class="hero-desc" data-i18n="heroDesc">Онлайн-тренировки, видеоуроки и питание под твою цель. Без химии, без фанатизма — с уважением к себе.</p>
+      <div class="hero-btns">
+        <a class="btn btn-gold" data-join href="#" target="_blank" rel="noopener" data-i18n="heroCta1">Начать онлайн</a>
+        <a class="btn btn-wa" data-feature="accounts" data-wa href="#" target="_blank" rel="noopener" data-i18n="heroCta2">Написать в WhatsApp</a>
+        <a class="btn btn-line" id="igHero" href="#" target="_blank" rel="noopener">Instagram</a>
+      </div>
+      <div class="hero-feats">
+        <span><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M20 6 9 17l-5-5"/></svg><span data-i18n="hf1">Индивидуальные программы</span></span>
+        <span><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M20 6 9 17l-5-5"/></svg><span data-i18n="hf2" data-feature="lessons">Видеоуроки и план питания</span><span data-i18n="hf2b" data-nofeature="lessons">Рекомендации по питанию</span></span>
+        <span><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M20 6 9 17l-5-5"/></svg><span data-i18n="hf3" data-feature="community">Чат и видеокомната</span><span data-i18n="hf3b" data-nofeature="community">Связь в WhatsApp и Instagram</span></span>
+      </div>
+    </div>
+    <div class="hero-photo">
+      <img src="img/hero.jpg" alt="Yulia — тренер по натуральному бодибилдингу" width="600" height="900" fetchpriority="high"/>
+      <div class="medal"><span class="m-ic">🥈</span><div><b data-i18n="medalT">Серебро 2026</b><small>Natural Bodybuilding</small></div></div>
+    </div>
+  </div>
+</header>
+
+<div class="wrap">
+  <div class="stats reveal">
+    <div class="stat"><b>2+</b><span data-i18n="st1">года в спорте</span></div>
+    <div class="stat"><b>30+</b><span data-i18n="st2">клиентов</span></div>
+    <div class="stat"><b>100%</b><span data-i18n="st3">натурально</span></div>
+    <div class="stat"><b>3</b><span data-i18n="st4">готовые программы</span></div>
+  </div>
+</div>
+
+<!-- ═════ ABOUT ═════ -->
+<section id="about">
+  <div class="wrap about-grid">
+    <div class="about-photo reveal"><img src="img/about.jpg" alt="Yulia" loading="lazy" width="600" height="900"/></div>
+    <div class="about-body reveal">
+      <div class="eyebrow" data-i18n="aEye">О тренере</div>
+      <h2 class="h2" data-i18n-html="aH">Сила — это <em>дисциплина</em></h2>
+      <p data-i18n="aP1">Я Yulia — персональный тренер по натуральному бодибилдингу и спортсменка. Тренирую онлайн и офлайн.</p>
+      <p data-i18n="aP2">Моя философия проста: красивое и сильное тело строится постепенно — через грамотные тренировки, питание и сон. Мышцы, пропорции, симметрия — всё это можно развить без химии и без крайностей.</p>
+      <p data-i18n="aP3">Каждая программа составляется индивидуально — с учётом твоих целей, образа жизни и возможностей.</p>
+      <div class="points">
+        <div class="point"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg><div><b data-i18n="pt1">Без химии и опасных диет</b><span data-i18n="pt1d">Только безопасные методы и реалистичные цели</span></div></div>
+        <div class="point"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/></svg><div><b data-i18n="pt2">Гибкий график</b><span data-i18n="pt2d">Тренируйся там и тогда, когда удобно</span></div></div>
+        <div class="point"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg><div><b data-i18n="pt3">Обратная связь</b><span data-i18n="pt3d">Вопросы тренеру — в чате и видеокомнате</span></div></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ═════ FORMATS ═════ -->
+<section class="alt" id="formats">
+  <div class="wrap">
+    <div class="sec-head center reveal">
+      <div class="eyebrow" data-i18n="fEye">Форматы</div>
+      <h2 class="h2" data-i18n-html="fH">Как мы <em>работаем</em></h2>
+      <p class="lead" data-i18n="fLead">Выбери формат — стоимость и детали обсудим в личной консультации. Первая консультация бесплатна.</p>
+    </div>
+    <div class="cards3">
+      <div class="card reveal">
+        <div class="ic"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6.5 6.5v11M17.5 6.5v11M3 9v6M21 9v6M6.5 12h11"/></svg></div>
+        <h3 data-i18n="c1t">Персональные тренировки</h3>
+        <p data-i18n="c1p">Живые тренировки в зале под присмотром тренера.</p>
+        <ul><li data-i18n="c1a">Постановка техники</li><li data-i18n="c1b">Индивидуальный план</li><li data-i18n="c1c">Контроль прогресса</li></ul>
+        <a class="btn btn-line btn-sm" data-wa data-msg="c1t" href="#" target="_blank" rel="noopener" data-i18n="signup">Записаться</a>
+      </div>
+      <div class="card hot reveal">
+        <span class="ribbon" data-i18n="popular">Популярное</span>
+        <div class="ic"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="4" width="20" height="14" rx="2"/><path d="M8 22h8M12 18v4"/></svg></div>
+        <h3 data-i18n="c2t">Онлайн-тренировки</h3>
+        <p data-i18n="c2p">Программа и видеоуроки, чат с тренером и видеосвязь.</p>
+        <ul><li data-i18n="c2a">Программа под твою цель</li><li data-i18n="c2b" data-feature="lessons">Видеоуроки по технике</li><li data-i18n="c2c" data-feature="community">Чат и видеокомната</li><li data-i18n="c2d" data-nofeature="lessons">Обратная связь в WhatsApp</li><li data-i18n="c2e" data-nofeature="community">Видеозвонки по договорённости</li></ul>
+        <a class="btn btn-gold btn-sm" data-join href="#" target="_blank" rel="noopener" data-i18n="join">Присоединиться</a>
+      </div>
+      <div class="card reveal">
+        <div class="ic"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2a4 4 0 0 0-4 4c0 2 1 3 1 5H8a4 4 0 0 0 0 8h8a4 4 0 0 0 0-8h-1c0-2 1-3 1-5a4 4 0 0 0-4-4z"/></svg></div>
+        <h3 data-i18n="c3t">Комплексное ведение</h3>
+        <p data-i18n="c3p">Тренировки + питание + постоянная обратная связь.</p>
+        <ul><li data-i18n="c3a">Тренировки и план питания</li><li data-i18n="c3b">Постоянная обратная связь</li><li data-i18n="c3c">Корректировка по результатам</li></ul>
+        <a class="btn btn-line btn-sm" data-wa data-msg="c3t" href="#" target="_blank" rel="noopener" data-i18n="signup">Записаться</a>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ═════ PRICES ═════ -->
+<section id="prices" data-feature="prices">
+  <div class="wrap">
+    <div class="sec-head center reveal">
+      <div class="eyebrow" data-i18n="prEye">Стоимость</div>
+      <h2 class="h2" data-i18n-html="prH">Понятные <em>цены</em></h2>
+      <p class="lead" data-i18n="prLead">Выбери формат — стоимость зависит от цели и графика. Точные условия обсудим на бесплатной консультации.</p>
+    </div>
+    <div class="cards3" id="priceCards"></div>
+    <div class="freebar reveal"><span style="font-size:calc(24px*var(--fs,1))">🎁</span><b data-i18n="prFree">Первая консультация — бесплатно</b><a class="btn btn-wa btn-sm" data-wa href="#" target="_blank" rel="noopener" data-i18n="prCta">Записаться на консультацию</a></div>
+    <p class="note" data-i18n="prNote">Цены указаны в шекелях и являются ориентировочными. Рекомендации по питанию носят общий характер и не заменяют консультацию клинического диетолога.</p>
+  </div>
+</section>
+
+<!-- ═════ PROGRAMS ═════ -->
+<section id="programs">
+  <div class="wrap">
+    <div class="sec-head reveal">
+      <div class="eyebrow" data-i18n="pEye">Программы тренировок</div>
+      <h2 class="h2" data-i18n-html="pH">Выбери свой <em>план</em></h2>
+      <p class="lead" data-i18n="pLead">Базовые шаблоны для зала. Индивидуальная программа составляется под твои цели, уровень и график.</p>
+    </div>
+    <a class="appban reveal" href="app/">
+      <img src="app/icons/icon-192.png" alt="" width="64" height="64"/>
+      <span class="appban-tx"><b data-i18n="appT">Программа Yulia Fit — приложение</b><span data-i18n="appD">Анимация техники каждого упражнения, таймер отдыха и дневник тренировок. Устанавливается на телефон и компьютер, работает без интернета.</span></span>
+      <span class="btn btn-gold" data-i18n="appB">Открыть</span>
+    </a>
+    <div class="tabs" id="progTabs"></div>
+    <div class="prog-meta" id="progMeta"></div>
+    <div class="days" id="progDays"></div>
+    <p class="note" data-i18n="pNote">Вес подбирай так, чтобы в запасе оставалось 1–2 повторения. Отдых между подходами — 60–120 секунд. Перед началом разомнись 5–10 минут. При болезнях и травмах сначала проконсультируйся с врачом.</p>
+  </div>
+</section>
+
+<!-- ═════ VIDEO LESSONS ═════ -->
+<section id="lessons" data-feature="lessons">
+  <div class="wrap">
+    <div class="sec-head reveal">
+      <div class="eyebrow" data-i18n="vEye">Видеоуроки</div>
+      <h2 class="h2" data-i18n-html="vH">Онлайн-<em>уроки</em></h2>
+      <p class="lead" data-i18n="vLead">Техника упражнений, тренировки и питание — в видео. Доступно зарегистрированным участникам.</p>
+    </div>
+    <div id="lessonsBody"></div>
+  </div>
+</section>
+
+<!-- ═════ NUTRITION ═════ -->
+<section id="nutrition">
+  <div class="wrap">
+    <div class="sec-head reveal">
+      <div class="eyebrow" data-i18n="nEye">Питание</div>
+      <h2 class="h2" data-i18n-html="nH">Питание под <em>цель</em></h2>
+      <p class="lead" data-i18n="nLead">Рассчитай калории и БЖУ и посмотри примеры рациона. Это ориентир — точный план составляется индивидуально.</p>
+    </div>
+    <div class="nut-grid">
+      <div class="panel reveal">
+        <h3 data-i18n="calcT">Калькулятор калорий и БЖУ</h3>
+        <div class="fld" style="margin-bottom:12px">
+          <span class="lbl" data-i18n="lSex">Пол</span>
+          <div class="seg" id="sexSeg"><button data-v="f" class="active" data-i18n="female">Женщина</button><button data-v="m" data-i18n="male">Мужчина</button></div>
+        </div>
+        <div class="row2">
+          <div><label class="lbl" for="cAge" data-i18n="lAge">Возраст</label><input class="inp" id="cAge" type="number" min="14" max="90" value="30" inputmode="numeric"/></div>
+          <div><label class="lbl" for="cH" data-i18n="lH">Рост, см</label><input class="inp" id="cH" type="number" min="120" max="220" value="165" inputmode="numeric"/></div>
+        </div>
+        <div class="row2">
+          <div><label class="lbl" for="cW" data-i18n="lW">Вес, кг</label><input class="inp" id="cW" type="number" min="35" max="200" value="60" inputmode="decimal"/></div>
+          <div><label class="lbl" for="cAct" data-i18n="lAct">Активность</label>
+            <select class="inp" id="cAct"></select></div>
+        </div>
+        <div class="fld" style="margin-bottom:16px">
+          <label class="lbl" for="cGoal" data-i18n="lGoal">Цель</label>
+          <select class="inp" id="cGoal"></select>
+        </div>
+        <button class="btn btn-gold" style="width:100%" id="btnCalc" data-i18n="calc">Рассчитать</button>
+      </div>
+      <div class="reveal">
+        <div class="panel" id="calcOut"><h3 data-i18n="resT">Твой результат</h3><p class="lead" data-i18n="resEmpty">Заполни данные и нажми «Рассчитать».</p></div>
+        <div class="panel" style="margin-top:20px">
+          <h3 data-i18n="mealT">Пример рациона</h3>
+          <div class="tabs" id="mealTabs"></div>
+          <div id="mealList"></div>
+        </div>
+      </div>
+    </div>
+    <div class="tips reveal" id="tips"></div>
+    <p class="note" data-i18n="nNote">Информация носит общий характер и не заменяет консультацию врача или диетолога. При хронических заболеваниях, беременности и расстройствах пищевого поведения составляй рацион только со специалистом.</p>
+  </div>
+</section>
+
+<!-- ═════ COMMUNITY ═════ -->
+<section id="community" data-feature="community">
+  <div class="wrap">
+    <div class="sec-head reveal">
+      <div class="eyebrow" data-i18n="mEye">Сообщество</div>
+      <h2 class="h2" data-i18n-html="mH">Чат и <em>видеокомната</em></h2>
+      <p class="lead" data-i18n="mLead">Общайся с тренером и участниками, задавай вопросы, делись прогрессом. Для зарегистрированных участников.</p>
+    </div>
+    <div id="commBody"></div>
+  </div>
+</section>
+
+<!-- ═════ GALLERY ═════ -->
+<section id="gallery">
+  <div class="wrap">
+    <div class="sec-head reveal">
+      <div class="eyebrow" data-i18n="gEye">Галерея</div>
+      <h2 class="h2" data-i18n-html="gH">Спорт и <em>результат</em></h2>
+      <p class="lead" data-i18n="gLead">Соревнования, тренировки и закулисье. Нажми на фото, чтобы открыть полностью.</p>
+    </div>
+    <div class="cnav"><button class="chip" id="carPrev" aria-label="prev">‹</button><button class="chip" id="carNext" aria-label="next">›</button></div>
+    <div class="carousel" id="carousel"></div>
+  </div>
+</section>
+
+<!-- ═════ REVIEWS / BEFORE-AFTER (скрыт, пока в CFG нет настоящих отзывов и фото) ═════ -->
+<section id="reviews" hidden>
+  <div class="wrap">
+    <div class="sec-head reveal">
+      <div class="eyebrow" data-i18n="rEye">Отзывы</div>
+      <h2 class="h2" data-i18n-html="rH">Что говорят <em>клиенты</em></h2>
+      <p class="lead" data-i18n="rLead">Настоящие истории тех, кто тренируется с Юлей.</p>
+    </div>
+    <div class="revs" id="revList"></div>
+    <div id="baWrap"><h3 class="ba-h" data-i18n="baT">До и после</h3><div class="bas" id="baList"></div></div>
+  </div>
+</section>
+
+<!-- ═════ CONTACT ═════ -->
+<section class="alt" id="contact">
+  <div class="wrap contact-grid">
+    <div class="reveal">
+      <div class="eyebrow" data-i18n="kEye">Контакты</div>
+      <h2 class="h2" data-i18n-html="kH">Начнём <em>вместе?</em></h2>
+      <p class="lead" style="margin-bottom:24px" data-i18n="kLead">Напиши мне — расскажи о своей цели. Первая консультация бесплатна.</p>
+      <a class="ch" data-wa href="#" target="_blank" rel="noopener"><div class="ic" style="background:#25d366"><svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413z"/></svg></div><div><small>WhatsApp</small><b id="waShow">+972 XX XXX XXXX</b></div></a>
+      <a class="ch" id="igLink" href="#" target="_blank" rel="noopener"><div class="ic" style="background:linear-gradient(135deg,#833ab4,#fd1d1d,#fcb045)"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="2" width="20" height="20" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.5" r="1" fill="currentColor"/></svg></div><div><small>Instagram</small><b id="igShow">Instagram</b></div></a>
+    </div>
+    <form class="panel reveal" id="contactForm" novalidate>
+      <h3 data-i18n="formT">Оставить заявку</h3>
+      <div class="row2">
+        <div><label class="lbl" for="fName" data-i18n="lName">Имя</label><input class="inp" id="fName" autocomplete="name" required/></div>
+        <div><label class="lbl" for="fPhone" data-i18n="lPhone">Телефон</label><input class="inp" id="fPhone" type="tel" placeholder="+972" autocomplete="tel"/></div>
+      </div>
+      <div class="fld" style="margin-bottom:12px"><label class="lbl" for="fGoal" data-i18n="lGoal">Цель</label><select class="inp" id="fGoal"></select></div>
+      <div class="fld" style="margin-bottom:14px"><label class="lbl" for="fMsg" data-i18n="lMsg">Сообщение</label><textarea class="inp" id="fMsg" data-i18n-ph="phMsg" placeholder="Расскажи о себе..."></textarea></div>
+      <button class="btn btn-wa" style="width:100%" type="submit" data-i18n="send">Отправить в WhatsApp</button>
+      <p style="font-size:calc(12px*var(--fs,1));color:var(--muted);margin-top:10px" data-i18n="formHint">Откроется WhatsApp с готовым сообщением — останется нажать «Отправить».</p>
+    </form>
+  </div>
+</section>
+
+<footer>
+  <div class="wrap foot">
+    <div><b class="serif" style="font-size:calc(22px*var(--fs,1))">Yulia</b><br/><small>© 2026 · Israel</small></div>
+    <div class="foot-links">
+      <a href="#about" data-i18n="nAbout">О тренере</a><a href="#prices" data-feature="prices" data-i18n="nPrices">Цены</a><a href="#programs" data-i18n="nPrograms">Программы</a><a href="#lessons" data-feature="lessons" data-i18n="nLessons">Видеоуроки</a><a href="#nutrition" data-i18n="nNutrition">Питание</a><a href="#community" data-feature="community" data-i18n="nCommunity">Сообщество</a>
+    </div>
+    <div class="foot-links"><a href="../privacy.html" data-i18n="privacy">Конфиденциальность</a><a href="legal.html" data-i18n="legal">Юр. информация</a><a href="https://org-va.com" rel="noopener">org-va.com</a></div>
+  </div>
+</footer>
+
+<!-- LIGHTBOX -->
+<div class="lb" id="lb" role="dialog" aria-modal="true">
+  <button class="x" id="lbX" aria-label="close">×</button>
+  <img id="lbImg" alt=""/>
+  <div class="lbnav"><button id="lbPrev" aria-label="prev">‹</button><span id="lbCnt"></span><button id="lbNext" aria-label="next">›</button></div>
+</div>
+
+<!-- AUTH MODAL -->
+<div class="modal" id="authModal" role="dialog" aria-modal="true">
+  <div class="mbox">
+    <button class="x" id="authX" aria-label="close">×</button>
+    <div id="authView"></div>
+  </div>
+</div>
+<a class="book-fab" id="bookFab" data-wa data-msg="waBook" href="#" target="_blank" rel="noopener" hidden><svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2zm5.3 14.1c-.2.6-1.3 1.2-1.8 1.2-.5.1-1 .2-3.3-.7-2.8-1.1-4.6-4-4.7-4.1-.1-.2-1.1-1.5-1.1-2.9s.7-2.1 1-2.4c.3-.3.6-.3.8-.3h.6c.2 0 .4 0 .6.5l.9 2.1c.1.2.1.4 0 .5l-.4.6-.4.4c-.1.1-.3.3-.1.6.2.3.8 1.3 1.7 2.1 1.2 1 2.1 1.3 2.4 1.5.3.1.5.1.6-.1l.9-1.1c.2-.3.4-.2.6-.1l2 1c.3.1.5.2.5.3.1.2.1.7-.1 1.3z"/></svg><span data-i18n="book">Записаться к Юле</span></a>
+<div id="toast" role="status"></div>
+
+<script>
+document.documentElement.classList.add('js');
+
+/* ═══════════ CONFIG ═══════════
+   Регистрация, чат и видеоуроки работают через проект VA-Music (таблицы yulia_*).
+   Ключ publishable — публичный, защита данных обеспечивается RLS в базе. */
+const CFG = {
+  SUPABASE_URL: 'https://nlksyftconptpefeevrp.supabase.co',
+  SUPABASE_KEY: 'sb_publishable_34X7G5besCp0eQ3M6vihMg_fQfmRCnp',
+  PHOTOS_FUNC: 'https://nlksyftconptpefeevrp.supabase.co/functions/v1/cloudinary-photos',
+  WA: '972000000000',          // номер WhatsApp без «+». Пока стоит 972000000000, кнопка «Записаться» скрыта; впиши настоящий номер (например 972501234567) — и она появится
+  // Отзывы и фото «до и после». Блок на сайте скрыт, пока оба списка пустые. Добавляй только настоящие, с согласия клиента. Пример:
+  //   REVIEWS: [ {name:'Анна', ru:'Текст отзыва', he:'טקסט הביקורת'} ],
+  //   BEFORE_AFTER: [ {before:'img/ba/anna-1.jpg', after:'img/ba/anna-2.jpg', ru:'4 месяца', he:'4 חודשים'} ],
+  REVIEWS: [],
+  BEFORE_AFTER: [],
+  IG: 'yulia_yulson',          // Instagram (без @)
+  JITSI_PREFIX: 'YuliaFitClub', // префикс видеокомнат
+  // Включай и выключай блоки сайта. Уроки и чат работают только при accounts:true
+  FEATURES: { accounts:false, lessons:false, community:false, prices:true }
+};
+const FEAT={...CFG.FEATURES};
+if(!FEAT.accounts){FEAT.lessons=false;FEAT.community=false}
+/* Пока в CFG.WA стоит 972000000000 (номера нет), все кнопки WhatsApp и форма заявки скрыты. Впиши настоящий номер — они появятся сами */
+const WA_OK=/^\d{9,15}$/.test(CFG.WA||'')&&!/^9720+$/.test(CFG.WA);
+document.documentElement.classList.toggle('no-wa',!WA_OK);
+document.documentElement.classList.toggle('no-wa-join',!WA_OK&&!FEAT.accounts);
+
+/* ═══════════ TEXTS ═══════════ */
+const T = {
+ru:{
+brandSub:'Natural Bodybuilding',nAbout:'О тренере',nPrices:'Цены',nPrograms:'Программы',nLessons:'Видеоуроки',nNutrition:'Питание',nCommunity:'Сообщество',nContact:'Контакты',
+login:'Войти',logout:'Выйти',
+heroTag:'Онлайн и офлайн тренировки',heroTitle:'Yulia',heroSub:'Тренер по натуральному бодибилдингу',
+heroDesc:'Онлайн-тренировки, видеоуроки и питание под твою цель. Без химии, без фанатизма — с уважением к себе.',
+heroCta1:'Начать онлайн',heroCta1b:'Написать в WhatsApp',heroCta2:'Написать в WhatsApp',hf2b:'Рекомендации по питанию',hf3b:'Связь в WhatsApp и Instagram',hf1:'Индивидуальные программы',hf2:'Видеоуроки и план питания',hf3:'Чат и видеокомната',medalT:'Серебро 2026',
+st1:'года в спорте',st2:'клиентов',st3:'натурально',st4:'готовые программы',
+aEye:'О тренере',aH:'Сила — это <em>дисциплина</em>',
+aP1:'Я Yulia — тренер по натуральному бодибилдингу и действующая спортсменка. Выхожу на сцену на соревнованиях, поэтому знаю подготовку не по книгам, а по собственному опыту.',
+aP2:'В 2026 году завоевала серебряную медаль. За плечами больше двух лет в спорте и 30+ клиентов, с которыми мы работаем онлайн и офлайн — в зале и на расстоянии.',
+aP3:'Моя философия проста: красивое и сильное тело строится постепенно — через грамотные тренировки, питание и сон, без химии и без крайностей. Каждая программа составляется индивидуально — с учётом твоих целей, образа жизни и возможностей.',
+pt1:'Без химии и опасных диет',pt1d:'Только безопасные методы и реалистичные цели',pt2:'Гибкий график',pt2d:'Тренируйся там и тогда, когда удобно',pt3:'Обратная связь',pt3d:'Вопросы тренеру — в WhatsApp и Instagram',
+fEye:'Форматы',fH:'Как мы <em>работаем</em>',fLead:'Выбери формат — стоимость и детали обсудим в личной консультации. Первая консультация бесплатна.',
+c1t:'Персональные тренировки',c1p:'Живые тренировки в зале под присмотром тренера.',c1a:'Постановка техники',c1b:'Индивидуальный план',c1c:'Контроль прогресса',
+c2t:'Онлайн-тренировки',c2p:'Программа под твою цель и постоянная связь с тренером.',c2d:'Обратная связь в WhatsApp',c2e:'Видеозвонки по договорённости',c2a:'Программа под твою цель',c2b:'Видеоуроки по технике',c2c:'Чат и видеокомната',
+c3t:'Комплексное ведение',c3p:'Тренировки + питание + постоянная обратная связь.',c3a:'Тренировки и план питания',c3b:'Постоянная обратная связь',c3c:'Корректировка по результатам',
+signup:'Записаться',join:'Присоединиться',popular:'Популярное',
+pEye:'Программы тренировок',pH:'Выбери свой <em>план</em>',pLead:'Базовые шаблоны для зала. Индивидуальная программа составляется под твои цели, уровень и график.',
+appT:'Программа Yulia Fit — приложение',appD:'Анимация техники каждого упражнения, таймер отдыха и дневник тренировок. Устанавливается на телефон и компьютер, работает без интернета.',appB:'Открыть',
+pNote:'Вес подбирай так, чтобы в запасе оставалось 1–2 повторения. Отдых между подходами — 60–120 секунд. Перед началом разомнись 5–10 минут. При болезнях и травмах сначала проконсультируйся с врачом.',
+perWeek:'раз в неделю',level:'Уровень',day:'День',
+vEye:'Видеоуроки',vH:'Онлайн-<em>уроки</em>',vLead:'Техника упражнений, тренировки и питание — в видео. Доступно зарегистрированным участникам.',
+all:'Все',catTech:'Техника',catWork:'Тренировки',catNut:'Питание',catStr:'Растяжка',
+lockT:'Видеоуроки для участников',lockP:'Зарегистрируйся бесплатно, чтобы смотреть уроки, писать в чат и заходить в видеокомнату.',reg:'Зарегистрироваться',
+noLessons:'Скоро здесь появятся видеоуроки',loading:'Загрузка…',del:'Удалить',
+admT:'Добавить видеоурок',admTitle:'Название',admUrl:'Ссылка YouTube или Vimeo',admDesc:'Краткое описание (необязательно)',admAdd:'Добавить',admBad:'Нужна ссылка на YouTube или Vimeo',admOk:'Урок добавлен',
+nEye:'Питание',nH:'Питание под <em>цель</em>',nLead:'Рассчитай калории и БЖУ и посмотри примеры рациона. Это ориентир — точный план составляется индивидуально.',
+calcT:'Калькулятор калорий и БЖУ',lSex:'Пол',female:'Женщина',male:'Мужчина',lAge:'Возраст',lH:'Рост, см',lW:'Вес, кг',lAct:'Активность',lGoal:'Цель',calc:'Рассчитать',
+resT:'Твой результат',resEmpty:'Заполни данные и нажми «Рассчитать».',kcal:'Калории в день',prot:'Белки',fat:'Жиры',carb:'Углеводы',water:'Вода',g:'г',l:'л',
+bmrNote:'Базовый обмен (BMR)',minNote:'Калории подняты до безопасного минимума.',
+a1:'Почти без активности',a2:'1–3 тренировки в неделю',a3:'3–5 тренировок в неделю',a4:'6–7 тренировок в неделю',
+g1:'Снижение жира (рельеф)',g2:'Поддержание формы',g3:'Набор мышечной массы',
+mealT:'Пример рациона',mcut:'Рельеф',mkeep:'Поддержание',mmass:'Набор массы',
+tip1:'Белок в каждом приёме пищи',tip2:'Вода: 30–35 мл на кг веса',tip3:'Сон 7–9 часов',tip4:'Без экстремальных диет',
+nNote:'Информация носит общий характер и не заменяет консультацию врача или диетолога. При хронических заболеваниях, беременности и расстройствах пищевого поведения составляй рацион только со специалистом.',
+mEye:'Сообщество',mH:'Чат и <em>видеокомната</em>',mLead:'Общайся с тренером и участниками, задавай вопросы, делись прогрессом. Для зарегистрированных участников.',
+lockCommT:'Вход для участников',lockCommP:'Войди или зарегистрируйся, чтобы общаться в чате и заходить в видеокомнату.',
+chGeneral:'Общий',chTraining:'Тренировки',chNutrition:'Питание',msgPh:'Напиши сообщение…',sendMsg:'Отправить',trainer:'Тренер',
+chatEmpty:'Пока нет сообщений. Напиши первым!',chatSetup:'Чат скоро заработает.',
+roomT:'Видеокомната',roomP:'Живое общение с тренером и участниками. Откроется в новой вкладке — разреши доступ к камере и микрофону.',roomBtn:'Войти в видеокомнату',roomPrivate:'Личный видеозвонок — через WhatsApp',
+rulesT:'Правила',r1:'Уважай других участников',r2:'Без рекламы и спама',r3:'Вопросы по здоровью — к врачу',
+gEye:'Галерея',gH:'Спорт и <em>результат</em>',gLead:'Соревнования, тренировки и закулисье. Нажми на фото, чтобы открыть полностью.',
+kEye:'Контакты',kH:'Начнём <em>вместе?</em>',kLead:'Напиши мне — расскажи о своей цели. Первая консультация бесплатна.',
+formT:'Оставить заявку',lName:'Имя',lPhone:'Телефон',lMsg:'Сообщение',phMsg:'Расскажи о себе...',send:'Отправить в WhatsApp',formHint:'Откроется WhatsApp с готовым сообщением — останется нажать «Отправить».',
+privacy:'Конфиденциальность',legal:'Юр. информация',
+tabLogin:'Вход',tabReg:'Регистрация',aName:'Имя',aEmail:'Email',aPass:'Пароль (от 8 символов)',aPassL:'Пароль',aDoLogin:'Войти',aDoReg:'Создать аккаунт',aForgot:'Забыли пароль?',aReset:'Отправить ссылку',aBack:'Назад ко входу',
+aSub:'Доступ к видеоурокам, чату и видеокомнате',aAccount:'Аккаунт',aHello:'Привет',
+aErrFill:'Заполни все поля',aErrPass:'Пароль — минимум 8 символов',aErrCred:'Неверный email или пароль',aErrGen:'Не получилось. Попробуй ещё раз.',aConfirm:'Готово! Проверь почту и подтверди email, затем войди.',aResetOk:'Если такой email есть, мы отправили ссылку для сброса пароля.',aWelcome:'Добро пожаловать!',aBye:'Вы вышли из аккаунта',
+aOff:'Регистрация скоро откроется. Пока что запишись через WhatsApp.',
+prEye:'Стоимость',prH:'Понятные <em>цены</em>',prLead:'Выбери формат — стоимость зависит от цели и графика. Точные условия обсудим на бесплатной консультации.',
+prFree:'Первая консультация — бесплатно',prCta:'Записаться на консультацию',
+prNote:'Цены указаны в шекелях и являются ориентировочными. Рекомендации по питанию носят общий характер и не заменяют консультацию клинического диетолога.',
+waJoin:'Здравствуйте! Хочу онлайн-тренировки',
+goalOpt:['Похудение и рельеф','Набор мышечной массы','Онлайн-тренировки','Питание и план'],
+rEye:'Отзывы',rH:'Что говорят <em>клиенты</em>',rLead:'Настоящие истории тех, кто тренируется с Юлей.',baT:'До и после',baB:'До',baA:'После',book:'Записаться к Юле',waBook:'на тренировку',
+waHello:'Здравствуйте! Хочу записаться:',waName:'Имя',waPhone:'Телефон',waGoal:'Цель',waMsg:'Сообщение'
+},
+he:{
+brandSub:'Natural Bodybuilding',nAbout:'עליי',nPrices:'מחירים',nPrograms:'תוכניות',nLessons:'שיעורי וידאו',nNutrition:'תזונה',nCommunity:'קהילה',nContact:'צור קשר',
+login:'כניסה',logout:'יציאה',
+heroTag:'אימונים אונליין ואופליין',heroTitle:'יוליה',heroSub:'מאמנת לבודיבילדינג טבעי',
+heroDesc:'אימוני אונליין, שיעורי וידאו ותזונה בהתאמה למטרה שלך. בלי סטרואידים, בלי קיצוניות — עם כבוד עצמי.',
+heroCta1:'להתחיל אונליין',heroCta1b:'כתבו לי בוואטסאפ',heroCta2:'כתבו לי בוואטסאפ',hf2b:'המלצות תזונה',hf3b:'קשר בוואטסאפ ובאינסטגרם',hf1:'תוכניות אישיות',hf2:'שיעורי וידאו ותפריט',hf3:'צ׳אט וחדר וידאו',medalT:'מקום שני 2026',
+st1:'שנות ספורט',st2:'לקוחות',st3:'טבעי',st4:'תוכניות מוכנות',
+aEye:'עליי',aH:'כוח הוא <em>משמעת</em>',
+aP1:'אני יוליה — מאמנת לבודיבילדינג טבעי וספורטאית פעילה. עולה לבמה בתחרויות, ולכן מכירה את ההכנה מהניסיון האישי שלי ולא רק מספרים.',
+aP2:'ב-2026 זכיתי במדליית כסף. מאחוריי יותר משנתיים בספורט ו-30+ לקוחות שאיתם אני עובדת אונליין ואופליין — בחדר הכושר ובמרחק.',
+aP3:'הפילוסופיה שלי פשוטה: גוף חזק ויפה נבנה בהדרגה — דרך אימונים נכונים, תזונה ושינה, בלי סטרואידים ובלי קיצוניות. כל תוכנית נבנית באופן אישי — בהתאם למטרות, לאורח החיים וליכולות שלך.',
+pt1:'בלי סטרואידים ודיאטות מסוכנות',pt1d:'רק שיטות בטוחות ויעדים ריאליים',pt2:'לוח זמנים גמיש',pt2d:'מתאמנים איפה ומתי שנוח',pt3:'משוב אישי',pt3d:'שאלות למאמנת — בוואטסאפ ובאינסטגרם',
+fEye:'מסלולים',fH:'איך <em>עובדים</em>',fLead:'בחרו מסלול — את המחיר והפרטים נסגור בייעוץ אישי. הייעוץ הראשון חינם.',
+c1t:'אימונים אישיים',c1p:'אימונים חיים בחדר כושר בליווי מאמנת.',c1a:'לימוד טכניקה',c1b:'תוכנית אישית',c1c:'מעקב התקדמות',
+c2t:'אימוני אונליין',c2p:'תוכנית לפי המטרה שלך וקשר שוטף עם המאמנת.',c2d:'משוב בוואטסאפ',c2e:'שיחות וידאו בתיאום',c2a:'תוכנית לפי המטרה שלך',c2b:'שיעורי וידאו בטכניקה',c2c:'צ׳אט וחדר וידאו',
+c3t:'ליווי מלא',c3p:'אימונים + תזונה + משוב שוטף.',c3a:'אימונים ותפריט',c3b:'משוב שוטף',c3c:'התאמות לפי התוצאות',
+signup:'להרשמה',join:'להצטרפות',popular:'פופולרי',
+pEye:'תוכניות אימון',pH:'בחרו את <em>התוכנית</em>',pLead:'תבניות בסיס לחדר כושר. תוכנית אישית נבנית לפי המטרות, הרמה ולוח הזמנים שלך.',
+appT:'תוכנית Yulia Fit — אפליקציה',appD:'אנימציה של הטכניקה בכל תרגיל, טיימר מנוחה ויומן אימונים. מותקנת בטלפון ובמחשב ועובדת בלי אינטרנט.',appB:'פתיחה',
+pNote:'בחרו משקל כך שיישארו 1–2 חזרות בצד. מנוחה בין סטים — 60–120 שניות. לפני האימון חממו 5–10 דקות. במקרה של מחלה או פציעה — התייעצו קודם עם רופא.',
+perWeek:'בשבוע',level:'רמה',day:'יום',
+vEye:'שיעורי וידאו',vH:'שיעורי <em>אונליין</em>',vLead:'טכניקת תרגילים, אימונים ותזונה — בווידאו. זמין לחברים רשומים.',
+all:'הכול',catTech:'טכניקה',catWork:'אימונים',catNut:'תזונה',catStr:'מתיחות',
+lockT:'שיעורי וידאו לחברים',lockP:'הירשמו בחינם כדי לצפות בשיעורים, לכתוב בצ׳אט ולהיכנס לחדר הווידאו.',reg:'להרשמה',
+noLessons:'בקרוב יעלו כאן שיעורי וידאו',loading:'טוען…',del:'מחיקה',
+admT:'הוספת שיעור וידאו',admTitle:'כותרת',admUrl:'קישור YouTube או Vimeo',admDesc:'תיאור קצר (לא חובה)',admAdd:'הוספה',admBad:'נדרש קישור YouTube או Vimeo',admOk:'השיעור נוסף',
+nEye:'תזונה',nH:'תזונה לפי <em>מטרה</em>',nLead:'חשבו קלוריות ומקרו וראו דוגמאות לתפריט. זה כיוון — תפריט מדויק נבנה באופן אישי.',
+calcT:'מחשבון קלוריות ומקרו',lSex:'מין',female:'אישה',male:'גבר',lAge:'גיל',lH:'גובה, ס״מ',lW:'משקל, ק״ג',lAct:'פעילות',lGoal:'מטרה',calc:'חישוב',
+resT:'התוצאה שלך',resEmpty:'מלאו את הנתונים ולחצו על «חישוב».',kcal:'קלוריות ליום',prot:'חלבון',fat:'שומן',carb:'פחמימות',water:'מים',g:'גר׳',l:'ל׳',
+bmrNote:'חילוף חומרים בסיסי (BMR)',minNote:'הקלוריות הועלו למינימום בטוח.',
+a1:'כמעט בלי פעילות',a2:'1–3 אימונים בשבוע',a3:'3–5 אימונים בשבוע',a4:'6–7 אימונים בשבוע',
+g1:'הורדת שומן (חיטוב)',g2:'שמירה על הכושר',g3:'עלייה במסת שריר',
+mealT:'דוגמה לתפריט',mcut:'חיטוב',mkeep:'שמירה',mmass:'מסה',
+tip1:'חלבון בכל ארוחה',tip2:'מים: 30–35 מ״ל לכל ק״ג',tip3:'שינה 7–9 שעות',tip4:'בלי דיאטות קיצוניות',
+nNote:'המידע כללי ואינו מחליף ייעוץ של רופא או דיאטן. במחלות כרוניות, הריון והפרעות אכילה — בנו תפריט רק עם איש מקצוע.',
+mEye:'קהילה',mH:'צ׳אט ו<em>חדר וידאו</em>',mLead:'שוחחו עם המאמנת ועם המשתתפים, שאלו שאלות ושתפו התקדמות. לחברים רשומים.',
+lockCommT:'כניסה לחברים',lockCommP:'התחברו או הירשמו כדי להשתתף בצ׳אט ולהיכנס לחדר הווידאו.',
+chGeneral:'כללי',chTraining:'אימונים',chNutrition:'תזונה',msgPh:'כתבו הודעה…',sendMsg:'שליחה',trainer:'מאמנת',
+chatEmpty:'אין עדיין הודעות. תהיו הראשונים!',chatSetup:'הצ׳אט יפעל בקרוב.',
+roomT:'חדר וידאו',roomP:'שיחה חיה עם המאמנת והמשתתפים. ייפתח בלשונית חדשה — אשרו גישה למצלמה ולמיקרופון.',roomBtn:'כניסה לחדר הווידאו',roomPrivate:'שיחת וידאו פרטית — דרך וואטסאפ',
+rulesT:'כללים',r1:'מכבדים את כולם',r2:'בלי פרסומות וספאם',r3:'שאלות רפואיות — לרופא',
+gEye:'גלריה',gH:'ספורט ו<em>תוצאות</em>',gLead:'תחרויות, אימונים ומאחורי הקלעים. לחצו על תמונה לצפייה מלאה.',
+kEye:'צור קשר',kH:'נתחיל <em>יחד?</em>',kLead:'כתבו לי — ספרו על המטרה שלכם. הייעוץ הראשון חינם.',
+formT:'השארת פנייה',lName:'שם',lPhone:'טלפון',lMsg:'הודעה',phMsg:'ספרו על עצמכם...',send:'שליחה בוואטסאפ',formHint:'ייפתח וואטסאפ עם הודעה מוכנה — נשאר ללחוץ «שלח».',
+privacy:'פרטיות',legal:'מידע משפטי',
+tabLogin:'כניסה',tabReg:'הרשמה',aName:'שם',aEmail:'אימייל',aPass:'סיסמה (לפחות 8 תווים)',aPassL:'סיסמה',aDoLogin:'כניסה',aDoReg:'יצירת חשבון',aForgot:'שכחתם סיסמה?',aReset:'שליחת קישור',aBack:'חזרה לכניסה',
+aSub:'גישה לשיעורי וידאו, צ׳אט וחדר וידאו',aAccount:'חשבון',aHello:'שלום',
+aErrFill:'מלאו את כל השדות',aErrPass:'סיסמה — לפחות 8 תווים',aErrCred:'אימייל או סיסמה שגויים',aErrGen:'לא הצליח. נסו שוב.',aConfirm:'מוכן! בדקו את המייל ואשרו אותו, ואז התחברו.',aResetOk:'אם האימייל קיים, שלחנו קישור לאיפוס סיסמה.',aWelcome:'ברוכים הבאים!',aBye:'התנתקתם מהחשבון',
+aOff:'ההרשמה תיפתח בקרוב. בינתיים אפשר להירשם דרך וואטסאפ.',
+prEye:'מחירים',prH:'מחירים <em>ברורים</em>',prLead:'בחרו מסלול — המחיר תלוי במטרה ובלוח הזמנים. את התנאים המדויקים נסגור בייעוץ חינם.',
+prFree:'הייעוץ הראשון — חינם',prCta:'לקביעת ייעוץ',
+prNote:'המחירים בשקלים והם להערכה בלבד. המלצות התזונה כלליות ואינן מחליפות ייעוץ של דיאטנית קלינית.',
+waJoin:'שלום! אני רוצה אימוני אונליין',
+goalOpt:['ירידה במשקל וחיטוב','עלייה במסת שריר','אימוני אונליין','תזונה ותוכנית'],
+rEye:'ביקורות',rH:'מה אומרים <em>המתאמנים</em>',rLead:'סיפורים אמיתיים של מי שמתאמנים עם יוליה.',baT:'לפני ואחרי',baB:'לפני',baA:'אחרי',book:'להירשם אצל יוליה',waBook:'לאימון',
+waHello:'שלום! אני רוצה להירשם:',waName:'שם',waPhone:'טלפון',waGoal:'מטרה',waMsg:'הודעה'
+}};
+
+/* exercise names [ru, he] */
+const EX={
+squat:['Приседания со штангой','סקוואט עם מוט'],goblet:['Гоблет-присед','גובלט סקוואט'],legPress:['Жим ногами','לג פרס'],
+rdl:['Румынская тяга','דדליפט רומני'],hipThrust:['Ягодичный мостик','היפ תראסט'],lunge:['Выпады с гантелями','מזנקים עם משקולות'],
+legCurl:['Сгибание ног лёжа','כפיפת ברכיים בשכיבה'],legExt:['Разгибание ног сидя','פשיטת ברכיים בישיבה'],calf:['Подъёмы на носки','הרמות עקבים'],
+dbBench:['Жим гантелей лёжа','לחיצת חזה עם משקולות'],incline:['Жим гантелей на наклонной','לחיצת חזה בשיפוע'],
+shoulder:['Жим гантелей сидя','לחיצת כתפיים'],lateral:['Махи гантелей в стороны','הרמות צד'],
+pulldown:['Тяга верхнего блока','משיכה עליונה'],row:['Тяга в блоке сидя','חתירה בכבל'],dbRow:['Тяга гантели в наклоне','חתירה עם משקולת'],
+facePull:['Тяга к лицу','פייס פול'],biceps:['Сгибания на бицепс','כפיפות מרפקים'],triceps:['Разгибания на трицепс','פשיטות מרפקים'],
+plank:['Планка','פלאנק'],crunch:['Скручивания','כפיפות בטן'],legRaise:['Подъём ног в висе','הרמות רגליים בתליה'],
+abductor:['Разведение ног в тренажёре','מכשיר אבדוקטור'],backExt:['Гиперэкстензия','היפראקסטנשן'],cardio:['Кардио: быстрая ходьба или велосипед','קרדיו: הליכה מהירה או אופניים']
+};
+const SEC={ru:'с',he:'שנ׳'}, MIN={ru:'мин',he:'דק׳'};
+const PROGRAMS=[
+ {id:'start',n:['Старт','התחלה'],days:3,lvl:['Новичок','מתחיל/ה'],plan:[
+  {n:['Всё тело A','כל הגוף A'],ex:[['goblet','3×10'],['dbBench','3×10'],['pulldown','3×12'],['shoulder','3×12'],['plank','3×40{s}']]},
+  {n:['Всё тело B','כל הגוף B'],ex:[['rdl','3×10'],['legPress','3×12'],['row','3×12'],['incline','3×12'],['crunch','3×15']]},
+  {n:['Всё тело C','כל הגוף C'],ex:[['hipThrust','3×10'],['dbBench','3×10'],['dbRow','3×12'],['lateral','3×15'],['backExt','3×15'],['cardio','20 {m}']]}]},
+ {id:'shape',n:['Форма и рельеф','חיטוב ועיצוב'],days:4,lvl:['Средний','בינוני'],plan:[
+  {n:['Верх 1','פלג עליון 1'],ex:[['dbBench','3×10'],['pulldown','3×10'],['shoulder','3×12'],['row','3×12'],['lateral','3×15'],['triceps','2×15'],['biceps','2×15']]},
+  {n:['Низ 1','פלג תחתון 1'],ex:[['squat','4×8'],['rdl','3×10'],['lunge','3×12'],['legCurl','3×12'],['calf','4×15']]},
+  {n:['Верх 2','פלג עליון 2'],ex:[['incline','3×10'],['dbRow','3×10'],['facePull','3×15'],['lateral','3×15'],['biceps','3×12'],['triceps','3×12']]},
+  {n:['Низ 2','פלג תחתון 2'],ex:[['hipThrust','4×10'],['legPress','3×12'],['abductor','3×15'],['legExt','3×15'],['legRaise','3×12'],['cardio','20 {m}']]}]},
+ {id:'mass',n:['Набор массы','מסה'],days:5,lvl:['Продвинутый','מתקדם/ת'],plan:[
+  {n:['Ноги','רגליים'],ex:[['squat','4×8'],['legPress','3×10'],['rdl','3×10'],['legCurl','3×12'],['calf','4×15']]},
+  {n:['Грудь + трицепс','חזה + טריצפס'],ex:[['dbBench','4×8'],['incline','3×10'],['shoulder','3×10'],['triceps','3×12'],['plank','3×45{s}']]},
+  {n:['Спина + бицепс','גב + ביצפס'],ex:[['pulldown','4×10'],['dbRow','3×10'],['row','3×12'],['facePull','3×15'],['biceps','3×12']]},
+  {n:['Ягодицы + бёдра','ישבן + ירכיים'],ex:[['hipThrust','4×8'],['rdl','3×10'],['lunge','3×10'],['abductor','3×15'],['backExt','3×15']]},
+  {n:['Плечи + пресс','כתפיים + בטן'],ex:[['shoulder','4×10'],['lateral','4×15'],['facePull','3×15'],['legRaise','3×12'],['crunch','3×15']]}]}
+];
+const MEALS={
+ cut:[
+  [['Завтрак','ארוחת בוקר'],['Омлет из 3 яиц с овощами + цельнозерновой тост','חביתה מ-3 ביצים עם ירקות + טוסט מלא']],
+  [['Перекус','חטיף'],['Творог 5% с ягодами','קוטג׳ עם פירות יער']],
+  [['Обед','צהריים'],['Куриная грудка, гречка или рис, большой салат с оливковым маслом','חזה עוף, כוסמת או אורז, סלט גדול עם שמן זית']],
+  [['Перекус','חטיף'],['Греческий йогурт и горсть орехов','יוגורט יווני וחופן אגוזים']],
+  [['Ужин','ערב'],['Рыба или индейка, овощи на гриле, немного хумуса','דג או הודו, ירקות בגריל, קצת חומוס']]],
+ keep:[
+  [['Завтрак','ארוחת בוקר'],['Овсянка с бананом и орехами, 2 яйца','שיבולת שועל עם בננה ואגוזים, 2 ביצים']],
+  [['Перекус','חטיף'],['Йогурт, фрукт','יוגורט ופרי']],
+  [['Обед','צהריים'],['Говядина или курица, рис, овощи, тахини','בקר או עוף, אורז, ירקות, טחינה']],
+  [['Перекус','חטיף'],['Тунец с хлебцами или творог','טונה עם קרקרים או קוטג׳']],
+  [['Ужин','ערב'],['Лосось или яичница из 3 яиц, картофель или батат, салат','סלמון או חביתה מ-3 ביצים, תפוח אדמה או בטטה, סלט']]],
+ mass:[
+  [['Завтрак','ארוחת בוקר'],['Овсянка на молоке с бананом и арахисовой пастой, 3 яйца','שיבולת שועל בחלב עם בננה וחמאת בוטנים, 3 ביצים']],
+  [['Перекус','חטיף'],['Творог, мёд, орехи + фрукт','קוטג׳, דבש, אגוזים + פרי']],
+  [['Обед','צהריים'],['Курица или говядина, много риса, овощи, оливковое масло','עוף או בקר, הרבה אורז, ירקות, שמן זית']],
+  [['До тренировки','לפני אימון'],['Бутерброд с индейкой и банан','כריך הודו ובננה']],
+  [['Ужин','ערב'],['Рыба или мясо, паста или картофель, салат с авокадо','דג או בשר, פסטה או תפוח אדמה, סלט עם אבוקדו']]]
+};
+const TIPICON=['🥩','💧','😴','🚫'];
+
+/* ═══════════ HELPERS ═══════════ */
+let lang=localStorage.getItem('yulia_lang')||'ru';
+const $=(s,r=document)=>r.querySelector(s), $$=(s,r=document)=>[...r.querySelectorAll(s)];
+const t=k=>(T[lang]&&T[lang][k]!==undefined)?T[lang][k]:(T.ru[k]||k);
+const li=a=>lang==='he'?a[1]:a[0];
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+function toast(m){const el=$('#toast');el.textContent=m;el.classList.add('show');clearTimeout(toast._t);toast._t=setTimeout(()=>el.classList.remove('show'),3200)}
+const waUrl=(text)=>`https://wa.me/${CFG.WA}`+(text?`?text=${encodeURIComponent(text)}`:'');
+
+/* ═══════════ i18n / theme ═══════════ */
+function applyLang(){
+  document.documentElement.lang=lang;document.documentElement.dir=lang==='he'?'rtl':'ltr';
+  $$('[data-i18n]').forEach(e=>e.textContent=t(e.dataset.i18n));
+  $$('[data-i18n-html]').forEach(e=>e.innerHTML=t(e.dataset.i18nHtml));
+  $$('[data-i18n-ph]').forEach(e=>e.placeholder=t(e.dataset.i18nPh));
+  $('#btnLang').textContent=lang==='he'?'РУС':'עב';
+  document.title=lang==='he'?'יוליה — מאמנת לבודיבילדינג טבעי | אימוני אונליין ותזונה':'Yulia — тренер по натуральному бодибилдингу | Онлайн-тренировки и питание';
+  localStorage.setItem('yulia_lang',lang);
+  buildSelects();renderPrices();renderPrograms();renderMeals();renderTips();renderCalc();renderLessons();renderCommunity();renderGallery();renderReviews();renderAuthBtn();
+  $$('[data-wa]').forEach(a=>{const k=a.dataset.msg;a.href=waUrl(k?`${t('waHello')} ${t(k)}`:'')});
+  $$('[data-join]').forEach(a=>{
+    if(FEAT.accounts){a.href='#';a.removeAttribute('target');a.onclick=ev=>{ev.preventDefault();openAuth('register')}}
+    else{a.href=waUrl(t('waJoin'));a.onclick=null}
+  });
+}
+function altSections(){$$('body > section').filter(x=>!x.hidden).forEach((sec,i)=>sec.classList.toggle('alt',i%2===1))}
+function applyFeatures(){
+  $$('[data-feature]').forEach(el=>{if(!FEAT[el.dataset.feature])el.remove()});
+  $$('[data-nofeature]').forEach(el=>{if(FEAT[el.dataset.nofeature])el.remove()});
+  if(!FEAT.accounts)$$('[data-join]').forEach(a=>{a.dataset.i18n=a.dataset.i18n==='heroCta1'?'heroCta1b':'signup'});
+  altSections();
+}
+function setTheme(th){document.documentElement.dataset.theme=th;$('#btnTheme').textContent=th==='dark'?'☀️':'🌙';localStorage.setItem('yulia_theme',th);document.querySelector('meta[name=theme-color]').content=th==='dark'?'#0d0c0b':'#f7f2e9'}
+
+/* ═══════════ PROGRAMS ═══════════ */
+let progId='start';
+function renderPrograms(){
+  $('#progTabs').innerHTML=PROGRAMS.map(p=>`<button class="tab ${p.id===progId?'active':''}" data-p="${p.id}">${esc(li(p.n))}</button>`).join('');
+  const p=PROGRAMS.find(x=>x.id===progId);
+  $('#progMeta').innerHTML=`<span class="pill"><b>${p.days}</b> ${t('perWeek')}</span><span class="pill">${t('level')}: <b>${esc(li(p.lvl))}</b></span>`;
+  $('#progDays').innerHTML=p.plan.map((d,i)=>`<div class="day"><h4>${esc(li(d.n))}<small>${t('day')} ${i+1}</small></h4><ul class="ex">${d.ex.map(([k,s])=>`<li><span>${esc(li(EX[k]))}</span><span>${esc(s.replace('{s}',SEC[lang]).replace('{m}',MIN[lang]))}</span></li>`).join('')}</ul></div>`).join('');
+}
+$('#progTabs').addEventListener('click',e=>{const b=e.target.closest('[data-p]');if(b){progId=b.dataset.p;renderPrograms()}});
+
+/* ═══════════ PRICES ═══════════ */
+/* ЧЕРНОВИК: цены ориентировочные (по рынку Израиля, ₪). Меняются здесь. */
+const PRICES=[
+ {ic:'🏋️',t:['Офлайн-тренировки','אימונים פנים אל פנים'],rows:[
+  [['Персональная тренировка, 60 мин','אימון אישי, 60 דק׳'],'200 ₪'],
+  [['Пакет из 10 тренировок','חבילת 10 אימונים'],'1 800 ₪',['180 ₪ за тренировку','180 ₪ לאימון']],
+  [['Парная тренировка','אימון זוגי'],'150 ₪',['с человека','לאדם']],
+  [['Мини-группа, 3–6 человек','קבוצה קטנה, 3–6 משתתפים'],'70 ₪',['с человека','לאדם']]]},
+ {ic:'💻',hot:true,t:['Онлайн-ведение','ליווי אונליין'],rows:[
+  [['Старт: программа тренировок и обратная связь','התחלה: תוכנית אימונים ומשוב'],'600 ₪',['в месяц','לחודש']],
+  [['Комплексное: тренировки, питание и обратная связь','מלא: אימונים, תזונה ומשוב'],'900 ₪',['в месяц','לחודש']]]},
+ {ic:'🥗',t:['Питание','תזונה'],rows:[
+  [['План питания под цель (разово)','תפריט לפי מטרה (חד־פעמי)'],'300 ₪'],
+  [['Питание в составе онлайн-ведения','תזונה כחלק מהליווי'],'+300 ₪',['в месяц','לחודש']]]}
+];
+function renderPrices(){
+  const box=$('#priceCards');if(!box)return;
+  box.innerHTML=PRICES.map(c=>`<div class="card ${c.hot?'hot':''}">${c.hot?`<span class="ribbon">${t('popular')}</span>`:''}
+    <div class="ic emoji">${c.ic}</div><h3>${esc(li(c.t))}</h3>
+    ${c.rows.map(r=>`<div class="pr"><span>${esc(li(r[0]))}</span><b>${esc(r[1])}${r[2]?`<small>${esc(li(r[2]))}</small>`:''}</b></div>`).join('')}</div>`).join('');
+}
+
+/* ═══════════ NUTRITION ═══════════ */
+let sex='f',mealId='cut';
+const ACT=[1.2,1.375,1.55,1.725],GOALS=[-.18,0,.1];
+function buildSelects(){
+  const keep=(id)=>{const e=$(id);return e?e.value:null};
+  const vAct=keep('#cAct'),vGoal=keep('#cGoal'),vF=keep('#fGoal');
+  $('#cAct').innerHTML=ACT.map((v,i)=>`<option value="${v}">${t('a'+(i+1))}</option>`).join('');
+  $('#cGoal').innerHTML=GOALS.map((v,i)=>`<option value="${v}">${t('g'+(i+1))}</option>`).join('');
+  $('#fGoal').innerHTML=`<option value="">—</option>`+t('goalOpt').map(o=>`<option>${esc(o)}</option>`).join('');
+  if(vAct)$('#cAct').value=vAct;else $('#cAct').selectedIndex=2;
+  if(vGoal)$('#cGoal').value=vGoal;
+}
+let calcDone=false;
+function calc(){
+  const age=+$('#cAge').value,h=+$('#cH').value,w=+$('#cW').value,act=+$('#cAct').value,g=+$('#cGoal').value;
+  if(!(age>=14&&h>=120&&w>=35)){toast(t('aErrFill'));return}
+  let bmr=10*w+6.25*h-5*age+(sex==='m'?5:-161);
+  let kcal=bmr*act*(1+g),minNote=false;
+  const floor=sex==='m'?1500:1200;
+  if(kcal<floor){kcal=floor;minNote=true}
+  const protein=w*(g<0?2.1:g>0?1.9:1.8), fat=w*(g<0?.8:.9);
+  const carb=Math.max(0,(kcal-protein*4-fat*9)/4), water=w*.033;
+  calcDone={bmr,kcal,protein,fat,carb,water,minNote};renderCalc();
+}
+function renderCalc(){
+  const o=$('#calcOut');if(!calcDone){o.innerHTML=`<h3>${t('resT')}</h3><p class="lead">${t('resEmpty')}</p>`;return}
+  const r=calcDone,R=x=>Math.round(x/10)*10;
+  o.innerHTML=`<h3>${t('resT')}</h3><div class="res">
+  <div class="rbox big"><span>${t('kcal')}</span><b>${R(r.kcal)}</b> <small>kcal · ${t('bmrNote')}: ${R(r.bmr)}</small></div>
+  <div class="rbox"><span>${t('prot')}</span><b>${Math.round(r.protein)}</b> <small>${t('g')}</small></div>
+  <div class="rbox"><span>${t('fat')}</span><b>${Math.round(r.fat)}</b> <small>${t('g')}</small></div>
+  <div class="rbox"><span>${t('carb')}</span><b>${Math.round(r.carb)}</b> <small>${t('g')}</small></div>
+  <div class="rbox"><span>${t('water')}</span><b>${r.water.toFixed(1)}</b> <small>${t('l')}</small></div></div>
+  ${r.minNote?`<p class="note">${t('minNote')}</p>`:''}`;
+}
+$('#btnCalc').onclick=calc;
+$('#sexSeg').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;sex=b.dataset.v;$$('#sexSeg button').forEach(x=>x.classList.toggle('active',x===b));if(calcDone)calc()});
+function renderMeals(){
+  const names={cut:t('mcut'),keep:t('mkeep'),mass:t('mmass')};
+  $('#mealTabs').innerHTML=Object.keys(MEALS).map(k=>`<button class="tab ${k===mealId?'active':''}" data-m="${k}">${names[k]}</button>`).join('');
+  $('#mealList').innerHTML=MEALS[mealId].map(([a,b])=>`<div class="meal"><div class="t">${esc(li(a))}</div><div class="d">${esc(li(b))}</div></div>`).join('');
+}
+$('#mealTabs').addEventListener('click',e=>{const b=e.target.closest('[data-m]');if(b){mealId=b.dataset.m;renderMeals()}});
+function renderTips(){$('#tips').innerHTML=[1,2,3,4].map(i=>`<div class="tip"><b>${TIPICON[i-1]}</b><span>${t('tip'+i)}</span></div>`).join('')}
+
+/* ═══════════ SUPABASE / AUTH ═══════════ */
+let sb=null,user=null,isAdmin=false;
+const userName=u=>(u&&u.user_metadata&&u.user_metadata.name)||(u&&u.email?u.email.split('@')[0]:'');
+function renderAuthBtn(){
+  const b=$('#btnAuth');if(!b)return;
+  b.innerHTML=user?`<span>👤</span>&nbsp;<span class="txt">${esc(userName(user))}</span>`:`<span>👤</span>&nbsp;<span class="txt">${t('login')}</span>`;
+}
+let authView='login';
+function openAuth(v){
+  if(!sb){toast(t('aOff'));return}
+  authView=user?'account':(v||'login');drawAuth();$('#authModal').classList.add('open');
+}
+function closeAuth(){$('#authModal').classList.remove('open')}
+function bar(kind,msg){const b=$('#authBar');if(!b)return;b.className='msgbar '+kind;b.textContent=msg}
+function drawAuth(){
+  const v=$('#authView');
+  if(authView==='account'){
+    v.innerHTML=`<h3>${t('aAccount')}</h3><p class="sub">${t('aHello')}, ${esc(userName(user))}<br/>${esc(user.email||'')}${isAdmin?` · <b style="color:var(--gold)">${t('trainer')}</b>`:''}</p><button class="btn btn-line" style="width:100%" id="aOut">${t('logout')}</button>`;
+    $('#aOut').onclick=async()=>{await sb.auth.signOut();closeAuth();toast(t('aBye'))};return;
+  }
+  if(authView==='reset'){
+    v.innerHTML=`<h3>${t('aForgot')}</h3><p class="sub">&nbsp;</p><div id="authBar" class="msgbar"></div>
+    <div class="fld"><label class="lbl" for="aE">${t('aEmail')}</label><input class="inp" id="aE" type="email" autocomplete="email"/></div>
+    <button class="btn btn-gold" style="width:100%" id="aGo">${t('aReset')}</button><div style="text-align:center;margin-top:10px"><button class="linkbtn" id="aBk">${t('aBack')}</button></div>`;
+    $('#aBk').onclick=()=>{authView='login';drawAuth()};
+    $('#aGo').onclick=async()=>{const e=$('#aE').value.trim();if(!e)return bar('err',t('aErrFill'));
+      await sb.auth.resetPasswordForEmail(e,{redirectTo:location.origin+location.pathname});bar('ok',t('aResetOk'))};return;
+  }
+  const reg=authView==='register';
+  v.innerHTML=`<h3>${reg?t('tabReg'):t('tabLogin')}</h3><p class="sub">${t('aSub')}</p>
+  <div class="tabs" style="margin-bottom:16px"><button class="tab ${reg?'':'active'}" data-av="login">${t('tabLogin')}</button><button class="tab ${reg?'active':''}" data-av="register">${t('tabReg')}</button></div>
+  <div id="authBar" class="msgbar"></div>
+  ${reg?`<div class="fld"><label class="lbl" for="aN">${t('aName')}</label><input class="inp" id="aN" autocomplete="name" maxlength="40"/></div>`:''}
+  <div class="fld"><label class="lbl" for="aE">${t('aEmail')}</label><input class="inp" id="aE" type="email" autocomplete="email"/></div>
+  <div class="fld"><label class="lbl" for="aP">${reg?t('aPass'):t('aPassL')}</label><input class="inp" id="aP" type="password" autocomplete="${reg?'new-password':'current-password'}"/></div>
+  <button class="btn btn-gold" style="width:100%" id="aGo">${reg?t('aDoReg'):t('aDoLogin')}</button>
+  ${reg?'':`<div style="text-align:center;margin-top:10px"><button class="linkbtn" id="aFg">${t('aForgot')}</button></div>`}`;
+  $$('[data-av]',v).forEach(b=>b.onclick=()=>{authView=b.dataset.av;drawAuth()});
+  const fg=$('#aFg');if(fg)fg.onclick=()=>{authView='reset';drawAuth()};
+  const go=$('#aGo');
+  const submit=async()=>{
+    const email=$('#aE').value.trim(),pass=$('#aP').value,name=reg?$('#aN').value.trim():'';
+    if(!email||!pass||(reg&&!name))return bar('err',t('aErrFill'));
+    if(reg&&pass.length<8)return bar('err',t('aErrPass'));
+    go.disabled=true;
+    try{
+      if(reg){
+        const {data,error}=await sb.auth.signUp({email,password:pass,options:{data:{name},emailRedirectTo:location.origin+location.pathname}});
+        if(error)throw error;
+        if(data.session){closeAuth();toast(t('aWelcome'))}else bar('ok',t('aConfirm'));
+      }else{
+        const {error}=await sb.auth.signInWithPassword({email,password:pass});
+        if(error)throw error;closeAuth();toast(t('aWelcome'));
+      }
+    }catch(err){bar('err',/invalid login/i.test(err.message||'')?t('aErrCred'):(err.message||t('aErrGen')))}
+    go.disabled=false;
+  };
+  go.onclick=submit;
+  v.querySelectorAll('input').forEach(i=>i.addEventListener('keydown',e=>{if(e.key==='Enter')submit()}));
+}
+if($('#btnAuth'))$('#btnAuth').onclick=()=>openAuth('login');
+$('#authX').onclick=closeAuth;
+$('#authModal').addEventListener('click',e=>{if(e.target.id==='authModal')closeAuth()});
+document.addEventListener('click',e=>{const b=e.target.closest('[data-open-auth]');if(b)openAuth(b.dataset.openAuth)});
+
+async function onAuth(session){
+  user=session?session.user:null;isAdmin=false;lessonsLoaded=false;
+  if(user){
+    try{const {data}=await sb.from('yulia_admins').select('user_id').eq('user_id',user.id).maybeSingle();isAdmin=!!data}catch(e){}
+  }
+  renderAuthBtn();renderLessons();renderCommunity();
+  if($('#authModal').classList.contains('open')&&authView==='account'&&!user)closeAuth();
+}
+function initBackend(){
+  if(sb||!window.supabase||!CFG.SUPABASE_URL||!CFG.SUPABASE_KEY)return;
+  sb=window.supabase.createClient(CFG.SUPABASE_URL,CFG.SUPABASE_KEY,{auth:{persistSession:true,autoRefreshToken:true}});
+  sb.auth.getSession().then(({data})=>onAuth(data.session));
+  sb.auth.onAuthStateChange((ev,s)=>{if(ev!=='INITIAL_SESSION')onAuth(s)});
+}
+function loadBackend(){
+  if(!FEAT.accounts)return;
+  if(window.supabase)return initBackend();
+  const sc=document.createElement('script');sc.src='https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2';sc.onload=initBackend;document.head.appendChild(sc);
+}
+
+/* ═══════════ VIDEO LESSONS ═══════════ */
+let lessons=[],lessonCat='all',lessonsLoaded=false;
+const CATS=[['technique','catTech'],['workout','catWork'],['nutrition','catNut'],['stretch','catStr']];
+function parseVideo(url){
+  try{
+    const u=new URL(url);const h=u.hostname.replace(/^www\./,'');
+    if(h==='youtu.be'){const id=u.pathname.slice(1);return /^[\w-]{6,15}$/.test(id)?{k:'yt',id}:null}
+    if(h==='youtube.com'||h==='m.youtube.com'){
+      let id=u.searchParams.get('v');
+      if(!id){const m=u.pathname.match(/^\/(?:shorts|embed)\/([\w-]+)/);id=m&&m[1]}
+      return id&&/^[\w-]{6,15}$/.test(id)?{k:'yt',id}:null}
+    if(h==='vimeo.com'){const m=u.pathname.match(/^\/(\d+)/);return m?{k:'vm',id:m[1]}:null}
+  }catch(e){}return null;
+}
+const lockHtml=(title,text)=>`<div class="lock reveal in"><div class="big">🔒</div><h3>${title}</h3><p>${text}</p><button class="btn btn-gold" data-open-auth="register">${t('reg')}</button> <button class="btn btn-line" data-open-auth="login">${t('login')}</button></div>`;
+async function loadLessons(){
+  if(!sb||!user)return;
+  const {data,error}=await sb.from('yulia_lessons').select('*').order('created_at',{ascending:false});
+  lessons=error?[]:data;lessonsLoaded=true;renderLessons();
+}
+function renderLessons(){
+  const box=$('#lessonsBody');if(!box)return;
+  if(!user){box.innerHTML=lockHtml(t('lockT'),t('lockP'));return}
+  if(!lessonsLoaded){box.innerHTML=`<div class="empty">${t('loading')}</div>`;loadLessons();return}
+  let html='';
+  if(isAdmin)html+=`<div class="adminbox"><h4>${t('admT')}</h4><div class="form-grid">
+    <input class="inp" id="lTitle" maxlength="120" placeholder="${t('admTitle')}"/>
+    <input class="inp" id="lUrl" placeholder="${t('admUrl')}"/>
+    <select class="inp" id="lCat">${CATS.map(([v,k])=>`<option value="${v}">${t(k)}</option>`).join('')}</select></div>
+    <input class="inp" id="lDesc" maxlength="400" placeholder="${t('admDesc')}" style="margin-bottom:10px"/>
+    <button class="btn btn-gold btn-sm" id="lAdd">${t('admAdd')}</button></div>`;
+  html+=`<div class="filters"><button class="tab ${lessonCat==='all'?'active':''}" data-lc="all">${t('all')}</button>${CATS.map(([v,k])=>`<button class="tab ${lessonCat===v?'active':''}" data-lc="${v}">${t(k)}</button>`).join('')}</div>`;
+  const list=lessons.filter(l=>lessonCat==='all'||l.category===lessonCat);
+  html+=list.length?`<div class="vgrid">${list.map(l=>{
+    const v=parseVideo(l.url);if(!v)return'';
+    const thumb=v.k==='yt'?`<img src="https://i.ytimg.com/vi/${v.id}/hqdefault.jpg" alt="" loading="lazy"/>`:'';
+    const cat=CATS.find(c=>c[0]===l.category);
+    return `<article class="vcard"><button class="vthumb" data-vk="${v.k}" data-vid="${v.id}" aria-label="play">${thumb}<span class="play"><span><svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z"/></svg></span></span></button>
+    <div class="vinfo"><span class="vcat">${cat?t(cat[1]):''}</span><h4>${esc(l.title)}</h4>${l.description?`<p>${esc(l.description)}</p>`:''}${isAdmin?`<button class="vdel" data-del="${l.id}">${t('del')}</button>`:''}</div></article>`}).join('')}</div>`
+    :`<div class="empty">${t('noLessons')}</div>`;
+  box.innerHTML=html;
+  const add=$('#lAdd');if(add)add.onclick=addLesson;
+}
+async function addLesson(){
+  const title=$('#lTitle').value.trim(),url=$('#lUrl').value.trim(),category=$('#lCat').value,description=$('#lDesc').value.trim();
+  if(!title||!parseVideo(url))return toast(t('admBad'));
+  const {error}=await sb.from('yulia_lessons').insert({title,url,category,description:description||null});
+  if(error)return toast(error.message);toast(t('admOk'));loadLessons();
+}
+$('#lessonsBody').addEventListener('click',async e=>{
+  const c=e.target.closest('[data-lc]');if(c){lessonCat=c.dataset.lc;renderLessons();return}
+  const th=e.target.closest('.vthumb');
+  if(th&&!th.querySelector('iframe')){
+    const src=th.dataset.vk==='yt'?`https://www.youtube-nocookie.com/embed/${th.dataset.vid}?autoplay=1&rel=0`:`https://player.vimeo.com/video/${th.dataset.vid}?autoplay=1`;
+    th.innerHTML=`<iframe src="${src}" allow="autoplay; fullscreen; picture-in-picture" allowfullscreen title="video"></iframe>`;return}
+  const d=e.target.closest('[data-del]');
+  if(d&&isAdmin){if(!confirm(t('del')+'?'))return;await sb.from('yulia_lessons').delete().eq('id',d.dataset.del);loadLessons()}
+});
+
+/* ═══════════ COMMUNITY: CHAT + VIDEO ═══════════ */
+let room='general',chatCh=null,seen=new Set();
+const ROOMS=[['general','chGeneral'],['training','chTraining'],['nutrition','chNutrition']];
+function renderCommunity(){
+  const box=$('#commBody');if(!box)return;
+  if(chatCh&&(!user||!sb)){sb&&sb.removeChannel(chatCh);chatCh=null}
+  if(!user){box.innerHTML=lockHtml(t('lockCommT'),t('lockCommP'));return}
+  box.innerHTML=`<div class="comm"><div class="chat">
+    <div class="chat-top" id="roomTabs">${ROOMS.map(([v,k])=>`<button class="tab ${room===v?'active':''}" data-r="${v}">${t(k)}</button>`).join('')}</div>
+    <div class="msgs" id="msgs"></div>
+    <form class="chat-form" id="chatForm"><input class="inp" id="chatIn" maxlength="500" autocomplete="off" placeholder="${t('msgPh')}"/><button class="btn btn-gold btn-sm" type="submit">${t('sendMsg')}</button></form></div>
+    <div class="side"><div class="room"><h3>🎥 ${t('roomT')}</h3><p>${t('roomP')}</p>
+      <a class="btn btn-gold" style="width:100%;margin-bottom:10px" target="_blank" rel="noopener" href="https://meet.jit.si/${CFG.JITSI_PREFIX}-${room}">${t('roomBtn')}</a>
+      <a class="btn btn-line btn-sm" style="width:100%" target="_blank" rel="noopener" href="${waUrl()}">${t('roomPrivate')}</a></div>
+      <div class="panel rules"><h4>${t('rulesT')}</h4><ul><li>${t('r1')}</li><li>${t('r2')}</li><li>${t('r3')}</li></ul></div></div></div>`;
+  $('#roomTabs').onclick=e=>{const b=e.target.closest('[data-r]');if(b){room=b.dataset.r;renderCommunity()}};
+  $('#chatForm').onsubmit=sendChat;
+  loadChat();subscribeChat();
+}
+function msgHtml(m){
+  const me=user&&m.user_id===user.id;
+  const time=new Date(m.created_at).toLocaleTimeString(lang==='he'?'he-IL':'ru-RU',{hour:'2-digit',minute:'2-digit'});
+  return `<div class="msg ${me?'me':''}" data-id="${m.id}"><div class="who">${esc(m.author)}${m.is_trainer?`<span class="tr">${t('trainer')}</span>`:''}<time>${time}</time>${(isAdmin||me)?`<button data-dm="${m.id}" aria-label="delete">✕</button>`:''}</div><p>${esc(m.body)}</p></div>`;
+}
+async function loadChat(){
+  const box=$('#msgs');if(!box)return;seen=new Set();
+  const myRoom=room;
+  const {data,error}=await sb.from('yulia_messages').select('*').eq('room',room).order('created_at',{ascending:false}).limit(100);
+  if(myRoom!==room||!$('#msgs'))return;
+  if(error){box.innerHTML=`<div class="empty">${t('chatSetup')}</div>`;return}
+  const rows=data.reverse();rows.forEach(m=>seen.add(m.id));
+  box.innerHTML=rows.length?rows.map(msgHtml).join(''):`<div class="empty" id="chatEmpty">${t('chatEmpty')}</div>`;
+  box.scrollTop=box.scrollHeight;
+}
+function subscribeChat(){
+  if(chatCh)return;
+  chatCh=sb.channel('yulia-chat')
+    .on('postgres_changes',{event:'INSERT',schema:'public',table:'yulia_messages'},p=>{
+      const m=p.new;if(m.room!==room||seen.has(m.id))return;seen.add(m.id);
+      const box=$('#msgs');if(!box)return;const em=$('#chatEmpty');if(em)em.remove();
+      const stick=box.scrollTop+box.clientHeight>=box.scrollHeight-80;
+      box.insertAdjacentHTML('beforeend',msgHtml(m));if(stick||(user&&m.user_id===user.id))box.scrollTop=box.scrollHeight})
+    .on('postgres_changes',{event:'DELETE',schema:'public',table:'yulia_messages'},p=>{
+      const el=$(`.msg[data-id="${p.old.id}"]`);if(el)el.remove()})
+    .subscribe();
+}
+let lastSend=0;
+async function sendChat(e){
+  e.preventDefault();const inp=$('#chatIn'),body=inp.value.trim();if(!body)return;
+  if(Date.now()-lastSend<1000)return;lastSend=Date.now();inp.value='';
+  const {error}=await sb.from('yulia_messages').insert({room,body});
+  if(error){inp.value=body;toast(error.message)}
+}
+document.addEventListener('click',async e=>{
+  const d=e.target.closest('[data-dm]');if(!d||!sb)return;
+  await sb.from('yulia_messages').delete().eq('id',d.dataset.dm);
+  const el=d.closest('.msg');if(el)el.remove();
+});
+
+/* ═══════════ GALLERY ═══════════ */
+const GMETA=[['Соревновательная форма','פוזה תחרותית'],['Сила','כוח'],['Грация','חן'],['Детали','פרטים'],['Тяга','משיכה'],['Блок','בלוק'],['Спина','גב'],['Задний бицепс','ביצפס אחורי']];
+let photos=[{url:'img/hero.jpg',thumb:'img/hero.jpg'},{url:'img/about.jpg',thumb:'img/about.jpg'}],photosLoaded=false,lbIdx=0;
+async function loadPhotos(){
+  try{
+    const ctl=new AbortController();const to=setTimeout(()=>ctl.abort(),6000);
+    const r=await fetch(`${CFG.PHOTOS_FUNC}?folder=${encodeURIComponent('Yulia/Sport')}`,{signal:ctl.signal});clearTimeout(to);
+    const d=await r.json();if(d&&d.photos&&d.photos.length)photos=d.photos;
+  }catch(e){}
+  photosLoaded=true;renderGallery();
+}
+const cssUrl=s=>esc(encodeURI(String(s)).replace(/'/g,'%27'));
+function renderReviews(){
+  const R=CFG.REVIEWS||[],B=CFG.BEFORE_AFTER||[],sec=$('#reviews');
+  const fab=$('#bookFab');if(fab)fab.hidden=!WA_OK;
+  if(!sec)return;const was=sec.hidden;sec.hidden=!R.length&&!B.length;if(was!==sec.hidden)altSections();if(sec.hidden)return;
+  const L2=o=>esc((lang==='he'?o.he:o.ru)||o.ru||o.he||'');
+  $('#revList').innerHTML=R.map(r=>`<div class="rev"><p>«${L2(r)}»</p><b>${esc(r.name||'')}</b></div>`).join('');
+  $('#revList').hidden=!R.length;$('#baWrap').hidden=!B.length;
+  $('#baList').innerHTML=B.map(b=>`<div class="ba"><div class="pair"><figure><img src="${esc(b.before)}" alt="" loading="lazy"/><figcaption>${esc(t('baB'))}</figcaption></figure><figure><img src="${esc(b.after)}" alt="" loading="lazy"/><figcaption>${esc(t('baA'))}</figcaption></figure></div>${L2(b)?`<div class="cap">${L2(b)}</div>`:''}</div>`).join('');
+}
+function renderGallery(){
+  $('#carousel').innerHTML=photos.map((p,i)=>`<button class="citem" data-i="${i}"><div class="im" style="background-image:url('${cssUrl(p.thumb||p.url)}')"></div><div class="cap"><b>${esc(GMETA[i]?li(GMETA[i]):'')}</b></div></button>`).join('');
+}
+$('#carousel').addEventListener('click',e=>{const b=e.target.closest('[data-i]');if(b)openLB(+b.dataset.i)});
+$('#carPrev').onclick=()=>$('#carousel').scrollBy({left:-320,behavior:'smooth'});
+$('#carNext').onclick=()=>$('#carousel').scrollBy({left:320,behavior:'smooth'});
+function openLB(i){lbIdx=i;showLB();$('#lb').classList.add('open');document.body.style.overflow='hidden'}
+function showLB(){const p=photos[lbIdx];$('#lbImg').src=p.url;$('#lbCnt').textContent=`${lbIdx+1} / ${photos.length}`}
+function lbMove(d){lbIdx=(lbIdx+d+photos.length)%photos.length;showLB()}
+function closeLB(){$('#lb').classList.remove('open');document.body.style.overflow=''}
+$('#lbX').onclick=closeLB;$('#lbPrev').onclick=()=>lbMove(-1);$('#lbNext').onclick=()=>lbMove(1);
+$('#lb').addEventListener('click',e=>{if(e.target.id==='lb')closeLB()});
+document.addEventListener('keydown',e=>{
+  if(e.key==='Escape'){closeLB();closeAuth()}
+  if($('#lb').classList.contains('open')){if(e.key==='ArrowLeft')lbMove(lang==='he'?1:-1);if(e.key==='ArrowRight')lbMove(lang==='he'?-1:1)}
+});
+
+/* ═══════════ CONTACT FORM → WhatsApp ═══════════ */
+$('#contactForm').addEventListener('submit',e=>{
+  e.preventDefault();
+  const name=$('#fName').value.trim();if(!name){$('#fName').focus();return toast(t('aErrFill'))}
+  const lines=[t('waHello'),`${t('waName')}: ${name}`];
+  const ph=$('#fPhone').value.trim(),g=$('#fGoal').value,m=$('#fMsg').value.trim();
+  if(ph)lines.push(`${t('waPhone')}: ${ph}`);if(g)lines.push(`${t('waGoal')}: ${g}`);if(m)lines.push(`${t('waMsg')}: ${m}`);
+  window.open(waUrl(lines.join('\n')),'_blank','noopener');
+});
+
+/* ═══════════ NAV / UI ═══════════ */
+window.addEventListener('scroll',()=>$('#nav').classList.toggle('scrolled',scrollY>40),{passive:true});
+$('#btnBurger').onclick=()=>$('#navLinks').classList.toggle('open');
+$('#navLinks').addEventListener('click',e=>{if(e.target.tagName==='A')$('#navLinks').classList.remove('open')});
+$('#btnLang').onclick=()=>{lang=lang==='he'?'ru':'he';applyLang()};
+$('#btnTheme').onclick=()=>setTheme(document.documentElement.dataset.theme==='dark'?'light':'dark');
+const io=new IntersectionObserver(es=>es.forEach(x=>{if(x.isIntersecting){x.target.classList.add('in');io.unobserve(x.target)}}),{threshold:.08});
+function observeReveal(){$$('.reveal:not(.in)').forEach(el=>io.observe(el))}
+new MutationObserver(observeReveal).observe(document.body,{childList:true,subtree:true});
+
+/* ═══════════ INIT ═══════════ */
+(function init(){
+  applyFeatures();
+  setTheme(localStorage.getItem('yulia_theme')||'dark');
+  const igUrl=`https://www.instagram.com/${CFG.IG}`;['#igLink','#igNav','#igHero'].forEach(i=>{const e=$(i);if(e)e.href=igUrl});$('#igShow').textContent='@'+CFG.IG;
+  $('#waShow').textContent='WhatsApp';
+  applyLang();observeReveal();loadPhotos();loadBackend();
+})();
+</script>
+
+<div data-legal-strip style="text-align:center;padding:14px 12px 22px;font-size:calc(13px*var(--fs,1));line-height:1.9;opacity:.9"><div role="navigation" aria-label="Legal" style="display:flex;flex-wrap:wrap;justify-content:center"><a href="/privacy.html" style="color:inherit;text-decoration:underline;margin:0 8px;white-space:normal">Privacy · Конфиденциальность · פרטיות</a><a href="/terms.html" style="color:inherit;text-decoration:underline;margin:0 8px;white-space:normal">Terms · Условия · תנאי שימוש</a><a href="/accessibility.html" style="color:inherit;text-decoration:underline;margin:0 8px;white-space:normal">Accessibility · Доступность · נגישות</a></div></div>
+</body>
+</html>
