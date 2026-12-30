@@ -88,7 +88,7 @@ tabSub(){
  const plan=(title,price,per,url)=>el('div',{class:'card center'},el('h3',{},title),el('div',{class:'big'},'$'+price),el('p',{class:'mu'},per),url?el('a',{class:'btn wide',href:url,target:'_blank',rel:'noopener'},t('pay')):el('p',{class:'banner'},t('paySoon')));
  return[el('div',{class:'banner'},paid?t('stPaid')+' '+day(sub.paid_until):tr?t('stTrial')+' '+day(sub.trial_ends_at):t('stOff')),
  el('p',{},t('payNote')),el('p',{dir:'ltr',class:'center'},el('b',{},user.email)),
- ...(CFG.PRICE_MONTH?[plan(t('month'),CFG.PRICE_MONTH,t('perMonth'),CFG.KOFI_MONTH_URL)]:[]),plan(t('year')+' ⭐',CFG.PRICE_YEAR,t('perYear'),CFG.KOFI_YEAR_URL),...(CFG.PRICE_MONTH?[el('p',{class:'mu center'},t('cancelNote'))]:[])]}
+ ...(CFG.PRICE_MONTH?[plan(t('month'),CFG.PRICE_MONTH,t('perMonth'),CFG.KOFI_MONTH_URL)]:[]),plan(t('year')+' ⭐',CFG.PRICE_YEAR,t('perYear'),CFG.KOFI_YEAR_URL),el('p',{class:'mu center'},t('allTools')),...(CFG.PRICE_MONTH?[el('p',{class:'mu center'},t('cancelNote'))]:[])]}
 };
 // клиенты хранятся только на устройстве, отдельно для каждого аккаунта
 const ck=()=>'vp_clients_'+user.id;
