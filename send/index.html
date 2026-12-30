@@ -1,0 +1,769 @@
+<!DOCTYPE html>
+<!-- Copyright (c) 2025-2026 VArt Tools (VArt-com) - org-va.com. All rights reserved. Copying, republishing or reusing this code or design without written permission is prohibited. -->
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="copyright" content="© 2025-2026 VArt Tools. All rights reserved.">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<link rel="manifest" href="/icons/apps/send/manifest.webmanifest">
+<link rel="icon" type="image/png" sizes="32x32" href="/icons/apps/send/favicon-32.png">
+<link rel="apple-touch-icon" href="/icons/apps/send/apple-touch-icon.png">
+<meta name="apple-mobile-web-app-title" content="VArt Send">
+<meta name="theme-color" content="#f3ece0">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<title>VArt Send — файлы с телефона на телевизор без рекламы</title>
+<meta name="description" content="Бесплатная передача файлов между телефоном, телевизором и компьютером прямо в браузере: фото, видео, документы, программы. Без рекламы и без установки.">
+<link rel="canonical" href="https://org-va.com/send/">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Dela+Gothic+One&family=Golos+Text:wght@400;500;600;700;800&family=Rubik:wght@400;500;700;800;900&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/vart-kit/vart-magazine.css">
+<style>
+[hidden]{display:none!important}
+html,body{min-height:100%}
+body.vm{padding-bottom:40px}
+.top{display:flex;align-items:center;gap:12px;padding:14px 0}
+.logo{display:flex;align-items:center;gap:10px;text-decoration:none;color:var(--vm-ink)}
+.logo b{white-space:nowrap;font:400 22px/1 var(--vm-display);text-transform:uppercase;letter-spacing:-.02em}
+.logo i{font-style:normal;background:var(--vm-mint);border:2.5px solid var(--vm-ink);border-radius:10px;padding:3px 7px;font:400 13px/1 var(--vm-display);transform:rotate(-5deg);box-shadow:3px 3px 0 var(--vm-ink)}
+.langs{margin-inline-start:auto;display:flex;gap:6px}
+.langs button{font:700 12px/1 var(--vm-body);padding:8px 10px;border:2px solid var(--vm-ink);border-radius:999px;background:var(--vm-paper-2);color:var(--vm-ink);cursor:pointer}
+.langs button.on{background:var(--vm-ink);color:var(--vm-yellow)}
+.homeA{font:700 12px/1 var(--vm-body);text-decoration:none;padding:8px 10px;border:2px solid var(--vm-ink);border-radius:999px;background:var(--vm-yellow)}
+.hero{padding:18px 0 8px}
+.hero .vm-h1{font-size:clamp(30px,7.6vw,72px)}
+.lead{font-size:clamp(15px,2.2vw,19px);max-width:720px;margin:16px 0 0}
+.choices{display:grid;grid-template-columns:1fr 1fr;gap:18px;margin:26px 0 8px}
+@media (max-width:640px){.choices{grid-template-columns:1fr}}
+.choice{all:unset;box-sizing:border-box;cursor:pointer;display:flex;flex-direction:column;gap:10px;padding:22px;border:3px solid var(--vm-ink);border-radius:var(--vm-radius);box-shadow:var(--vm-shadow);transform:rotate(var(--t,0deg));transition:transform .12s,box-shadow .12s;min-height:170px}
+.choice:active{transform:translate(4px,4px);box-shadow:var(--vm-shadow-press)}
+.choice .big{font:400 clamp(26px,4.4vw,40px)/1 var(--vm-display);text-transform:uppercase}
+.choice p{margin:0;font-size:15px;font-weight:600}
+.choice .vm-icon{width:52px;height:52px;padding:11px}
+.c-recv{background:var(--vm-yellow);--t:-1.2deg}
+.c-send{background:var(--vm-blue);color:#fff8ea;--t:1deg}
+.c-send .vm-icon{color:var(--vm-blue)}
+.how{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin:30px 0 0}
+@media (max-width:760px){.how{grid-template-columns:1fr}}
+.how div{border:2.5px solid var(--vm-ink);border-radius:var(--vm-radius-s);background:var(--vm-paper-2);padding:14px 16px;font-weight:600}
+.how b{display:block;font:400 34px/1 var(--vm-display);color:var(--vm-red);margin-bottom:6px}
+.note{font-size:13px;color:var(--vm-ink-2);margin:18px 0 0;max-width:760px}
+.panel{border:3px solid var(--vm-ink);border-radius:var(--vm-radius);background:var(--vm-paper-2);box-shadow:var(--vm-shadow);padding:22px;margin:18px 0}
+.backB{margin:6px 0 0}
+/* код */
+.pair{display:grid;grid-template-columns:1fr auto;gap:22px;align-items:center}
+@media (max-width:720px){.pair{grid-template-columns:1fr}}
+.digits{display:flex;gap:8px;flex-wrap:nowrap;direction:ltr;justify-content:flex-start}
+.digits span{display:grid;place-items:center;width:clamp(40px,10vw,84px);height:clamp(56px,13vw,110px);border:3px solid var(--vm-ink);border-radius:14px;background:var(--vm-paper-2);font:400 clamp(30px,8vw,70px)/1 var(--vm-display);box-shadow:4px 4px 0 var(--vm-ink)}
+.digits span:nth-child(3){margin-inline-end:12px}
+.digits span.f{background:var(--vm-yellow)}
+.digits.err span{background:#ffd0c6;animation:shake .3s}
+@keyframes shake{25%{transform:translateX(-5px)}75%{transform:translateX(5px)}}
+.qr{background:#fff;border:3px solid var(--vm-ink);border-radius:16px;padding:12px;box-shadow:var(--vm-shadow);transform:rotate(1.5deg);line-height:0}
+.qr svg{width:200px;height:200px;display:block}
+.url{display:inline-block;font:400 clamp(18px,3vw,28px)/1.1 var(--vm-display);background:var(--vm-ink);color:var(--vm-yellow);padding:8px 12px;border-radius:10px;direction:ltr;margin:4px 0}
+.status{display:flex;align-items:center;gap:10px;font-weight:700;font-size:16px;margin:14px 0 0}
+.dot{width:14px;height:14px;border-radius:50%;background:var(--vm-yellow);border:2px solid var(--vm-ink);flex:none}
+.dot.wait{animation:blink 1.1s infinite}
+.dot.ok{background:var(--vm-mint)}
+.dot.bad{background:var(--vm-red)}
+@keyframes blink{50%{opacity:.25}}
+.msg{min-height:1.4em;font-weight:700;color:var(--vm-red);margin:12px 0 0}
+/* клавиатура */
+.pad{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;max-width:360px;margin:18px 0 0}
+.pad button{font:400 30px/1 var(--vm-display);padding:16px 0;border:3px solid var(--vm-ink);border-radius:14px;background:var(--vm-paper-2);color:var(--vm-ink);box-shadow:4px 4px 0 var(--vm-ink);cursor:pointer}
+.pad button:active{transform:translate(3px,3px);box-shadow:1px 1px 0 var(--vm-ink)}
+.pad .ok{background:var(--vm-blue);color:#fff}
+.pad .del{background:var(--vm-pink)}
+/* комната */
+.bar{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.bar .status{margin:0;flex:1 1 260px}
+.chipCode{font:400 15px/1 var(--vm-display);border:2.5px solid var(--vm-ink);border-radius:999px;padding:8px 12px;background:var(--vm-yellow);direction:ltr}
+.via{font:700 11px/1 var(--vm-body);text-transform:uppercase;letter-spacing:.06em;padding:6px 9px;border-radius:999px;border:2px solid var(--vm-ink);background:var(--vm-mint)}
+.via.relay{background:var(--vm-pink)}
+.pickBtn{font-size:clamp(18px,3vw,26px)!important;padding:22px 30px!important;margin:6px 0}
+.drop{border:3px dashed var(--vm-ink);border-radius:var(--vm-radius);padding:22px;text-align:center;font-weight:700;margin:14px 0 0;background:repeating-linear-gradient(-45deg,transparent 0 14px,rgba(61,220,151,.18) 14px 28px)}
+.drop.over{background:var(--vm-mint)}
+.files{display:flex;flex-direction:column;gap:12px;margin:14px 0 0}
+.file{display:grid;grid-template-columns:auto 1fr auto;gap:12px;align-items:center;border:2.5px solid var(--vm-ink);border-radius:14px;background:var(--vm-paper-2);padding:12px;box-shadow:3px 3px 0 var(--vm-ink)}
+.file .ar{width:40px;height:40px;border-radius:50%;display:grid;place-items:center;font:400 18px/1 var(--vm-display);border:2.5px solid var(--vm-ink);background:var(--vm-yellow)}
+.file.in .ar{background:var(--vm-mint)}
+.file .nm{font-weight:800;word-break:break-word;line-height:1.25}
+.file .sz{font-size:12px;color:var(--vm-ink-2);font-weight:600;margin-top:2px}
+.prog{height:10px;border:2px solid var(--vm-ink);border-radius:999px;margin-top:7px;overflow:hidden;background:#fff}
+.prog i{display:block;height:100%;width:0;background:var(--vm-blue);transition:width .2s}
+.file.done .prog i{background:var(--vm-mint)}
+.file.bad .prog i{background:var(--vm-red)}
+.acts{display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end}
+.acts button,.acts a{font:700 13px/1 var(--vm-body);padding:10px 12px;border:2px solid var(--vm-ink);border-radius:10px;background:var(--vm-paper-2);color:var(--vm-ink);text-decoration:none;cursor:pointer}
+.acts .p{background:var(--vm-blue);color:#fff}
+@media (max-width:520px){.file{grid-template-columns:auto 1fr}.acts{grid-column:1/-1;justify-content:flex-start}}
+.opt{display:flex;align-items:center;gap:10px;font-weight:700;margin:16px 0 0;cursor:pointer}
+.opt input{width:22px;height:22px;accent-color:var(--vm-ink)}
+.row{display:flex;gap:12px;flex-wrap:wrap;margin:18px 0 0}
+.toast,body.vm>.toast{position:fixed;left:50%;bottom:22px;transform:translateX(-50%);background:var(--vm-ink);color:var(--vm-yellow);padding:12px 18px;border-radius:12px;font-weight:700;z-index:50;max-width:90vw;text-align:center}
+/* просмотр */
+.viewer,body.vm>.viewer{position:fixed;inset:0;z-index:40;background:#111;display:flex;flex-direction:column}
+.viewer .vt{display:flex;gap:10px;align-items:center;padding:12px;color:#fff}
+.viewer .vt b{flex:1;font-weight:700;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.viewer .vb{flex:1;display:grid;place-items:center;min-height:0;padding:0 12px 12px}
+.viewer img,.viewer video{max-width:100%;max-height:100%;object-fit:contain;border-radius:8px}
+.viewer audio{width:min(600px,90vw)}
+.viewer iframe{width:100%;height:100%;border:0;background:#fff;border-radius:8px}
+.viewer pre{color:#eee;white-space:pre-wrap;max-height:100%;overflow:auto;width:100%;font-size:15px}
+/* фокус и телевизор */
+:focus-visible{outline:4px solid var(--vm-red)!important;outline-offset:3px}
+body.tv{font-size:18px}
+body.tv .vm-wrap{max-width:1500px}
+body.tv :focus{outline:6px solid var(--vm-red)!important;outline-offset:4px;transform:scale(1.04)}
+body.tv .qr svg{width:280px;height:280px}
+body.tv .choice{min-height:220px}
+body.tv .acts button,body.tv .acts a{font-size:18px;padding:14px 18px}
+.tvOnly{display:none}body.tv .tvOnly{display:block}
+.foot{margin:34px 0 0;font-size:12px;color:var(--vm-ink-2)}
+.foot a{font-weight:700}
+</style>
+</head>
+<body class="vm">
+<div class="vm-wrap">
+  <header class="top">
+    <a class="logo" href="/" id="homeLogo"><b>VArt Send</b><i>файлы</i></a>
+    <div class="langs" id="langs">
+      <button data-l="ru">RU</button><button data-l="en">EN</button><button data-l="he">עב</button>
+    </div>
+  </header>
+
+  <!-- ========== старт ========== -->
+  <main id="sStart">
+    <section class="hero">
+      <span class="vm-sticker" data-i="sticker">без рекламы</span>
+      <h1 class="vm-h1" data-ih="h1">Файлы с телефона <span class="vm-mark">на телевизор</span></h1>
+      <p class="lead" data-i="lead">Фото, видео, документы, программы — любые файлы между телефоном, телевизором и компьютером. Без рекламы, без установки, напрямую.</p>
+    </section>
+    <div class="choices">
+      <button class="choice c-recv" id="bRecv">
+        <span class="vm-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M12 15V3"/><path d="m7 10 5 5 5-5"/><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/></svg></span>
+        <span class="big" data-i="recvT">Принять</span>
+        <p data-i="recvD">Покажу код. Откройте это на телевизоре или компьютере.</p>
+      </button>
+      <button class="choice c-send" id="bSend">
+        <span class="vm-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M14.5 21.7a.5.5 0 0 0 .9-.1l6.5-19a.5.5 0 0 0-.6-.6l-19 6.5a.5.5 0 0 0-.1.9l7.9 3.2a2 2 0 0 1 1.1 1.1z"/><path d="m21.9 2.1-10.9 10.9"/></svg></span>
+        <span class="big" data-i="sendT">Отправить</span>
+        <p data-i="sendD">Введу код с экрана другого устройства.</p>
+      </button>
+    </div>
+    <div class="how">
+      <div><b>1</b><span data-i="how1">Откройте org-va.com/send на телевизоре — появится код.</span></div>
+      <div><b>2</b><span data-i="how2">На телефоне откройте ту же страницу и введите код или наведите камеру на QR.</span></div>
+      <div><b>3</b><span data-i="how3">Выбирайте файлы — они идут напрямую, в обе стороны.</span></div>
+    </div>
+    <p class="note" data-i="privacy">Файлы идут напрямую между устройствами и нигде не хранятся. Закрыли страницу — всё исчезло.</p>
+  </main>
+
+  <!-- ========== ввод кода ========== -->
+  <main id="sJoin" hidden>
+    <section class="panel">
+      <h2 class="vm-h2" data-i="joinT">Введите код</h2>
+      <p data-i="joinHint">Код показан на экране другого устройства.</p>
+      <div class="digits" id="jDigits"><span></span><span></span><span></span><span></span><span></span><span></span></div>
+      <div class="pad" id="pad">
+        <button>1</button><button>2</button><button>3</button>
+        <button>4</button><button>5</button><button>6</button>
+        <button>7</button><button>8</button><button>9</button>
+        <button class="del" data-k="del" aria-label="⌫">⌫</button><button>0</button><button class="ok" data-k="ok" aria-label="OK">OK</button>
+      </div>
+      <div class="msg" id="jMsg"></div>
+      <div class="row"><button class="vm-btn vm-btn--light backB" data-back data-i="back">Назад</button></div>
+    </section>
+  </main>
+
+  <!-- ========== комната ========== -->
+  <main id="sRoom" hidden>
+    <section class="panel" id="pairBox" hidden>
+      <div class="pair">
+        <div>
+          <span class="vm-label" data-i="codeT">Ваш код</span>
+          <div class="digits" id="hDigits"><span></span><span></span><span></span><span></span><span></span><span></span></div>
+          <p style="margin:18px 0 4px;font-weight:600"><span data-i="pairHint">На телефоне откройте</span></p>
+          <span class="url">org-va.com/send</span>
+          <p style="margin:8px 0 0;font-weight:600" data-i="pairHint2">нажмите «Отправить» и введите код. Или наведите камеру телефона на QR.</p>
+        </div>
+        <div class="qr" id="qr"></div>
+      </div>
+    </section>
+
+    <section class="panel">
+      <div class="bar">
+        <div class="status"><span class="dot wait" id="dot"></span><span id="stText"></span></div>
+        <span class="via" id="via" hidden></span>
+        <span class="chipCode" id="chipCode" hidden></span>
+      </div>
+      <div id="xfer" hidden>
+        <div class="row">
+          <button class="vm-btn pickBtn" id="bPick" data-i="pick">Выбрать файлы</button>
+          <input type="file" id="file" multiple hidden>
+        </div>
+        <p style="margin:4px 0 0;font-weight:600" data-i="both">Можно отправлять в обе стороны.</p>
+        <div class="drop" id="drop" data-i="pickHint">или перетащите файлы сюда</div>
+      </div>
+      <div class="msg" id="rMsg"></div>
+      <div class="files" id="files"></div>
+      <label class="opt" id="autoWrap"><input type="checkbox" id="auto"> <span data-i="autoShow">Сразу показывать фото и видео на экране</span></label>
+      <p class="note tvOnly" data-i="apkNote">Программы (APK) сохраняются в «Загрузки». Чтобы установить их на телевизоре, откройте файл через файловый менеджер и разрешите установку из этого браузера.</p>
+      <div class="row">
+        <button class="vm-btn vm-btn--dark" id="bAgain" hidden data-i="again">Подключить снова</button>
+        <button class="vm-btn vm-btn--light" id="bLeave" data-i="leave">Отключиться</button>
+      </div>
+    </section>
+  </main>
+
+  <p class="foot"><span data-i="foot">VArt Send — часть</span> <a href="/">VArt Tools</a> · <a href="/privacy.html" data-i="priv">Конфиденциальность</a> · <a href="/terms.html" data-i="terms">Условия</a></p>
+</div>
+
+<div class="viewer" id="viewer" hidden>
+  <div class="vt"><b id="vName"></b><a class="vm-btn vm-btn--light" id="vSave" download data-i="save">Сохранить</a><button class="vm-btn vm-btn--red" id="vClose" data-i="close">Закрыть</button></div>
+  <div class="vb" id="vBody"></div>
+</div>
+<div class="toast" id="toast" hidden></div>
+
+<script src="/send/qrcode.js"></script>
+<script>
+'use strict';
+/* ================= настройки ================= */
+const LOCAL = /^(localhost|127\.0\.0\.1)$/.test(location.hostname);
+const QS = new URLSearchParams(location.search);
+const SIG = (LOCAL && QS.get('sig')) || 'wss://vart-chat.artur32-1985.workers.dev';
+const ICE_URL = SIG.replace(/^ws/, 'http') + '/ice';
+const CH_D = 64 * 1024;            // кусок файла напрямую
+const CH_R = 36 * 1024;            // кусок файла через сервер (в base64 ~48 КБ, лимит сервера 64 КБ)
+const RELAY_MAX = 50 * 1024 * 1024; // через сервер — до 50 МБ на файл
+const RELAY_AFTER = 12000;         // если напрямую не соединились за 12 с — идём через сервер
+
+/* ================= тексты ================= */
+const T = {
+  ru: {
+    sticker:'без рекламы', h1:'Файлы с телефона <span class="vm-mark">на телевизор</span>',
+    lead:'Фото, видео, документы, программы — любые файлы между телефоном, телевизором и компьютером. Без рекламы, без установки, напрямую.',
+    recvT:'Принять', recvD:'Покажу код. Откройте это на телевизоре или компьютере.',
+    sendT:'Отправить', sendD:'Введу код с экрана другого устройства.',
+    how1:'Откройте org-va.com/send на телевизоре — появится код.', how2:'На телефоне откройте ту же страницу и введите код или наведите камеру на QR.', how3:'Выбирайте файлы — они идут напрямую, в обе стороны.',
+    privacy:'Файлы идут напрямую между устройствами и нигде не хранятся. Закрыли страницу — всё исчезло.',
+    joinT:'Введите код', joinHint:'Код показан на экране другого устройства.', back:'Назад',
+    codeT:'Ваш код', pairHint:'На телефоне откройте', pairHint2:'нажмите «Отправить» и введите код. Или наведите камеру телефона на QR.',
+    waitPeer:'Жду подключения…', connecting:'Соединяемся…', connectedTo:'Подключено: ', viaDirect:'напрямую', viaRelay:'через сервер',
+    pick:'Выбрать файлы', pickHint:'или перетащите файлы сюда', both:'Можно отправлять в обе стороны.',
+    autoShow:'Сразу показывать фото и видео на экране',
+    apkNote:'Программы (APK) сохраняются в «Загрузки». Чтобы установить их на телевизоре, откройте файл через файловый менеджер и разрешите установку из этого браузера.',
+    again:'Подключить снова', leave:'Отключиться', open:'Открыть', save:'Сохранить', cancel:'Отменить', close:'Закрыть',
+    queued:'в очереди', sending:'отправка', receiving:'приём', delivered:'доставлено ✓', received:'получено ✓', cancelled:'отменено', failed:'не удалось',
+    tooBig:'Без прямого соединения можно до 50 МБ. Подключите оба устройства к одной сети Wi-Fi.',
+    errNoCode:'Такого кода нет. Проверьте цифры на другом экране.', errBusy:'К этому коду уже подключено другое устройство.', errNet:'Нет связи с сервером. Проверьте интернет и попробуйте ещё раз.', errShort:'Введите все 6 цифр.',
+    peerLeft:'Устройство отключилось.', peerLeftHost:'Устройство отключилось. Код тот же — можно подключиться снова.', slowNote:'Напрямую соединиться не вышло, файлы идут через сервер (медленнее, до 50 МБ).',
+    foot:'VArt Send — часть', priv:'Конфиденциальность', terms:'Условия', home:'Главная', logoTag:'файлы',
+    dev:{tv:'Телевизор', android:'Android', iphone:'iPhone', ipad:'iPad', pc:'Компьютер', mac:'Mac', phone:'Телефон'}
+  },
+  en: {
+    sticker:'no ads', h1:'Files from your phone <span class="vm-mark">to your TV</span>',
+    lead:'Photos, videos, documents, apps — any files between your phone, TV and computer. No ads, nothing to install, device to device.',
+    recvT:'Receive', recvD:'Show a code. Open this on your TV or computer.',
+    sendT:'Send', sendD:'Enter the code from the other screen.',
+    how1:'Open org-va.com/send on the TV — a code appears.', how2:'On the phone open the same page and enter the code, or point the camera at the QR.', how3:'Pick files — they go directly, both ways.',
+    privacy:'Files go directly between devices and are never stored. Close the page and they are gone.',
+    joinT:'Enter the code', joinHint:'The code is shown on the other device.', back:'Back',
+    codeT:'Your code', pairHint:'On your phone open', pairHint2:'tap “Send” and enter the code. Or point the phone camera at the QR.',
+    waitPeer:'Waiting for a device…', connecting:'Connecting…', connectedTo:'Connected: ', viaDirect:'direct', viaRelay:'via server',
+    pick:'Choose files', pickHint:'or drop files here', both:'You can send both ways.',
+    autoShow:'Show photos and videos on screen right away',
+    apkNote:'Apps (APK) are saved to Downloads. To install one on a TV, open the file in a file manager and allow installs from this browser.',
+    again:'Connect again', leave:'Disconnect', open:'Open', save:'Save', cancel:'Cancel', close:'Close',
+    queued:'queued', sending:'sending', receiving:'receiving', delivered:'delivered ✓', received:'received ✓', cancelled:'cancelled', failed:'failed',
+    tooBig:'Without a direct link files up to 50 MB can go. Put both devices on the same Wi-Fi.',
+    errNoCode:'No such code. Check the digits on the other screen.', errBusy:'Another device is already connected to this code.', errNet:'Can’t reach the server. Check the internet and try again.', errShort:'Enter all 6 digits.',
+    peerLeft:'The device disconnected.', peerLeftHost:'The device disconnected. Same code — you can connect again.', slowNote:'A direct link didn’t work, so files go via the server (slower, up to 50 MB).',
+    foot:'VArt Send is part of', priv:'Privacy', terms:'Terms', home:'Home', logoTag:'files',
+    dev:{tv:'TV', android:'Android', iphone:'iPhone', ipad:'iPad', pc:'Computer', mac:'Mac', phone:'Phone'}
+  },
+  he: {
+    sticker:'בלי פרסומות', h1:'קבצים מהטלפון <span class="vm-mark">לטלוויזיה</span>',
+    lead:'תמונות, סרטונים, מסמכים, אפליקציות — כל קובץ בין טלפון, טלוויזיה ומחשב. בלי פרסומות, בלי התקנה, ישירות.',
+    recvT:'לקבל', recvD:'אציג קוד. פתחו את זה בטלוויזיה או במחשב.',
+    sendT:'לשלוח', sendD:'אקליד את הקוד מהמסך השני.',
+    how1:'פתחו את org-va.com/send בטלוויזיה — יופיע קוד.', how2:'בטלפון פתחו את אותו דף והקלידו את הקוד, או כוונו את המצלמה ל-QR.', how3:'בחרו קבצים — הם עוברים ישירות, לשני הכיוונים.',
+    privacy:'הקבצים עוברים ישירות בין המכשירים ולא נשמרים בשום מקום. סגרתם את הדף — הכל נעלם.',
+    joinT:'הקלידו את הקוד', joinHint:'הקוד מוצג על המסך של המכשיר השני.', back:'חזרה',
+    codeT:'הקוד שלכם', pairHint:'בטלפון פתחו', pairHint2:'לחצו „לשלוח” והקלידו את הקוד. או כוונו את מצלמת הטלפון ל-QR.',
+    waitPeer:'ממתין למכשיר…', connecting:'מתחבר…', connectedTo:'מחובר: ', viaDirect:'ישירות', viaRelay:'דרך השרת',
+    pick:'בחירת קבצים', pickHint:'או גררו קבצים לכאן', both:'אפשר לשלוח לשני הכיוונים.',
+    autoShow:'להציג תמונות וסרטונים על המסך מיד',
+    apkNote:'אפליקציות (APK) נשמרות בהורדות. כדי להתקין בטלוויזיה, פתחו את הקובץ במנהל קבצים ואשרו התקנה מהדפדפן הזה.',
+    again:'להתחבר שוב', leave:'להתנתק', open:'לפתוח', save:'לשמור', cancel:'ביטול', close:'סגירה',
+    queued:'בתור', sending:'שולח', receiving:'מקבל', delivered:'נמסר ✓', received:'התקבל ✓', cancelled:'בוטל', failed:'נכשל',
+    tooBig:'בלי חיבור ישיר אפשר עד 50MB. חברו את שני המכשירים לאותה רשת Wi-Fi.',
+    errNoCode:'אין קוד כזה. בדקו את הספרות במסך השני.', errBusy:'מכשיר אחר כבר מחובר לקוד הזה.', errNet:'אין חיבור לשרת. בדקו את האינטרנט ונסו שוב.', errShort:'הקלידו את כל 6 הספרות.',
+    peerLeft:'המכשיר התנתק.', peerLeftHost:'המכשיר התנתק. הקוד אותו קוד — אפשר להתחבר שוב.', slowNote:'חיבור ישיר לא הצליח, הקבצים עוברים דרך השרת (לאט יותר, עד 50MB).',
+    foot:'VArt Send הוא חלק מ-', priv:'פרטיות', terms:'תנאים', home:'ראשי', logoTag:'קבצים',
+    dev:{tv:'טלוויזיה', android:'Android', iphone:'iPhone', ipad:'iPad', pc:'מחשב', mac:'Mac', phone:'טלפון'}
+  }
+};
+let L = (() => {
+  const q = QS.get('lang'); if (T[q]) return q;
+  try { const s = localStorage.getItem('vs_lang'); if (T[s]) return s; } catch (e) {}
+  const n = (navigator.language || 'ru').slice(0, 2);
+  return n === 'he' || n === 'iw' ? 'he' : n === 'en' ? 'en' : 'ru';
+})();
+const t = (k) => T[L][k] ?? T.ru[k] ?? k;
+const $ = (s) => document.querySelector(s);
+function applyLang() {
+  document.documentElement.lang = L;
+  document.documentElement.dir = L === 'he' ? 'rtl' : 'ltr';
+  document.querySelectorAll('[data-i]').forEach((e) => { e.textContent = t(e.dataset.i); });
+  document.querySelectorAll('[data-ih]').forEach((e) => { e.innerHTML = t(e.dataset.ih); });
+  document.querySelectorAll('#langs button').forEach((b) => b.classList.toggle('on', b.dataset.l === L));
+  $('.logo i').textContent = t('logoTag');
+  renderStatus(); files.forEach(drawItem);
+}
+$('#langs').addEventListener('click', (e) => {
+  const b = e.target.closest('button'); if (!b) return;
+  L = b.dataset.l; try { localStorage.setItem('vs_lang', L); } catch (er) {}
+  applyLang();
+});
+
+/* ================= устройство ================= */
+const UA = navigator.userAgent;
+const IS_TV = QS.get('tv') === '1' || /Android TV|AndroidTV|GoogleTV|BRAVIA|SmartTV|SMART-TV|Tizen|Web0S|WebOS|NetCast|HbbTV|AFT[A-Z]|MiTV|CrKey|\bTV\b/i.test(UA);
+function devType() {
+  if (IS_TV) return 'tv';
+  if (/iPhone/.test(UA)) return 'iphone';
+  if (/iPad/.test(UA) || (/Macintosh/.test(UA) && navigator.maxTouchPoints > 1)) return 'ipad';
+  if (/Android/.test(UA)) return 'android';
+  if (/Macintosh/.test(UA)) return 'mac';
+  return /Mobi/.test(UA) ? 'phone' : 'pc';
+}
+const ME = devType();
+const devName = (k) => T[L].dev[k] || T.ru.dev[k] || k;
+if (IS_TV) { document.body.classList.add('tv'); $('#auto').checked = true; }
+else { try { $('#auto').checked = localStorage.getItem('vs_auto') === '1'; } catch (e) {} }
+$('#auto').addEventListener('change', () => { try { localStorage.setItem('vs_auto', $('#auto').checked ? '1' : '0'); } catch (e) {} });
+
+/* ================= экраны ================= */
+const SCREENS = ['sStart', 'sJoin', 'sRoom'];
+let screen = 'sStart';
+function show(s) {
+  screen = s;
+  SCREENS.forEach((id) => { $('#' + id).hidden = id !== s; });
+  window.scrollTo(0, 0);
+  setTimeout(focusFirst, 30);
+}
+function go(s) { history.pushState({ s }, ''); show(s); }
+window.addEventListener('popstate', (e) => {
+  if (!$('#viewer').hidden) { closeViewer(true); return; }
+  const s = (e.state && e.state.s) || 'sStart';
+  if (screen === 'sRoom' && s !== 'sRoom') hangup();
+  if (s === 'sRoom' && !ws) { show('sStart'); return; }
+  show(s);
+});
+document.querySelectorAll('[data-back]').forEach((b) => b.addEventListener('click', () => history.back()));
+function focusFirst() {
+  const order = { sStart: IS_TV ? '#bRecv' : null, sJoin: '#pad button', sRoom: '#bPick' }[screen];
+  const el = order && document.querySelector(order);
+  if (el && el.offsetParent) el.focus({ preventScroll: true });
+}
+function toast(s, ms) {
+  const el = $('#toast'); el.textContent = s; el.hidden = false;
+  clearTimeout(toast.t); toast.t = setTimeout(() => { el.hidden = true; }, ms || 3500);
+}
+
+/* ================= сигнал (сервер VArt Chat, только для соединения) ================= */
+let ws = null, myId = null, peerId = null, peerDev = '', role = null, code = '', pc = null, dc = null;
+let pcReady = Promise.resolve(), iceServers = null, pendingIce = [], relayTimer = null, relayMode = false, pingT = null, hostTries = 0;
+async function getIce() {
+  if (iceServers) return iceServers;
+  try { const r = await fetch(ICE_URL); const j = await r.json(); iceServers = j.iceServers; } catch (e) { iceServers = [{ urls: ['stun:stun.cloudflare.com:3478', 'stun:stun.l.google.com:19302'] }]; }
+  return iceServers;
+}
+function wsSend(o) { if (ws && ws.readyState === 1) { ws.send(JSON.stringify(o)); return true; } return false; }
+function toPeer(d) { return peerId ? wsSend({ t: 'to', to: peerId, d }) : false; }
+function openWs(c, onWelcome) {
+  closeWs();
+  const sock = new WebSocket(SIG + '/room/vs' + c + '?nick=' + encodeURIComponent(ME));
+  ws = sock;
+  let welcomed = false;
+  sock.onmessage = (ev) => {
+    if (sock !== ws) return;
+    if (ev.data === 'pong') return;
+    let m; try { m = JSON.parse(ev.data); } catch (e) { return; }
+    if (m.t === 'welcome') { welcomed = true; myId = m.id; onWelcome(m); }
+    else if (m.t === 'join') onJoin(m);
+    else if (m.t === 'leave') { if (m.id === peerId) peerGone(); }
+    else if (m.t === 'from') { if (m.from === peerId || (!peerId && role === 'host')) onSignal(m.from, m.d); else if (m.d && m.d.k !== 'busy') wsSend({ t: 'to', to: m.from, d: { k: 'busy' } }); }
+    else if (m.t === 'error') { showErr(m.code === 'full' ? t('errBusy') : t('errNet')); }
+  };
+  sock.onerror = () => { if (sock === ws && !welcomed) showErr(t('errNet')); };
+  sock.onclose = () => { if (sock !== ws) return; ws = null; clearInterval(pingT); if (screen === 'sRoom' && !(dc && dc.readyState === 'open')) { setStatus('bad', t('errNet')); showAgain(); } };
+  clearInterval(pingT); pingT = setInterval(() => { if (sock.readyState === 1) sock.send('ping'); }, 25000);
+}
+function closeWs() { if (ws) { const s = ws; ws = null; try { s.close(); } catch (e) {} } clearInterval(pingT); }
+function showErr(s) {
+  if (screen === 'sJoin') { $('#jMsg').textContent = s; $('#jDigits').classList.add('err'); setTimeout(() => $('#jDigits').classList.remove('err'), 400); }
+  else { $('#rMsg').textContent = s; setStatus('bad', s); showAgain(); }
+}
+
+/* --- принять (показать код) --- */
+function newCode() { const a = crypto.getRandomValues(new Uint32Array(1))[0] % 900000 + 100000; return String(a); }
+function startHost(keep) {
+  role = 'host'; peerId = null; relayMode = false;
+  if (!keep) { code = newCode(); hostTries = 0; }
+  resetLinkUI();
+  setStatus('wait', t('connecting'));
+  openWs(code, (m) => {
+    if (m.peers.length) { closeWs(); if (++hostTries < 6) { code = newCode(); startHost(true); } else showErr(t('errNet')); return; }
+    drawCode(); $('#pairBox').hidden = false; setStatus('wait', t('waitPeer'));
+    setTimeout(focusFirst, 30);
+  });
+}
+function drawCode() {
+  const sp = $('#hDigits').children; for (let i = 0; i < 6; i++) sp[i].textContent = code[i];
+  const chip = $('#chipCode'); chip.textContent = code.slice(0, 3) + ' ' + code.slice(3); chip.hidden = false;
+  const url = (location.hostname === 'org-va.com' || location.hostname === 'www.org-va.com' ? 'https://org-va.com/send/' : location.origin + location.pathname) + '#' + code;
+  try {
+    const q = qrcode(0, 'M'); q.addData(url); q.make();
+    const n = q.getModuleCount(); let d = '';
+    for (let y = 0; y < n; y++) for (let x = 0; x < n; x++) if (q.isDark(y, x)) d += 'M' + x + ' ' + y + 'h1v1h-1z';
+    $('#qr').innerHTML = '<svg viewBox="-2 -2 ' + (n + 4) + ' ' + (n + 4) + '" shape-rendering="crispEdges" role="img" aria-label="QR"><rect x="-2" y="-2" width="' + (n + 4) + '" height="' + (n + 4) + '" fill="#fff"/><path d="' + d + '" fill="#141414"/></svg>';
+  } catch (e) { $('#qr').hidden = true; }
+}
+function onJoin(m) {
+  if (role !== 'host') return;
+  if (peerId) { wsSend({ t: 'to', to: m.id, d: { k: 'busy' } }); return; }
+  peerId = m.id; peerDev = m.nick; relayMode = false;
+  setStatus('wait', t('connecting'));
+  pcReady = makePc(false);
+  armRelay();
+}
+
+/* --- отправить (ввести код) --- */
+let typed = '';
+function drawTyped() { const sp = $('#jDigits').children; for (let i = 0; i < 6; i++) { sp[i].textContent = typed[i] || ''; sp[i].classList.toggle('f', i === typed.length); } }
+function key(k) {
+  $('#jMsg').textContent = '';
+  if (k === 'del') typed = typed.slice(0, -1);
+  else if (k === 'ok') return startJoin();
+  else if (/^\d$/.test(k) && typed.length < 6) { typed += k; if (typed.length === 6) { drawTyped(); return startJoin(); } }
+  drawTyped();
+}
+$('#pad').addEventListener('click', (e) => { const b = e.target.closest('button'); if (b) key(b.dataset.k || b.textContent.trim()); });
+document.addEventListener('keydown', (e) => {
+  if (screen !== 'sJoin' || e.target.tagName === 'INPUT') return;
+  if (/^\d$/.test(e.key)) { key(e.key); e.preventDefault(); }
+  else if (e.key === 'Backspace') { key('del'); e.preventDefault(); }
+});
+function startJoin() {
+  if (typed.length !== 6) { showErr(t('errShort')); return; }
+  role = 'join'; code = typed; peerId = null; relayMode = false;
+  $('#jMsg').textContent = t('connecting'); $('#jMsg').style.color = 'var(--vm-ink)';
+  openWs(code, (m) => {
+    $('#jMsg').style.color = '';
+    const host = m.peers.find((p) => p.owner) || m.peers[0];
+    if (!m.peers.length) { closeWs(); showErr(t('errNoCode')); return; }
+    if (m.peers.length > 1) { closeWs(); showErr(t('errBusy')); return; }
+    peerId = host.id; peerDev = host.nick;
+    resetLinkUI(); $('#chipCode').textContent = code.slice(0, 3) + ' ' + code.slice(3); $('#chipCode').hidden = false;
+    history.replaceState({ s: 'sRoom' }, ''); show('sRoom');
+    setStatus('wait', t('connecting'));
+    pcReady = makePc(true);
+    armRelay();
+  });
+}
+
+/* --- WebRTC --- */
+async function makePc(initiator) {
+  closePc();
+  const servers = await getIce();
+  const p = new RTCPeerConnection({ iceServers: servers });
+  pc = p; pendingIce = [];
+  p.onicecandidate = (e) => { if (e.candidate) toPeer({ k: 'ice', c: e.candidate }); };
+  p.onconnectionstatechange = () => { if (p !== pc) return; if (p.connectionState === 'failed') goRelay(); };
+  if (initiator) {
+    setupDc(p.createDataChannel('f', { ordered: true }));
+    const o = await p.createOffer(); await p.setLocalDescription(o);
+    toPeer({ k: 'sdp', sdp: p.localDescription });
+  } else {
+    p.ondatachannel = (e) => setupDc(e.channel);
+  }
+}
+function closePc() { try { dc && dc.close(); } catch (e) {} try { pc && pc.close(); } catch (e) {} dc = null; pc = null; }
+async function onSignal(from, d) {
+  if (!d || typeof d !== 'object') return;
+  if (d.k === 'busy') { closeWs(); if (role === 'join') { history.replaceState({ s: 'sJoin' }, ''); show('sJoin'); showErr(t('errBusy')); } return; }
+  if (d.k === 'r') return onCtrl(d.m, 'r');
+  if (d.k === 'b') return onBin(b64dec(d.b));
+  await pcReady.catch(() => {});
+  if (!pc) return;
+  try {
+    if (d.k === 'sdp') {
+      await pc.setRemoteDescription(d.sdp);
+      for (const c of pendingIce) await pc.addIceCandidate(c).catch(() => {});
+      pendingIce = [];
+      if (d.sdp.type === 'offer') { const a = await pc.createAnswer(); await pc.setLocalDescription(a); toPeer({ k: 'sdp', sdp: pc.localDescription }); }
+    } else if (d.k === 'ice') {
+      if (pc.remoteDescription) await pc.addIceCandidate(d.c).catch(() => {}); else pendingIce.push(d.c);
+    }
+  } catch (e) { console.warn(e); }
+}
+function setupDc(ch) {
+  dc = ch; ch.binaryType = 'arraybuffer'; ch.bufferedAmountLowThreshold = 1 << 20;
+  ch.onopen = () => { if (ch !== dc) return; clearTimeout(relayTimer); relayMode = false; linked(); };
+  ch.onmessage = (e) => { if (typeof e.data === 'string') { try { onCtrl(JSON.parse(e.data), 'd'); } catch (er) {} } else onBin(e.data); };
+  ch.onclose = () => { if (ch !== dc) return; dc = null; if (peerId && ws) goRelay(); };
+}
+function armRelay() { clearTimeout(relayTimer); relayTimer = setTimeout(goRelay, RELAY_AFTER); }
+function goRelay() {
+  if (!peerId || !ws || (dc && dc.readyState === 'open')) return;
+  if (!relayMode) { relayMode = true; linked(); toast(t('slowNote'), 6000); }
+}
+const direct = () => dc && dc.readyState === 'open';
+
+/* --- состояние связи --- */
+let stState = ['wait', ''];
+function setStatus(cls, txt) { stState = [cls, txt]; renderStatus(); }
+function renderStatus() {
+  const [cls, txt] = stState;
+  $('#dot').className = 'dot ' + cls;
+  $('#stText').textContent = cls === 'ok' ? t('connectedTo') + devName(peerDev) : txt;
+  const v = $('#via'); v.hidden = cls !== 'ok'; v.textContent = relayMode ? t('viaRelay') : t('viaDirect'); v.classList.toggle('relay', relayMode);
+}
+function linked() {
+  setStatus('ok');
+  $('#pairBox').hidden = true; $('#xfer').hidden = false; $('#bAgain').hidden = true; $('#rMsg').textContent = '';
+  wake(true);
+  setTimeout(focusFirst, 30);
+  pump();
+}
+function resetLinkUI() {
+  $('#xfer').hidden = true; $('#bAgain').hidden = true; $('#rMsg').textContent = ''; $('#pairBox').hidden = true; $('#chipCode').hidden = true;
+  $('#autoWrap').hidden = false;
+}
+function peerGone() {
+  if (!peerId) return;
+  peerId = null; closePc(); clearTimeout(relayTimer); relayMode = false;
+  if (inc) { failItem(inc.item); inc = null; }
+  if (cur) cur.stop = true;
+  $('#xfer').hidden = true;
+  if (role === 'host' && ws) { setStatus('wait', t('waitPeer')); $('#pairBox').hidden = false; toast(t('peerLeftHost')); }
+  else { closeWs(); setStatus('bad', t('peerLeft')); showAgain(); }
+  wake(false);
+}
+function showAgain() { $('#bAgain').hidden = false; setTimeout(() => $('#bAgain').focus(), 30); }
+function hangup() {
+  try { if (direct()) dc.send(JSON.stringify({ k: 'bye' })); } catch (e) {}
+  closePc(); closeWs(); peerId = null; clearTimeout(relayTimer); relayMode = false; wake(false);
+  queue.length = 0; if (cur) cur.stop = true;
+}
+$('#bLeave').addEventListener('click', () => { hangup(); history.replaceState({ s: 'sStart' }, ''); show('sStart'); });
+$('#bAgain').addEventListener('click', () => {
+  if (role === 'host') startHost(false);
+  else { typed = ''; drawTyped(); history.replaceState({ s: 'sJoin' }, ''); show('sJoin'); }
+});
+$('#bRecv').addEventListener('click', () => { go('sRoom'); startHost(false); });
+$('#bSend').addEventListener('click', () => { typed = ''; drawTyped(); go('sJoin'); });
+
+/* ================= файлы ================= */
+const files = [];          // все строки списка
+const queue = [];          // ждут отправки
+let cur = null;            // отправляется сейчас
+let inc = null;            // принимается сейчас
+const rid = () => Math.random().toString(36).slice(2, 10);
+function fmtSize(n) {
+  const u = L === 'ru' ? ['Б', 'КБ', 'МБ', 'ГБ'] : ['B', 'KB', 'MB', 'GB'];
+  let i = 0; while (n >= 1024 && i < 3) { n /= 1024; i++; }
+  return (i ? n.toFixed(n < 10 ? 1 : 0) : n) + ' ' + u[i];
+}
+function addItem(o) {
+  o.el = document.createElement('div'); o.el.className = 'file ' + (o.dir === 'in' ? 'in' : 'out');
+  o.el.innerHTML = '<span class="ar"></span><div><div class="nm"></div><div class="sz"></div><div class="prog"><i></i></div></div><div class="acts"></div>';
+  files.unshift(o); $('#files').prepend(o.el); drawItem(o); return o;
+}
+function viewable(m) { return /^(image|video|audio)\//.test(m) || m === 'application/pdf' || /^text\//.test(m); }
+function drawItem(o) {
+  if (!o.el) return;
+  o.el.querySelector('.ar').textContent = o.dir === 'in' ? '↓' : '↑';
+  o.el.querySelector('.nm').textContent = o.name;
+  const st = { queued: t('queued'), sending: t('sending'), receiving: t('receiving'), sent: t('sending'), delivered: t('delivered'), received: t('received'), cancelled: t('cancelled'), failed: t('failed'), big: t('tooBig') }[o.state] || '';
+  const pct = o.size ? Math.min(100, Math.floor(o.done / o.size * 100)) : (o.state === 'received' || o.state === 'delivered' ? 100 : 0);
+  o.el.querySelector('.sz').textContent = fmtSize(o.size) + ' · ' + st + (o.state === 'sending' || o.state === 'receiving' ? ' ' + pct + '%' : '');
+  o.el.querySelector('.prog i').style.width = pct + '%';
+  o.el.classList.toggle('done', o.state === 'received' || o.state === 'delivered');
+  o.el.classList.toggle('bad', ['cancelled', 'failed', 'big'].includes(o.state));
+  const a = o.el.querySelector('.acts'); a.textContent = '';
+  if (o.state === 'received' && o.url) {
+    if (viewable(o.mime)) { const b = document.createElement('button'); b.className = 'p'; b.textContent = t('open'); b.onclick = () => openViewer(o); a.append(b); }
+    const s = document.createElement('a'); s.href = o.url; s.download = o.name; s.textContent = t('save'); if (!viewable(o.mime)) s.className = 'p'; a.append(s);
+  } else if (o.dir === 'out' && (o.state === 'queued' || o.state === 'sending')) {
+    const c = document.createElement('button'); c.textContent = t('cancel'); c.onclick = () => cancelOut(o); a.append(c);
+  }
+}
+function paint(o) { const now = performance.now(); if (now - (o.pt || 0) > 120 || o.done >= o.size) { o.pt = now; drawItem(o); } }
+function failItem(o) { if (o && o.state !== 'received') { o.state = 'failed'; o.parts = null; drawItem(o); } }
+
+/* --- отправка --- */
+$('#bPick').addEventListener('click', () => $('#file').click());
+$('#file').addEventListener('change', (e) => { addFiles(e.target.files); e.target.value = ''; });
+const drop = $('#drop');
+['dragenter', 'dragover'].forEach((ev) => document.addEventListener(ev, (e) => { if (screen === 'sRoom' && !$('#xfer').hidden) { e.preventDefault(); drop.classList.add('over'); } }));
+['dragleave', 'drop'].forEach((ev) => document.addEventListener(ev, (e) => { drop.classList.remove('over'); }));
+document.addEventListener('drop', (e) => { if (screen === 'sRoom' && !$('#xfer').hidden) { e.preventDefault(); addFiles(e.dataTransfer.files); } });
+function addFiles(list) {
+  for (const f of list) { const o = addItem({ id: rid(), dir: 'out', name: f.name || 'file', size: f.size, mime: f.type || '', done: 0, state: 'queued', file: f }); queue.push(o); }
+  pump();
+}
+function cancelOut(o) {
+  if (o === cur) { o.stop = true; return; }
+  const i = queue.indexOf(o); if (i >= 0) queue.splice(i, 1);
+  o.state = 'cancelled'; drawItem(o);
+}
+const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+function sendCtrl(obj, path) { if (path === 'd') dc.send(JSON.stringify(obj)); else toPeer({ k: 'r', m: obj }); }
+async function pump() {
+  if (cur || !queue.length || !peerId) return;
+  if (!direct() && !relayMode) return;
+  const o = queue.shift(); cur = o;
+  const path = direct() ? 'd' : 'r';
+  try {
+    if (path === 'r' && o.size > RELAY_MAX) { o.state = 'big'; drawItem(o); throw 0; }
+    o.state = 'sending'; o.done = 0; drawItem(o);
+    sendCtrl({ k: 'meta', id: o.id, name: o.name, size: o.size, mime: o.mime }, path);
+    const CH = path === 'd' ? CH_D : CH_R;
+    for (let off = 0; off < o.size;) {
+      if (o.stop) { sendCtrl({ k: 'cancel', id: o.id }, path); o.state = 'cancelled'; drawItem(o); throw 0; }
+      if (!peerId) { failItem(o); throw 0; }
+      if (path === 'd') {
+        if (!direct()) { failItem(o); throw 0; }
+        if (dc.bufferedAmount > (8 << 20)) await new Promise((r) => { const ch = dc; const f = () => { ch.removeEventListener('bufferedamountlow', f); r(); }; ch.addEventListener('bufferedamountlow', f); setTimeout(f, 3000); });
+      } else {
+        if (!ws) { failItem(o); throw 0; }
+        while (ws && ws.bufferedAmount > (512 << 10)) await sleep(30);
+      }
+      const buf = await o.file.slice(off, off + CH).arrayBuffer();
+      if (path === 'd') { if (!direct()) { failItem(o); throw 0; } dc.send(buf); } else toPeer({ k: 'b', b: b64enc(buf) });
+      off += buf.byteLength; o.done = off; paint(o);
+    }
+    sendCtrl({ k: 'end', id: o.id }, path);
+    o.state = 'sent'; drawItem(o);
+  } catch (e) { if (e !== 0) { console.warn(e); failItem(o); } }
+  cur = null;
+  pump();
+}
+
+/* --- приём --- */
+function onCtrl(m, path) {
+  if (!m || typeof m !== 'object') return;
+  if (m.k === 'meta') {
+    if (inc) failItem(inc.item);
+    const size = Math.max(0, Number(m.size) || 0);
+    const item = addItem({ id: String(m.id).slice(0, 20), dir: 'in', name: String(m.name || 'file').slice(0, 200), size, mime: String(m.mime || '').slice(0, 100), done: 0, state: 'receiving' });
+    inc = { id: item.id, parts: [], got: 0, item };
+    if (!size) finishIn();
+  } else if (m.k === 'end') { if (inc && inc.id === m.id) finishIn(); }
+  else if (m.k === 'cancel') { if (inc && inc.id === m.id) { inc.item.state = 'cancelled'; drawItem(inc.item); inc = null; } }
+  else if (m.k === 'got') { const o = files.find((x) => x.dir === 'out' && x.id === m.id); if (o) { o.state = 'delivered'; o.done = o.size; drawItem(o); } }
+  else if (m.k === 'bye') { peerGone(); }
+}
+function onBin(buf) {
+  if (!inc || !buf) return;
+  inc.parts.push(buf); inc.got += buf.byteLength; inc.item.done = inc.got; paint(inc.item);
+  if (inc.got >= inc.item.size) finishIn();
+}
+function finishIn() {
+  const i = inc; if (!i) return; inc = null;
+  const o = i.item;
+  const blob = new Blob(i.parts, { type: o.mime || 'application/octet-stream' });
+  o.url = URL.createObjectURL(blob); o.state = 'received'; o.done = o.size; drawItem(o);
+  try { if (direct()) dc.send(JSON.stringify({ k: 'got', id: o.id })); else toPeer({ k: 'r', m: { k: 'got', id: o.id } }); } catch (e) {}
+  if ($('#auto').checked && /^(image|video)\//.test(o.mime)) openViewer(o);
+}
+
+/* --- base64 для пути через сервер --- */
+function b64enc(buf) {
+  const u = new Uint8Array(buf); let s = '';
+  for (let i = 0; i < u.length; i += 0x8000) s += String.fromCharCode.apply(null, u.subarray(i, i + 0x8000));
+  return btoa(s);
+}
+function b64dec(s) {
+  try { const b = atob(String(s)); const u = new Uint8Array(b.length); for (let i = 0; i < b.length; i++) u[i] = b.charCodeAt(i); return u.buffer; } catch (e) { return null; }
+}
+
+/* ================= просмотр ================= */
+let viewing = null;
+function openViewer(o) {
+  const b = $('#vBody'); b.textContent = '';
+  let el;
+  if (/^image\//.test(o.mime)) { el = document.createElement('img'); el.src = o.url; el.alt = o.name; }
+  else if (/^video\//.test(o.mime)) { el = document.createElement('video'); el.src = o.url; el.controls = true; el.autoplay = true; el.playsInline = true; }
+  else if (/^audio\//.test(o.mime)) { el = document.createElement('audio'); el.src = o.url; el.controls = true; el.autoplay = true; }
+  else if (o.mime === 'application/pdf') { el = document.createElement('iframe'); el.src = o.url; el.title = o.name; }
+  else { el = document.createElement('pre'); fetch(o.url).then((r) => r.text()).then((x) => { el.textContent = x.slice(0, 200000); }); }
+  b.append(el);
+  $('#vName').textContent = o.name; $('#vSave').href = o.url; $('#vSave').download = o.name;
+  const was = !$('#viewer').hidden;
+  $('#viewer').hidden = false; viewing = o;
+  if (!was) history.pushState({ s: screen, v: 1 }, '');
+  setTimeout(() => (el.tagName === 'VIDEO' ? el : $('#vClose')).focus(), 30);
+}
+function closeViewer(fromPop) {
+  if ($('#viewer').hidden) return;
+  $('#viewer').hidden = true; $('#vBody').textContent = ''; viewing = null;
+  if (!fromPop) history.back();
+  setTimeout(focusFirst, 30);
+}
+$('#vClose').addEventListener('click', () => closeViewer(false));
+document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && !$('#viewer').hidden) { e.preventDefault(); closeViewer(false); } });
+
+/* ================= пульт телевизора: стрелки ================= */
+function focusables() {
+  const root = $('#viewer').hidden ? document : $('#viewer');
+  return [...root.querySelectorAll('button,a[href],input,video[controls],[tabindex]:not([tabindex="-1"])')].filter((e) => !e.disabled && e.offsetParent !== null && e.type !== 'file');
+}
+document.addEventListener('keydown', (e) => {
+  const dirs = { ArrowUp: [0, -1], ArrowDown: [0, 1], ArrowLeft: [-1, 0], ArrowRight: [1, 0] };
+  const d = dirs[e.key]; if (!d) return;
+  const a = document.activeElement;
+  if (a && a.tagName === 'VIDEO' && d[1] === 0) return; // перемотка видео стрелками
+  const list = focusables(); if (!list.length) return;
+  if (!a || a === document.body || !list.includes(a)) { list[0].focus(); e.preventDefault(); return; }
+  const r = a.getBoundingClientRect(), cx = r.left + r.width / 2, cy = r.top + r.height / 2;
+  let best = null, bs = Infinity;
+  for (const el of list) {
+    if (el === a) continue;
+    const q = el.getBoundingClientRect(), x = q.left + q.width / 2 - cx, y = q.top + q.height / 2 - cy;
+    const main = x * d[0] + y * d[1]; if (main <= 4) continue;
+    const side = Math.abs(x * d[1] + y * d[0]);
+    const s = main + side * 2.5;
+    if (s < bs) { bs = s; best = el; }
+  }
+  if (best) { best.focus(); best.scrollIntoView({ block: 'nearest', inline: 'nearest' }); e.preventDefault(); }
+});
+
+/* ================= не гасить экран телевизора ================= */
+let lock = null;
+async function wake(on) {
+  try {
+    if (on && !lock && 'wakeLock' in navigator) { lock = await navigator.wakeLock.request('screen'); lock.addEventListener('release', () => { lock = null; }); }
+    else if (!on && lock) { await lock.release(); lock = null; }
+  } catch (e) {}
+}
+document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible' && peerId) wake(true); });
+window.addEventListener('beforeunload', () => { try { if (direct()) dc.send(JSON.stringify({ k: 'bye' })); } catch (e) {} });
+
+/* ================= запуск ================= */
+applyLang(); drawTyped(); getIce();
+const hashCode = (location.hash.match(/^#(\d{6})$/) || [])[1];
+history.replaceState({ s: 'sStart' }, '');
+if (hashCode) {
+  history.replaceState({ s: 'sStart' }, '', location.pathname + location.search);
+  typed = hashCode; drawTyped(); go('sJoin'); startJoin();
+} else if (IS_TV) { go('sRoom'); startHost(false); }
+else show('sStart');
+</script>
+<script src="/vp-config.js"></script><script src="/vp-gate.js" defer></script>
+<script src="/pwa-update.js" data-reload="ask" defer></script>
+</body>
+</html>
