@@ -25,6 +25,6 @@
 <p class="center mu" data-signup data-t="trial"></p><footer><a href="../terms.html" data-t="terms"></a> · <a href="../privacy.html" data-t="privacy"></a> · <a href="../accessibility.html" data-t="a11y"></a><br>© VArt Tools</footer></div>
 <script src="../vp-config.js"></script><script src="config.js"></script><script src="i18n.js"></script><script>
 function draw(){const b=document.getElementById('profs');b.replaceChildren(...PROFS.map(p=>{const a=document.createElement('a');a.className='chip';if(signupOpen())a.href='app.html?signup=1&prof='+p.id;a.textContent=p.icon+' '+p.name[getLang()];return a}))}
-py.textContent='$'+CFG.PRICE_YEAR;if(CFG.PRICE_MONTH){pm.textContent='$'+CFG.PRICE_MONTH;sv.textContent=Math.max(0,Math.round(100-CFG.PRICE_YEAR/(CFG.PRICE_MONTH*12)*100))+'%'}else{cm.hidden=true;sv.parentNode.textContent=document.querySelector('[data-t=perYear]').textContent}
+py.textContent='$'+CFG.PRICE_YEAR;const svp=CFG.PRICE_MONTH?Math.round(100-CFG.PRICE_YEAR/(CFG.PRICE_MONTH*12)*100):0;if(CFG.PRICE_MONTH)pm.textContent='$'+CFG.PRICE_MONTH;else cm.hidden=true;if(svp>0)sv.textContent=svp+'%';else sv.parentNode.textContent=document.querySelector('[data-t=perYear]').textContent
 document.addEventListener('lang',draw);document.addEventListener('DOMContentLoaded',draw);
 </script></body></html>
