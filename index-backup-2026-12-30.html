@@ -1,0 +1,975 @@
+<!DOCTYPE html>
+<!-- Copyright (c) 2025-2026 VArt Tools (VArt-com) - org-va.com. All rights reserved. Copying, republishing or reusing this code or design without written permission is prohibited. -->
+<html lang="ru">
+<head>
+<meta name="copyright" content="© 2025-2026 VArt Tools. All rights reserved.">
+<meta charset="UTF-8">
+<meta http-equiv="Content-Security-Policy" content="upgrade-insecure-requests">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<link rel="manifest" href="/icons/apps/home/manifest.webmanifest">
+<link rel="icon" type="image/png" sizes="32x32" href="/icons/apps/home/favicon-32.png">
+<link rel="apple-touch-icon" href="/icons/apps/home/apple-touch-icon.png">
+<meta name="apple-mobile-web-app-title" content="VArt Tools">
+<meta name="description" content="VArt Tools — бесплатные веб-инструменты для жизни в Израиле: трекер рабочих часов, онлайн-радио, поиск работы, скидки и многое другое. Free web tools for Israel.">
+<meta name="keywords" content="трекер часов Израиль, сверхурочные Израиль, минимальная зарплата Израиль, работа Израиль, бесплатные инструменты">
+<title>VArt Tools — Бесплатные инструменты для Израиля</title>
+<meta name="theme-color" content="#f3ece0">
+<script src="/vp-config.js"></script>
+<script>if(window.VPSITE&&window.VPSITE.ENABLED)document.documentElement.classList.add('vp-on');</script>
+<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-4502841289225255" crossorigin="anonymous"></script>
+<meta property="og:title" content="VArt Tools — Бесплатные инструменты для Израиля">
+<meta property="og:description" content="Трекер рабочих часов, онлайн-радио, поиск работы и другие бесплатные инструменты для жизни в Израиле">
+<meta property="og:url" content="https://org-va.com/">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Dela+Gothic+One&family=Golos+Text:wght@400;500;600;700;800&family=Rubik:wght@400;500;700;800;900&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/vart-kit/vart-magazine.css">
+<style>
+/* Главная org-va.com в стиле «Яркий журнал». Общие цвета, шрифты и детали: /vart-kit/vart-magazine.css */
+
+/* ШАПКА */
+header{max-width:1100px;margin:0 auto;padding:16px 20px 0;display:grid;grid-template-columns:1fr auto;align-items:center}
+header .logo{direction:ltr;font:400 22px/1 "Dela Gothic One",sans-serif;text-decoration:none;display:flex;align-items:center;color:var(--vm-ink);letter-spacing:-.01em}
+header .logo i{width:16px;height:16px;border-radius:50%;background:var(--vm-red);box-shadow:8px 0 0 var(--vm-blue);margin-right:16px;flex:none}
+header .logo b{font-weight:400;margin-left:8px}
+.lang-btns{display:flex;gap:4px}
+.lang-btn{font:700 11px/1 var(--vm-body);padding:7px 8px;border:2px solid var(--vm-ink);border-radius:6px;background:transparent;color:var(--vm-ink);cursor:pointer}
+.lang-btn.active{background:var(--vm-ink);color:var(--vm-yellow)}
+.header-nav{grid-column:1/-1;display:flex;gap:6px 18px;flex-wrap:wrap;border-top:var(--vm-line) solid var(--vm-ink);border-bottom:1px solid var(--vm-ink);margin-top:14px;padding:9px 0}
+.header-nav a{font:700 10.5px/1.2 var(--vm-body);letter-spacing:.14em;text-transform:uppercase;text-decoration:none;color:var(--vm-ink)}
+.header-nav a:hover{color:var(--vm-red)}
+
+/* ОБЛОЖКА */
+.hero{max-width:1100px;margin:0 auto;padding:28px 20px 0;position:relative}
+.hero-content{position:relative}
+.hero-badge{display:inline-block;font:700 12px/1 var(--vm-body);padding:8px 12px;background:var(--vm-ink);color:#fff;border-radius:999px;transform:rotate(-2deg)}
+.hero h1{font:400 clamp(29px,8.5vw,64px)/1.12 var(--vm-display);text-transform:uppercase;letter-spacing:-.025em;margin:20px 0 22px;max-width:900px}
+.hero h1 span:not([data-vp]){background:var(--vm-red);color:#fff8ea;padding:0 .14em;-webkit-box-decoration-break:clone;box-decoration-break:clone;box-shadow:.1em .1em 0 var(--vm-ink)}
+.hero p{font-size:17px;font-weight:500;max-width:580px;margin:0}
+.hero-stats{display:grid;grid-template-columns:1fr 1fr;gap:var(--vm-line);background:var(--vm-ink);border:var(--vm-line) solid var(--vm-ink);border-radius:var(--vm-radius);overflow:hidden;margin:24px 0 0;max-width:640px}
+.hero-stat{background:var(--vm-paper-2);padding:14px 14px 12px}
+.hero-stat .val{display:block;font:400 34px/1 var(--vm-display)}
+.hero-stat:nth-child(1) .val{color:var(--vm-red)}
+.hero-stat:nth-child(2) .val{color:var(--vm-blue)}
+.hero-stat:nth-child(3) .val,.hero-stat:nth-child(5) .val{color:var(--vm-green-ink)}
+.hero-stat:nth-child(4) .val,.hero-stat:nth-child(6) .val{color:var(--vm-purple-ink)}
+.hero-stat .lbl{display:block;margin-top:6px;font:700 11px/1.2 var(--vm-body);text-transform:uppercase;letter-spacing:.08em}
+.vm-stick{position:absolute;right:-6px;top:-22px;width:72px;height:72px;z-index:3;animation:vm-spin 22s linear infinite}
+.vm-stick svg{width:100%;height:100%;display:block}
+[dir="rtl"] .vm-stick{right:auto;left:-6px}
+.lang-section>.vm-ticker{margin:30px 0 0}
+
+/* СОДЕРЖАНИЕ */
+main{max-width:1100px;margin:0 auto;padding:0 20px 40px;counter-reset:sec}
+.section-title{counter-increment:sec;display:flex;align-items:flex-end;gap:12px;margin:50px 0 20px;padding-bottom:10px;border-bottom:var(--vm-line) solid var(--vm-ink);font:400 24px/1.05 var(--vm-display);text-transform:uppercase}
+.section-title::before{content:counter(sec,decimal-leading-zero);font:400 46px/.8 var(--vm-display);color:var(--vm-red);flex:none}
+
+/* КАРТОЧКИ ИНСТРУМЕНТОВ */
+.tools-grid{display:grid;grid-template-columns:1fr 1fr;gap:18px 12px;counter-reset:tc}
+.tool-card{counter-increment:tc;position:relative;display:flex;flex-direction:column;padding:14px 13px 13px;border:2.5px solid var(--vm-ink);border-radius:var(--vm-radius);background:var(--m,var(--vm-paper-2));color:var(--mt,var(--vm-ink));box-shadow:var(--vm-shadow);transform:rotate(var(--r,0deg));text-decoration:none;min-height:200px;transition:transform .15s,box-shadow .15s}
+.tool-card:hover{transform:rotate(0) translate(-2px,-2px);box-shadow:7px 7px 0 var(--vm-ink)}
+.tool-card:active{transform:rotate(0) translate(3px,3px);box-shadow:2px 2px 0 var(--vm-ink)}
+.tool-card::before{content:counter(tc,decimal-leading-zero);font:400 30px/1 var(--vm-display);order:0}
+.tool-card.big{grid-column:span 2;min-height:0}
+.tc-top,.tc-top>div{display:contents}
+.tc-icon{position:absolute;top:12px;right:12px;width:40px;height:40px;padding:9px;border-radius:50%;background:var(--vm-ink);color:var(--m,var(--vm-yellow))}
+.tc-icon svg{width:100%;height:100%;display:block;stroke-width:2.2}
+[dir="rtl"] .tc-icon{right:auto;left:12px}
+.tc-name{order:1;font:400 16px/1.12 var(--vm-display);text-transform:uppercase;margin:12px 0 7px}
+.big .tc-name{font-size:21px}
+.tc-desc{order:2;font-size:12.5px;font-weight:500;line-height:1.42;display:-webkit-box;-webkit-line-clamp:5;-webkit-box-orient:vertical;overflow:hidden}
+.big .tc-desc{-webkit-line-clamp:4;font-size:13.5px}
+.tc-tags{order:3;display:flex;flex-wrap:wrap;gap:4px;margin-top:9px}
+.tc-tag{font:700 9.5px/1 var(--vm-body);text-transform:uppercase;letter-spacing:.05em;padding:4px 6px;border:1.5px solid currentColor;border-radius:999px}
+.tool-card:not(.big) .tc-tag:nth-child(n+3){display:none}
+.tc-arrow{order:4;margin-top:auto;padding-top:10px;font:800 11.5px/1 var(--vm-body);text-transform:uppercase;letter-spacing:.06em}
+.tc-badge{position:absolute;top:-11px;left:12px;font:400 10px/1 var(--vm-display);text-transform:uppercase;padding:5px 8px;background:var(--vm-paper-2);color:var(--vm-ink);border:2px solid var(--vm-ink);border-radius:999px;transform:rotate(-4deg)}
+[dir="rtl"] .tc-badge{left:auto;right:12px;transform:rotate(4deg)}
+
+/* ТРУДОВОЕ ПРАВО */
+.info-grid{display:grid;gap:14px}
+.info-card{padding:18px;border:var(--vm-line) solid var(--vm-ink);border-radius:var(--vm-radius);background:var(--vm-paper-2)}
+.info-card:nth-child(2){background:var(--vm-ink);color:#fff8ea}
+.info-card h3{margin:0;font:700 12px/1.2 var(--vm-body);text-transform:uppercase;letter-spacing:.12em}
+.info-card .highlight-val{display:block;font:400 38px/1.05 var(--vm-display);color:var(--vm-blue);margin:10px 0 8px}
+.info-card:nth-child(2) .highlight-val{color:var(--vm-yellow)}
+.info-card p{margin:0;font-size:14px;font-weight:500}
+
+/* СТАТЬИ */
+.articles-list{border-top:var(--vm-line) solid var(--vm-ink);counter-reset:ap}
+.article-preview{counter-increment:ap;display:flex;align-items:center;gap:14px;padding:16px 0;border-bottom:1.5px solid var(--vm-ink);text-decoration:none;color:var(--vm-ink)}
+.article-preview::before{content:counter(ap,decimal-leading-zero);font:400 28px/1 var(--vm-display);color:var(--vm-red);width:42px;flex:none}
+.article-preview>div{flex:1}
+.ap-title{font:700 16px/1.3 var(--vm-body)}
+.ap-desc{font-size:13px;font-weight:500;color:var(--vm-ink-2);margin-top:3px}
+.ap-arrow{font:400 22px/1 var(--vm-display);flex:none}
+[dir="rtl"] .ap-arrow{transform:scaleX(-1)}
+.article-preview:hover .ap-title{text-decoration:underline}
+
+/* О ПРОЕКТЕ */
+.about-snippet{margin:48px 0 10px;padding:22px 20px;border:var(--vm-line) solid var(--vm-ink);border-radius:22px;background:var(--vm-yellow);box-shadow:6px 6px 0 var(--vm-ink);transform:rotate(-1deg);display:flex;gap:16px;align-items:flex-start}
+.as-avatar{width:58px;height:58px;border-radius:50%;display:grid;place-items:center;flex:none;font:400 20px var(--vm-display);background:var(--vm-ink);color:var(--vm-yellow)}
+.about-snippet h3{margin:4px 0 8px;font:400 22px/1.05 var(--vm-display);text-transform:uppercase}
+.about-snippet p{margin:0;font-size:14.5px;font-weight:500}
+.about-snippet a{font-weight:800;color:var(--vm-ink)}
+
+/* ПОДВАЛ */
+footer{max-width:1100px;margin:30px auto 0;padding:22px 20px 10px;border-top:var(--vm-line) solid var(--vm-ink);text-align:center}
+footer .links{display:flex;gap:8px 16px;justify-content:center;flex-wrap:wrap}
+footer .links a{font:700 11.5px/1.3 var(--vm-body);text-transform:uppercase;letter-spacing:.06em;text-decoration:none;color:var(--vm-ink)}
+footer .links a:hover{color:var(--vm-red)}
+footer .copy{margin-top:14px;font:400 12px/1.4 var(--vm-display);text-transform:uppercase}
+footer .copy a{color:var(--vm-ink)}
+
+.lang-section{display:none}
+.lang-section.active{display:block;overflow-x:hidden;overflow-x:clip}
+
+@media (max-width:600px){
+  .about-snippet{flex-direction:column;gap:10px}
+}
+@media (min-width:760px){
+  .tools-grid{grid-template-columns:repeat(3,1fr)}
+  .tool-card.big{grid-column:span 1}
+  .info-grid{grid-template-columns:repeat(3,1fr)}
+  .hero-stats{grid-template-columns:repeat(4,1fr)}
+  .hero{padding-top:44px}
+  .vm-stick{width:140px;height:140px;right:10px;top:30px}
+  [dir="rtl"] .vm-stick{left:10px}
+}
+@media (prefers-reduced-motion:reduce){
+  .vm-stick{animation:none}
+  .tool-card{transition:none}
+}
+
+/* иврит: Rubik вместо Dela Gothic One, поэтому нужен жирный вес */
+[dir="rtl"] .hero h1,[dir="rtl"] .tc-name,[dir="rtl"] .section-title,[dir="rtl"] .highlight-val,[dir="rtl"] .about-snippet h3,[dir="rtl"] .tc-badge,[dir="rtl"] .vm-ticker>div{font-weight:900;letter-spacing:0}
+[dir="rtl"] .tool-card::before,[dir="rtl"] .section-title::before,[dir="rtl"] .article-preview::before,[dir="rtl"] .hero-stat .val,[dir="rtl"] .as-avatar{font-family:"Dela Gothic One",sans-serif;font-weight:400}
+[dir="rtl"] .hero h1{line-height:1.2}
+</style>
+<style>/* Скрытые проекты: чтобы вернуть карточку, удалите у неё слово data-skryt */
+.tool-card[data-skryt]{display:none!important}
+/* до запуска подписки видны тексты data-vp="free", после (VPSITE.ENABLED) — data-vp="paid" */
+html:not(.vp-on) [data-vp="paid"]{display:none!important}
+html.vp-on [data-vp="free"]{display:none!important}
+</style>
+</head>
+<body class="vm">
+
+<header>
+  <a class="logo" href="/"><i aria-hidden="true"></i>VArt<b>Tools</b></a>
+  <div class="lang-btns">
+    <button class="lang-btn active" onclick="setLang('ru')">РУС</button>
+    <button class="lang-btn" onclick="setLang('en')">EN</button>
+    <button class="lang-btn" onclick="setLang('he')">עב</button>
+  </div>
+  <nav class="header-nav">
+    <a href="blog.html">Статьи</a>
+    <a href="about.html">О нас</a>
+    <a href="contact.html">Контакты</a>
+    <a href="https://ko-fi.com/varthur" target="_blank">☕ Ko-fi</a>
+  </nav>
+</header>
+
+<!-- ===== RUSSIAN ===== -->
+<div class="lang-section active" id="lang-ru">
+
+  <section class="hero">
+    <div class="hero-content">
+      <div class="hero-badge">🇮🇱 Инструменты для Израиля</div>
+      <h1><span data-vp="free">Бесплатные инструменты<br>для <span>жизни в Израиле</span></span><span data-vp="paid">Все инструменты<br>за <span>$12 в год</span></span></h1>
+      <p data-vp="free">Трекер рабочих часов, онлайн-радио, поиск работы и многое другое — всё бесплатно, без регистрации, на трёх языках</p>
+      <p data-vp="paid">Трекер рабочих часов, онлайн-радио, игры, рисование, редактор документов и многое другое. Одна подписка на все инструменты: $12 в год. Первые 7 дней бесплатно. Kino остаётся бесплатным.</p>
+      <div class="hero-stats">
+        <div class="hero-stat"><span class="val">9+</span><span class="lbl">инструментов</span></div>
+        <div class="hero-stat"><span class="val">3</span><span class="lbl">языка</span></div>
+        <div class="hero-stat" data-vp="free"><span class="val">100%</span><span class="lbl">бесплатно</span></div>
+        <div class="hero-stat" data-vp="free"><span class="val">0</span><span class="lbl">регистраций</span></div>
+        <div class="hero-stat" data-vp="paid"><span class="val">$12</span><span class="lbl">в год</span></div>
+        <div class="hero-stat" data-vp="paid"><span class="val">7</span><span class="lbl">дней бесплатно</span></div>
+      </div>
+    </div>
+  </section>
+
+  <main>
+    <div class="section-title">Все инструменты</div>
+    <div class="tools-grid">
+
+      <a class="tool-card" href="work-tracker.html">
+        <div class="tc-top">
+          <span class="tc-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><svg class="lucide lucide-clock" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" > <circle cx="12" cy="12" r="10" /> <polyline points="12 6 12 12 16 14" /></svg></span>
+          <div>
+            <div class="tc-name">Трекер рабочих часов</div>
+            <div class="tc-tags">
+              <span class="tc-tag">🇮🇱 Израиль</span>
+              <span class="tc-tag">Зарплата</span>
+              <span class="tc-tag">Закон</span>
+            </div>
+          </div>
+        </div>
+        <div class="tc-desc">Точный учёт рабочего времени по израильскому законодательству. Автоматический расчёт сверхурочных (125%/150%), работы в шаббат и пятницу. Актуальные данные на апрель 2026: минимум ₪35.40/час.</div>
+        <span class="tc-arrow">Открыть →</span>
+      </a>
+
+      <a class="tool-card" href="radio.html">
+        <div class="tc-top">
+          <span class="tc-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><svg class="lucide lucide-radio" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" > <path d="M4.9 19.1C1 15.2 1 8.8 4.9 4.9" /> <path d="M7.8 16.2c-2.3-2.3-2.3-6.1 0-8.5" /> <circle cx="12" cy="12" r="2" /> <path d="M16.2 7.8c2.3 2.3 2.3 6.1 0 8.5" /> <path d="M19.1 4.9C23 8.8 23 15.1 19.1 19" /></svg></span>
+          <div>
+            <div class="tc-name">Онлайн Радио</div>
+            <div class="tc-tags">
+              <span class="tc-tag">🇺🇦 Украина</span>
+              <span class="tc-tag">🇷🇺 Россия</span>
+              <span class="tc-tag">🇮🇱 Израиль</span>
+              <span class="tc-tag">🇺🇸 США</span>
+            </div>
+          </div>
+        </div>
+        <div class="tc-desc">Слушайте любимые радиостанции онлайн: украинские, русские, израильские и американские. Работает прямо в браузере без установки приложений. Живой звук 24/7.</div>
+        <span class="tc-arrow">Слушать →</span>
+      </a>
+
+      <a data-skryt class="tool-card tool-card-music" href="https://va-music-one.vercel.app" target="_blank" rel="noopener">
+        <div class="tc-badge">NEW</div>
+        <div class="tc-top">
+          <span class="tc-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><svg class="lucide lucide-music" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" > <path d="M9 18V5l12-2v13" /> <circle cx="6" cy="18" r="3" /> <circle cx="18" cy="16" r="3" /></svg></span>
+          <div>
+            <div class="tc-name">Music World — Музыка</div>
+            <div class="tc-tags">
+              <span class="tc-tag">Бесплатно</span>
+              <span class="tc-tag">Артисты</span>
+              <span class="tc-tag">Плейлисты</span>
+            </div>
+          </div>
+        </div>
+        <div class="tc-desc">Загружай, слушай и скачивай музыку бесплатно. Плейлисты, поиск по трекам и поддержка независимых артистов через донаты.</div>
+        <span class="tc-arrow">Слушать →</span>
+      </a>
+
+      <a class="tool-card" href="jobsil.html">
+        <div class="tc-badge">NEW</div>
+        <div class="tc-top">
+          <span class="tc-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><svg class="lucide lucide-briefcase" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" > <path d="M16 20V4a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16" /> <rect width="20" height="14" x="2" y="6" rx="2" /></svg></span>
+          <div>
+            <div class="tc-name">Работа в Израиле</div>
+            <div class="tc-tags">
+              <span class="tc-tag">🇮🇱 Вакансии</span>
+              <span class="tc-tag">ישראל</span>
+            </div>
+          </div>
+        </div>
+        <div class="tc-desc">Поиск работы на израильском рынке труда. Актуальные вакансии для русскоязычных специалистов в Израиле. Удобный поиск и фильтрация по городам и специальностям.</div>
+        <span class="tc-arrow">Искать работу →</span>
+      </a>
+
+      <a data-skryt class="tool-card" href="dealzone.html">
+        <div class="tc-badge">NEW</div>
+        <div class="tc-top">
+          <span class="tc-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><svg class="lucide lucide-badge-percent" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" > <path d="M3.85 8.62a4 4 0 0 1 4.78-4.77 4 4 0 0 1 6.74 0 4 4 0 0 1 4.78 4.78 4 4 0 0 1 0 6.74 4 4 0 0 1-4.77 4.78 4 4 0 0 1-6.75 0 4 4 0 0 1-4.78-4.77 4 4 0 0 1 0-6.76Z" /> <path d="m15 9-6 6" /> <path d="M9 9h.01" /> <path d="M15 15h.01" /></svg></span>
+          <div>
+            <div class="tc-name">DealZone — Скидки</div>
+            <div class="tc-tags">
+              <span class="tc-tag">🇮🇱 Израиль</span>
+              <span class="tc-tag">Акции</span>
+            </div>
+          </div>
+        </div>
+        <div class="tc-desc">Горячие скидки, акции и специальные предложения в Израиле. Экономьте на покупках с актуальными промо-предложениями от лучших магазинов и сервисов страны.</div>
+        <span class="tc-arrow">Смотреть скидки →</span>
+      </a>
+
+      <a class="tool-card" href="chance.html">
+        <div class="tc-badge">NEW</div>
+        <div class="tc-top">
+          <span class="tc-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><svg class="lucide lucide-clover" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" > <path d="M16.17 7.83 2 22" /> <path d="M4.02 12a2.827 2.827 0 1 1 3.81-4.17A2.827 2.827 0 1 1 12 4.02a2.827 2.827 0 1 1 4.17 3.81A2.827 2.827 0 1 1 19.98 12a2.827 2.827 0 1 1-3.81 4.17A2.827 2.827 0 1 1 12 19.98a2.827 2.827 0 1 1-4.17-3.81A1 1 0 1 1 4 12" /> <path d="m7.83 7.83 8.34 8.34" /></svg></span>
+          <div>
+            <div class="tc-name">Лотерея Шанс</div>
+            <div class="tc-tags">
+              <span class="tc-tag">מפעל הפיס</span>
+              <span class="tc-tag">Анализ</span>
+            </div>
+          </div>
+        </div>
+        <div class="tc-desc">Анализатор лотереи מפעל הפיס (Мифаль ха-Пайс). Статистика, частота чисел, горячие и холодные номера. Умный помощник для игроков израильской государственной лотереи.</div>
+        <span class="tc-arrow">Открыть →</span>
+      </a>
+
+      <a class="tool-card" href="vartpage/?lang=ru">
+        <div class="tc-badge" data-vp="free">СКОРО</div>
+        <div class="tc-top"><span class="tc-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><svg class="lucide lucide-smartphone" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" > <rect width="14" height="20" x="5" y="2" rx="2" ry="2" /> <path d="M12 18h.01" /></svg></span><div><div class="tc-name">VArt Page</div><div class="tc-tags"><span class="tc-tag">🇮🇱 Израиль</span><span class="tc-tag">Бизнес</span><span class="tc-tag">Мастерам</span></div></div></div>
+        <div class="tc-desc">Страница для мастера на 4 языках: услуги, свободные окна, запись в WhatsApp, сторис и QR-плакат.</div>
+        <span class="tc-arrow">Посмотреть →</span>
+      </a>
+
+      <a data-skryt class="tool-card" href="tlush.html">
+        <div class="tc-badge">NEW</div>
+        <div class="tc-top">
+          <span class="tc-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><svg class="lucide lucide-receipt" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" > <path d="M4 2v20l2-1 2 1 2-1 2 1 2-1 2 1 2-1 2 1V2l-2 1-2-1-2 1-2-1-2 1-2-1-2 1Z" /> <path d="M16 8h-6a2 2 0 1 0 0 4h4a2 2 0 1 1 0 4H8" /> <path d="M12 17.5v-11" /></svg></span>
+          <div>
+            <div class="tc-name">Проверка тлуша</div>
+            <div class="tc-tags">
+              <span class="tc-tag">🇮🇱 Израиль</span>
+              <span class="tc-tag">Зарплата</span>
+              <span class="tc-tag">AI</span>
+            </div>
+          </div>
+        </div>
+        <div class="tc-desc">Загрузите фото или PDF тлуша (תלוש שכר) — AI проверит правильность расчётов, налогов и сверхурочных и объяснит простым языком.</div>
+        <span class="tc-arrow">Проверить →</span>
+      </a>
+
+      <a class="tool-card" href="game/">
+        <div class="tc-badge">NEW</div>
+        <div class="tc-top"><span class="tc-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><svg class="lucide lucide-swords" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" > <polyline points="14.5 17.5 3 6 3 3 6 3 17.5 14.5" /> <line x1="13" x2="19" y1="19" y2="13" /> <line x1="16" x2="20" y1="16" y2="20" /> <line x1="19" x2="21" y1="21" y2="19" /> <polyline points="14.5 6.5 18 3 21 3 21 6 17.5 9.5" /> <line x1="5" x2="9" y1="14" y2="18" /> <line x1="7" x2="4" y1="17" y2="20" /> <line x1="3" x2="5" y1="19" y2="21" /></svg></span><div><div class="tc-name">Anime World</div><div class="tc-tags"><span class="tc-tag">Игры</span><span class="tc-tag">RPG</span></div></div></div>
+        <div class="tc-desc">Аниме RPG с открытым миром: герои, боссы, арена, питомцы и свой дом.</div>
+        <span class="tc-arrow">Играть →</span>
+      </a>
+
+      <a class="tool-card" href="legends/">
+        <div class="tc-badge">NEW</div>
+        <div class="tc-top"><span class="tc-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><svg class="lucide lucide-sword" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" > <polyline points="14.5 17.5 3 6 3 3 6 3 17.5 14.5" /> <line x1="13" x2="19" y1="19" y2="13" /> <line x1="16" x2="20" y1="16" y2="20" /> <line x1="19" x2="21" y1="21" y2="19" /></svg></span><div><div class="tc-name">Anime World: Легенды</div><div class="tc-tags"><span class="tc-tag">Игры</span><span class="tc-tag">Action RPG</span></div></div></div>
+        <div class="tc-desc">Аниме экшен-RPG в реальном времени: огромный мир, 3 класса, умения, боссы и редкое снаряжение.</div>
+        <span class="tc-arrow">Играть →</span>
+      </a>
+
+      <a class="tool-card" href="chat/">
+        <div class="tc-badge">NEW</div>
+        <div class="tc-top"><span class="tc-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><svg class="lucide lucide-messages-square" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" > <path d="M14 9a2 2 0 0 1-2 2H6l-4 4V4a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2z" /> <path d="M18 9h2a2 2 0 0 1 2 2v11l-4-4h-6a2 2 0 0 1-2-2v-1" /></svg></span><div><div class="tc-name">VArt Chat</div><div class="tc-tags"><span class="tc-tag">Общение</span><span class="tc-tag">Анонимно</span></div></div></div>
+        <div class="tc-desc">Анонимный чат без регистрации: комнаты, личные сообщения, фото, звонки и видео. Закрыл страницу — всё стёрлось.</div>
+        <span class="tc-arrow">Открыть →</span>
+      </a>
+
+      <a class="tool-card" href="puzzle/">
+        <div class="tc-badge">NEW</div>
+        <div class="tc-top"><span class="tc-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><svg class="lucide lucide-puzzle" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" > <path d="M15.39 4.39a1 1 0 0 0 1.68-.474 2.5 2.5 0 1 1 3.014 3.015 1 1 0 0 0-.474 1.68l1.683 1.682a2.414 2.414 0 0 1 0 3.414L19.61 15.39a1 1 0 0 1-1.68-.474 2.5 2.5 0 1 0-3.014 3.015 1 1 0 0 1 .474 1.68l-1.683 1.682a2.414 2.414 0 0 1-3.414 0L8.61 19.61a1 1 0 0 0-1.68.474 2.5 2.5 0 1 1-3.014-3.015 1 1 0 0 0 .474-1.68l-1.683-1.682a2.414 2.414 0 0 1 0-3.414L4.39 8.61a1 1 0 0 1 1.68.474 2.5 2.5 0 1 0 3.014-3.015 1 1 0 0 1-.474-1.68l1.683-1.682a2.414 2.414 0 0 1 3.414 0z" /></svg></span><div><div class="tc-name">Puzzle Hub</div><div class="tc-tags"><span class="tc-tag">Игры</span><span class="tc-tag">Логика</span></div></div></div>
+        <div class="tc-desc">Головоломки и мини-игры для детей и взрослых: логика, память, смекалка.</div>
+        <span class="tc-arrow">Открыть →</span>
+      </a>
+
+      <a class="tool-card" href="draw/">
+        <div class="tc-badge">NEW</div>
+        <div class="tc-top"><span class="tc-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><svg class="lucide lucide-palette" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" > <circle cx="13.5" cy="6.5" r=".5" fill="currentColor" /> <circle cx="17.5" cy="10.5" r=".5" fill="currentColor" /> <circle cx="8.5" cy="7.5" r=".5" fill="currentColor" /> <circle cx="6.5" cy="12.5" r=".5" fill="currentColor" /> <path d="M12 2C6.5 2 2 6.5 2 12s4.5 10 10 10c.926 0 1.648-.746 1.648-1.688 0-.437-.18-.835-.437-1.125-.29-.289-.438-.652-.438-1.125a1.64 1.64 0 0 1 1.668-1.668h1.996c3.051 0 5.555-2.503 5.555-5.554C21.965 6.012 17.461 2 12 2z" /></svg></span><div><div class="tc-name">VArt Draw</div><div class="tc-tags"><span class="tc-tag">Рисование</span><span class="tc-tag">Творчество</span></div></div></div>
+        <div class="tc-desc">Рисуйте в браузере: кисти, симметрия, раскраски и галерея.</div>
+        <span class="tc-arrow">Открыть →</span>
+      </a>
+
+      <a class="tool-card" href="timemachine/">
+        <div class="tc-badge">NEW</div>
+        <div class="tc-top"><span class="tc-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><svg class="lucide lucide-hourglass" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" > <path d="M5 22h14" /> <path d="M5 2h14" /> <path d="M17 22v-4.172a2 2 0 0 0-.586-1.414L12 12l-4.414 4.414A2 2 0 0 0 7 17.828V22" /> <path d="M7 2v4.172a2 2 0 0 0 .586 1.414L12 12l4.414-4.414A2 2 0 0 0 17 6.172V2" /></svg></span><div><div class="tc-name">Машина времени</div><div class="tc-tags"><span class="tc-tag">Игры</span><span class="tc-tag">История</span></div></div></div>
+        <div class="tc-desc">Путешествуй по 9 эпохам и говори с их жителями: Египет, Иерусалим царя Давида, Рим, полёт на Луну. Они отвечают голосом.</div>
+        <span class="tc-arrow">Играть →</span>
+      </a>
+
+      <a class="tool-card" href="igri/buddy/">
+        <div class="tc-badge">NEW</div>
+        <div class="tc-top"><span class="tc-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><svg class="lucide lucide-paw-print" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" > <circle cx="11" cy="4" r="2" /> <circle cx="18" cy="8" r="2" /> <circle cx="20" cy="16" r="2" /> <path d="M9 10a5 5 0 0 1 5 5v3.5a3.5 3.5 0 0 1-6.84 1.045Q6.52 17.48 4.46 16.84A3.5 3.5 0 0 1 5.5 10Z" /></svg></span><div><div class="tc-name">VArt Buddy</div><div class="tc-tags"><span class="tc-tag">Игры</span><span class="tc-tag">Языки</span></div></div></div>
+        <div class="tc-desc">Друг-питомец, который учит русскому, английскому, ивриту и арабскому. Говорит вслух, растёт и получает новые наряды, когда ты учишь слова.</div>
+        <span class="tc-arrow">Играть →</span>
+      </a>
+
+      <a class="tool-card" href="programi/iptv/">
+        <div class="tc-badge">NEW</div>
+        <div class="tc-top"><span class="tc-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><svg class="lucide lucide-tv" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" > <rect width="20" height="15" x="2" y="7" rx="2" ry="2" /> <polyline points="17 2 12 7 7 2" /></svg></span><div><div class="tc-name">IPTV-плеер</div><div class="tc-tags"><span class="tc-tag">IPTV</span><span class="tc-tag">M3U</span></div></div></div>
+        <div class="tc-desc">Смотрите свои M3U-плейлисты прямо в браузере: файл или ссылка, избранное и проверка каналов. Каналы в плеер не входят.</div>
+        <span class="tc-arrow">Открыть →</span>
+      </a>
+
+      <a class="tool-card" href="kino/">
+        <div class="tc-badge">Бесплатно</div>
+        <div class="tc-top">
+          <span class="tc-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><svg class="lucide lucide-clapperboard" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" > <path d="M20.2 6 3 11l-.9-2.4c-.3-1.1.3-2.2 1.3-2.5l13.5-4c1.1-.3 2.2.3 2.5 1.3Z" /> <path d="m6.2 5.3 3.1 3.9" /> <path d="m12.4 3.4 3.1 4" /> <path d="M3 11h18v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2Z" /></svg></span>
+          <div>
+            <div class="tc-name">VArt Kino</div>
+            <div class="tc-tags">
+              <span class="tc-tag">🇮🇱 Израиль</span>
+              <span class="tc-tag">Кино</span>
+              <span class="tc-tag">Мультфильмы</span>
+            </div>
+          </div>
+        </div>
+        <div class="tc-desc">Бесплатное кино и мультфильмы без регистрации. Подписка на Kino не распространяется. Русский и иврит.</div>
+        <span class="tc-arrow">Открыть →</span>
+      </a>
+
+      <a class="tool-card" href="pdf-editor.html">
+        <div class="tc-badge">NEW</div>
+        <div class="tc-top">
+          <span class="tc-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><svg class="lucide lucide-file-pen-line" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" > <path d="m18 5-2.414-2.414A2 2 0 0 0 14.172 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2" /> <path d="M21.378 12.626a1 1 0 0 0-3.004-3.004l-4.01 4.012a2 2 0 0 0-.506.854l-.837 2.87a.5.5 0 0 0 .62.62l2.87-.837a2 2 0 0 0 .854-.506z" /> <path d="M8 18h1" /></svg></span>
+          <div>
+            <div class="tc-name">Редактор документов</div>
+            <div class="tc-tags">
+              <span class="tc-tag">PDF</span>
+              <span class="tc-tag">Word</span>
+              <span class="tc-tag">Excel</span>
+            </div>
+          </div>
+        </div>
+        <div class="tc-desc">Редактируйте, подписывайте и аннотируйте PDF, Word и Excel прямо в браузере. <span data-vp="free">Бесплатно, без регистрации.</span><span data-vp="paid">Входит в подписку.</span></div>
+        <span class="tc-arrow">Открыть →</span>
+      </a>
+
+      <a data-skryt class="tool-card tool-card-reelcoach" href="https://reel-coach.vercel.app" target="_blank" rel="noopener">
+        <div class="tc-badge">NEW</div>
+        <div class="tc-top">
+          <span class="tc-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><svg class="lucide lucide-dumbbell" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" > <path d="M14.4 14.4 9.6 9.6" /> <path d="M18.657 21.485a2 2 0 1 1-2.829-2.828l-1.767 1.768a2 2 0 1 1-2.829-2.829l6.364-6.364a2 2 0 1 1 2.829 2.829l-1.768 1.767a2 2 0 1 1 2.828 2.829z" /> <path d="m21.5 21.5-1.4-1.4" /> <path d="M3.9 3.9 2.5 2.5" /> <path d="M6.404 12.768a2 2 0 1 1-2.829-2.829l1.768-1.767a2 2 0 1 1-2.828-2.829l2.828-2.828a2 2 0 1 1 2.829 2.828l1.767-1.768a2 2 0 1 1 2.829 2.829z" /></svg></span>
+          <div>
+            <div class="tc-name">ReelCoach — AI для тренеров</div>
+            <div class="tc-tags">
+              <span class="tc-tag">AI</span>
+              <span class="tc-tag">Instagram</span>
+              <span class="tc-tag">Тренеры</span>
+            </div>
+          </div>
+        </div>
+        <div class="tc-desc">AI-помощник для тренеров и фитнес-коучей: подписи, хуки для Reels, разбор профиля и контент-план на неделю — под голос твоего аккаунта.</div>
+        <span class="tc-arrow">Открыть →</span>
+      </a>
+
+      <a data-skryt class="tool-card" href="translate.html">
+        <div class="tc-badge">NEW</div>
+        <div class="tc-top">
+          <span class="tc-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><svg class="lucide lucide-languages" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" > <path d="m5 8 6 6" /> <path d="m4 14 6-6 2-3" /> <path d="M2 5h12" /> <path d="M7 2h1" /> <path d="m22 22-5-10-5 10" /> <path d="M14 18h6" /></svg></span>
+          <div>
+            <div class="tc-name">Переводчик</div>
+            <div class="tc-tags">
+              <span class="tc-tag">🇷🇺 РУС</span>
+              <span class="tc-tag">🇬🇧 EN</span>
+              <span class="tc-tag">🇮🇱 עב</span>
+              <span class="tc-tag">🇸🇦 عر</span>
+            </div>
+          </div>
+        </div>
+        <div class="tc-desc">Точный перевод между русским, английским, ивритом и арабским. Голосовой ввод и озвучивание перевода. Работает лучше Google Translate для иврита и арабского.</div>
+        <span class="tc-arrow">Открыть →</span>
+      </a>
+      <a data-skryt class="tool-card" href="https://invest-theta-bay.vercel.app/" target="_blank" rel="noopener">
+        <div class="tc-top">
+          <span class="tc-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><svg class="lucide lucide-chart-line" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" > <path d="M3 3v16a2 2 0 0 0 2 2h16" /> <path d="m19 9-5 5-4-4-3 3" /></svg></span>
+          <div>
+            <div class="tc-name">Invest Vault</div>
+            <div class="tc-tags">
+              <span class="tc-tag">🔐 Приватный</span>
+            </div>
+          </div>
+        </div>
+        <div class="tc-desc">Личный анализатор фондового рынка и рекомендации по акциям, ETF и крипте.</div>
+        <span class="tc-arrow">Открыть →</span>
+      </a>
+      <a data-skryt class="tool-card" href="ourworld.html">
+        <div class="tc-top">
+          <span class="tc-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><svg class="lucide lucide-flower-2" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" > <path d="M12 5a3 3 0 1 1 3 3m-3-3a3 3 0 1 0-3 3m3-3v1M9 8a3 3 0 1 0 3 3M9 8h1m5 0a3 3 0 1 1-3 3m3-3h-1m-2 3v-1" /> <circle cx="12" cy="8" r="2" /> <path d="M12 10v12" /> <path d="M12 22c4.2 0 7-1.667 7-5-4.2 0-7 1.667-7 5Z" /> <path d="M12 22c-4.2 0-7-1.667-7-5 4.2 0 7 1.667 7 5Z" /></svg></span>
+          <div>
+            <div class="tc-name">OurWorld</div>
+            <div class="tc-tags">
+              <span class="tc-tag">🔐 Приватный</span>
+            </div>
+          </div>
+        </div>
+        <div class="tc-desc">Персональный закрытый проект. Доступ по приглашению.</div>
+        <span class="tc-arrow">Открыть →</span>
+      </a>
+
+    </div>
+
+    <!-- INFO CARDS -->
+    <div class="section-title">Трудовое право Израиля 2026</div>
+    <div class="info-grid">
+      <div class="info-card">
+        <h3>Минимальная зарплата</h3>
+        <span class="highlight-val">₪35.40/час</span>
+        <p>Минимальная зарплата с апреля 2026. Ежемесячный минимум: ₪6,443.85. Работодатель обязан платить не меньше по закону.</p>
+      </div>
+      <div class="info-card">
+        <h3>Сверхурочные</h3>
+        <span class="highlight-val">125% / 150%</span>
+        <p>Первые 2 сверхурочных часа — 125% от ставки. Каждый следующий час — 150%. Шаббат и праздники — минимум 150%.</p>
+      </div>
+      <div class="info-card">
+        <h3>Норма рабочей недели</h3>
+        <span class="highlight-val">42 часа</span>
+        <p>Максимальная рабочая неделя для частного сектора. День: 8.6 часов (пятница: 7.6 часов). Госсектор: 40 часов/неделю.</p>
+      </div>
+    </div>
+
+    <!-- ARTICLES PREVIEW -->
+    <div class="section-title">Полезные статьи</div>
+    <div class="articles-list">
+      <a class="article-preview" href="blog.html">
+        
+        <div>
+          <div class="ap-title">Сверхурочные в Израиле: полное руководство 2026</div>
+          <div class="ap-desc">Как правильно считать сверхурочные, ставки оплаты, куда жаловаться при нарушениях</div>
+        </div>
+        <span class="ap-arrow">→</span>
+      </a>
+      <a class="article-preview" href="blog.html">
+        
+        <div>
+          <div class="ap-title">Минимальная зарплата в Израиле 2026: всё что нужно знать</div>
+          <div class="ap-desc">Актуальные ставки по отраслям, отраслевые соглашения, права работников</div>
+        </div>
+        <span class="ap-arrow">→</span>
+      </a>
+    </div>
+
+    <!-- ABOUT SNIPPET -->
+    <div class="about-snippet">
+      <div class="as-avatar" aria-hidden="true">VA</div>
+      <div>
+        <h3>О проекте VArt Tools</h3>
+        <p>Я Артур — разработчик из Израиля. Создал эти инструменты чтобы помочь жителям страны разобраться в местных законах, найти работу и сделать жизнь немного проще. Сайт доступен на русском, иврите и английском. <span data-vp="free">Всё бесплатно, без регистрации.</span><span data-vp="paid">Kino бесплатно, остальные инструменты по одной подписке: $12 в год, первые 7 дней бесплатно.</span></p>
+        <p style="margin-top:8px"><a href="about.html">Подробнее о проекте</a> · <a href="https://ko-fi.com/varthur" target="_blank">☕ Поддержать на Ko-fi</a></p>
+      </div>
+    </div>
+  </main>
+
+</div>
+
+<!-- ===== ENGLISH ===== -->
+<div class="lang-section" id="lang-en">
+
+  <section class="hero">
+    <div class="hero-content">
+      <div class="hero-badge">🇮🇱 Tools for Israel</div>
+      <h1><span data-vp="free">Free Web Tools<br>for <span>Life in Israel</span></span><span data-vp="paid">All tools<br>for <span>$12 a year</span></span></h1>
+      <p data-vp="free">Work hours tracker, online radio, job search, and more — all free, no registration, in three languages</p>
+      <p data-vp="paid">Work hours tracker, online radio, games, drawing, a document editor and more. One subscription for all tools: $12 per year. The first 7 days are free. Kino stays free.</p>
+      <div class="hero-stats">
+        <div class="hero-stat"><span class="val">8+</span><span class="lbl">tools</span></div>
+        <div class="hero-stat"><span class="val">3</span><span class="lbl">languages</span></div>
+        <div class="hero-stat" data-vp="free"><span class="val">100%</span><span class="lbl">free</span></div>
+        <div class="hero-stat" data-vp="free"><span class="val">0</span><span class="lbl">sign-ups</span></div>
+        <div class="hero-stat" data-vp="paid"><span class="val">$12</span><span class="lbl">per year</span></div>
+        <div class="hero-stat" data-vp="paid"><span class="val">7</span><span class="lbl">days free</span></div>
+      </div>
+    </div>
+  </section>
+
+  <main>
+    <div class="section-title">All Tools</div>
+    <div class="tools-grid">
+      <a class="tool-card" href="work-tracker.html">
+        <div class="tc-top"><span class="tc-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><svg class="lucide lucide-clock" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" > <circle cx="12" cy="12" r="10" /> <polyline points="12 6 12 12 16 14" /></svg></span><div><div class="tc-name">Work Hours Tracker</div><div class="tc-tags"><span class="tc-tag">🇮🇱 Israel</span><span class="tc-tag">Salary</span><span class="tc-tag">Law</span></div></div></div>
+        <div class="tc-desc">Accurate work time tracking under Israeli labor law. Automatic calculation of overtime (125%/150%), Shabbat and Friday work. Updated for April 2026: minimum ₪35.40/hour.</div>
+        <span class="tc-arrow">Open →</span>
+      </a>
+      <a class="tool-card" href="radio.html">
+        <div class="tc-top"><span class="tc-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><svg class="lucide lucide-radio" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" > <path d="M4.9 19.1C1 15.2 1 8.8 4.9 4.9" /> <path d="M7.8 16.2c-2.3-2.3-2.3-6.1 0-8.5" /> <circle cx="12" cy="12" r="2" /> <path d="M16.2 7.8c2.3 2.3 2.3 6.1 0 8.5" /> <path d="M19.1 4.9C23 8.8 23 15.1 19.1 19" /></svg></span><div><div class="tc-name">Online Radio</div><div class="tc-tags"><span class="tc-tag">🇺🇦</span><span class="tc-tag">🇷🇺</span><span class="tc-tag">🇮🇱</span><span class="tc-tag">🇺🇸</span></div></div></div>
+        <div class="tc-desc">Listen to your favorite radio stations online: Ukrainian, Russian, Israeli and American. Works right in your browser without installing apps. Live sound 24/7.</div>
+        <span class="tc-arrow">Listen →</span>
+      </a>
+      <a data-skryt class="tool-card tool-card-music" href="https://va-music-one.vercel.app" target="_blank" rel="noopener">
+        <div class="tc-badge">NEW</div>
+        <div class="tc-top"><span class="tc-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><svg class="lucide lucide-music" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" > <path d="M9 18V5l12-2v13" /> <circle cx="6" cy="18" r="3" /> <circle cx="18" cy="16" r="3" /></svg></span><div><div class="tc-name">MusicHub</div><div class="tc-tags"><span class="tc-tag">Free</span><span class="tc-tag">Artists</span><span class="tc-tag">Playlists</span></div></div></div>
+        <div class="tc-desc">Upload, stream and download music for free. Playlists, track search, and support for independent artists via donations.</div>
+        <span class="tc-arrow">Listen →</span>
+      </a>
+      <a class="tool-card" href="jobsil.html">
+        <div class="tc-badge">NEW</div>
+        <div class="tc-top"><span class="tc-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><svg class="lucide lucide-briefcase" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" > <path d="M16 20V4a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16" /> <rect width="20" height="14" x="2" y="6" rx="2" /></svg></span><div><div class="tc-name">Jobs in Israel</div><div class="tc-tags"><span class="tc-tag">🇮🇱 Jobs</span><span class="tc-tag">ישראל</span></div></div></div>
+        <div class="tc-desc">Job search in the Israeli labor market. Current vacancies for Russian-speaking professionals in Israel. Easy search and filtering by city and specialty.</div>
+        <span class="tc-arrow">Find jobs →</span>
+      </a>
+      <a data-skryt class="tool-card" href="dealzone.html">
+        <div class="tc-badge">NEW</div>
+        <div class="tc-top"><span class="tc-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><svg class="lucide lucide-badge-percent" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" > <path d="M3.85 8.62a4 4 0 0 1 4.78-4.77 4 4 0 0 1 6.74 0 4 4 0 0 1 4.78 4.78 4 4 0 0 1 0 6.74 4 4 0 0 1-4.77 4.78 4 4 0 0 1-6.75 0 4 4 0 0 1-4.78-4.77 4 4 0 0 1 0-6.76Z" /> <path d="m15 9-6 6" /> <path d="M9 9h.01" /> <path d="M15 15h.01" /></svg></span><div><div class="tc-name">DealZone</div><div class="tc-tags"><span class="tc-tag">🇮🇱 Israel</span><span class="tc-tag">Deals</span></div></div></div>
+        <div class="tc-desc">Hot deals, promotions, and special offers in Israel. Save on purchases with current promo offers from the best stores and services in the country.</div>
+        <span class="tc-arrow">See deals →</span>
+      </a>
+      <a class="tool-card" href="chance.html">
+        <div class="tc-badge">NEW</div>
+        <div class="tc-top"><span class="tc-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><svg class="lucide lucide-clover" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" > <path d="M16.17 7.83 2 22" /> <path d="M4.02 12a2.827 2.827 0 1 1 3.81-4.17A2.827 2.827 0 1 1 12 4.02a2.827 2.827 0 1 1 4.17 3.81A2.827 2.827 0 1 1 19.98 12a2.827 2.827 0 1 1-3.81 4.17A2.827 2.827 0 1 1 12 19.98a2.827 2.827 0 1 1-4.17-3.81A1 1 0 1 1 4 12" /> <path d="m7.83 7.83 8.34 8.34" /></svg></span><div><div class="tc-name">Chance Lottery</div><div class="tc-tags"><span class="tc-tag">מפעל הפיס</span><span class="tc-tag">Analysis</span></div></div></div>
+        <div class="tc-desc">מפעל הפיס lottery analyzer. Statistics, number frequency, hot and cold numbers. Smart assistant for Israeli state lottery players.</div>
+        <span class="tc-arrow">Open →</span>
+      </a>
+      <a class="tool-card" href="vartpage/?lang=en">
+        <div class="tc-badge" data-vp="free">SOON</div>
+        <div class="tc-top"><span class="tc-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><svg class="lucide lucide-smartphone" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" > <rect width="14" height="20" x="5" y="2" rx="2" ry="2" /> <path d="M12 18h.01" /></svg></span><div><div class="tc-name">VArt Page</div><div class="tc-tags"><span class="tc-tag">🇮🇱 Israel</span><span class="tc-tag">Business</span></div></div></div>
+        <div class="tc-desc">A business page in 4 languages: services, free slots, WhatsApp booking, ready stories and a QR poster.</div>
+        <span class="tc-arrow">Take a look →</span>
+      </a>
+
+      <a data-skryt class="tool-card" href="tlush.html">
+        <div class="tc-badge">NEW</div>
+        <div class="tc-top"><span class="tc-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><svg class="lucide lucide-receipt" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" > <path d="M4 2v20l2-1 2 1 2-1 2 1 2-1 2 1 2-1 2 1V2l-2 1-2-1-2 1-2-1-2 1-2-1-2 1Z" /> <path d="M16 8h-6a2 2 0 1 0 0 4h4a2 2 0 1 1 0 4H8" /> <path d="M12 17.5v-11" /></svg></span><div><div class="tc-name">Payslip Checker</div><div class="tc-tags"><span class="tc-tag">🇮🇱 Israel</span><span class="tc-tag">Salary</span><span class="tc-tag">AI</span></div></div></div>
+        <div class="tc-desc">Upload a photo or PDF of your payslip — AI will verify calculations, taxes and overtime and explain everything in plain language.</div>
+        <span class="tc-arrow">Check →</span>
+      </a>
+      <a class="tool-card" href="game/">
+        <div class="tc-badge">NEW</div>
+        <div class="tc-top"><span class="tc-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><svg class="lucide lucide-swords" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" > <polyline points="14.5 17.5 3 6 3 3 6 3 17.5 14.5" /> <line x1="13" x2="19" y1="19" y2="13" /> <line x1="16" x2="20" y1="16" y2="20" /> <line x1="19" x2="21" y1="21" y2="19" /> <polyline points="14.5 6.5 18 3 21 3 21 6 17.5 9.5" /> <line x1="5" x2="9" y1="14" y2="18" /> <line x1="7" x2="4" y1="17" y2="20" /> <line x1="3" x2="5" y1="19" y2="21" /></svg></span><div><div class="tc-name">Anime World</div><div class="tc-tags"><span class="tc-tag">Games</span><span class="tc-tag">RPG</span></div></div></div>
+        <div class="tc-desc">Open-world anime RPG: heroes, bosses, an arena, pets and your own home.</div>
+        <span class="tc-arrow">Play →</span>
+      </a>
+      <a class="tool-card" href="legends/">
+        <div class="tc-badge">NEW</div>
+        <div class="tc-top"><span class="tc-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><svg class="lucide lucide-sword" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" > <polyline points="14.5 17.5 3 6 3 3 6 3 17.5 14.5" /> <line x1="13" x2="19" y1="19" y2="13" /> <line x1="16" x2="20" y1="16" y2="20" /> <line x1="19" x2="21" y1="21" y2="19" /></svg></span><div><div class="tc-name">Anime World: Legends</div><div class="tc-tags"><span class="tc-tag">Games</span><span class="tc-tag">Action RPG</span></div></div></div>
+        <div class="tc-desc">Real-time anime action RPG: a huge world, 3 classes, skills, bosses and rare gear.</div>
+        <span class="tc-arrow">Play →</span>
+      </a>
+
+      <a class="tool-card" href="chat/">
+        <div class="tc-badge">NEW</div>
+        <div class="tc-top"><span class="tc-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><svg class="lucide lucide-messages-square" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" > <path d="M14 9a2 2 0 0 1-2 2H6l-4 4V4a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2z" /> <path d="M18 9h2a2 2 0 0 1 2 2v11l-4-4h-6a2 2 0 0 1-2-2v-1" /></svg></span><div><div class="tc-name">VArt Chat</div><div class="tc-tags"><span class="tc-tag">Chat</span><span class="tc-tag">Anonymous</span></div></div></div>
+        <div class="tc-desc">Anonymous chat with no sign-up: rooms, private messages, photos, voice and video calls. Close the page and everything is gone.</div>
+        <span class="tc-arrow">Open →</span>
+      </a>
+
+      <a class="tool-card" href="puzzle/">
+        <div class="tc-badge">NEW</div>
+        <div class="tc-top"><span class="tc-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><svg class="lucide lucide-puzzle" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" > <path d="M15.39 4.39a1 1 0 0 0 1.68-.474 2.5 2.5 0 1 1 3.014 3.015 1 1 0 0 0-.474 1.68l1.683 1.682a2.414 2.414 0 0 1 0 3.414L19.61 15.39a1 1 0 0 1-1.68-.474 2.5 2.5 0 1 0-3.014 3.015 1 1 0 0 1 .474 1.68l-1.683 1.682a2.414 2.414 0 0 1-3.414 0L8.61 19.61a1 1 0 0 0-1.68.474 2.5 2.5 0 1 1-3.014-3.015 1 1 0 0 0 .474-1.68l-1.683-1.682a2.414 2.414 0 0 1 0-3.414L4.39 8.61a1 1 0 0 1 1.68.474 2.5 2.5 0 1 0 3.014-3.015 1 1 0 0 1-.474-1.68l1.683-1.682a2.414 2.414 0 0 1 3.414 0z" /></svg></span><div><div class="tc-name">Puzzle Hub</div><div class="tc-tags"><span class="tc-tag">Games</span><span class="tc-tag">Logic</span></div></div></div>
+        <div class="tc-desc">Puzzles and mini-games for kids and adults.</div>
+        <span class="tc-arrow">Open →</span>
+      </a>
+
+      <a class="tool-card" href="draw/">
+        <div class="tc-badge">NEW</div>
+        <div class="tc-top"><span class="tc-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><svg class="lucide lucide-palette" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" > <circle cx="13.5" cy="6.5" r=".5" fill="currentColor" /> <circle cx="17.5" cy="10.5" r=".5" fill="currentColor" /> <circle cx="8.5" cy="7.5" r=".5" fill="currentColor" /> <circle cx="6.5" cy="12.5" r=".5" fill="currentColor" /> <path d="M12 2C6.5 2 2 6.5 2 12s4.5 10 10 10c.926 0 1.648-.746 1.648-1.688 0-.437-.18-.835-.437-1.125-.29-.289-.438-.652-.438-1.125a1.64 1.64 0 0 1 1.668-1.668h1.996c3.051 0 5.555-2.503 5.555-5.554C21.965 6.012 17.461 2 12 2z" /></svg></span><div><div class="tc-name">VArt Draw</div><div class="tc-tags"><span class="tc-tag">Drawing</span><span class="tc-tag">Creative</span></div></div></div>
+        <div class="tc-desc">Draw in your browser: brushes, symmetry, coloring pages and a gallery.</div>
+        <span class="tc-arrow">Open →</span>
+      </a>
+
+      <a class="tool-card" href="timemachine/">
+        <div class="tc-badge">NEW</div>
+        <div class="tc-top"><span class="tc-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><svg class="lucide lucide-hourglass" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" > <path d="M5 22h14" /> <path d="M5 2h14" /> <path d="M17 22v-4.172a2 2 0 0 0-.586-1.414L12 12l-4.414 4.414A2 2 0 0 0 7 17.828V22" /> <path d="M7 2v4.172a2 2 0 0 0 .586 1.414L12 12l4.414-4.414A2 2 0 0 0 17 6.172V2" /></svg></span><div><div class="tc-name">Time Machine</div><div class="tc-tags"><span class="tc-tag">Games</span><span class="tc-tag">History</span></div></div></div>
+        <div class="tc-desc">Travel through 9 eras and talk to the people who lived there: Egypt, King David's Jerusalem, Rome, the Moon landing. They answer out loud.</div>
+        <span class="tc-arrow">Play →</span>
+      </a>
+
+      <a class="tool-card" href="igri/buddy/">
+        <div class="tc-badge">NEW</div>
+        <div class="tc-top"><span class="tc-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><svg class="lucide lucide-paw-print" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" > <circle cx="11" cy="4" r="2" /> <circle cx="18" cy="8" r="2" /> <circle cx="20" cy="16" r="2" /> <path d="M9 10a5 5 0 0 1 5 5v3.5a3.5 3.5 0 0 1-6.84 1.045Q6.52 17.48 4.46 16.84A3.5 3.5 0 0 1 5.5 10Z" /></svg></span><div><div class="tc-name">VArt Buddy</div><div class="tc-tags"><span class="tc-tag">Games</span><span class="tc-tag">Languages</span></div></div></div>
+        <div class="tc-desc">A pet friend who teaches Russian, English, Hebrew and Arabic. It talks out loud, grows and gets new outfits as you learn words.</div>
+        <span class="tc-arrow">Play →</span>
+      </a>
+
+      <a class="tool-card" href="programi/iptv/">
+        <div class="tc-badge">NEW</div>
+        <div class="tc-top"><span class="tc-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><svg class="lucide lucide-tv" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" > <rect width="20" height="15" x="2" y="7" rx="2" ry="2" /> <polyline points="17 2 12 7 7 2" /></svg></span><div><div class="tc-name">IPTV Player</div><div class="tc-tags"><span class="tc-tag">IPTV</span><span class="tc-tag">M3U</span></div></div></div>
+        <div class="tc-desc">Play your own M3U playlists in the browser: file or link, favorites and channel check. No channels included. Interface in Russian.</div>
+        <span class="tc-arrow">Open →</span>
+      </a>
+
+      <a class="tool-card" href="kino/">
+        <div class="tc-badge">Free</div>
+        <div class="tc-top"><span class="tc-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><svg class="lucide lucide-clapperboard" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" > <path d="M20.2 6 3 11l-.9-2.4c-.3-1.1.3-2.2 1.3-2.5l13.5-4c1.1-.3 2.2.3 2.5 1.3Z" /> <path d="m6.2 5.3 3.1 3.9" /> <path d="m12.4 3.4 3.1 4" /> <path d="M3 11h18v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2Z" /></svg></span><div><div class="tc-name">VArt Kino</div><div class="tc-tags"><span class="tc-tag">🇮🇱 Israel</span><span class="tc-tag">Movies</span><span class="tc-tag">Cartoons</span></div></div></div>
+        <div class="tc-desc">Free movies and cartoons, no sign-up. The subscription does not apply to Kino. Russian and Hebrew.</div>
+        <span class="tc-arrow">Open →</span>
+      </a>
+      <a class="tool-card" href="pdf-editor.html">
+        <div class="tc-badge">NEW</div>
+        <div class="tc-top"><span class="tc-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><svg class="lucide lucide-file-pen-line" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" > <path d="m18 5-2.414-2.414A2 2 0 0 0 14.172 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2" /> <path d="M21.378 12.626a1 1 0 0 0-3.004-3.004l-4.01 4.012a2 2 0 0 0-.506.854l-.837 2.87a.5.5 0 0 0 .62.62l2.87-.837a2 2 0 0 0 .854-.506z" /> <path d="M8 18h1" /></svg></span><div><div class="tc-name">Document Editor</div><div class="tc-tags"><span class="tc-tag">PDF</span><span class="tc-tag">Word</span><span class="tc-tag">Excel</span></div></div></div>
+        <div class="tc-desc">Edit, sign and annotate PDF, Word and Excel files right in your browser. <span data-vp="free">Free, no sign-up.</span><span data-vp="paid">Included in the subscription.</span></div>
+        <span class="tc-arrow">Open →</span>
+      </a>
+      <a data-skryt class="tool-card tool-card-reelcoach" href="https://reel-coach.vercel.app" target="_blank" rel="noopener">
+        <div class="tc-badge">NEW</div>
+        <div class="tc-top"><span class="tc-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><svg class="lucide lucide-dumbbell" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" > <path d="M14.4 14.4 9.6 9.6" /> <path d="M18.657 21.485a2 2 0 1 1-2.829-2.828l-1.767 1.768a2 2 0 1 1-2.829-2.829l6.364-6.364a2 2 0 1 1 2.829 2.829l-1.768 1.767a2 2 0 1 1 2.828 2.829z" /> <path d="m21.5 21.5-1.4-1.4" /> <path d="M3.9 3.9 2.5 2.5" /> <path d="M6.404 12.768a2 2 0 1 1-2.829-2.829l1.768-1.767a2 2 0 1 1-2.828-2.829l2.828-2.828a2 2 0 1 1 2.829 2.828l1.767-1.768a2 2 0 1 1 2.829 2.829z" /></svg></span><div><div class="tc-name">ReelCoach — AI for Coaches</div><div class="tc-tags"><span class="tc-tag">AI</span><span class="tc-tag">Instagram</span><span class="tc-tag">Coaches</span></div></div></div>
+        <div class="tc-desc">AI assistant for fitness trainers and coaches: captions, Reels hooks, profile audit, and a weekly content plan — in your own voice.</div>
+        <span class="tc-arrow">Open →</span>
+      </a>
+      <a data-skryt class="tool-card" href="https://invest-theta-bay.vercel.app/" target="_blank" rel="noopener">
+        <div class="tc-top"><span class="tc-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><svg class="lucide lucide-chart-line" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" > <path d="M3 3v16a2 2 0 0 0 2 2h16" /> <path d="m19 9-5 5-4-4-3 3" /></svg></span><div><div class="tc-name">Invest Vault</div><div class="tc-tags"><span class="tc-tag">🔐 Private</span></div></div></div>
+        <div class="tc-desc">Personal stock/ETF/crypto market analyzer and recommendations.</div>
+        <span class="tc-arrow">Open →</span>
+      </a>
+      <a data-skryt class="tool-card" href="ourworld.html">
+        <div class="tc-top"><span class="tc-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><svg class="lucide lucide-flower-2" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" > <path d="M12 5a3 3 0 1 1 3 3m-3-3a3 3 0 1 0-3 3m3-3v1M9 8a3 3 0 1 0 3 3M9 8h1m5 0a3 3 0 1 1-3 3m3-3h-1m-2 3v-1" /> <circle cx="12" cy="8" r="2" /> <path d="M12 10v12" /> <path d="M12 22c4.2 0 7-1.667 7-5-4.2 0-7 1.667-7 5Z" /> <path d="M12 22c-4.2 0-7-1.667-7-5 4.2 0 7 1.667 7 5Z" /></svg></span><div><div class="tc-name">OurWorld</div><div class="tc-tags"><span class="tc-tag">🔐 Private</span></div></div></div>
+        <div class="tc-desc">Personal private project. Access by invitation only.</div>
+        <span class="tc-arrow">Open →</span>
+      </a>
+    </div>
+
+    <div class="section-title">Israeli Labor Law 2026</div>
+    <div class="info-grid">
+      <div class="info-card"><h3>Minimum Wage</h3><span class="highlight-val">₪35.40/h</span><p>Minimum wage from April 2026. Monthly minimum: ₪6,443.85. Employer must pay no less by law.</p></div>
+      <div class="info-card"><h3>Overtime Rates</h3><span class="highlight-val">125% / 150%</span><p>First 2 overtime hours: 125% of rate. Every subsequent hour: 150%. Shabbat and holidays: minimum 150%.</p></div>
+      <div class="info-card"><h3>Working Week Limit</h3><span class="highlight-val">42 hours</span><p>Maximum working week for private sector. Day: 8.6 hours (Friday: 7.6 hours). Public sector: 40 hours/week.</p></div>
+    </div>
+
+    <div class="section-title">Articles</div>
+    <div class="articles-list">
+      <a class="article-preview" href="blog.html"><div><div class="ap-title">Overtime in Israel: Complete Guide 2026</div><div class="ap-desc">How to correctly calculate overtime, pay rates, where to file complaints</div></div><span class="ap-arrow">→</span></a>
+      <a class="article-preview" href="blog.html"><div><div class="ap-title">Minimum Wage in Israel 2026: Everything You Need to Know</div><div class="ap-desc">Current rates by industry, collective agreements, worker rights</div></div><span class="ap-arrow">→</span></a>
+    </div>
+
+    <div class="about-snippet">
+      <div class="as-avatar" aria-hidden="true">VA</div>
+      <div>
+        <h3>About VArt Tools</h3>
+        <p>I'm Arthur — a developer from Israel. I built these tools to help everyone living in Israel navigate local laws, find work, and make life a little easier. The site is available in Russian, Hebrew and English. <span data-vp="free">Everything is free, no registration needed.</span><span data-vp="paid">Kino is free; the other tools come with one subscription: $12 per year, first 7 days free.</span></p>
+        <p style="margin-top:8px"><a href="about.html">More about the project</a> · <a href="https://ko-fi.com/varthur" target="_blank">☕ Support on Ko-fi</a></p>
+      </div>
+    </div>
+  </main>
+
+</div>
+
+<!-- ===== HEBREW ===== -->
+<div class="lang-section" id="lang-he" dir="rtl">
+
+  <section class="hero">
+    <div class="hero-content">
+      <div class="hero-badge">🇮🇱 כלים לישראל</div>
+      <h1>כלי אינטרנט חינמיים<br>ל<span>חיים בישראל</span></h1>
+      <p data-vp="free">עוקב שעות עבודה, רדיו אונליין, חיפוש עבודה ועוד — הכל חינם, ללא הרשמה, בשלוש שפות</p>
+      <p data-vp="paid">עוקב שעות עבודה, רדיו אונליין, משחקים, ציור, עורך מסמכים ועוד. מנוי אחד לכל הכלים: $12 לשנה. 7 הימים הראשונים בחינם. Kino נשאר חינם.</p>
+      <div class="hero-stats">
+        <div class="hero-stat"><span class="val">8+</span><span class="lbl">כלים</span></div>
+        <div class="hero-stat"><span class="val">3</span><span class="lbl">שפות</span></div>
+        <div class="hero-stat" data-vp="free"><span class="val">100%</span><span class="lbl">חינם</span></div>
+        <div class="hero-stat" data-vp="free"><span class="val">0</span><span class="lbl">הרשמות</span></div>
+        <div class="hero-stat" data-vp="paid"><span class="val">$12</span><span class="lbl">לשנה</span></div>
+        <div class="hero-stat" data-vp="paid"><span class="val">7</span><span class="lbl">ימים חינם</span></div>
+      </div>
+    </div>
+  </section>
+
+  <main>
+    <div class="section-title">כל הכלים</div>
+    <div class="tools-grid">
+      <a class="tool-card" href="work-tracker.html">
+        <div class="tc-top"><span class="tc-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><svg class="lucide lucide-clock" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" > <circle cx="12" cy="12" r="10" /> <polyline points="12 6 12 12 16 14" /></svg></span><div><div class="tc-name">מעקב שעות עבודה</div><div class="tc-tags"><span class="tc-tag">🇮🇱 ישראל</span><span class="tc-tag">שכר</span><span class="tc-tag">חוק</span></div></div></div>
+        <div class="tc-desc">מעקב מדויק של שעות עבודה לפי חוק העבודה הישראלי. חישוב אוטומטי של שעות נוספות (125%/150%), עבודת שבת ושישי. עדכני לאפריל 2026: מינימום ₪35.40/שעה.</div>
+        <span class="tc-arrow">פתח ←</span>
+      </a>
+      <a class="tool-card" href="radio.html">
+        <div class="tc-top"><span class="tc-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><svg class="lucide lucide-radio" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" > <path d="M4.9 19.1C1 15.2 1 8.8 4.9 4.9" /> <path d="M7.8 16.2c-2.3-2.3-2.3-6.1 0-8.5" /> <circle cx="12" cy="12" r="2" /> <path d="M16.2 7.8c2.3 2.3 2.3 6.1 0 8.5" /> <path d="M19.1 4.9C23 8.8 23 15.1 19.1 19" /></svg></span><div><div class="tc-name">רדיו אונליין</div><div class="tc-tags"><span class="tc-tag">🇺🇦</span><span class="tc-tag">🇷🇺</span><span class="tc-tag">🇮🇱</span><span class="tc-tag">🇺🇸</span></div></div></div>
+        <div class="tc-desc">האזן לתחנות הרדיו האהובות עליך אונליין: אוקראיניות, רוסיות, ישראליות ואמריקאיות. עובד ישירות בדפדפן ללא התקנת אפליקציות. שידור חי 24/7.</div>
+        <span class="tc-arrow">האזן ←</span>
+      </a>
+      <a data-skryt class="tool-card tool-card-music" href="https://va-music-one.vercel.app" target="_blank" rel="noopener">
+        <div class="tc-badge">חדש</div>
+        <div class="tc-top"><span class="tc-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><svg class="lucide lucide-music" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" > <path d="M9 18V5l12-2v13" /> <circle cx="6" cy="18" r="3" /> <circle cx="18" cy="16" r="3" /></svg></span><div><div class="tc-name">MusicHub - מוזיקה</div><div class="tc-tags"><span class="tc-tag">חינם</span><span class="tc-tag">אמנים</span><span class="tc-tag">פלייליסטים</span></div></div></div>
+        <div class="tc-desc">העלה, האזן והורד מוזיקה בחינם. פלייליסטים, חיפוש שירים ותמיכה באמנים עצמאיים באמצעות תרומות.</div>
+        <span class="tc-arrow">האזן ←</span>
+      </a>
+      <a class="tool-card" href="jobsil.html">
+        <div class="tc-badge">חדש</div>
+        <div class="tc-top"><span class="tc-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><svg class="lucide lucide-briefcase" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" > <path d="M16 20V4a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16" /> <rect width="20" height="14" x="2" y="6" rx="2" /></svg></span><div><div class="tc-name">עבודה בישראל</div><div class="tc-tags"><span class="tc-tag">🇮🇱 משרות</span></div></div></div>
+        <div class="tc-desc">חיפוש עבודה בשוק העבודה הישראלי. משרות עדכניות למומחים דוברי רוסית בישראל. חיפוש וסינון נוח לפי עיר ומקצוע.</div>
+        <span class="tc-arrow">חפש עבודה ←</span>
+      </a>
+      <a data-skryt class="tool-card" href="dealzone.html">
+        <div class="tc-badge">חדש</div>
+        <div class="tc-top"><span class="tc-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><svg class="lucide lucide-badge-percent" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" > <path d="M3.85 8.62a4 4 0 0 1 4.78-4.77 4 4 0 0 1 6.74 0 4 4 0 0 1 4.78 4.78 4 4 0 0 1 0 6.74 4 4 0 0 1-4.77 4.78 4 4 0 0 1-6.75 0 4 4 0 0 1-4.78-4.77 4 4 0 0 1 0-6.76Z" /> <path d="m15 9-6 6" /> <path d="M9 9h.01" /> <path d="M15 15h.01" /></svg></span><div><div class="tc-name">DealZone — מבצעים</div><div class="tc-tags"><span class="tc-tag">🇮🇱 ישראל</span><span class="tc-tag">הנחות</span></div></div></div>
+        <div class="tc-desc">מבצעים חמים, קידומי מכירות והצעות מיוחדות בישראל. חסכו על קניות עם מבצעי פרומו עדכניים מהחנויות והשירותים הטובים ביותר בארץ.</div>
+        <span class="tc-arrow">ראה מבצעים ←</span>
+      </a>
+      <a class="tool-card" href="chance.html">
+        <div class="tc-badge">חדש</div>
+        <div class="tc-top"><span class="tc-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><svg class="lucide lucide-clover" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" > <path d="M16.17 7.83 2 22" /> <path d="M4.02 12a2.827 2.827 0 1 1 3.81-4.17A2.827 2.827 0 1 1 12 4.02a2.827 2.827 0 1 1 4.17 3.81A2.827 2.827 0 1 1 19.98 12a2.827 2.827 0 1 1-3.81 4.17A2.827 2.827 0 1 1 12 19.98a2.827 2.827 0 1 1-4.17-3.81A1 1 0 1 1 4 12" /> <path d="m7.83 7.83 8.34 8.34" /></svg></span><div><div class="tc-name">צ'אנס - לוטו</div><div class="tc-tags"><span class="tc-tag">מפעל הפיס</span></div></div></div>
+        <div class="tc-desc">מנתח הגרלות מפעל הפיס. סטטיסטיקה, תדירות מספרים, מספרים חמים וקרים. עוזר חכם לשחקני הלוטו הישראלי הממלכתי.</div>
+        <span class="tc-arrow">פתח ←</span>
+      </a>
+      <a class="tool-card" href="vartpage/?lang=he">
+        <div class="tc-badge" data-vp="free">בקרוב</div>
+        <div class="tc-top"><span class="tc-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><svg class="lucide lucide-smartphone" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" > <rect width="14" height="20" x="5" y="2" rx="2" ry="2" /> <path d="M12 18h.01" /></svg></span><div><div class="tc-name">VArt Page</div><div class="tc-tags"><span class="tc-tag">🇮🇱 ישראל</span><span class="tc-tag">עסקים</span></div></div></div>
+        <div class="tc-desc">דף עסקי ב-4 שפות: שירותים, תורים פנויים, הזמנה בוואטסאפ, סטורי מוכן ופוסטר QR.</div>
+        <span class="tc-arrow">להצצה ←</span>
+      </a>
+
+      <a data-skryt class="tool-card" href="tlush.html">
+        <div class="tc-badge">חדש</div>
+        <div class="tc-top"><span class="tc-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><svg class="lucide lucide-receipt" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" > <path d="M4 2v20l2-1 2 1 2-1 2 1 2-1 2 1 2-1 2 1V2l-2 1-2-1-2 1-2-1-2 1-2-1-2 1Z" /> <path d="M16 8h-6a2 2 0 1 0 0 4h4a2 2 0 1 1 0 4H8" /> <path d="M12 17.5v-11" /></svg></span><div><div class="tc-name">בדיקת תלוש שכר</div><div class="tc-tags"><span class="tc-tag">🇮🇱 ישראל</span><span class="tc-tag">שכר</span><span class="tc-tag">AI</span></div></div></div>
+        <div class="tc-desc">העלה תמונה או PDF של התלוש — הבינה המלאכותית תבדוק את נכונות החישובים, המסים והשעות הנוספות ותסביר בשפה פשוטה.</div>
+        <span class="tc-arrow">בדוק ←</span>
+      </a>
+      <a class="tool-card" href="game/">
+        <div class="tc-badge">NEW</div>
+        <div class="tc-top"><span class="tc-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><svg class="lucide lucide-swords" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" > <polyline points="14.5 17.5 3 6 3 3 6 3 17.5 14.5" /> <line x1="13" x2="19" y1="19" y2="13" /> <line x1="16" x2="20" y1="16" y2="20" /> <line x1="19" x2="21" y1="21" y2="19" /> <polyline points="14.5 6.5 18 3 21 3 21 6 17.5 9.5" /> <line x1="5" x2="9" y1="14" y2="18" /> <line x1="7" x2="4" y1="17" y2="20" /> <line x1="3" x2="5" y1="19" y2="21" /></svg></span><div><div class="tc-name">Anime World</div><div class="tc-tags"><span class="tc-tag">משחקים</span><span class="tc-tag">RPG</span></div></div></div>
+        <div class="tc-desc">משחק תפקידים אנימה בעולם פתוח: גיבורים, בוסים, זירה, חיות מחמד ובית משלכם.</div>
+        <span class="tc-arrow">לשחק ←</span>
+      </a>
+      <a class="tool-card" href="legends/">
+        <div class="tc-badge">NEW</div>
+        <div class="tc-top"><span class="tc-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><svg class="lucide lucide-sword" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" > <polyline points="14.5 17.5 3 6 3 3 6 3 17.5 14.5" /> <line x1="13" x2="19" y1="19" y2="13" /> <line x1="16" x2="20" y1="16" y2="20" /> <line x1="19" x2="21" y1="21" y2="19" /></svg></span><div><div class="tc-name">Anime World: Legends</div><div class="tc-tags"><span class="tc-tag">משחקים</span><span class="tc-tag">Action RPG</span></div></div></div>
+        <div class="tc-desc">משחק אקשן אנימה בזמן אמת: עולם ענק, 3 מחלקות, יכולות, בוסים וציוד נדיר.</div>
+        <span class="tc-arrow">לשחק ←</span>
+      </a>
+
+      <a class="tool-card" href="chat/">
+        <div class="tc-badge">NEW</div>
+        <div class="tc-top"><span class="tc-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><svg class="lucide lucide-messages-square" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" > <path d="M14 9a2 2 0 0 1-2 2H6l-4 4V4a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2z" /> <path d="M18 9h2a2 2 0 0 1 2 2v11l-4-4h-6a2 2 0 0 1-2-2v-1" /></svg></span><div><div class="tc-name">VArt Chat</div><div class="tc-tags"><span class="tc-tag">צ׳אט</span><span class="tc-tag">אנונימי</span></div></div></div>
+        <div class="tc-desc">צ׳אט אנונימי בלי הרשמה: חדרים, הודעות פרטיות, תמונות, שיחות קול ווידאו. סוגרים את הדף והכל נמחק.</div>
+        <span class="tc-arrow">פתיחה ←</span>
+      </a>
+
+      <a class="tool-card" href="puzzle/">
+        <div class="tc-badge">NEW</div>
+        <div class="tc-top"><span class="tc-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><svg class="lucide lucide-puzzle" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" > <path d="M15.39 4.39a1 1 0 0 0 1.68-.474 2.5 2.5 0 1 1 3.014 3.015 1 1 0 0 0-.474 1.68l1.683 1.682a2.414 2.414 0 0 1 0 3.414L19.61 15.39a1 1 0 0 1-1.68-.474 2.5 2.5 0 1 0-3.014 3.015 1 1 0 0 1 .474 1.68l-1.683 1.682a2.414 2.414 0 0 1-3.414 0L8.61 19.61a1 1 0 0 0-1.68.474 2.5 2.5 0 1 1-3.014-3.015 1 1 0 0 0 .474-1.68l-1.683-1.682a2.414 2.414 0 0 1 0-3.414L4.39 8.61a1 1 0 0 1 1.68.474 2.5 2.5 0 1 0 3.014-3.015 1 1 0 0 1-.474-1.68l1.683-1.682a2.414 2.414 0 0 1 3.414 0z" /></svg></span><div><div class="tc-name">Puzzle Hub</div><div class="tc-tags"><span class="tc-tag">משחקים</span><span class="tc-tag">לוגיקה</span></div></div></div>
+        <div class="tc-desc">חידות ומיני-משחקים לילדים ולמבוגרים.</div>
+        <span class="tc-arrow">פתיחה ←</span>
+      </a>
+
+      <a class="tool-card" href="draw/">
+        <div class="tc-badge">NEW</div>
+        <div class="tc-top"><span class="tc-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><svg class="lucide lucide-palette" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" > <circle cx="13.5" cy="6.5" r=".5" fill="currentColor" /> <circle cx="17.5" cy="10.5" r=".5" fill="currentColor" /> <circle cx="8.5" cy="7.5" r=".5" fill="currentColor" /> <circle cx="6.5" cy="12.5" r=".5" fill="currentColor" /> <path d="M12 2C6.5 2 2 6.5 2 12s4.5 10 10 10c.926 0 1.648-.746 1.648-1.688 0-.437-.18-.835-.437-1.125-.29-.289-.438-.652-.438-1.125a1.64 1.64 0 0 1 1.668-1.668h1.996c3.051 0 5.555-2.503 5.555-5.554C21.965 6.012 17.461 2 12 2z" /></svg></span><div><div class="tc-name">VArt Draw</div><div class="tc-tags"><span class="tc-tag">ציור</span><span class="tc-tag">יצירה</span></div></div></div>
+        <div class="tc-desc">ציור בדפדפן: מברשות, סימטריה, דפי צביעה וגלריה.</div>
+        <span class="tc-arrow">פתיחה ←</span>
+      </a>
+
+      <a class="tool-card" href="timemachine/">
+        <div class="tc-badge">חדש</div>
+        <div class="tc-top"><span class="tc-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><svg class="lucide lucide-hourglass" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" > <path d="M5 22h14" /> <path d="M5 2h14" /> <path d="M17 22v-4.172a2 2 0 0 0-.586-1.414L12 12l-4.414 4.414A2 2 0 0 0 7 17.828V22" /> <path d="M7 2v4.172a2 2 0 0 0 .586 1.414L12 12l4.414-4.414A2 2 0 0 0 17 6.172V2" /></svg></span><div><div class="tc-name">מכונת הזמן</div><div class="tc-tags"><span class="tc-tag">משחקים</span><span class="tc-tag">היסטוריה</span></div></div></div>
+        <div class="tc-desc">מסע ב-9 תקופות ושיחה עם האנשים שחיו בהן: מצרים, ירושלים של דוד המלך, רומא, הנחיתה על הירח. הם עונים בקול.</div>
+        <span class="tc-arrow">לשחק ←</span>
+      </a>
+
+      <a class="tool-card" href="igri/buddy/">
+        <div class="tc-badge">חדש</div>
+        <div class="tc-top"><span class="tc-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><svg class="lucide lucide-paw-print" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" > <circle cx="11" cy="4" r="2" /> <circle cx="18" cy="8" r="2" /> <circle cx="20" cy="16" r="2" /> <path d="M9 10a5 5 0 0 1 5 5v3.5a3.5 3.5 0 0 1-6.84 1.045Q6.52 17.48 4.46 16.84A3.5 3.5 0 0 1 5.5 10Z" /></svg></span><div><div class="tc-name">VArt Buddy</div><div class="tc-tags"><span class="tc-tag">משחקים</span><span class="tc-tag">שפות</span></div></div></div>
+        <div class="tc-desc">חבר-חיית מחמד שמלמד רוסית, אנגלית, עברית וערבית. מדבר בקול, גדל ומקבל בגדים חדשים כשלומדים מילים.</div>
+        <span class="tc-arrow">לשחק ←</span>
+      </a>
+
+      <a class="tool-card" href="programi/iptv/">
+        <div class="tc-badge">חדש</div>
+        <div class="tc-top"><span class="tc-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><svg class="lucide lucide-tv" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" > <rect width="20" height="15" x="2" y="7" rx="2" ry="2" /> <polyline points="17 2 12 7 7 2" /></svg></span><div><div class="tc-name">נגן IPTV</div><div class="tc-tags"><span class="tc-tag">IPTV</span><span class="tc-tag">M3U</span></div></div></div>
+        <div class="tc-desc">צפו ברשימות ה-M3U שלכם בדפדפן: קובץ או קישור, מועדפים ובדיקת ערוצים. הנגן לא כולל ערוצים. הממשק ברוסית.</div>
+        <span class="tc-arrow">פתח ←</span>
+      </a>
+
+      <a class="tool-card" href="kino/">
+        <div class="tc-badge">חינם</div>
+        <div class="tc-top"><span class="tc-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><svg class="lucide lucide-clapperboard" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" > <path d="M20.2 6 3 11l-.9-2.4c-.3-1.1.3-2.2 1.3-2.5l13.5-4c1.1-.3 2.2.3 2.5 1.3Z" /> <path d="m6.2 5.3 3.1 3.9" /> <path d="m12.4 3.4 3.1 4" /> <path d="M3 11h18v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2Z" /></svg></span><div><div class="tc-name">VArt Kino</div><div class="tc-tags"><span class="tc-tag">🇮🇱 ישראל</span><span class="tc-tag">סרטים</span><span class="tc-tag">מצוירים</span></div></div></div>
+        <div class="tc-desc">סרטים וסרטים מצוירים בחינם, ללא הרשמה. המנוי אינו חל על Kino. רוסית ועברית.</div>
+        <span class="tc-arrow">פתח ←</span>
+      </a>
+      <a class="tool-card" href="pdf-editor.html">
+        <div class="tc-badge">חדש</div>
+        <div class="tc-top"><span class="tc-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><svg class="lucide lucide-file-pen-line" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" > <path d="m18 5-2.414-2.414A2 2 0 0 0 14.172 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2" /> <path d="M21.378 12.626a1 1 0 0 0-3.004-3.004l-4.01 4.012a2 2 0 0 0-.506.854l-.837 2.87a.5.5 0 0 0 .62.62l2.87-.837a2 2 0 0 0 .854-.506z" /> <path d="M8 18h1" /></svg></span><div><div class="tc-name">עורך מסמכים</div><div class="tc-tags"><span class="tc-tag">PDF</span><span class="tc-tag">Word</span><span class="tc-tag">Excel</span></div></div></div>
+        <div class="tc-desc">ערוך, חתום והוסף הערות לקבצי PDF, Word ו-Excel ישירות בדפדפן. <span data-vp="free">בחינם, ללא הרשמה.</span><span data-vp="paid">כלול במנוי.</span></div>
+        <span class="tc-arrow">פתח ←</span>
+      </a>
+      <a data-skryt class="tool-card tool-card-reelcoach" href="https://reel-coach.vercel.app" target="_blank" rel="noopener">
+        <div class="tc-badge">חדש</div>
+        <div class="tc-top"><span class="tc-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><svg class="lucide lucide-dumbbell" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" > <path d="M14.4 14.4 9.6 9.6" /> <path d="M18.657 21.485a2 2 0 1 1-2.829-2.828l-1.767 1.768a2 2 0 1 1-2.829-2.829l6.364-6.364a2 2 0 1 1 2.829 2.829l-1.768 1.767a2 2 0 1 1 2.828 2.829z" /> <path d="m21.5 21.5-1.4-1.4" /> <path d="M3.9 3.9 2.5 2.5" /> <path d="M6.404 12.768a2 2 0 1 1-2.829-2.829l1.768-1.767a2 2 0 1 1-2.828-2.829l2.828-2.828a2 2 0 1 1 2.829 2.828l1.767-1.768a2 2 0 1 1 2.829 2.829z" /></svg></span><div><div class="tc-name">ReelCoach - AI למאמנים</div><div class="tc-tags"><span class="tc-tag">AI</span><span class="tc-tag">אינסטגרם</span><span class="tc-tag">מאמנים</span></div></div></div>
+        <div class="tc-desc">עוזר AI למאמני כושר: כיתובים, הוקים לרילס, בדיקת פרופיל ותוכנית תוכן שבועית — בקול החשבון שלך.</div>
+        <span class="tc-arrow">פתח ←</span>
+      </a>
+      <a data-skryt class="tool-card" href="https://invest-theta-bay.vercel.app/" target="_blank" rel="noopener">
+        <div class="tc-top"><span class="tc-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><svg class="lucide lucide-chart-line" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" > <path d="M3 3v16a2 2 0 0 0 2 2h16" /> <path d="m19 9-5 5-4-4-3 3" /></svg></span><div><div class="tc-name">Invest Vault</div><div class="tc-tags"><span class="tc-tag">🔐 פרטי</span></div></div></div>
+        <div class="tc-desc">מנתח שוק אישי למניות, ETF וקריפטו.</div>
+        <span class="tc-arrow">פתח ←</span>
+      </a>
+      <a data-skryt class="tool-card" href="ourworld.html">
+        <div class="tc-top"><span class="tc-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><svg class="lucide lucide-flower-2" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" > <path d="M12 5a3 3 0 1 1 3 3m-3-3a3 3 0 1 0-3 3m3-3v1M9 8a3 3 0 1 0 3 3M9 8h1m5 0a3 3 0 1 1-3 3m3-3h-1m-2 3v-1" /> <circle cx="12" cy="8" r="2" /> <path d="M12 10v12" /> <path d="M12 22c4.2 0 7-1.667 7-5-4.2 0-7 1.667-7 5Z" /> <path d="M12 22c-4.2 0-7-1.667-7-5 4.2 0 7 1.667 7 5Z" /></svg></span><div><div class="tc-name">OurWorld</div><div class="tc-tags"><span class="tc-tag">🔐 פרטי</span></div></div></div>
+        <div class="tc-desc">פרויקט אישי סגור. גישה בהזמנה בלבד.</div>
+        <span class="tc-arrow">פתח ←</span>
+      </a>
+    </div>
+
+    <div class="section-title">דיני עבודה ישראל 2026</div>
+    <div class="info-grid">
+      <div class="info-card"><h3>שכר מינימום</h3><span class="highlight-val">₪35.40/שעה</span><p>שכר מינימום מאפריל 2026. מינימום חודשי: ₪6,443.85. המעסיק חייב לשלם לפחות לפי חוק.</p></div>
+      <div class="info-card"><h3>שעות נוספות</h3><span class="highlight-val">125% / 150%</span><p>2 שעות נוספות ראשונות: 125% מהשכר. כל שעה נוספת לאחר מכן: 150%. שבת וחגים: מינימום 150%.</p></div>
+      <div class="info-card"><h3>גבול שבוע עבודה</h3><span class="highlight-val">42 שעות</span><p>שבוע עבודה מקסימלי במגזר הפרטי. יום: 8.6 שעות (שישי: 7.6 שעות). מגזר ציבורי: 40 שעות/שבוע.</p></div>
+    </div>
+
+    <div class="section-title">מאמרים</div>
+    <div class="articles-list">
+      <a class="article-preview" href="blog.html"><div><div class="ap-title">שעות נוספות בישראל: מדריך מלא 2026</div><div class="ap-desc">כיצד לחשב שעות נוספות, שיעורי תשלום, היכן להגיש תלונות</div></div><span class="ap-arrow">←</span></a>
+      <a class="article-preview" href="blog.html"><div><div class="ap-title">שכר מינימום בישראל 2026: כל מה שצריך לדעת</div><div class="ap-desc">שיעורים עדכניים לפי ענף, הסכמים קיבוציים, זכויות עובדים</div></div><span class="ap-arrow">←</span></a>
+    </div>
+
+    <div class="about-snippet">
+      <div class="as-avatar" aria-hidden="true">VA</div>
+      <div>
+        <h3>אודות VArt Tools</h3>
+        <p>אני ארתור — מפתח מישראל. יצרתי כלים אלה כדי לעזור לכל תושבי ישראל להתמצא בחוקים המקומיים, למצוא עבודה ולהפוך את החיים לקצת יותר קלים. האתר זמין ברוסית, עברית ואנגלית. <span data-vp="free">הכל חינם, ללא צורך בהרשמה.</span><span data-vp="paid">Kino חינם; שאר הכלים במנוי אחד: $12 לשנה, 7 הימים הראשונים בחינם.</span></p>
+        <p style="margin-top:8px"><a href="about.html">עוד על הפרויקט</a> · <a href="https://ko-fi.com/varthur" target="_blank">☕ תמיכה ב-Ko-fi</a></p>
+      </div>
+    </div>
+  </main>
+
+</div>
+
+<footer>
+  <div class="links">
+    <a href="/">Главная / Home</a>
+    <a href="about.html">О нас / About / אודות</a>
+    <a href="blog.html">Статьи / Articles / מאמרים</a>
+    <a href="privacy.html">Privacy Policy</a>
+    <a href="contact.html">Контакты / Contact</a>
+    <a href="https://ko-fi.com/varthur" target="_blank">☕ Ko-fi</a>
+    <a href="https://wa.me/972533213698" target="_blank">💬 WhatsApp</a>
+  </div>
+  <div class="copy">© 2025–2026 VArt Tools · org-va.com · <a href="https://github.com/VArt-com" target="_blank">GitHub</a></div>
+</footer>
+
+<script>
+// Оформление «Яркий журнал»: цвета и наклон карточек, бегущая строка, круглая наклейка.
+(function(){
+  var P=[['#ff4b2b','#fff8ea'],['#ffd23f','#141414'],['#2f4bff','#fff8ea'],['#3ddc97','#141414'],['#ff9ec4','#141414'],['#fffaf0','#141414'],['#b9a6ff','#141414']];
+  var R=[-1.6,1.2,1.4,-1.1,-0.8,1.5,0.9,-1.4];
+  var paid=document.documentElement.classList.contains('vp-on');
+  var RING={
+    ru:paid?'$12 В ГОД ✦ 7 ДНЕЙ БЕСПЛАТНО ✦ ':'БЕСПЛАТНО ✦ БЕЗ РЕГИСТРАЦИИ ✦ ',
+    en:paid?'$12 A YEAR ✦ 7 DAYS FREE ✦ ':'FREE TOOLS ✦ NO SIGN-UP ✦ ',
+    he:paid?'$12 לשנה ✦ 7 ימים חינם ✦ ':'כלים חינם ✦ בלי הרשמה ✦ '
+  };
+  function esc(t){return t.replace(/&/g,'&amp;').replace(/</g,'&lt;')}
+  function run(){
+    document.querySelectorAll('.lang-section').forEach(function(sec){
+      var lang=sec.id.replace('lang-','');
+      var cards=[].slice.call(sec.querySelectorAll('.tools-grid .tool-card')).filter(function(c){return !c.hasAttribute('data-skryt')});
+      cards.forEach(function(c,i){var p=P[i%P.length];c.style.setProperty('--m',p[0]);c.style.setProperty('--mt',p[1]);c.style.setProperty('--r',R[i%R.length]+'deg');if(i%5===0)c.classList.add('big')});
+      var v=sec.querySelector('.hero-stat .val');if(v&&cards.length)v.textContent=cards.length;
+      var hero=sec.querySelector('.hero'),hc=sec.querySelector('.hero-content');
+      if(hero&&!sec.querySelector('.vm-ticker')){
+        var names=cards.map(function(c){var n=c.querySelector('.tc-name');return n?esc(n.textContent.trim()):''}).filter(Boolean).join('<i>✦</i>');
+        var t=document.createElement('div');t.className='vm-ticker';t.setAttribute('aria-hidden','true');
+        t.innerHTML='<div>'+names+'<i>✦</i>'+names+'<i>✦</i></div>';
+        hero.insertAdjacentElement('afterend',t);
+      }
+      if(hc&&!hc.querySelector('.vm-stick')){
+        var he=lang==='he',ff=he?'Rubik':'Dela Gothic One',fw=he?' font-weight="900"':'';
+        var s=document.createElement('div');s.className='vm-stick';s.setAttribute('aria-hidden','true');
+        s.innerHTML='<svg viewBox="0 0 100 100"><defs><path id="vmcp-'+lang+'" d="M50,50 m-38,0 a38,38 0 1,1 76,0 a38,38 0 1,1 -76,0"/></defs><circle cx="50" cy="50" r="49" fill="#ffd23f" stroke="#141414" stroke-width="2"/><text font-family="'+ff+'"'+fw+' font-size="10" fill="#141414"'+(he?' direction="ltr"':'')+'><textPath href="#vmcp-'+lang+'" textLength="236" lengthAdjust="spacing">'+RING[lang]+'</textPath></text><text x="50" y="57" text-anchor="middle" font-family="Dela Gothic One" font-size="'+(paid?22:17)+'" fill="#ff4b2b">'+(paid?'$12':'100%')+'</text></svg>';
+        hc.insertBefore(s,hc.firstChild);
+      }
+    });
+  }
+  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',run);else run();
+})();
+
+</script>
+<script>
+function setLang(lang) {
+  document.querySelectorAll('.lang-section').forEach(el => el.classList.remove('active'));
+  document.querySelectorAll('.lang-btn').forEach(el => el.classList.remove('active'));
+  const section = document.getElementById('lang-' + lang);
+  if (section) section.classList.add('active');
+  const btn = document.querySelector(`.lang-btn[onclick="setLang('${lang}')"]`);
+  if (btn) btn.classList.add('active');
+  document.documentElement.lang = lang === 'he' ? 'he' : lang === 'en' ? 'en' : 'ru';
+  document.documentElement.dir = lang === 'he' ? 'rtl' : 'ltr';
+  localStorage.setItem('vart-lang', lang);
+}
+// Restore saved language on page load
+(function() {
+  const saved = localStorage.getItem('vart-lang');
+  const langToUse = (saved && ['ru','en','he'].includes(saved)) ? saved : 'ru';
+  setLang(langToUse);
+})();
+</script>
+
+<!-- WhatsApp floating button -->
+<a href="https://wa.me/972533213698" target="_blank"
+   style="position:fixed;bottom:24px;right:24px;z-index:9999;
+          width:56px;height:56px;border-radius:50%;
+          background:#25D366;display:flex;align-items:center;
+          justify-content:center;box-shadow:0 4px 16px rgba(37,211,102,0.4);
+          text-decoration:none;transition:transform 0.2s,box-shadow 0.2s"
+   onmouseover="this.style.transform='scale(1.1)';this.style.boxShadow='0 6px 24px rgba(37,211,102,0.6)'"
+   onmouseout="this.style.transform='scale(1)';this.style.boxShadow='0 4px 16px rgba(37,211,102,0.4)'"
+   title="Написать в WhatsApp">
+  <svg xmlns="http://www.w3.org/2000/svg" width="30" height="30" viewBox="0 0 24 24" fill="#fff">
+    <path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347z"/>
+    <path d="M12 0C5.373 0 0 5.373 0 12c0 2.123.554 4.118 1.528 5.855L0 24l6.334-1.508A11.955 11.955 0 0012 24c6.627 0 12-5.373 12-12S18.627 0 12 0zm0 21.818a9.817 9.817 0 01-5.003-1.367l-.36-.213-3.757.895.949-3.656-.235-.374A9.786 9.786 0 012.182 12C2.182 6.57 6.57 2.182 12 2.182S21.818 6.57 21.818 12 17.43 21.818 12 21.818z"/>
+  </svg>
+</a>
+
+<div data-legal-strip style="text-align:center;padding:14px 12px 22px;font-size:13px;line-height:1.9;opacity:.9"><div role="navigation" aria-label="Legal" style="display:flex;flex-wrap:wrap;justify-content:center"><a href="/privacy.html" style="color:inherit;text-decoration:underline;margin:0 8px;white-space:nowrap">Privacy · Конфиденциальность · פרטיות</a><a href="/terms.html" style="color:inherit;text-decoration:underline;margin:0 8px;white-space:nowrap">Terms · Условия · תנאי שימוש</a><a href="/accessibility.html" style="color:inherit;text-decoration:underline;margin:0 8px;white-space:nowrap">Accessibility · Доступность · נגישות</a></div></div>
+<script>window.VPGATE_SOFT=true;</script><script src="/vp-gate.js" defer></script>
+</body>
+</html>
