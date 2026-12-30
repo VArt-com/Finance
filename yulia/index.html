@@ -714,7 +714,7 @@ admT:'Добавить видеоурок',admTitle:'Название',admUrl:'�
 nEye:'Питание',nH:'Питание под <em>цель</em>',nLead:'Рассчитай калории и БЖУ и посмотри примеры рациона. Это ориентир — точный план составляется индивидуально.',
 calcT:'Калькулятор калорий и БЖУ',lSex:'Пол',female:'Женщина',male:'Мужчина',lAge:'Возраст',lH:'Рост, см',lW:'Вес, кг',lAct:'Активность',lGoal:'Цель',calc:'Рассчитать',
 resT:'Твой результат',resEmpty:'Заполни данные и нажми «Рассчитать».',kcal:'Калории в день',prot:'Белки',fat:'Жиры',carb:'Углеводы',water:'Вода',g:'г',l:'л',
-bmrNote:'Базовый обмен (BMR)',minNote:'Калории подняты до безопасного минимума.',
+bmrNote:'Базовый обмен (BMR)',minNote:'Калории подняты до безопасного минимума.',diaryBtn:'Вести дневник питания',diarySub:'Израильская база продуктов, белки, жиры, углеводы и баланс за день с учётом тренировок. Бесплатно, данные остаются на телефоне.',
 a1:'Почти без активности',a2:'1–3 тренировки в неделю',a3:'3–5 тренировок в неделю',a4:'6–7 тренировок в неделю',
 g1:'Снижение жира (рельеф)',g2:'Поддержание формы',g3:'Набор мышечной массы',
 mealT:'Пример рациона',mcut:'Рельеф',mkeep:'Поддержание',mmass:'Набор массы',
@@ -771,7 +771,7 @@ admT:'הוספת שיעור וידאו',admTitle:'כותרת',admUrl:'קישור
 nEye:'תזונה',nH:'תזונה לפי <em>מטרה</em>',nLead:'חשבו קלוריות ומקרו וראו דוגמאות לתפריט. זה כיוון — תפריט מדויק נבנה באופן אישי.',
 calcT:'מחשבון קלוריות ומקרו',lSex:'מין',female:'אישה',male:'גבר',lAge:'גיל',lH:'גובה, ס״מ',lW:'משקל, ק״ג',lAct:'פעילות',lGoal:'מטרה',calc:'חישוב',
 resT:'התוצאה שלך',resEmpty:'מלאו את הנתונים ולחצו על «חישוב».',kcal:'קלוריות ליום',prot:'חלבון',fat:'שומן',carb:'פחמימות',water:'מים',g:'גר׳',l:'ל׳',
-bmrNote:'חילוף חומרים בסיסי (BMR)',minNote:'הקלוריות הועלו למינימום בטוח.',
+bmrNote:'חילוף חומרים בסיסי (BMR)',minNote:'הקלוריות הועלו למינימום בטוח.',diaryBtn:'ניהול יומן תזונה',diarySub:'מאגר המזון הישראלי, חלבון, שומן, פחמימות ומאזן יומי כולל אימונים. בחינם, הנתונים נשארים בטלפון.',
 a1:'כמעט בלי פעילות',a2:'1–3 אימונים בשבוע',a3:'3–5 אימונים בשבוע',a4:'6–7 אימונים בשבוע',
 g1:'הורדת שומן (חיטוב)',g2:'שמירה על הכושר',g3:'עלייה במסת שריר',
 mealT:'דוגמה לתפריט',mcut:'חיטוב',mkeep:'שמירה',mmass:'מסה',
@@ -941,6 +941,9 @@ function calc(){
   const protein=w*(g<0?2.1:g>0?1.9:1.8), fat=w*(g<0?.8:.9);
   const carb=Math.max(0,(kcal-protein*4-fat*9)/4), water=w*.033;
   calcDone={bmr,kcal,protein,fat,carb,water,minNote};renderCalc();
+  /* те же данные — в дневник питания приложения (только на этом телефоне) */
+  try{const old=JSON.parse(localStorage.getItem('yfit_prof')||'null');const ai=ACT.indexOf(act);
+    localStorage.setItem('yfit_prof',JSON.stringify({sex,age,h,w,life:old&&old.life!=null?old.life:Math.min(2,Math.max(0,ai)),goal:Math.max(0,GOALS.indexOf(g)),ts:Date.now()}))}catch(e){}
 }
 function renderCalc(){
   const o=$('#calcOut');if(!calcDone){o.innerHTML=`<h3>${t('resT')}</h3><p class="lead">${t('resEmpty')}</p>`;return}
@@ -951,7 +954,8 @@ function renderCalc(){
   <div class="rbox"><span>${t('fat')}</span><b>${Math.round(r.fat)}</b> <small>${t('g')}</small></div>
   <div class="rbox"><span>${t('carb')}</span><b>${Math.round(r.carb)}</b> <small>${t('g')}</small></div>
   <div class="rbox"><span>${t('water')}</span><b>${r.water.toFixed(1)}</b> <small>${t('l')}</small></div></div>
-  ${r.minNote?`<p class="note">${t('minNote')}</p>`:''}`;
+  ${r.minNote?`<p class="note">${t('minNote')}</p>`:''}
+  <a class="btn btn-gold" style="width:100%;margin-top:14px" href="app/#/food">${t('diaryBtn')} →</a><p class="note" style="margin-top:8px">${t('diarySub')}</p>`;
 }
 $('#btnCalc').onclick=calc;
 $('#sexSeg').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;sex=b.dataset.v;$$('#sexSeg button').forEach(x=>x.classList.toggle('active',x===b));if(calcDone)calc()});

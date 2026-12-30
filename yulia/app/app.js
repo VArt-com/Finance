@@ -27,6 +27,7 @@ const I={
  share:'<circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="M8.6 10.6l6.8-4M8.6 13.4l6.8 4"/>',
  play:'<path d="M7 4l13 8-13 8z"/>',pause:'<path d="M8 4v16M16 4v16"/>',
  trash:'<path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3"/>',
+ food:'<path d="M12 7.5c-2.2-2.3-7-1.6-7 3.2C5 15 8.3 21 12 21s7-6 7-10.3c0-4.8-4.8-5.5-7-3.2z"/><path d="M12 7.5c0-2.3 1.2-3.8 3.5-4.5"/>',
  web:'<circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18"/>'
 };
 const ic=(n,w)=>`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="${w||2}" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${I[n]}</svg>`;
@@ -111,7 +112,7 @@ function popModal(){if(modals.length)history.back()}
 window.addEventListener('popstate',()=>{const c=modals.pop();if(c)c()});
 
 /* ───────── шапка и вкладки ───────── */
-const TABS=[['home','tabHome','home'],['programs','tabProg','prog'],['lib','tabLib','lib'],['progress','tabProgress','chart'],['contact','tabContact','chat']];
+const TABS=[['home','tabHome','home'],['programs','tabProg','prog'],['lib','tabLib','lib'],['food','tabFood','food'],['progress','tabProgress','chart'],['contact','tabContact','chat']];
 function renderChrome(){
   document.documentElement.lang=lang;document.documentElement.dir=lang==='he'?'rtl':'ltr';
   document.documentElement.setAttribute('data-theme',theme);
@@ -222,12 +223,14 @@ function okShow(){
   const el=$('#ovOk');if(!el.classList.contains('show')){el.classList.add('show');document.body.style.overflow='hidden';dlgOpen('#ovOk',t('okT'))}else el.setAttribute('aria-label',t('okT'))}
 function okGo(){if(!$('#ok1').checked||!$('#ok2').checked){$('#okErr').textContent=t('okE');$(!$('#ok1').checked?'#ok1':'#ok2').focus();return}
   LS.set('yfit_ok',{v:OK_V,t:new Date().toISOString()});$('#ovOk').classList.remove('show');$('#okBox').innerHTML='';document.body.style.overflow='';dlgClose()}
+const foodCtx=()=>({lang,hist,toast});
 function render(){
   const v=$('#view');
-  const views={home:viewHome,programs:viewPrograms,lib:viewLib,progress:viewProgress,contact:viewContact};
+  const views={home:viewHome,programs:viewPrograms,lib:viewLib,food:()=>window.YFood?YFood.view(foodCtx()):'',progress:viewProgress,contact:viewContact};
   v.innerHTML=(S.tab==='home'?'':`<h1 class="sr">Yulia Fit · ${t(TABS.find(x=>x[0]===S.tab)[1])}</h1>`)+(views[S.tab]||viewHome)()+legalFoot();
   press();
   renderChrome();
+  if(S.tab==='food'&&window.YFood)YFood.bind(foodCtx());
   if(S.tab==='lib'){const q=$('#q');q.addEventListener('input',()=>{S.q=q.value;const ids=Object.keys(EXI).filter(id=>(S.group==='all'||EXI[id].g===S.group)&&(!S.q.trim()||EXI[id].name.join('|').toLowerCase().indexOf(S.q.trim().toLowerCase())>=0));$('#lgrid').innerHTML=libCards(ids)})}
 }
 function go(tab,prog){
@@ -494,7 +497,7 @@ document.addEventListener('keydown',ev=>{if(ev.key==='Escape'&&modals.length)pop
 /* ───────── старт ───────── */
 function route(){
   const h=(location.hash||'').replace(/^#\/?/,'').split('/');
-  const tab=['home','programs','lib','progress','contact'].indexOf(h[0])>=0?h[0]:'home';
+  const tab=['home','programs','lib','food','progress','contact'].indexOf(h[0])>=0?h[0]:'home';
   S.tab=tab;if(tab!=='programs')S.prog=null;
   render();
   if(h[0]==='ex'&&EXI[h[1]])openSheet(h[1],[h[1]],0);

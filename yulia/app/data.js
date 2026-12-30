@@ -5,7 +5,7 @@ const APP_CFG={
   IG:'yulia_yulson',          // Instagram тренера (без @)
   SITE:'https://org-va.com/yulia/',
   DIPLOMA:false,              // диплом тренера: когда Юлия его получит, поставьте true (исчезнет пометка об учёбе)
-  VERSION:'1.1'
+  VERSION:'1.2'
 };
 
 /* «Хочу увидеть вживую». Голоса лежат в Supabase (проект vart-page, таблица yulia_video_votes): только упражнение и случайный номер устройства.
@@ -537,7 +537,7 @@ const T={ru:{
  coachBlurb:'Это авторская программа Юлии: упражнения, техника и схемы, которые она использует в работе с клиентами. Все движения показаны с пошаговой техникой и частыми ошибками.',
  homeStart:'Начать тренировку',homePrograms:'Программы',homeLib:'Упражнения',homeRules:'Как тренироваться',
  stats3:'программы',stats25:'упражнений',statsDays:'дней в неделю',
- tabHome:'Главная',tabProg:'Программы',tabLib:'Упражнения',tabProgress:'Прогресс',tabContact:'Связь',
+ tabHome:'Главная',tabProg:'Программы',tabLib:'Упражнения',tabProgress:'Прогресс',tabFood:'Питание',tabContact:'Связь',
  days:'дн/нед',weeks:'нед',level:'Уровень',goal:'Цель',forWho:'Для кого',
  day:'День',start:'Начать',startDay:'Начать тренировку',exercises:'упражнений',
  close:'Закрыть',back:'Назад',next:'Далее',prev:'Предыдущее',finish:'Завершить',
@@ -585,7 +585,7 @@ he:{
  coachBlurb:'זו התוכנית האישית של יוליה: תרגילים, טכניקה ושיטות שהיא משתמשת בהן בעבודה עם מתאמנים. כל תרגיל מוצג עם טכניקה שלב אחר שלב וטעויות נפוצות.',
  homeStart:'התחלת אימון',homePrograms:'תוכניות',homeLib:'תרגילים',homeRules:'איך מתאמנים',
  stats3:'תוכניות',stats25:'תרגילים',statsDays:'ימים בשבוע',
- tabHome:'ראשי',tabProg:'תוכניות',tabLib:'תרגילים',tabProgress:'התקדמות',tabContact:'קשר',
+ tabHome:'ראשי',tabProg:'תוכניות',tabLib:'תרגילים',tabProgress:'התקדמות',tabFood:'תזונה',tabContact:'קשר',
  days:'ימים/שבוע',weeks:'שבועות',level:'רמה',goal:'מטרה',forWho:'למי',
  day:'יום',start:'התחלה',startDay:'התחלת אימון',exercises:'תרגילים',
  close:'סגירה',back:'חזרה',next:'הבא',prev:'הקודם',finish:'סיום',

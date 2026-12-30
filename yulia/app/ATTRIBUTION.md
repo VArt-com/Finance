@@ -8,3 +8,6 @@ Also in this copy: closed-fist hand geometry (fingers curled) and figure3d.js pa
 dumbbells are placed in the fists every frame (app/figure3d.js unchanged).
 
 Hands: the anatomical one-piece hands are collapsed in this copy and replaced by a jointed procedural hand (palm, 3-segment fingers, thumb) built in figure3d.js, closed around the bar/handle; palm direction set per exercise.
+
+## Продукты дневника питания / מאגר המזון
+מאגר התזונה הלאומי («צמרת»), משרד הבריאות — data.gov.il/dataset/nutrition-database (открытые данные правительства Израиля). Загружается прямо с data.gov.il на телефон пользователя (food.js).
