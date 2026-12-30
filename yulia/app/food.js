@@ -26,7 +26,7 @@ const TX={ru:{
  g1:'Похудение',g2:'Поддержание',g3:'Набор массы',
  prot:'Белки',fat:'Жиры',carb:'Углеводы',kcal:'ккал',g:'г',min:'мин',
  meals:['Завтрак','Обед','Ужин','Перекус'],
- add:'Добавить продукт',search:'Найди продукт: курица, хумус, пита…',searchHe:'Можно писать по-русски или на иврите',
+ add:'Добавить продукт',search:'Найди продукт: курица, хумус, пита…',searchHe:'Можно писать или сказать голосом 🎤, по-русски или на иврите',
  dbLoading:'Загружаю израильскую базу продуктов (один раз, ~1 МБ)…',dbErr:'Базу продуктов не удалось загрузить. Проверь интернет и нажми «Повторить». Пока можно добавить свой продукт.',retry:'Повторить',
  dbOk:n=>`База продуктов Минздрава Израиля: ${n} продуктов. Значения на 100 г.`,
  nothing:'Ничего не нашлось. Попробуй другое слово или добавь свой продукт.',recent:'Недавние',my:'Мои продукты',
@@ -53,7 +53,7 @@ const TX={ru:{
  g1:'ירידה במשקל',g2:'שמירה',g3:'עלייה במסה',
  prot:'חלבון',fat:'שומן',carb:'פחמימות',kcal:'קק״ל',g:'גר׳',min:'דק׳',
  meals:['ארוחת בוקר','ארוחת צהריים','ארוחת ערב','נשנוש'],
- add:'הוספת מזון',search:'חפשו מזון: עוף, חומוס, פיתה…',searchHe:'אפשר לכתוב בעברית או ברוסית',
+ add:'הוספת מזון',search:'חפשו מזון: עוף, חומוס, פיתה…',searchHe:'אפשר לכתוב או לומר בקול 🎤, בעברית או ברוסית',
  dbLoading:'טוענת את מאגר המזון הישראלי (פעם אחת, כ־1 MB)…',dbErr:'לא הצלחנו לטעון את מאגר המזון. בדקו את האינטרנט ולחצו «שוב». בינתיים אפשר להוסיף מזון משלכם.',retry:'שוב',
  dbOk:n=>`מאגר המזון של משרד הבריאות: ${n} מזונות. ערכים ל־100 גרם.`,
  nothing:'לא נמצא. נסו מילה אחרת או הוסיפו מזון משלכם.',recent:'אחרונים',my:'המזונות שלי',
@@ -122,7 +122,11 @@ function saveDay(k,d){const all=days();if(!d.e.length&&!d.a.length)delete all[k]
   const ks=Object.keys(all).sort();while(ks.length>180)delete all[ks.shift()];LS.set('yfit_food',all)}
 
 /* ───── база продуктов ───── */
-function dbFromRows(rows){return {f:rows,n:rows.map(r=>norm(r[1]+' '+(r[2]||'')))}}
+const ruName=he=>window.YFoodRU?YFoodRU.ru(he):null;
+function dbFromRows(rows){return {f:rows,n:rows.map(r=>norm(r[1]+' '+(r[2]||'')+' '+(ruName(r[1])||'')))}}
+/* имя продукта на языке интерфейса: по-русски — перевод по словарю, если его нет — английское, иначе иврит */
+function nm(r){if(cx.lang!=='ru')return {t:r[1],s:''};const x=ruName(r[1])||r[2]||'';return x?{t:x,s:r[1]}:{t:r[1],s:''}}
+function nmE(n){if(cx.lang!=='ru')return n;return ruName(n)||n}
 function dbCached(){const c=LS.get(DB_KEY,null);if(c&&c.v===DB_V&&Array.isArray(c.f)&&c.f.length>500)return c;return null}
 async function fetchJSON(url,ms){
   const ctl=new AbortController(),to=setTimeout(()=>ctl.abort(),ms||30000);
@@ -175,7 +179,7 @@ function search(q){
   const alts=toks.map(altsFor);
   const pool=[];
   myFoods().forEach(r=>pool.push([r,norm(r[1]),3]));
-  recent().forEach(r=>pool.push([r,norm(r[1]+' '+(r[2]||'')),2]));
+  recent().forEach(r=>pool.push([r,norm(r[1]+' '+(r[2]||'')+' '+(ruName(r[1])||'')),2]));
   if(db)db.f.forEach((r,i)=>pool.push([r,db.n[i],0]));
   const seen={},out=[];
   for(const [r,n,bonus] of pool){
@@ -266,18 +270,18 @@ function macros(c){
 }
 function addBox(){
   return `<div class="sec"><h2>${esc(tt('add'))}</h2><button data-fa="own">+ ${esc(tt('own'))}</button></div>
-  <input class="search" id="fq" type="search" autocomplete="off" enterkeyhint="search" placeholder="${esc(tt('search'))}" value="${esc(F.q)}" aria-label="${esc(tt('search'))}"/>
+  <input class="search" id="fq" data-voice type="search" autocomplete="off" enterkeyhint="search" placeholder="${esc(tt('search'))}" value="${esc(F.q)}" aria-label="${esc(tt('search'))}"/>
   <div id="fOwn">${F.own?ownForm():''}</div><div id="fPick"></div><div id="fRes"></div>`;
 }
 function ownForm(){
   return `<div class="card fcard"><h3>${esc(tt('ownT'))}</h3>
-  <label class="fl2">${esc(tt('ownName'))}<input class="search fin" id="oN" maxlength="60"/></label>
+  <label class="fl2">${esc(tt('ownName'))}<input class="search fin" id="oN" data-voice maxlength="60"/></label>
   <div class="frow4"><label>${esc(tt('kcal'))}<input class="search fin" id="oK" type="number" inputmode="decimal" min="0"/></label><label>${esc(tt('prot'))}<input class="search fin" id="oP" type="number" inputmode="decimal" min="0" step="0.1"/></label><label>${esc(tt('fat'))}<input class="search fin" id="oF" type="number" inputmode="decimal" min="0" step="0.1"/></label><label>${esc(tt('carb'))}<input class="search fin" id="oC" type="number" inputmode="decimal" min="0" step="0.1"/></label></div>
   <div class="fbtns"><button class="btn gold" data-fa="ownSave">${esc(tt('save'))}</button><button class="btn" data-fa="ownCancel">${esc(tt('cancel'))}</button></div></div>`;
 }
 function resRow(r,i){
-  const sub=cx.lang==='ru'&&r[2]?r[2]:'';
-  return `<button class="frow" data-fpick="${i}"><span class="fn"><b>${esc(r[1])}</b>${sub?`<small>${esc(sub)}</small>`:''}</span><span class="fk"><b>${R(r[3])}</b><small>${esc(tt('kcalShort'))}/100${esc(tt('g'))}</small></span></button>`;
+  const x=nm(r);
+  return `<button class="frow" data-fpick="${i}"><span class="fn"><b>${esc(x.t)}</b>${x.s?`<small lang="he" dir="rtl">${esc(x.s)}</small>`:''}</span><span class="fk"><b>${R(r[3])}</b><small>${esc(tt('kcalShort'))}/100${esc(tt('g'))}</small></span></button>`;
 }
 let shown=[];
 function drawResults(){
@@ -305,7 +309,8 @@ function drawPick(){
   const r=F.pick.r,g=F.pick.g,k=g/100;
   const ps=Array.isArray(portions[r[0]])?portions[r[0]]:[];
   const meals=tt('meals');
-  box.innerHTML=`<div class="card fcard fpick"><h3>${esc(r[1])}</h3>${cx.lang==='ru'&&r[2]?`<p class="muted">${esc(r[2])}</p>`:''}
+  const x=nm(r);
+  box.innerHTML=`<div class="card fcard fpick"><h3>${esc(x.t)}</h3>${x.s?`<p class="muted" lang="he" dir="rtl">${esc(x.s)}</p>`:''}
    <p class="fsrc">${esc(tt('per100'))}: ${R(r[3])} ${esc(tt('kcal'))} · ${esc(tt('prot'))} ${R1(r[4])} · ${esc(tt('fat'))} ${R1(r[5])} · ${esc(tt('carb'))} ${R1(r[6])}</p>
    ${ps.length?`<div class="chips fpor">${ps.map(x=>`<button class="chip" data-fg="${x[1]}">${esc(x[0])} · ${x[1]} ${esc(tt('g'))}</button>`).join('')}</div>`:''}
    <div class="frow2"><label>${esc(tt('grams'))}<input class="search fin" id="pG" type="number" inputmode="decimal" min="1" max="3000" value="${g}"/></label>
@@ -319,7 +324,7 @@ function mealsList(c){
   return `<div class="sec"><h2>${esc(tt('eaten'))}</h2><span class="muted">${R(c.eat.k)} ${esc(tt('kcal'))}</span></div>`+meals.map((mn,mi)=>{
     const items=c.d.e.map((e,i)=>[e,i]).filter(([e])=>(e.m||0)===mi);if(!items.length)return '';
     const sum=items.reduce((a,[e])=>a+e.k,0);
-    return `<div class="card fmeal"><div class="fmh"><b>${esc(mn)}</b><span>${R(sum)} ${esc(tt('kcal'))}</span></div>${items.map(([e,i])=>`<div class="fent"><span class="fn"><b>${esc(e.n)}</b><small>${R(e.g)} ${esc(tt('g'))} · ${esc(tt('prot'))} ${R1(e.p)} · ${esc(tt('fat'))} ${R1(e.f)} · ${esc(tt('carb'))} ${R1(e.c)}</small></span><span class="fk"><b>${R(e.k)}</b></span><button class="fx" data-fdel="${i}" aria-label="${esc(tt('del'))}: ${esc(e.n)}">×</button></div>`).join('')}</div>`;
+    return `<div class="card fmeal"><div class="fmh"><b>${esc(mn)}</b><span>${R(sum)} ${esc(tt('kcal'))}</span></div>${items.map(([e,i])=>`<div class="fent"><span class="fn"><b>${esc(nmE(e.n))}</b><small>${R(e.g)} ${esc(tt('g'))} · ${esc(tt('prot'))} ${R1(e.p)} · ${esc(tt('fat'))} ${R1(e.f)} · ${esc(tt('carb'))} ${R1(e.c)}</small></span><span class="fk"><b>${R(e.k)}</b></span><button class="fx" data-fdel="${i}" aria-label="${esc(tt('del'))}: ${esc(nmE(e.n))}">×</button></div>`).join('')}</div>`;
   }).join('');
 }
 function actBox(c){

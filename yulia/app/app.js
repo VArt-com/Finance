@@ -205,7 +205,7 @@ function viewLib(){
   const q=S.q.trim().toLowerCase();
   const ids=Object.keys(EXI).filter(id=>(S.group==='all'||EXI[id].g===S.group)&&(!q||EXI[id].name.join('|').toLowerCase().indexOf(q)>=0));
   return `<section class="view"><div class="sec"><h2>${t('homeLib')}</h2></div>
-  <input class="search" id="q" type="search" placeholder="${t('search')}" aria-label="${t('search')}" value="${esc(S.q)}" autocomplete="off"/>
+  <input class="search" id="q" data-voice type="search" placeholder="${t('search')}" aria-label="${t('search')}" value="${esc(S.q)}" autocomplete="off"/>
   <div class="chips" style="margin-bottom:14px"><button class="chip ${S.group==='all'?'on':''}" data-group="all">${t('all')}</button>${gk.map(k=>`<button class="chip ${S.group===k?'on':''}" data-group="${k}">${li(GROUPS[k])}</button>`).join('')}</div>
   <div id="voteTop">${Votes.top()}</div>
   <div class="lgrid" id="lgrid">${libCards(ids)}</div></section>`;

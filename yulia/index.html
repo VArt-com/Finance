@@ -616,11 +616,11 @@ body{overflow-wrap:break-word}
     <form class="panel reveal" id="contactForm" novalidate>
       <h3 data-i18n="formT">Оставить заявку</h3>
       <div class="row2">
-        <div><label class="lbl" for="fName" data-i18n="lName">Имя</label><input class="inp" id="fName" autocomplete="name" required/></div>
+        <div><label class="lbl" for="fName" data-i18n="lName">Имя</label><input class="inp" id="fName" data-voice autocomplete="name" required/></div>
         <div><label class="lbl" for="fPhone" data-i18n="lPhone">Телефон</label><input class="inp" id="fPhone" type="tel" placeholder="+972" autocomplete="tel"/></div>
       </div>
       <div class="fld" style="margin-bottom:12px"><label class="lbl" for="fGoal" data-i18n="lGoal">Цель</label><select class="inp" id="fGoal"></select></div>
-      <div class="fld" style="margin-bottom:14px"><label class="lbl" for="fMsg" data-i18n="lMsg">Сообщение</label><textarea class="inp" id="fMsg" data-i18n-ph="phMsg" placeholder="Расскажи о себе..."></textarea></div>
+      <div class="fld" style="margin-bottom:14px"><label class="lbl" for="fMsg" data-i18n="lMsg">Сообщение</label><textarea class="inp" id="fMsg" data-voice data-i18n-ph="phMsg" placeholder="Расскажи о себе..."></textarea></div>
       <button class="btn btn-wa" style="width:100%" type="submit" data-i18n="send">Отправить в WhatsApp</button>
       <p style="font-size:calc(12px*var(--fs,1));color:var(--muted);margin-top:10px" data-i18n="formHint">Откроется WhatsApp с готовым сообщением — останется нажать «Отправить».</p>
     </form>
@@ -1078,10 +1078,10 @@ function renderLessons(){
   if(!lessonsLoaded){box.innerHTML=`<div class="empty">${t('loading')}</div>`;loadLessons();return}
   let html='';
   if(isAdmin)html+=`<div class="adminbox"><h4>${t('admT')}</h4><div class="form-grid">
-    <input class="inp" id="lTitle" maxlength="120" placeholder="${t('admTitle')}"/>
+    <input class="inp" id="lTitle" data-voice maxlength="120" placeholder="${t('admTitle')}"/>
     <input class="inp" id="lUrl" placeholder="${t('admUrl')}"/>
     <select class="inp" id="lCat">${CATS.map(([v,k])=>`<option value="${v}">${t(k)}</option>`).join('')}</select></div>
-    <input class="inp" id="lDesc" maxlength="400" placeholder="${t('admDesc')}" style="margin-bottom:10px"/>
+    <input class="inp" id="lDesc" data-voice maxlength="400" placeholder="${t('admDesc')}" style="margin-bottom:10px"/>
     <button class="btn btn-gold btn-sm" id="lAdd">${t('admAdd')}</button></div>`;
   html+=`<div class="filters"><button class="tab ${lessonCat==='all'?'active':''}" data-lc="all">${t('all')}</button>${CATS.map(([v,k])=>`<button class="tab ${lessonCat===v?'active':''}" data-lc="${v}">${t(k)}</button>`).join('')}</div>`;
   const list=lessons.filter(l=>lessonCat==='all'||l.category===lessonCat);
@@ -1121,7 +1121,7 @@ function renderCommunity(){
   box.innerHTML=`<div class="comm"><div class="chat">
     <div class="chat-top" id="roomTabs">${ROOMS.map(([v,k])=>`<button class="tab ${room===v?'active':''}" data-r="${v}">${t(k)}</button>`).join('')}</div>
     <div class="msgs" id="msgs"></div>
-    <form class="chat-form" id="chatForm"><input class="inp" id="chatIn" maxlength="500" autocomplete="off" placeholder="${t('msgPh')}"/><button class="btn btn-gold btn-sm" type="submit">${t('sendMsg')}</button></form></div>
+    <form class="chat-form" id="chatForm"><input class="inp" id="chatIn" data-voice maxlength="500" autocomplete="off" placeholder="${t('msgPh')}"/><button class="btn btn-gold btn-sm" type="submit">${t('sendMsg')}</button></form></div>
     <div class="side"><div class="room"><h3>🎥 ${t('roomT')}</h3><p>${t('roomP')}</p>
       <a class="btn btn-gold" style="width:100%;margin-bottom:10px" target="_blank" rel="noopener" href="https://meet.jit.si/${CFG.JITSI_PREFIX}-${room}">${t('roomBtn')}</a>
       <a class="btn btn-line btn-sm" style="width:100%" target="_blank" rel="noopener" href="${waUrl()}">${t('roomPrivate')}</a></div>
@@ -1239,5 +1239,6 @@ new MutationObserver(observeReveal).observe(document.body,{childList:true,subtre
 </script>
 
 <div data-legal-strip style="text-align:center;padding:14px 12px 22px;font-size:calc(13px*var(--fs,1));line-height:1.9;opacity:.9"><div role="navigation" aria-label="Legal" style="display:flex;flex-wrap:wrap;justify-content:center"><a href="/privacy.html" style="color:inherit;text-decoration:underline;margin:0 8px;white-space:normal">Privacy · Конфиденциальность · פרטיות</a><a href="/terms.html" style="color:inherit;text-decoration:underline;margin:0 8px;white-space:normal">Terms · Условия · תנאי שימוש</a><a href="/accessibility.html" style="color:inherit;text-decoration:underline;margin:0 8px;white-space:normal">Accessibility · Доступность · נגישות</a></div></div>
+<script src="voice.js?v=22"></script>
 </body>
 </html>

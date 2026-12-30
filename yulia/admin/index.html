@@ -118,7 +118,7 @@ function render(){
   ${msg?`<div class="msg ${msg[0]}" role="status">${esc(msg[1])}</div>`:''}
   ${sel?panel():`<div class="msg info">${esc(tt('pick'))}</div>`}
   <div class="card top5"><h2>${esc(tt('want'))}</h2>${top.length?`<div class="exl">${top.map(id=>row(id)).join('')}</div>`:`<p class="muted">${esc(tt('wantNone'))}</p>`}</div>
-  <div class="card"><input class="search" id="iQ" type="search" placeholder="${esc(tt('search'))}" value="${esc(q)}"/>
+  <div class="card"><input class="search" id="iQ" data-voice type="search" placeholder="${esc(tt('search'))}" value="${esc(q)}"/>
   <div class="chips">${['all'].concat(Object.keys(GROUPS)).map(g=>`<button class="chip ${grp===g?'on':''}" data-g="${g}">${esc(g==='all'?tt('all'):li(GROUPS[g]))}</button>`).join('')}</div>
   <div class="exl">${ids.map(id=>row(id)).join('')}</div></div>`;
   const iq=$('#iQ');iq.oninput=()=>{q=iq.value;const p=iq.selectionStart;render();const n=$('#iQ');n.focus();n.setSelectionRange(p,p)};
@@ -138,7 +138,7 @@ function panel(){
   <div class="seg"><button class="${mode==='file'?'on':''}" data-mode="file" ${cloud?'':'disabled'}>${esc(tt('file'))}</button><button class="${mode==='link'?'on':''}" data-mode="link">${esc(tt('link'))}</button></div>
   ${mode==='file'?`<label for="iF">${esc(tt('fileL'))}</label><input id="iF" type="file" accept="video/*,image/*"/><p class="hint">${esc(tt('hint'))}</p>`
    :`<label for="iL">${esc(tt('linkL'))}</label><input class="search" id="iL" type="url" inputmode="url" placeholder="https://"/>`}
-  <label for="iN" style="margin-top:10px">${esc(tt('note'))}</label><input class="search" id="iN" maxlength="180" placeholder="${esc(tt('notePh'))}"/>
+  <label for="iN" style="margin-top:10px">${esc(tt('note'))}</label><input class="search" id="iN" data-voice maxlength="180" placeholder="${esc(tt('notePh'))}"/>
   <div class="bar" id="bar" hidden><i></i></div>
   <div class="row"><button class="btn gold" id="bSave" ${busy?'disabled':''}>${esc(busy?tt('upl'):tt('save'))}</button><a class="btn" href="../app/#/ex/${encodeURIComponent(sel)}" target="_blank" rel="noopener">${esc(tt('open'))}</a></div></div>`;
 }
@@ -191,5 +191,6 @@ document.addEventListener('click',async ev=>{
 (async()=>{render();if(pass){try{const j=await call({action:'check'});cloud=!!j.cloudinary;if(!cloud)mode='link';await loadMedia()}catch(e){pass='';sessionStorage.removeItem('yadm')}render()}})();
 })();
 </script>
+<script src="../voice.js?v=22"></script>
 </body>
 </html>
