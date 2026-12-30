@@ -1,6 +1,6 @@
 /* Yulia Fit — service worker: работа без интернета. Меняйте VERSION при обновлении файлов. */
-const VERSION='yfit-v22';
-const CORE=['./','index.html','app.css?v=21','app.js?v=22','food.js?v=22','food-ru.js?v=22','../voice.js?v=22','figure.js','musclemap.js','breath.js','../textsize.js','../legal.html','data.js?v=21','fix3d.js?v=17','figure3d.js?v=17','manifest.webmanifest',
+const VERSION='yfit-v23';
+const CORE=['./','index.html','app.css?v=21','app.js?v=22','food.js?v=22','food-ru.js?v=22','../voice.js?v=23','figure.js','musclemap.js','breath.js','../textsize.js','../legal.html','data.js?v=21','fix3d.js?v=17','figure3d.js?v=17','manifest.webmanifest',
  'icons/favicon.svg','icons/icon-192.png','icons/icon-512.png','icons/apple-touch-icon.png','../img/hero.jpg','../img/about.jpg'];
 self.addEventListener('install',e=>{
   e.waitUntil(caches.open(VERSION).then(c=>Promise.all(CORE.map(u=>c.add(u).catch(()=>{})))).then(()=>self.skipWaiting()));
