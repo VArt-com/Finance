@@ -13,6 +13,7 @@
 <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@600;700&family=Jost:wght@400;500;600;700&family=Heebo:wght@400;500;600;700&display=swap" rel="stylesheet"/>
 <link rel="stylesheet" href="../app/app.css?v=21"/>
 <style>
+[hidden]{display:none!important}
 body{padding:calc(var(--safe-t) + 16px) 0 60px}
 .ad{max-width:760px;margin:0 auto;padding:0 16px}
 .adh{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:14px}
@@ -53,7 +54,7 @@ input[type=file]{width:100%;padding:12px;border:1px dashed var(--line);border-ra
 <body>
 <div class="ad">
   <div class="adh"><h1 id="hT">Видео упражнений<small id="hS">Страница Юли</small></h1>
-    <div class="row" style="flex:none"><button class="ibtn" id="bLang">עב</button><button class="ibtn" id="bOut" hidden>⎋</button></div></div>
+    <div class="row" style="flex:none"><button class="ibtn" id="bLang">עב</button><button class="ibtn" id="bOut" hidden>Выйти</button></div></div>
   <div id="root"></div>
 </div>
 <script src="../app/data.js?v=21"></script>
@@ -102,7 +103,7 @@ const cnt=id=>media.filter(m=>m.ex===id).length;
 function chrome(){
   document.documentElement.lang=lang;document.documentElement.dir=lang==='he'?'rtl':'ltr';
   $('#hT').innerHTML=esc(tt('t'))+'<small>'+esc(tt('s'))+'</small>';document.title='Yulia Fit — '+tt('t');
-  $('#bLang').textContent=lang==='he'?'РУ':'עב';$('#bOut').hidden=!pass;$('#bOut').title=tt('out');
+  $('#bLang').textContent=lang==='he'?'РУ':'עב';$('#bOut').hidden=!pass;$('#bOut').textContent=tt('out');
 }
 function render(){
   chrome();const R=$('#root');
