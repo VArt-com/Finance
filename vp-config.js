@@ -3,7 +3,7 @@
 // ENABLED: true  — запуск: включаются вход, неделя гостевого доступа, проверка подписки и регистрация в VArt Page.
 // Сюда можно класть только публичный (publishable/anon) ключ. service_role сюда НЕЛЬЗЯ.
 window.VPSITE = {
-  ENABLED: false,
+  ENABLED: true,
   GUEST_DAYS: 7,      // сколько дней гость пользуется инструментами без входа
   TRIAL_DAYS: 7,      // пробный период после регистрации (должен совпадать с базой: supabase.sql)
   SUPABASE_URL: 'https://pybuiidfxnszfezxttyo.supabase.co',
