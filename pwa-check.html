@@ -1,0 +1,17 @@
+<!doctype html><html lang="ru"><head><meta charset="utf-8"><meta name="robots" content="noindex">
+<meta name="viewport" content="width=device-width,initial-scale=1"><title>PWA check</title>
+<style>body{font:15px/1.5 system-ui,sans-serif;margin:20px;max-width:640px}pre{background:#f3f3f3;padding:10px;white-space:pre-wrap}button{font:inherit;padding:8px 12px;margin:4px 4px 4px 0}</style></head>
+<body><h1>Проверка обновлений (служебная)</h1>
+<p>Метка версии: <b id="mark">BUILD-1</b></p>
+<pre id="out">…</pre>
+<button id="b1">Проверить как после перерыва 30 мин</button><button id="b2">Как после перерыва 1 мин</button>
+<input id="typ" placeholder="поле ввода">
+<script>
+async function show(){const rs=await navigator.serviceWorker.getRegistrations();const ks=await caches.keys();
+document.getElementById('out').textContent='controller: '+(navigator.serviceWorker.controller?navigator.serviceWorker.controller.scriptURL:'нет')+'\nregs: '+rs.map(r=>((r.active||r.waiting||r.installing)||{}).scriptURL+' @ '+r.scope).join(', ')+'\ncaches: '+ks.join(', ')+'\nbase: '+(window.__vartPwa&&__vartPwa.base())+'\nmode: '+(window.__vartPwa&&__vartPwa.mode)+'\nloaded: '+new Date().toISOString();}
+setTimeout(show,2500);
+document.getElementById('b1').onclick=()=>{window.__vartPwa.check(30*60*1000);setTimeout(show,2000)};
+document.getElementById('b2').onclick=()=>{window.__vartPwa.check(60*1000);setTimeout(show,2000)};
+</script>
+<script src="/pwa-update.js" defer></script>
+</body></html>

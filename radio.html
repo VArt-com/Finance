@@ -208,7 +208,7 @@ html,body{height:100%;background:var(--bg);color:var(--text);font-family:'DM San
 // PWA
 const mf={name:'Radio World',short_name:'Radio',start_url:'./radio.html',display:'standalone',background_color:'#0c0c14',theme_color:'#0c0c14',icons:[{src:'data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><rect width="100" height="100" rx="22" fill="%230c0c14"/><text y="72" font-size="65" text-anchor="middle" x="50">📻</text></svg>',sizes:'any',type:'image/svg+xml'}]};
 /* manifest: static file in /icons/apps/ */
-if('serviceWorker'in navigator){const sw=`const C='radio-v2';self.addEventListener('install',e=>{e.waitUntil(caches.open(C).then(c=>c.addAll([location.pathname])))});self.addEventListener('fetch',e=>{e.respondWith(caches.match(e.request).then(r=>r||fetch(e.request)))});`;navigator.serviceWorker.register(URL.createObjectURL(new Blob([sw],{type:'application/javascript'}))).catch(()=>{});}
+/* обновления и офлайн: /pwa-update.js + /sw.js */
 
 // TRANSLATIONS
 const TR={
@@ -477,5 +477,6 @@ loadAll();
 
 <div data-legal-strip style="text-align:center;padding:14px 12px 22px;font-size:13px;line-height:1.9;opacity:.9"><div role="navigation" aria-label="Legal" style="display:flex;flex-wrap:wrap;justify-content:center"><a href="/privacy.html" style="color:inherit;text-decoration:underline;margin:0 8px;white-space:nowrap">Privacy · Конфиденциальность · פרטיות</a><a href="/terms.html" style="color:inherit;text-decoration:underline;margin:0 8px;white-space:nowrap">Terms · Условия · תנאי שימוש</a><a href="/accessibility.html" style="color:inherit;text-decoration:underline;margin:0 8px;white-space:nowrap">Accessibility · Доступность · נגישות</a></div></div>
 <script src="/vp-config.js"></script><script src="/vp-gate.js" defer></script>
+<script src="/pwa-update.js" defer></script>
 </body>
 </html>
