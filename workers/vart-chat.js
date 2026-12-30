@@ -153,6 +153,8 @@ export class Room {
     const list = this.people();
     if (list.length >= MAX_PEOPLE) return this.refuse('full');
 
+    let full = !!(await st.get('full'));
+    if (!list.length && !full && url.searchParams.get('full') === '1') { await st.put('full', 1); full = true; } // full-erase room: anyone's 🚨 wipes the whole room for everyone
     let priv = !!(await st.get('private'));
     if (!list.length && !priv && url.searchParams.get('private') === '1') { await st.put('private', 1); priv = true; }
     else if (priv) {
@@ -169,7 +171,7 @@ export class Room {
     const me = { id: rid(8), nick: cleanNick(url.searchParams.get('nick')), owner: !list.some((p) => p.a.owner), h, at: Date.now(), rt: '' };
     if (priv) { me.rt = rid(24); await st.put('rt:' + me.rt, 1); }
     server.serializeAttachment(me);
-    this.send(server, { t: 'welcome', id: me.id, owner: me.owner, priv, rt: me.rt || undefined, peers: list.map((p) => ({ id: p.a.id, nick: p.a.nick, owner: !!p.a.owner })) });
+    this.send(server, { t: 'welcome', id: me.id, owner: me.owner, priv, full, rt: me.rt || undefined, peers: list.map((p) => ({ id: p.a.id, nick: p.a.nick, owner: !!p.a.owner })) });
     for (const p of list) this.send(p.ws, { t: 'join', id: me.id, nick: me.nick, owner: me.owner });
     return new Response(null, { status: 101, webSocket: client });
   }
