@@ -401,3 +401,4 @@ body{overflow-wrap:break-word}
 .fhow summary{cursor:pointer;font-weight:600;color:var(--gold2);padding:2px}
 .fhow .fent{margin-top:6px;background:var(--card2)}
 .fhow .tot{border-color:var(--gold)}
+.fbtop b{direction:ltr;unicode-bidi:isolate}
