@@ -62,6 +62,32 @@ const S={tab:'home',prog:null,day:0,group:'all',q:''};
 const hist=()=>LS.get('yfit_hist',[]);
 const lastW=()=>LS.get('yfit_w',{});
 
+/* ───────── видео и фото техники, которые Юля добавляет сама (страница ../admin/) ───────── */
+const Media=(()=>{
+  let by=LS.get('yfit_media',{});
+  const has=id=>!!(by[id]&&by[id].length);
+  const he=()=>lang==='he';
+  function html(id){
+    if(!has(id))return '';
+    return `<div class="xmed"><h3>${he()?'וידאו ותמונות מיוליה':'Видео и фото от Юли'}</h3>${by[id].slice(0,4).map(m=>{
+      const note=m.note?`<p class="xmn">${esc(m.note)}</p>`:'';
+      if(m.kind==='video')return `<figure><video controls playsinline preload="none" ${m.thumb?`poster="${esc(m.thumb)}"`:''} src="${esc(m.url)}"></video>${note}</figure>`;
+      if(m.kind==='image')return `<figure><img src="${esc(m.url)}" alt="${esc(exName(id))}" loading="lazy"/>${note}</figure>`;
+      return `<figure><a class="btn gold block vwatch" target="_blank" rel="noopener" href="${esc(m.url)}">${ic('play',2)} ${t('vWatch')}</a>${note}</figure>`;
+    }).join('')}</div>`}
+  async function sync(){
+    try{const c=new AbortController(),tm=setTimeout(()=>c.abort(),9000);
+      const r=await fetch(VOTE_CFG.URL+'/rest/v1/yulia_media?select=id,ex,kind,url,thumb,note,created_at&order=created_at.desc&limit=600',{signal:c.signal,headers:{apikey:VOTE_CFG.KEY}});clearTimeout(tm);
+      if(!r.ok)return;const rows=await r.json(),n={};
+      rows.forEach(m=>{if(EXI[m.ex]&&/^https:\/\//.test(m.url))(n[m.ex]=n[m.ex]||[]).push(m)});
+      by=n;LS.set('yfit_media',n);
+      const box=$('#medBox');if(box&&sheetState)box.innerHTML=html(sheetState.id);
+      const vb=$('#voteBox');if(vb&&sheetState)vb.innerHTML=Votes.html(sheetState.id);
+    }catch(e){}
+  }
+  return{has,html,sync};
+})();
+
 /* ───────── «хочу увидеть вживую» ───────── */
 const Votes=(()=>{
   let counts=LS.get('yfit_vcounts',{}),busy={};
@@ -82,13 +108,14 @@ const Votes=(()=>{
     try{await send(id);toast(t(was?'vOff':'vThanks'))}catch(e){toast(t(was?'vOff':'vErr'))}
     busy[id]=0;draw(id)}
   function html(id){
+    if(Media.has(id))return '';
     if(VIDEOS[id])return `<a class="btn gold block vwatch" target="_blank" rel="noopener" href="${esc(VIDEOS[id])}">${ic('play',2)} ${t('vWatch')}</a>`;
     const y=on(id),n=count(id);
     return `<button class="vask ${y?'on':''}" data-act="vote" aria-pressed="${y}"><span class="vi" aria-hidden="true">${y?'✓':'🎥'}</span><span class="vt"><b>${t(y?'vDone':'vAsk')}</b><small>${t(y?'vDoneSub':'vAskSub')}</small></span>${n?`<span class="vn" aria-label="${t('vCnt')}${n}"><b>${n}</b></span>`:''}</button>`}
   function draw(id){const el=$('#voteBox');if(el&&sheetState&&sheetState.id===id)el.innerHTML=html(id);const p=$('#voteTop');if(p)p.innerHTML=top()}
   function top(){
-    const ready=Object.keys(mine()).filter(id=>on(id)&&VIDEOS[id]&&EXI[id]);
-    const l=Object.keys(EXI).filter(id=>!VIDEOS[id]&&count(id)>0).sort((a,b)=>count(b)-count(a)).slice(0,5);
+    const ready=Object.keys(mine()).filter(id=>on(id)&&(VIDEOS[id]||Media.has(id))&&EXI[id]);
+    const l=Object.keys(EXI).filter(id=>!VIDEOS[id]&&!Media.has(id)&&count(id)>0).sort((a,b)=>count(b)-count(a)).slice(0,5);
     const row=(id,r)=>`<button class="vrow" data-ex="${id}" data-ctx="one"><span>${exName(id)}</span>${r}</button>`;
     return (ready.length?`<div class="vtop ok"><h3>${t('vNew')}</h3>${ready.map(id=>row(id,'<b>▶</b>')).join('')}</div>`:'')+(l.length?`<div class="vtop"><h3>${t('vTop')}</h3>${l.map(id=>row(id,`<b>${count(id)}</b>`)).join('')}</div>`:'')}
   async function sync(){
@@ -293,6 +320,7 @@ function drawSheet(){
    <div class="it"><b>${t('equipment')}</b><span>${li(e.eq)}</span></div>
    <div class="it"><b>${t('level')}</b><span>${lvlDots(e.lvl)}</span></div></div>
    ${Breath.card(id,lang)}
+   <div id="medBox">${Media.html(id)}</div>
    <h3>${t('technique')}</h3><ol class="steps">${e.steps.map(s=>`<li>${li(s)}</li>`).join('')}</ol>
    <h3>${t('mistakes')}</h3><ul class="errs">${e.err.map((s,i)=>`<li><span>${li(s)}</span>${ed&&ERR3D[id].n===i?`<button class="show3d" data-tech="err" data-top="1">${t('tShow')}</button>`:''}</li>`).join('')}</ul>
    <div id="voteBox">${Votes.html(id)}</div>
@@ -505,6 +533,7 @@ function route(){
 window.addEventListener('hashchange',()=>{if(!modals.length)route()});
 route();okShow();
 setTimeout(Votes.sync,1200);window.addEventListener('online',Votes.sync);
+setTimeout(Media.sync,900);window.addEventListener('online',Media.sync);
 
 /* офлайн-режим: service worker */
 if('serviceWorker' in navigator&&location.protocol!=='file:'){

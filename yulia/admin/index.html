@@ -1,0 +1,194 @@
+<!DOCTYPE html>
+<html lang="ru" dir="ltr" data-theme="dark">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"/>
+<meta name="robots" content="noindex,nofollow"/>
+<meta name="referrer" content="no-referrer"/>
+<title>Yulia Fit — видео упражнений</title>
+<meta name="theme-color" content="#0d0c0b"/>
+<link rel="icon" href="../app/icons/favicon.svg" type="image/svg+xml"/>
+<link rel="preconnect" href="https://fonts.googleapis.com"/>
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin/>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@600;700&family=Jost:wght@400;500;600;700&family=Heebo:wght@400;500;600;700&display=swap" rel="stylesheet"/>
+<link rel="stylesheet" href="../app/app.css?v=21"/>
+<style>
+body{padding:calc(var(--safe-t) + 16px) 0 60px}
+.ad{max-width:760px;margin:0 auto;padding:0 16px}
+.adh{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:14px}
+.adh h1{font-family:'Cormorant Garamond',serif;font-size:calc(30px*var(--fs,1));color:var(--gold2);line-height:1.1}
+.adh small{display:block;color:var(--muted);font-size:13px;font-family:'Jost','Heebo',sans-serif}
+.ad .card{margin-bottom:14px}
+.ad h2{font-size:calc(22px*var(--fs,1));margin-bottom:8px}
+.ad label{display:block;font-size:13px;color:var(--muted);margin-bottom:4px}
+.ad .search{margin-bottom:10px}
+.msg{padding:10px 14px;border-radius:12px;margin:8px 0;font-size:14px;line-height:1.45}
+.msg.err{background:color-mix(in srgb,var(--red) 18%,var(--card));border:1px solid color-mix(in srgb,var(--red) 45%,transparent)}
+.msg.ok{background:color-mix(in srgb,var(--ok) 16%,var(--card));border:1px solid color-mix(in srgb,var(--ok) 45%,transparent)}
+.msg.info{background:var(--card2);border:1px solid var(--line);color:var(--text2)}
+.exl{display:grid;gap:6px}
+.exr{display:flex;align-items:center;gap:10px;width:100%;text-align:start;padding:11px 14px;border-radius:14px;background:var(--card);border:1px solid var(--line)}
+.exr:hover,.exr.on{border-color:var(--gold)}
+.exr .nm{flex:1;min-width:0}.exr .nm b{display:block;font-weight:600}.exr .nm small{color:var(--muted);font-size:12px}
+.pill{flex:none;font-size:12px;padding:3px 9px;border-radius:99px;background:var(--card2);border:1px solid var(--line);color:var(--text2)}
+.pill.gold{background:var(--gold);color:var(--on-gold);border-color:transparent;font-weight:700}
+.pill.ok{background:var(--ok);color:#06231a;border-color:transparent;font-weight:700}
+.chips{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px}
+.chip.on{background:var(--gold);color:var(--on-gold);border-color:transparent}
+.ex-panel h2{color:var(--gold2)}
+.mlist{display:grid;gap:10px;margin:10px 0}
+.mi{display:flex;gap:10px;align-items:flex-start;background:var(--card2);border:1px solid var(--line);border-radius:14px;padding:10px}
+.mi video,.mi img{width:140px;max-height:180px;border-radius:10px;background:#000;object-fit:contain;flex:none}
+.mi .tx{flex:1;min-width:0;font-size:13px;color:var(--text2);overflow-wrap:anywhere}
+.mi .tx a{color:var(--gold2)}
+.seg{margin-bottom:12px}
+.bar{height:10px;border-radius:99px;background:var(--card2);overflow:hidden;border:1px solid var(--line);margin:10px 0}
+.bar i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--gold),var(--gold2));transition:width .2s}
+.row{display:flex;gap:10px;flex-wrap:wrap}.row .btn{flex:1}
+.hint{font-size:12.5px;color:var(--muted);margin-top:6px;line-height:1.5}
+input[type=file]{width:100%;padding:12px;border:1px dashed var(--line);border-radius:14px;background:var(--card);color:var(--text)}
+.top5 .exr{padding:8px 12px}
+</style>
+</head>
+<body>
+<div class="ad">
+  <div class="adh"><h1 id="hT">Видео упражнений<small id="hS">Страница Юли</small></h1>
+    <div class="row" style="flex:none"><button class="ibtn" id="bLang">עב</button><button class="ibtn" id="bOut" hidden>⎋</button></div></div>
+  <div id="root"></div>
+</div>
+<script src="../app/data.js?v=21"></script>
+<script>
+(function(){
+'use strict';
+const FN='https://pybuiidfxnszfezxttyo.supabase.co/functions/v1/yulia-media';
+const $=s=>document.querySelector(s);
+const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+let lang=(()=>{try{return JSON.parse(localStorage.getItem('yfit_lang'))||'ru'}catch(e){return 'ru'}})();if(lang!=='he')lang='ru';
+const TX={ru:{
+ t:'Видео упражнений',s:'Страница Юли: видео и фото техники для клиентов',pass:'Пароль',login:'Войти',out:'Выйти',
+ wrong:'Неверный пароль.',nopass:'Пароль ещё не задан. Arthur должен добавить секрет YULIA_ADMIN_PASSWORD в проекте Supabase vart-page.',neterr:'Нет связи с сервером. Проверь интернет.',
+ nocloud:'Загрузка файлов с телефона включится, когда в Supabase добавят ключи Cloudinary. Пока можно вставить ссылку на видео (Instagram, YouTube, TikTok).',
+ want:'Клиенты просят снять',wantNone:'Пока никто не просил.',all:'Все',search:'Найти упражнение…',has:'есть',req:'просят',
+ pick:'Выбери упражнение из списка ниже.',now:'Уже добавлено',none:'Пока ничего нет.',del:'Удалить',delQ:'Удалить это видео или фото? Клиенты перестанут его видеть.',
+ add:'Добавить',file:'Видео или фото с телефона',link:'Ссылка',fileL:'Выбери файл',linkL:'Ссылка на видео (https://…)',note:'Подпись (по желанию)',notePh:'Например: смотри на колени',
+ save:'Сохранить',upl:'Загружаю…',saved:'Готово! Клиенты уже видят это в приложении.',big:'Файл слишком большой. Видео до 100 МБ, фото до 10 МБ. Сними покороче.',badurl:'Нужна ссылка, которая начинается с https://',
+ hint:'Короткое вертикальное видео 10–40 секунд, хороший свет, видно всё тело. Можно и фото.',open:'Открыть в приложении',err:'Не получилось: '
+},he:{
+ t:'וידאו של תרגילים',s:'הדף של יוליה: וידאו ותמונות טכניקה ללקוחות',pass:'סיסמה',login:'כניסה',out:'יציאה',
+ wrong:'סיסמה שגויה.',nopass:'הסיסמה עוד לא הוגדרה. Arthur צריך להוסיף את הסוד YULIA_ADMIN_PASSWORD בפרויקט Supabase vart-page.',neterr:'אין חיבור לשרת. בדקי את האינטרנט.',
+ nocloud:'העלאת קבצים מהטלפון תופעל כשיוסיפו ב-Supabase את המפתחות של Cloudinary. בינתיים אפשר להדביק קישור לסרטון (Instagram, YouTube, TikTok).',
+ want:'לקוחות מבקשים לצלם',wantNone:'עדיין אף אחד לא ביקש.',all:'הכול',search:'חיפוש תרגיל…',has:'יש',req:'מבקשים',
+ pick:'בחרי תרגיל מהרשימה למטה.',now:'כבר נוסף',none:'עדיין אין כלום.',del:'מחיקה',delQ:'למחוק את הסרטון או התמונה? הלקוחות לא יראו אותם יותר.',
+ add:'הוספה',file:'וידאו או תמונה מהטלפון',link:'קישור',fileL:'בחרי קובץ',linkL:'קישור לסרטון (https://…)',note:'כיתוב (לא חובה)',notePh:'למשל: שימי לב לברכיים',
+ save:'שמירה',upl:'מעלה…',saved:'מוכן! הלקוחות כבר רואים את זה באפליקציה.',big:'הקובץ גדול מדי. וידאו עד 100MB, תמונה עד 10MB. צלמי קצר יותר.',badurl:'צריך קישור שמתחיל ב-https://',
+ hint:'סרטון אנכי קצר של 10–40 שניות, תאורה טובה, כל הגוף בפריים. אפשר גם תמונה.',open:'פתיחה באפליקציה',err:'לא הצליח: '
+}};
+const tt=k=>TX[lang][k];
+const li=a=>lang==='he'?a[1]:a[0];
+let pass=sessionStorage.getItem('yadm')||'',cloud=false,media=[],votes={},sel=null,grp='all',q='',mode='file',busy=false,msg=null;
+
+async function call(body){
+  const r=await fetch(FN,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(Object.assign({pass},body))});
+  let j={};try{j=await r.json()}catch(e){}
+  if(!r.ok){const e=new Error(j.error||('HTTP '+r.status));e.code=j.error;throw e}
+  return j;
+}
+async function loadMedia(){
+  try{const r=await fetch(VOTE_CFG.URL+'/rest/v1/yulia_media?select=*&order=created_at.desc&limit=600',{headers:{apikey:VOTE_CFG.KEY}});media=r.ok?await r.json():[]}catch(e){media=[]}
+  try{const r=await fetch(VOTE_CFG.URL+'/rest/v1/rpc/yulia_votes',{method:'POST',headers:{apikey:VOTE_CFG.KEY,'Content-Type':'application/json'},body:'{}'});votes=r.ok?(await r.json()||{}):{}}catch(e){votes={}}
+}
+const cnt=id=>media.filter(m=>m.ex===id).length;
+
+function chrome(){
+  document.documentElement.lang=lang;document.documentElement.dir=lang==='he'?'rtl':'ltr';
+  $('#hT').innerHTML=esc(tt('t'))+'<small>'+esc(tt('s'))+'</small>';document.title='Yulia Fit — '+tt('t');
+  $('#bLang').textContent=lang==='he'?'РУ':'עב';$('#bOut').hidden=!pass;$('#bOut').title=tt('out');
+}
+function render(){
+  chrome();const R=$('#root');
+  if(!pass){R.innerHTML=`<div class="card"><h2>${esc(tt('pass'))}</h2>${msg?`<div class="msg ${msg[0]}">${esc(msg[1])}</div>`:''}
+    <form id="fLogin" autocomplete="on"><input type="text" name="username" value="yulia" autocomplete="username" hidden/>
+    <input class="search" id="iPass" type="password" autocomplete="current-password" aria-label="${esc(tt('pass'))}"/>
+    <button class="btn gold block" type="submit" ${busy?'disabled':''}>${esc(busy?'…':tt('login'))}</button></form></div>`;
+    $('#fLogin').onsubmit=login;setTimeout(()=>{const i=$('#iPass');if(i)i.focus()},50);return}
+  const ids=Object.keys(EXI).filter(id=>(grp==='all'||EXI[id].g===grp)&&(!q||EXI[id].name.join('|').toLowerCase().includes(q.toLowerCase())));
+  const top=Object.keys(votes).filter(id=>EXI[id]&&+votes[id]>0&&!cnt(id)).sort((a,b)=>votes[b]-votes[a]).slice(0,5);
+  R.innerHTML=`${cloud?'':`<div class="msg info">${esc(tt('nocloud'))}</div>`}
+  ${msg?`<div class="msg ${msg[0]}" role="status">${esc(msg[1])}</div>`:''}
+  ${sel?panel():`<div class="msg info">${esc(tt('pick'))}</div>`}
+  <div class="card top5"><h2>${esc(tt('want'))}</h2>${top.length?`<div class="exl">${top.map(id=>row(id)).join('')}</div>`:`<p class="muted">${esc(tt('wantNone'))}</p>`}</div>
+  <div class="card"><input class="search" id="iQ" type="search" placeholder="${esc(tt('search'))}" value="${esc(q)}"/>
+  <div class="chips">${['all'].concat(Object.keys(GROUPS)).map(g=>`<button class="chip ${grp===g?'on':''}" data-g="${g}">${esc(g==='all'?tt('all'):li(GROUPS[g]))}</button>`).join('')}</div>
+  <div class="exl">${ids.map(id=>row(id)).join('')}</div></div>`;
+  const iq=$('#iQ');iq.oninput=()=>{q=iq.value;const p=iq.selectionStart;render();const n=$('#iQ');n.focus();n.setSelectionRange(p,p)};
+}
+function row(id){
+  const n=cnt(id),v=+votes[id]||0;
+  return `<button class="exr ${sel===id?'on':''}" data-ex="${id}"><span class="nm"><b>${esc(li(EXI[id].name))}</b><small>${esc(li(GROUPS[EXI[id].g]||['','']))}</small></span>${v?`<span class="pill gold">${esc(tt('req'))}: ${v}</span>`:''}${n?`<span class="pill ok">${esc(tt('has'))}: ${n}</span>`:''}</button>`;
+}
+function panel(){
+  const ms=media.filter(m=>m.ex===sel);
+  return `<div class="card ex-panel" id="panel"><h2>${esc(li(EXI[sel].name))}</h2>
+  <h3 style="font-size:15px;margin:6px 0">${esc(tt('now'))}</h3>
+  ${ms.length?`<div class="mlist">${ms.map(m=>`<div class="mi">${m.kind==='video'?`<video controls playsinline preload="none" poster="${esc(m.thumb||'')}" src="${esc(m.url)}"></video>`:m.kind==='image'?`<img src="${esc(m.thumb||m.url)}" alt=""/>`:''}
+    <div class="tx">${m.kind==='link'?`<a href="${esc(m.url)}" target="_blank" rel="noopener">${esc(m.url)}</a>`:''}${m.note?`<p>${esc(m.note)}</p>`:''}<p class="muted">${esc(new Date(m.created_at).toLocaleString(lang==='he'?'he-IL':'ru-RU'))}</p>
+    <button class="btn" style="padding:8px 14px;margin-top:6px" data-del="${m.id}">${esc(tt('del'))}</button></div></div>`).join('')}</div>`:`<p class="muted">${esc(tt('none'))}</p>`}
+  <h3 style="font-size:15px;margin:14px 0 8px">${esc(tt('add'))}</h3>
+  <div class="seg"><button class="${mode==='file'?'on':''}" data-mode="file" ${cloud?'':'disabled'}>${esc(tt('file'))}</button><button class="${mode==='link'?'on':''}" data-mode="link">${esc(tt('link'))}</button></div>
+  ${mode==='file'?`<label for="iF">${esc(tt('fileL'))}</label><input id="iF" type="file" accept="video/*,image/*"/><p class="hint">${esc(tt('hint'))}</p>`
+   :`<label for="iL">${esc(tt('linkL'))}</label><input class="search" id="iL" type="url" inputmode="url" placeholder="https://"/>`}
+  <label for="iN" style="margin-top:10px">${esc(tt('note'))}</label><input class="search" id="iN" maxlength="180" placeholder="${esc(tt('notePh'))}"/>
+  <div class="bar" id="bar" hidden><i></i></div>
+  <div class="row"><button class="btn gold" id="bSave" ${busy?'disabled':''}>${esc(busy?tt('upl'):tt('save'))}</button><a class="btn" href="../app/#/ex/${encodeURIComponent(sel)}" target="_blank" rel="noopener">${esc(tt('open'))}</a></div></div>`;
+}
+async function login(e){
+  e.preventDefault();const p=$('#iPass').value;if(!p)return;
+  busy=true;msg=null;render();
+  try{const j=await call({action:'check',pass:p});pass=p;cloud=!!j.cloudinary;sessionStorage.setItem('yadm',p);if(!cloud)mode='link';await loadMedia();msg=null}
+  catch(err){pass='';sessionStorage.removeItem('yadm');msg=['err',err.code==='wrong_password'?tt('wrong'):err.code==='no_password_set'?tt('nopass'):tt('neterr')]}
+  busy=false;render();
+}
+function upload(sig,file,onp){
+  return new Promise((res,rej)=>{
+    const f=new FormData();f.append('file',file);f.append('api_key',sig.api_key);f.append('timestamp',sig.timestamp);f.append('public_id',sig.public_id);f.append('signature',sig.signature);
+    const x=new XMLHttpRequest();x.open('POST',`https://api.cloudinary.com/v1_1/${encodeURIComponent(sig.cloud)}/auto/upload`);
+    x.upload.onprogress=ev=>{if(ev.lengthComputable)onp(ev.loaded/ev.total)};
+    x.onload=()=>{let j={};try{j=JSON.parse(x.responseText)}catch(e){}x.status<300?res(j):rej(new Error((j.error&&j.error.message)||('HTTP '+x.status)))};
+    x.onerror=()=>rej(new Error('network'));x.send(f);
+  });
+}
+async function save(){
+  if(busy)return;const note=$('#iN').value.trim();msg=null;
+  try{
+    if(mode==='link'){
+      const url=$('#iL').value.trim();if(!/^https:\/\/\S{4,}$/.test(url)){msg=['err',tt('badurl')];render();return}
+      busy=true;render();await call({action:'save',ex:sel,kind:'link',url,note});
+    }else{
+      const file=$('#iF').files[0];if(!file){$('#iF').focus();return}
+      const isV=/^video\//.test(file.type),isI=/^image\//.test(file.type);
+      if(!isV&&!isI){msg=['err',tt('err')+file.type];render();return}
+      if(file.size>(isV?100:10)*1048576){msg=['err',tt('big')];render();return}
+      busy=true;render();const bar=$('#bar');bar.hidden=false;
+      const sig=await call({action:'sign',ex:sel});
+      const up=await upload(sig,file,p=>{const i=$('#bar i');if(i)i.style.width=(p*100).toFixed(0)+'%'});
+      await call({action:'save',ex:sel,kind:up.resource_type==='video'?'video':'image',public_id:up.public_id||sig.public_id,note});
+    }
+    await loadMedia();msg=['ok',tt('saved')];
+  }catch(err){msg=['err',err.code==='wrong_password'?tt('wrong'):tt('err')+(err.code||err.message)];if(err.code==='wrong_password'){pass='';sessionStorage.removeItem('yadm')}}
+  busy=false;render();const p=$('#panel');if(p)p.scrollIntoView({block:'start'});
+}
+document.addEventListener('click',async ev=>{
+  const b=ev.target.closest('[data-ex],[data-g],[data-mode],[data-del],#bSave,#bLang,#bOut');if(!b)return;
+  if(b.id==='bLang'){lang=lang==='he'?'ru':'he';try{localStorage.setItem('yfit_lang',JSON.stringify(lang))}catch(e){}render();return}
+  if(b.id==='bOut'){pass='';sessionStorage.removeItem('yadm');sel=null;msg=null;render();return}
+  if(b.id==='bSave'){save();return}
+  if(b.dataset.ex){sel=b.dataset.ex;msg=null;render();window.scrollTo({top:0,behavior:'smooth'});return}
+  if(b.dataset.g){grp=b.dataset.g;render();return}
+  if(b.dataset.mode){if(b.disabled)return;mode=b.dataset.mode;render();return}
+  if(b.dataset.del){if(!confirm(tt('delQ')))return;busy=true;try{await call({action:'delete',id:+b.dataset.del});await loadMedia();msg=['ok','✓']}catch(err){msg=['err',tt('err')+(err.code||err.message)]}busy=false;render();return}
+});
+(async()=>{render();if(pass){try{const j=await call({action:'check'});cloud=!!j.cloudinary;if(!cloud)mode='link';await loadMedia()}catch(e){pass='';sessionStorage.removeItem('yadm')}render()}})();
+})();
+</script>
+</body>
+</html>
