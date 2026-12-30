@@ -122,3 +122,9 @@ begin
 end $$;
 revoke execute on function public.vp_access() from public, anon;
 grant execute on function public.vp_access() to authenticated;
+
+-- 30.12.2026: бесплатный доступ владельца. Флаг ставится только в базе (из браузера vp_subs только читается).
+-- Включить: update vp_subs set is_owner = true where owner = (select id from auth.users where lower(email) = 'почта');
+alter table public.vp_subs add column if not exists is_owner boolean not null default false;
+-- vp_my_subscription, vp_access, vp_public_page, vp_hit: is_owner считается активной подпиской
+-- (полный текст функций — миграция vp_owner_free_access в проекте Supabase vart-page)
