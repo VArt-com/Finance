@@ -1,0 +1,287 @@
+// VArt Send — Android / Android TV app. A thin shell around https://org-va.com/send/
+// The page itself does all the work; the app adds: an icon on the TV, file picking,
+// saving received files to Downloads and installing received APKs.
+// © 2025-2026 VArt Tools (VArt-com). All rights reserved.
+package com.orgva.send;
+
+import android.Manifest;
+import android.app.Activity;
+import android.app.UiModeManager;
+import android.content.ActivityNotFoundException;
+import android.content.ContentResolver;
+import android.content.ContentValues;
+import android.content.Context;
+import android.content.Intent;
+import android.content.pm.PackageManager;
+import android.content.res.Configuration;
+import android.graphics.Color;
+import android.net.Uri;
+import android.os.Build;
+import android.os.Bundle;
+import android.os.Environment;
+import android.os.StrictMode;
+import android.provider.MediaStore;
+import android.provider.Settings;
+import android.util.Base64;
+import android.view.KeyEvent;
+import android.view.View;
+import android.view.ViewGroup;
+import android.view.WindowManager;
+import android.webkit.CookieManager;
+import android.webkit.JavascriptInterface;
+import android.webkit.ValueCallback;
+import android.webkit.WebChromeClient;
+import android.webkit.WebResourceRequest;
+import android.webkit.WebSettings;
+import android.webkit.WebView;
+import android.webkit.WebViewClient;
+import android.widget.FrameLayout;
+import android.widget.Toast;
+
+import java.io.File;
+import java.io.FileOutputStream;
+import java.io.OutputStream;
+import java.util.HashMap;
+import java.util.Map;
+
+public class MainActivity extends Activity {
+    private static final String HOME = "https://org-va.com/send/";
+    private static final int REQ_FILES = 11;
+    private WebView web;
+    private FrameLayout root;
+    private View fullView;
+    private WebChromeClient.CustomViewCallback fullCb;
+    private ValueCallback<Uri[]> fileCb;
+
+    private boolean isTv() {
+        UiModeManager m = (UiModeManager) getSystemService(Context.UI_MODE_SERVICE);
+        if (m != null && m.getCurrentModeType() == Configuration.UI_MODE_TYPE_TELEVISION) return true;
+        PackageManager pm = getPackageManager();
+        return pm.hasSystemFeature("android.software.leanback") || !pm.hasSystemFeature("android.hardware.touchscreen");
+    }
+
+    private String startUrl(Intent it) {
+        String u = HOME;
+        if (it != null && it.getData() != null && "org-va.com".equals(it.getData().getHost())) u = it.getData().toString();
+        if (isTv() && !u.contains("tv=1")) u += (u.contains("?") ? "&" : "?") + "tv=1";
+        return u;
+    }
+
+    @Override
+    protected void onCreate(Bundle b) {
+        super.onCreate(b);
+        // allow file:// for the package installer on old Android (< 7 needs nothing, 7-9 needs this)
+        StrictMode.setVmPolicy(new StrictMode.VmPolicy.Builder().build());
+        getWindow().addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);
+        if (Build.VERSION.SDK_INT >= 21) getWindow().setStatusBarColor(Color.parseColor("#f3ece0"));
+
+        root = new FrameLayout(this);
+        web = new WebView(this);
+        root.addView(web, new FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT));
+        setContentView(root);
+
+        WebSettings s = web.getSettings();
+        s.setJavaScriptEnabled(true);
+        s.setDomStorageEnabled(true);
+        s.setDatabaseEnabled(true);
+        s.setMediaPlaybackRequiresUserGesture(false);
+        s.setAllowFileAccess(false);
+        s.setLoadWithOverviewMode(true);
+        s.setUseWideViewPort(true);
+        s.setUserAgentString(s.getUserAgentString() + " VArtSendApp/1" + (isTv() ? " AndroidTV" : ""));
+        CookieManager.getInstance().setAcceptCookie(true);
+        if (Build.VERSION.SDK_INT >= 21) CookieManager.getInstance().setAcceptThirdPartyCookies(web, true);
+        web.setBackgroundColor(Color.parseColor("#f3ece0"));
+        web.addJavascriptInterface(new Bridge(), "VArtApp");
+
+        web.setWebViewClient(new WebViewClient() {
+            @Override
+            public boolean shouldOverrideUrlLoading(WebView v, WebResourceRequest r) {
+                return route(r.getUrl());
+            }
+            @SuppressWarnings("deprecation")
+            @Override
+            public boolean shouldOverrideUrlLoading(WebView v, String url) {
+                return route(Uri.parse(url));
+            }
+        });
+
+        web.setWebChromeClient(new WebChromeClient() {
+            @Override
+            public boolean onShowFileChooser(WebView v, ValueCallback<Uri[]> cb, FileChooserParams p) {
+                if (fileCb != null) fileCb.onReceiveValue(null);
+                fileCb = cb;
+                Intent i = new Intent(Intent.ACTION_GET_CONTENT);
+                i.addCategory(Intent.CATEGORY_OPENABLE);
+                i.setType("*/*");
+                i.putExtra(Intent.EXTRA_ALLOW_MULTIPLE, true);
+                try {
+                    startActivityForResult(Intent.createChooser(i, null), REQ_FILES);
+                } catch (ActivityNotFoundException e) {
+                    fileCb = null; cb.onReceiveValue(null);
+                    toast("Нет программы для выбора файлов. Установите файловый менеджер.");
+                }
+                return true;
+            }
+            @Override
+            public void onShowCustomView(View view, CustomViewCallback cb) {
+                if (fullView != null) { cb.onCustomViewHidden(); return; }
+                fullView = view; fullCb = cb;
+                root.addView(view, new FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT));
+                web.setVisibility(View.GONE);
+            }
+            @Override
+            public void onHideCustomView() { exitFull(); }
+        });
+
+        if (Build.VERSION.SDK_INT >= 23 && Build.VERSION.SDK_INT <= 28
+                && checkSelfPermission(Manifest.permission.WRITE_EXTERNAL_STORAGE) != PackageManager.PERMISSION_GRANTED) {
+            requestPermissions(new String[]{Manifest.permission.WRITE_EXTERNAL_STORAGE}, 12);
+        }
+
+        if (b != null) web.restoreState(b); else web.loadUrl(startUrl(getIntent()));
+    }
+
+    private boolean route(Uri u) {
+        String h = u.getHost();
+        String sc = u.getScheme();
+        if (("https".equals(sc) || "http".equals(sc)) && h != null && (h.equals("org-va.com") || h.endsWith(".org-va.com")
+                || h.endsWith(".supabase.co") || h.endsWith(".workers.dev"))) return false;
+        try { startActivity(new Intent(Intent.ACTION_VIEW, u)); } catch (Exception e) { toast("Не удалось открыть ссылку"); }
+        return true;
+    }
+
+    private void exitFull() {
+        if (fullView == null) return;
+        root.removeView(fullView); fullView = null;
+        web.setVisibility(View.VISIBLE);
+        if (fullCb != null) { fullCb.onCustomViewHidden(); fullCb = null; }
+    }
+
+    @Override
+    protected void onNewIntent(Intent it) {
+        super.onNewIntent(it);
+        if (it != null && it.getData() != null) web.loadUrl(startUrl(it));
+    }
+
+    @Override
+    protected void onActivityResult(int req, int res, Intent data) {
+        super.onActivityResult(req, res, data);
+        if (req != REQ_FILES || fileCb == null) return;
+        Uri[] out = null;
+        if (res == RESULT_OK && data != null) {
+            if (data.getClipData() != null) {
+                int n = data.getClipData().getItemCount();
+                out = new Uri[n];
+                for (int i = 0; i < n; i++) out[i] = data.getClipData().getItemAt(i).getUri();
+            } else if (data.getData() != null) out = new Uri[]{data.getData()};
+        }
+        fileCb.onReceiveValue(out);
+        fileCb = null;
+    }
+
+    @Override
+    public boolean onKeyDown(int code, KeyEvent e) {
+        if (code == KeyEvent.KEYCODE_BACK) {
+            if (fullView != null) { exitFull(); return true; }
+            if (web.canGoBack()) { web.goBack(); return true; }
+        }
+        return super.onKeyDown(code, e);
+    }
+
+    @Override
+    protected void onSaveInstanceState(Bundle b) { super.onSaveInstanceState(b); web.saveState(b); }
+    @Override
+    protected void onPause() { super.onPause(); CookieManager.getInstance().flush(); }
+
+    private void toast(final String s) { runOnUiThread(new Runnable() { public void run() { Toast.makeText(MainActivity.this, s, Toast.LENGTH_LONG).show(); } }); }
+
+    /* ---------- bridge for the page: save to Downloads, open / install ---------- */
+    private class Bridge {
+        private final Map<String, OutputStream> outs = new HashMap<>();
+        private final Map<String, String> uris = new HashMap<>();
+        private int seq = 0;
+
+        @JavascriptInterface public boolean isTv() { return MainActivity.this.isTv(); }
+        @JavascriptInterface public int version() { return 1; }
+
+        @JavascriptInterface
+        public synchronized String start(String name, String mime) {
+            try {
+                name = clean(name);
+                if (mime == null || mime.isEmpty()) mime = "application/octet-stream";
+                if (name.toLowerCase().endsWith(".apk")) mime = "application/vnd.android.package-archive";
+                String id = "f" + (++seq);
+                if (Build.VERSION.SDK_INT >= 29) {
+                    ContentValues v = new ContentValues();
+                    v.put(MediaStore.MediaColumns.DISPLAY_NAME, name);
+                    v.put(MediaStore.MediaColumns.MIME_TYPE, mime);
+                    v.put(MediaStore.MediaColumns.RELATIVE_PATH, Environment.DIRECTORY_DOWNLOADS + "/VArt Send");
+                    ContentResolver cr = getContentResolver();
+                    Uri u = cr.insert(MediaStore.Downloads.EXTERNAL_CONTENT_URI, v);
+                    if (u == null) return "";
+                    outs.put(id, cr.openOutputStream(u));
+                    uris.put(id, u.toString());
+                } else {
+                    File dir = new File(Environment.getExternalStoragePublicDirectory(Environment.DIRECTORY_DOWNLOADS), "VArt Send");
+                    if (!dir.exists()) dir.mkdirs();
+                    File f = new File(dir, name);
+                    int i = 1;
+                    while (f.exists()) {
+                        int dot = name.lastIndexOf('.');
+                        String n2 = dot > 0 ? name.substring(0, dot) + " (" + i + ")" + name.substring(dot) : name + " (" + i + ")";
+                        f = new File(dir, n2); i++;
+                    }
+                    outs.put(id, new FileOutputStream(f));
+                    uris.put(id, Uri.fromFile(f).toString());
+                }
+                return id;
+            } catch (Exception e) { return ""; }
+        }
+
+        @JavascriptInterface
+        public synchronized boolean append(String id, String b64) {
+            OutputStream o = outs.get(id);
+            if (o == null) return false;
+            try { o.write(Base64.decode(b64, Base64.DEFAULT)); return true; } catch (Exception e) { return false; }
+        }
+
+        @JavascriptInterface
+        public synchronized String finish(String id) {
+            OutputStream o = outs.remove(id);
+            String u = uris.remove(id);
+            if (o == null) return "";
+            try { o.close(); } catch (Exception e) { return ""; }
+            return u == null ? "" : u;
+        }
+
+        @JavascriptInterface
+        public void open(final String uri, final String mime) {
+            runOnUiThread(new Runnable() {
+                public void run() {
+                    boolean apk = "application/vnd.android.package-archive".equals(mime);
+                    if (apk && Build.VERSION.SDK_INT >= 26 && !getPackageManager().canRequestPackageInstalls()) {
+                        toast("Разрешите VArt Send устанавливать приложения, затем нажмите «Сохранить» ещё раз.");
+                        try {
+                            startActivity(new Intent(Settings.ACTION_MANAGE_UNKNOWN_APP_SOURCES, Uri.parse("package:" + getPackageName())));
+                        } catch (Exception e) {
+                            toast("Откройте файл через файловый менеджер: Загрузки → VArt Send.");
+                        }
+                        return;
+                    }
+                    Intent i = new Intent(Intent.ACTION_VIEW);
+                    i.setDataAndType(Uri.parse(uri), mime == null || mime.isEmpty() ? "*/*" : mime);
+                    i.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION | Intent.FLAG_ACTIVITY_NEW_TASK);
+                    try { startActivity(i); } catch (Exception e) { toast("Файл сохранён в «Загрузки/VArt Send»."); }
+                }
+            });
+        }
+
+        private String clean(String n) {
+            if (n == null) n = "file";
+            n = n.replaceAll("[\\\\/:*?\"<>|\\x00-\\x1f]", "_").trim();
+            if (n.isEmpty() || n.equals(".") || n.equals("..")) n = "file";
+            return n.length() > 120 ? n.substring(n.length() - 120) : n;
+        }
+    }
+}

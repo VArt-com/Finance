@@ -1,0 +1,35 @@
+plugins { id 'com.android.application' }
+
+android {
+    namespace 'com.orgva.send'
+    compileSdk 34
+    defaultConfig {
+        applicationId 'com.orgva.send'
+        minSdk 21
+        targetSdk 34
+        versionCode 1
+        versionName '1.0'
+    }
+    signingConfigs {
+        rel {
+            def ks = System.getenv('SEND_KEYSTORE_FILE')
+            if (ks && file(ks).exists()) {
+                storeFile file(ks)
+                storePassword System.getenv('SEND_KEYSTORE_PASSWORD')
+                keyAlias System.getenv('SEND_KEY_ALIAS') ?: 'vartsend'
+                keyPassword System.getenv('SEND_KEYSTORE_PASSWORD')
+            }
+        }
+    }
+    buildTypes {
+        release {
+            minifyEnabled false
+            signingConfig (System.getenv('SEND_KEYSTORE_FILE') ? signingConfigs.rel : signingConfigs.debug)
+        }
+    }
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_1_8
+        targetCompatibility JavaVersion.VERSION_1_8
+    }
+    lint { abortOnError false; checkReleaseBuilds false }
+}

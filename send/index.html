@@ -118,6 +118,14 @@ body.tv :focus{outline:6px solid var(--vm-red)!important;outline-offset:4px;tran
 body.tv .qr svg{width:280px;height:280px}
 body.tv .choice{min-height:220px}
 body.tv .acts button,body.tv .acts a{font-size:18px;padding:14px 18px}
+.appBox{background:var(--vm-paper-2);margin-top:30px}
+.appRow{display:flex;gap:16px;align-items:center}
+.appRow img{border-radius:20px;flex:none}
+@media (max-width:560px){.appRow{flex-direction:column;align-items:flex-start}}
+.appRow p{margin:8px 0 0;font-weight:600}
+.appSteps{margin:16px 0 18px;padding-inline-start:22px;font-weight:600}
+.appSteps li{margin:6px 0}
+body.inapp [data-web]{display:none!important}
 .tvOnly{display:none}body.tv .tvOnly{display:block}
 .foot{margin:34px 0 0;font-size:12px;color:var(--vm-ink-2)}
 .foot a{font-weight:700}
@@ -156,6 +164,22 @@ body.tv .acts button,body.tv .acts a{font-size:18px;padding:14px 18px}
       <div><b>2</b><span data-i="how2">На телефоне откройте ту же страницу и введите код или наведите камеру на QR.</span></div>
       <div><b>3</b><span data-i="how3">Выбирайте файлы — они идут напрямую, в обе стороны.</span></div>
     </div>
+    <section class="panel appBox" id="app" data-web>
+      <div class="appRow">
+        <img src="/icons/apps/send/icon-192.png" alt="" width="84" height="84">
+        <div>
+          <span class="vm-sticker" style="background:var(--vm-mint)">Android TV</span>
+          <h2 class="vm-h2" data-i="appT">Приложение для телевизора</h2>
+          <p data-i="appD">Значок VArt Send на телевизоре: нажал — и готово, адрес вводить не надо. Работает и на телефонах Android. Обновляется само.</p>
+        </div>
+      </div>
+      <ol class="appSteps">
+        <li data-i="appS1">На телевизоре откройте org-va.com/send в браузере и нажмите «Скачать приложение». Или отправьте файл с телефона через VArt Send.</li>
+        <li data-i="appS2">Откройте скачанный файл через файловый менеджер и разрешите установку из этого источника.</li>
+        <li data-i="appS3">Значок VArt Send появится среди приложений телевизора.</li>
+      </ol>
+      <a class="vm-btn" href="/send/vart-send.apk" download="VArt-Send.apk" data-i="appBtn">Скачать приложение (APK)</a>
+    </section>
     <p class="note" data-i="privacy">Файлы идут напрямую между устройствами и нигде не хранятся. Закрыли страницу — всё исчезло.</p>
   </main>
 
@@ -212,6 +236,7 @@ body.tv .acts button,body.tv .acts a{font-size:18px;padding:14px 18px}
       <div class="row">
         <button class="vm-btn vm-btn--dark" id="bAgain" hidden data-i="again">Подключить снова</button>
         <button class="vm-btn vm-btn--light" id="bLeave" data-i="leave">Отключиться</button>
+        <a class="vm-btn vm-btn--light tvOnly" href="/send/vart-send.apk" download="VArt-Send.apk" data-web data-i="appBtn">Скачать приложение (APK)</a>
       </div>
     </section>
   </main>
@@ -258,6 +283,9 @@ const T = {
     tooBig:'Без прямого соединения можно до 50 МБ. Подключите оба устройства к одной сети Wi-Fi.',
     errNoCode:'Такого кода нет. Проверьте цифры на другом экране.', errBusy:'К этому коду уже подключено другое устройство.', errNet:'Нет связи с сервером. Проверьте интернет и попробуйте ещё раз.', errShort:'Введите все 6 цифр.',
     peerLeft:'Устройство отключилось.', peerLeftHost:'Устройство отключилось. Код тот же — можно подключиться снова.', slowNote:'Напрямую соединиться не вышло, файлы идут через сервер (медленнее, до 50 МБ).',
+    appT:'Приложение для телевизора', appD:'Значок VArt Send на телевизоре: нажал — и готово, адрес вводить не надо. Работает и на телефонах Android. Обновляется само.',
+    appS1:'На телевизоре откройте org-va.com/send в браузере и нажмите «Скачать приложение». Или отправьте файл с телефона через VArt Send.', appS2:'Откройте скачанный файл через файловый менеджер и разрешите установку из этого источника.', appS3:'Значок VArt Send появится среди приложений телевизора.', appBtn:'Скачать приложение (APK)',
+    saved:'Сохранено в «Загрузки / VArt Send».', saveFail:'Не удалось сохранить файл.', install:'Установить',
     foot:'VArt Send — часть', priv:'Конфиденциальность', terms:'Условия', home:'Главная', logoTag:'файлы',
     dev:{tv:'Телевизор', android:'Android', iphone:'iPhone', ipad:'iPad', pc:'Компьютер', mac:'Mac', phone:'Телефон'}
   },
@@ -279,6 +307,9 @@ const T = {
     tooBig:'Without a direct link files up to 50 MB can go. Put both devices on the same Wi-Fi.',
     errNoCode:'No such code. Check the digits on the other screen.', errBusy:'Another device is already connected to this code.', errNet:'Can’t reach the server. Check the internet and try again.', errShort:'Enter all 6 digits.',
     peerLeft:'The device disconnected.', peerLeftHost:'The device disconnected. Same code — you can connect again.', slowNote:'A direct link didn’t work, so files go via the server (slower, up to 50 MB).',
+    appT:'App for your TV', appD:'A VArt Send icon on your TV: press it and you are in, no address to type. Also works on Android phones. Updates by itself.',
+    appS1:'On the TV open org-va.com/send in the browser and press “Download app”. Or send the file from your phone with VArt Send.', appS2:'Open the downloaded file in a file manager and allow installs from this source.', appS3:'The VArt Send icon appears among the TV apps.', appBtn:'Download app (APK)',
+    saved:'Saved to Downloads / VArt Send.', saveFail:'Couldn’t save the file.', install:'Install',
     foot:'VArt Send is part of', priv:'Privacy', terms:'Terms', home:'Home', logoTag:'files',
     dev:{tv:'TV', android:'Android', iphone:'iPhone', ipad:'iPad', pc:'Computer', mac:'Mac', phone:'Phone'}
   },
@@ -300,6 +331,9 @@ const T = {
     tooBig:'בלי חיבור ישיר אפשר עד 50MB. חברו את שני המכשירים לאותה רשת Wi-Fi.',
     errNoCode:'אין קוד כזה. בדקו את הספרות במסך השני.', errBusy:'מכשיר אחר כבר מחובר לקוד הזה.', errNet:'אין חיבור לשרת. בדקו את האינטרנט ונסו שוב.', errShort:'הקלידו את כל 6 הספרות.',
     peerLeft:'המכשיר התנתק.', peerLeftHost:'המכשיר התנתק. הקוד אותו קוד — אפשר להתחבר שוב.', slowNote:'חיבור ישיר לא הצליח, הקבצים עוברים דרך השרת (לאט יותר, עד 50MB).',
+    appT:'אפליקציה לטלוויזיה', appD:'סמל VArt Send בטלוויזיה: לוחצים ונכנסים, בלי להקליד כתובת. עובד גם בטלפוני Android. מתעדכן לבד.',
+    appS1:'בטלוויזיה פתחו את org-va.com/send בדפדפן ולחצו „להוריד אפליקציה”. או שלחו את הקובץ מהטלפון דרך VArt Send.', appS2:'פתחו את הקובץ שהורד במנהל קבצים ואשרו התקנה מהמקור הזה.', appS3:'סמל VArt Send יופיע בין האפליקציות של הטלוויזיה.', appBtn:'להוריד אפליקציה (APK)',
+    saved:'נשמר בהורדות / VArt Send.', saveFail:'לא הצלחנו לשמור את הקובץ.', install:'להתקין',
     foot:'VArt Send הוא חלק מ-', priv:'פרטיות', terms:'תנאים', home:'ראשי', logoTag:'קבצים',
     dev:{tv:'טלוויזיה', android:'Android', iphone:'iPhone', ipad:'iPad', pc:'מחשב', mac:'Mac', phone:'טלפון'}
   }
@@ -329,7 +363,9 @@ $('#langs').addEventListener('click', (e) => {
 
 /* ================= устройство ================= */
 const UA = navigator.userAgent;
-const IS_TV = QS.get('tv') === '1' || /Android TV|AndroidTV|GoogleTV|BRAVIA|SmartTV|SMART-TV|Tizen|Web0S|WebOS|NetCast|HbbTV|AFT[A-Z]|MiTV|CrKey|\bTV\b/i.test(UA);
+const APP = window.VArtApp || null;
+if (APP) document.body.classList.add('inapp');
+const IS_TV = QS.get('tv') === '1' || (APP && (() => { try { return APP.isTv(); } catch (e) { return false; } })()) || /Android TV|AndroidTV|GoogleTV|BRAVIA|SmartTV|SMART-TV|Tizen|Web0S|WebOS|NetCast|HbbTV|AFT[A-Z]|MiTV|CrKey|\bTV\b/i.test(UA);
 function devType() {
   if (IS_TV) return 'tv';
   if (/iPhone/.test(UA)) return 'iphone';
@@ -596,7 +632,8 @@ function drawItem(o) {
   const a = o.el.querySelector('.acts'); a.textContent = '';
   if (o.state === 'received' && o.url) {
     if (viewable(o.mime)) { const b = document.createElement('button'); b.className = 'p'; b.textContent = t('open'); b.onclick = () => openViewer(o); a.append(b); }
-    const s = document.createElement('a'); s.href = o.url; s.download = o.name; s.textContent = t('save'); if (!viewable(o.mime)) s.className = 'p'; a.append(s);
+    const s = document.createElement('a'); s.href = o.url; s.download = o.name; s.textContent = APP && /\.apk$/i.test(o.name) ? t('install') : t('save'); if (!viewable(o.mime)) s.className = 'p'; a.append(s);
+    if (APP) s.onclick = (e) => { e.preventDefault(); appSave(o); };
   } else if (o.dir === 'out' && (o.state === 'queued' || o.state === 'sending')) {
     const c = document.createElement('button'); c.textContent = t('cancel'); c.onclick = () => cancelOut(o); a.append(c);
   }
@@ -691,6 +728,29 @@ function b64dec(s) {
   try { const b = atob(String(s)); const u = new Uint8Array(b.length); for (let i = 0; i < b.length; i++) u[i] = b.charCodeAt(i); return u.buffer; } catch (e) { return null; }
 }
 
+/* ================= сохранение в приложении Android ================= */
+async function appSave(o) {
+  if (o.saving) return; o.saving = true;
+  try {
+    const blob = await (await fetch(o.url)).blob();
+    const isApk = /\.apk$/i.test(o.name);
+    const mime = isApk ? 'application/vnd.android.package-archive' : (o.mime || 'application/octet-stream');
+    if (o.saved) { APP.open(o.saved, mime); return; }
+    const id = APP.start(o.name, mime);
+    if (!id) throw 0;
+    const CH = 768 * 1024;
+    for (let off = 0; off < blob.size; off += CH) {
+      const buf = await blob.slice(off, off + CH).arrayBuffer();
+      if (!APP.append(id, b64enc(buf))) throw 0;
+    }
+    const uri = APP.finish(id);
+    if (!uri) throw 0;
+    o.saved = uri; toast(t('saved'));
+    if (isApk) APP.open(uri, mime);
+  } catch (e) { toast(t('saveFail')); }
+  finally { o.saving = false; }
+}
+
 /* ================= просмотр ================= */
 let viewing = null;
 function openViewer(o) {
@@ -715,6 +775,7 @@ function closeViewer(fromPop) {
   setTimeout(focusFirst, 30);
 }
 $('#vClose').addEventListener('click', () => closeViewer(false));
+$('#vSave').addEventListener('click', (e) => { if (APP && viewing) { e.preventDefault(); appSave(viewing); } });
 document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && !$('#viewer').hidden) { e.preventDefault(); closeViewer(false); } });
 
 /* ================= пульт телевизора: стрелки ================= */
@@ -760,7 +821,8 @@ history.replaceState({ s: 'sStart' }, '');
 if (hashCode) {
   history.replaceState({ s: 'sStart' }, '', location.pathname + location.search);
   typed = hashCode; drawTyped(); go('sJoin'); startJoin();
-} else if (IS_TV) { go('sRoom'); startHost(false); }
+} else if (location.hash === '#app') { show('sStart'); setTimeout(() => $('#app').scrollIntoView({ block: 'start' }), 300); }
+else if (IS_TV) { go('sRoom'); startHost(false); }
 else show('sStart');
 </script>
 <script src="/vp-config.js"></script><script src="/vp-gate.js" defer></script>

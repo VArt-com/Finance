@@ -1,0 +1,60 @@
+name: Build VArt Send APK
+
+# Собирает приложение VArt Send для Android и Android TV (обёртка над org-va.com/send)
+# и кладёт готовый файл в send/vart-send.apk, откуда его можно скачать с сайта.
+# Подпись: если в секретах есть SEND_KEYSTORE_B64 + SEND_KEYSTORE_PASSWORD — постоянный ключ,
+# иначе отладочный ключ сборки (тогда новую версию ставить только после удаления старой).
+
+on:
+  push:
+    branches: [main]
+    paths: ['android/vart-send/**', '.github/workflows/build-vart-send-apk.yml']
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: vart-send-apk
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.10.2'
+      - name: Keystore (optional)
+        env:
+          KS: ${{ secrets.SEND_KEYSTORE_B64 }}
+          KP: ${{ secrets.SEND_KEYSTORE_PASSWORD }}
+        run: |
+          if [ -n "$KS" ] && [ -n "$KP" ]; then
+            echo "$KS" | base64 -d > "$RUNNER_TEMP/send.jks"
+            echo "SEND_KEYSTORE_FILE=$RUNNER_TEMP/send.jks" >> "$GITHUB_ENV"
+            echo "SEND_KEYSTORE_PASSWORD=$KP" >> "$GITHUB_ENV"
+          else
+            echo "::warning::Нет секрета SEND_KEYSTORE_B64 — APK подписан отладочным ключом"
+          fi
+      - name: Build
+        run: gradle -p android/vart-send assembleRelease --no-daemon --stacktrace
+      - name: Publish to send/vart-send.apk
+        run: |
+          cp android/vart-send/app/build/outputs/apk/release/app-release.apk send/vart-send.apk
+          ls -la send/vart-send.apk
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add send/vart-send.apk
+          if git diff --cached --quiet; then echo "no change"; exit 0; fi
+          git commit -m "VArt Send APK: новая сборка (${GITHUB_SHA::7})"
+          for i in 1 2 3; do git pull --rebase -q origin main && git push origin HEAD:main && break; sleep 5; done
+      - uses: actions/upload-artifact@v4
+        with:
+          name: vart-send-apk
+          path: send/vart-send.apk
