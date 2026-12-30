@@ -260,7 +260,7 @@ html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
 .logo>div{min-width:0}.logo small{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .top .in{gap:8px}
 .top,.tabs{--fs:1}
-.tabs .in{grid-template-columns:repeat(5,minmax(0,1fr))}
+.tabs .in{grid-template-columns:repeat(6,minmax(0,1fr))}
 .tab{min-width:0;overflow:hidden}.tab span{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .wrap *{min-width:0}.stats{grid-template-columns:repeat(3,minmax(0,1fr))}
 body{overflow-wrap:break-word}
