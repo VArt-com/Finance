@@ -105,6 +105,8 @@ public class MainActivity extends Activity {
     @Override protected void onCreate(Bundle b) {
         super.onCreate(b);
         st = new Store(this);
+        Intent in0 = getIntent();
+        if (in0 != null && in0.hasExtra("lang")) st.putS("lang", in0.getStringExtra("lang"));
         L.init(st.s("lang", ""));
         dp = getResources().getDisplayMetrics().density;
         Intent in = getIntent();
