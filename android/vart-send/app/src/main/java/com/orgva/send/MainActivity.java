@@ -57,6 +57,11 @@ public class MainActivity extends Activity {
     private View fullView;
     private WebChromeClient.CustomViewCallback fullCb;
     private ValueCallback<Uri[]> fileCb;
+    // страница для проверки выбора файла на эмуляторе (вызывается только командой adb с test_pick)
+    private static final String PICK_TEST = "<!doctype html><meta name=viewport content='width=device-width'><body style='margin:0'>"
+        + "<input id=f type=file style='position:fixed;inset:0;width:100%;height:100%;opacity:.3'>"
+        + "<script>f.onchange=async()=>{const x=f.files[0];let b=0,h='';try{const a=new Uint8Array(await x.arrayBuffer());b=a.length;h=String.fromCharCode(a[0],a[1])}catch(e){h='ERR '+e}"
+        + "console.log('PICKTEST name='+x.name+' size='+x.size+' read='+b+' head='+h)}</script>";
 
     private boolean isTv() {
         UiModeManager m = (UiModeManager) getSystemService(Context.UI_MODE_SERVICE);
@@ -90,7 +95,8 @@ public class MainActivity extends Activity {
         s.setDomStorageEnabled(true);
         s.setDatabaseEnabled(true);
         s.setMediaPlaybackRequiresUserGesture(false);
-        s.setAllowFileAccess(false);
+        s.setAllowFileAccess(true); // нужно, чтобы страница читала копии выбранных файлов (file://)
+        s.setCacheMode(WebSettings.LOAD_NO_CACHE); // всегда свежая страница Send
         s.setLoadWithOverviewMode(true);
         s.setUseWideViewPort(true);
         s.setUserAgentString(s.getUserAgentString() + " VArtSendApp/1" + (isTv() ? " AndroidTV" : ""));
@@ -127,6 +133,11 @@ public class MainActivity extends Activity {
                     toast("Нет программы для выбора файлов. Установите файловый менеджер.");
                 }
                 return true;
+            }
+            @Override
+            public boolean onConsoleMessage(android.webkit.ConsoleMessage m) {
+                if (m.message() != null && m.message().startsWith("PICKTEST")) android.util.Log.i("VArtSend", m.message());
+                return false;
             }
             @Override
             public void onShowCustomView(View view, CustomViewCallback cb) {
@@ -168,6 +179,7 @@ public class MainActivity extends Activity {
         super.onNewIntent(it);
         String test = it == null ? null : it.getStringExtra("test_install");
         if (test != null) { installApk(Uri.fromFile(new File(test))); return; }
+        if (it != null && it.hasExtra("test_pick")) { web.loadDataWithBaseURL("https://org-va.com/send/pick-test", PICK_TEST, "text/html", "utf-8", null); return; }
         if (it != null && it.getData() != null) web.loadUrl(startUrl(it));
     }
 
@@ -175,16 +187,76 @@ public class MainActivity extends Activity {
     protected void onActivityResult(int req, int res, Intent data) {
         super.onActivityResult(req, res, data);
         if (req != REQ_FILES || fileCb == null) return;
-        Uri[] out = null;
+        final java.util.ArrayList<Uri> picked = new java.util.ArrayList<>();
         if (res == RESULT_OK && data != null) {
             if (data.getClipData() != null) {
                 int n = data.getClipData().getItemCount();
-                out = new Uri[n];
-                for (int i = 0; i < n; i++) out[i] = data.getClipData().getItemAt(i).getUri();
-            } else if (data.getData() != null) out = new Uri[]{data.getData()};
+                for (int i = 0; i < n; i++) picked.add(data.getClipData().getItemAt(i).getUri());
+            } else if (data.getData() != null) picked.add(data.getData());
         }
-        fileCb.onReceiveValue(out);
-        fileCb = null;
+        if (picked.isEmpty()) { fileCb.onReceiveValue(null); fileCb = null; return; }
+        deliverPicked(picked);
+    }
+
+    // Некоторые файловые менеджеры (особенно на Xiaomi) отдают файл так, что WebView видит 0 байт.
+    // Поэтому сначала копируем каждый выбранный файл в приложение целиком и отдаём странице уже копию.
+    private void deliverPicked(final java.util.List<Uri> picked) {
+        final ValueCallback<Uri[]> cb = fileCb; fileCb = null;
+        toast("Готовлю файл…");
+        new Thread(new Runnable() { public void run() {
+            final java.util.ArrayList<Uri> out = new java.util.ArrayList<>();
+            File base = new File(getCacheDir(), "pick");
+            deleteTree(base);
+            String err = null;
+            for (int i = 0; i < picked.size(); i++) {
+                Uri u = picked.get(i);
+                try {
+                    File dir = new File(base, String.valueOf(i)); dir.mkdirs();
+                    File f = new File(dir, safeName(nameOf(u), i));
+                    long n = 0;
+                    try (InputStream in = getContentResolver().openInputStream(u); OutputStream os = new FileOutputStream(f)) {
+                        if (in == null) throw new java.io.IOException("no stream");
+                        byte[] buf = new byte[256 * 1024]; int r;
+                        while ((r = in.read(buf)) > 0) { os.write(buf, 0, r); n += r; }
+                    }
+                    android.util.Log.i("VArtSend", "picked " + f.getName() + " " + n + " bytes");
+                    if (n == 0) { err = "Файл «" + f.getName() + "» пустой (0 байт)."; continue; }
+                    out.add(Uri.fromFile(f));
+                } catch (Throwable e) {
+                    android.util.Log.w("VArtSend", "pick copy failed " + u, e);
+                    err = "Не удалось прочитать выбранный файл. Попробуйте выбрать его через «Файлы».";
+                }
+            }
+            final String msg = err;
+            runOnUiThread(new Runnable() { public void run() {
+                if (msg != null) toast(msg);
+                cb.onReceiveValue(out.isEmpty() ? null : out.toArray(new Uri[0]));
+            }});
+        }}).start();
+    }
+
+    private String nameOf(Uri u) {
+        String n = null;
+        if ("content".equals(u.getScheme())) {
+            try (android.database.Cursor c = getContentResolver().query(u, new String[]{android.provider.OpenableColumns.DISPLAY_NAME}, null, null, null)) {
+                if (c != null && c.moveToFirst()) n = c.getString(0);
+            } catch (Throwable ignore) {}
+        }
+        if (n == null) n = u.getLastPathSegment();
+        return n;
+    }
+
+    private static String safeName(String n, int i) {
+        if (n == null || n.trim().isEmpty()) n = "file" + (i + 1);
+        n = n.replaceAll("[\\\\/:*?\"<>|\\x00-\\x1f]", "_");
+        if (n.length() > 120) n = n.substring(n.length() - 120);
+        return n;
+    }
+
+    private static void deleteTree(File f) {
+        File[] l = f.listFiles();
+        if (l != null) for (File c : l) deleteTree(c);
+        f.delete();
     }
 
     @Override
@@ -270,6 +342,7 @@ public class MainActivity extends Activity {
 
         @JavascriptInterface public boolean isTv() { return MainActivity.this.isTv(); }
         @JavascriptInterface public int version() { return 1; }
+        @JavascriptInterface public String appVersion() { try { return getPackageManager().getPackageInfo(getPackageName(), 0).versionName; } catch (Exception e) { return "?"; } }
 
         @JavascriptInterface
         public synchronized String start(String name, String mime) {

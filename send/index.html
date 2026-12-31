@@ -224,7 +224,7 @@ body.inapp [data-web]{display:none!important}
     </section>
   </main>
 
-  <p class="foot"><span data-i="foot">VArt Send — часть</span> <a href="/">VArt Tools</a> · <a href="/privacy.html" data-i="priv">Конфиденциальность</a> · <a href="/terms.html" data-i="terms">Условия</a></p>
+  <p class="foot"><span data-i="foot">VArt Send — часть</span> <a href="/">VArt Tools</a> · <a href="/privacy.html" data-i="priv">Конфиденциальность</a> · <a href="/terms.html" data-i="terms">Условия</a><br><span id="ver" style="opacity:.6;font-size:12px"></span></p>
 </div>
 
 <div class="viewer" id="viewer" hidden>
@@ -348,6 +348,9 @@ $('#langs').addEventListener('click', (e) => {
 const UA = navigator.userAgent;
 const APP = window.VArtApp || null;
 if (APP) document.body.classList.add('inapp');
+const PAGE_VER = '31.12.3';
+(() => { let a = ''; if (APP) { try { a = APP.appVersion ? APP.appVersion() : '1.0'; } catch (e) { a = '1.0'; } }
+  const v = document.getElementById('ver'); if (v) v.textContent = 'Send v' + PAGE_VER + (a ? ' · app ' + a : ''); })();
 const IS_TV = QS.get('tv') === '1' || (APP && (() => { try { return APP.isTv(); } catch (e) { return false; } })()) || /Android TV|AndroidTV|GoogleTV|BRAVIA|SmartTV|SMART-TV|Tizen|Web0S|WebOS|NetCast|HbbTV|AFT[A-Z]|MiTV|CrKey|\bTV\b/i.test(UA);
 function devType() {
   if (IS_TV) return 'tv';
