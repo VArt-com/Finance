@@ -96,6 +96,7 @@ public class MainActivity extends Activity {
         volatile boolean typedNav;
         final AtomicInteger blocked = new AtomicInteger();
         boolean cssDone, nightDone, loading, reader;
+        Bitmap icon;
         String pendingUrl;
         final Set<String> visited = Collections.synchronizedSet(new HashSet<String>());
         Tab(boolean incog) { this.incog = incog; }
@@ -137,11 +138,15 @@ public class MainActivity extends Activity {
     long lastBack, touchDownTime;
     boolean touchDown;
     String[] pendingDl;
+    Extra ex;
+
+    boolean kids() { return ex != null && ex.kidsOn(); }
 
     // ------------------------------------------------------------------ запуск
     @Override protected void onCreate(Bundle b) {
         super.onCreate(b);
         st = new Store(this);
+        ex = new Extra(this);
         Intent in = getIntent();
         if (in != null && in.hasExtra("lang")) st.putS("lang", in.getStringExtra("lang"));
         if (in != null && in.hasExtra("force_tv")) st.putB("tv_force", in.getBooleanExtra("force_tv", false));
@@ -163,6 +168,7 @@ public class MainActivity extends Activity {
         openFromIntent(in);
         web.requestFocus();
         autoUpdateList();
+        ex.registerDownloads();
     }
 
     boolean detectTv() {
@@ -181,7 +187,7 @@ public class MainActivity extends Activity {
     boolean openFromIntent(Intent i) {
         if (i == null) return false;
         String cmd = i.getStringExtra("cmd");
-        if (cmd != null) { runCmd(cmd); return true; }
+        if (cmd != null) { runCmd(cmd); testCmd(cmd, i); return true; }
         Uri d = i.getData();
         String u = null;
         if (d != null && ("http".equals(d.getScheme()) || "https".equals(d.getScheme()))) u = d.toString();
@@ -192,6 +198,20 @@ public class MainActivity extends Activity {
         if (isHome() && !cur.incog) navigate(u, true);
         else openInNewTab(toUrl(u), false);
         return true;
+    }
+
+    /** Команды для автопроверки новых функций (adb shell am start ... --es cmd ...). */
+    void testCmd(String c, Intent i) {
+        switch (c) {
+            case "pin": ex.pinShortcut(web.getUrl(), "VArt test", cur.icon); break;
+            case "tvcode": ex.showTvCode(); break;
+            case "listen": st.putS("tv_code", i.getStringExtra("code")); st.putB("tv_listen", true); ex.startListening(); break;
+            case "tvsend": ex.sendToTv(i.getStringExtra("code"), i.getStringExtra("url")); break;
+            case "sleep": ex.setSleep(i.getIntExtra("ms", 5000)); break;
+            case "kids_on": ex.enableKids(i.getStringExtra("sites"), "1234"); break;
+            case "kids_off": st.putB("kids", false); break;
+            case "voice": Log.i(TAG, "voice result " + c + " -> " + ex.voiceCommand(i.getStringExtra("text"))); break;
+        }
     }
 
     /** Команды для автопроверки (adb shell am start ... --es cmd ...). */
@@ -207,6 +227,8 @@ public class MainActivity extends Activity {
             case "speed": showSpeed(); break;
         }
     }
+
+    void exitFullscreen() { if (customView != null && customChrome != null) customChrome.onHideCustomView(); }
 
     int px(float v) { return Math.round(v * dp); }
 
@@ -445,6 +467,7 @@ public class MainActivity extends Activity {
     }
 
     Tab newTab(String url, boolean incog) {
+        if (kids()) incog = false;
         if (tabs.size() >= MAX_TABS) { toast(L.t("tabs_max")); return null; }
         Tab t = createTab(incog);
         switchTo(t);
@@ -454,6 +477,7 @@ public class MainActivity extends Activity {
 
     void openInNewTab(String url, boolean incog) {
         if (url == null) return;
+        if (kids()) incog = false;
         if (url.startsWith("http")) {
             if (tabs.size() >= MAX_TABS) { toast(L.t("tabs_max")); return; }
             Tab t = createTab(incog);
@@ -777,8 +801,12 @@ public class MainActivity extends Activity {
         }
 
         @Override public WebResourceResponse shouldInterceptRequest(WebView v, WebResourceRequest r) {
-            if (!adsOn || r.isForMainFrame()) return null;
             Uri u = r.getUrl();
+            if (r.isForMainFrame()) {
+                if (ex.kidsBlocks(u)) { Log.i(TAG, "kids blocked " + u.getHost()); return ex.kidsPage(u.getHost()); }
+                return null;
+            }
+            if (!adsOn) return null;
             String sc = u.getScheme();
             if (!"http".equals(sc) && !"https".equals(sc)) return null;
             String h = u.getHost();
@@ -829,6 +857,8 @@ public class MainActivity extends Activity {
     class Chrome extends WebChromeClient {
         final Tab t;
         Chrome(Tab t) { this.t = t; }
+
+        @Override public void onReceivedIcon(WebView v, Bitmap icon) { t.icon = icon; }
 
         @Override public void onProgressChanged(WebView v, int p) {
             if (t == cur) progress.setProgress(p);
@@ -930,7 +960,7 @@ public class MainActivity extends Activity {
         if (req == REQ_VOICE) {
             if (res == RESULT_OK && data != null) {
                 ArrayList<String> r = data.getStringArrayListExtra(RecognizerIntent.EXTRA_RESULTS);
-                if (r != null && !r.isEmpty()) navigate(r.get(0), true);
+                if (r != null && !r.isEmpty() && !ex.voiceCommand(r.get(0))) navigate(r.get(0), true);
             }
             return;
         }
@@ -1352,7 +1382,23 @@ public class MainActivity extends Activity {
         return new AlertDialog.Builder(this, android.R.style.Theme_Material_Light_Dialog_Alert);
     }
 
+    void showKidsMenu() {
+        final ArrayList<String> labels = new ArrayList<>();
+        final ArrayList<Runnable> acts = new ArrayList<>();
+        labels.add("＋ " + L.t("new_tab")); acts.add(new Runnable() { public void run() { newTab(HOME, false); } });
+        labels.add("⌂ " + L.t("home")); acts.add(new Runnable() { public void run() { goHome(); } });
+        if (hasVoice()) { labels.add("🎤 " + L.t("voice")); acts.add(new Runnable() { public void run() { startVoice(); } }); }
+        labels.add("★ " + L.t("bookmarks")); acts.add(new Runnable() { public void run() { showBookmarks(); } });
+        labels.add("⏾ " + ex.sleepLabel()); acts.add(new Runnable() { public void run() { ex.showSleep(); } });
+        labels.add("Aa " + L.t("text_size") + ": " + st.i("zoom", 100) + "%"); acts.add(new Runnable() { public void run() { showZoom(); } });
+        labels.add("🔓 " + L.t("kids_exit")); acts.add(new Runnable() { public void run() { ex.showKidsExit(); } });
+        dlg().setTitle("🧒 " + L.t("kids")).setItems(labels.toArray(new String[0]), new DialogInterface.OnClickListener() {
+            public void onClick(DialogInterface d, int which) { acts.get(which).run(); }
+        }).show();
+    }
+
     void showMenu() {
+        if (kids()) { showKidsMenu(); return; }
         final ArrayList<String> labels = new ArrayList<>();
         final ArrayList<Runnable> acts = new ArrayList<>();
         final String u = web.getUrl();
@@ -1387,6 +1433,11 @@ public class MainActivity extends Activity {
             }});
         }
         if (page) { labels.add("🔍 " + L.t("find")); acts.add(new Runnable() { public void run() { showFind(); } }); }
+        if (page && !tv && ex.canPin()) { labels.add("📌 " + L.t("shortcut")); acts.add(new Runnable() { public void run() { ex.addShortcut(); } }); }
+        if (page && !tv) { labels.add("📺 " + L.t("tv_send")); acts.add(new Runnable() { public void run() { ex.showSendToTv(); } }); }
+        if (tv || ex.listenOn()) { labels.add("📺 " + L.t("tv_code")); acts.add(new Runnable() { public void run() { ex.showTvCode(); } }); }
+        labels.add("⏾ " + ex.sleepLabel()); acts.add(new Runnable() { public void run() { ex.showSleep(); } });
+        labels.add("🧒 " + L.t("kids")); acts.add(new Runnable() { public void run() { ex.showKidsSetup(); } });
         labels.add("🖥 " + L.t(st.b("desktop", false) ? "desktop_on" : "desktop_off"));
         acts.add(new Runnable() { public void run() { st.putB("desktop", !st.b("desktop", false)); applyUA(); web.reload(); } });
         if (page) {
@@ -1632,7 +1683,8 @@ public class MainActivity extends Activity {
             r.setNotificationVisibility(DownloadManager.Request.VISIBILITY_VISIBLE_NOTIFY_COMPLETED);
             r.setDestinationInExternalPublicDir(Environment.DIRECTORY_DOWNLOADS, name);
             DownloadManager dm = (DownloadManager) getSystemService(Context.DOWNLOAD_SERVICE);
-            dm.enqueue(r);
+            long id = dm.enqueue(r);
+            ex.onEnqueued(id, name, mime);
             toast(L.f("download", name));
         } catch (Exception e) {
             toast(L.t("download_fail"));
@@ -1655,7 +1707,7 @@ public class MainActivity extends Activity {
 
     @Override protected void onPause() {
         super.onPause();
-        if (!isInPip()) web.onPause();
+        if (!isInPip()) { web.onPause(); ex.stopListening(); }
         st.putL("blocked", totalBlocked.get());
         saveTabs();
         CookieManager.getInstance().flush();
@@ -1664,9 +1716,11 @@ public class MainActivity extends Activity {
     @Override protected void onResume() {
         super.onResume();
         web.onResume();
+        ex.startListening();
     }
 
     @Override protected void onDestroy() {
+        ex.destroy();
         saveTabs();
         for (Tab t : tabs) {
             if (t.incog) forgetIncog(t);
