@@ -108,13 +108,13 @@ public class MainActivity extends Activity {
         L.init(st.s("lang", ""));
         dp = getResources().getDisplayMetrics().density;
         Intent in = getIntent();
-        if (in != null && in.hasExtra("force_tv")) st.b("tv_force", in.getBooleanExtra("force_tv", false));
+        if (in != null && in.hasExtra("force_tv")) st.putB("tv_force", in.getBooleanExtra("force_tv", false));
         tv = detectTv();
         wide = tv || getResources().getConfiguration().smallestScreenWidthDp >= 600;
         adsOn = st.b("ads", true);
         allow = st.allowSites();
         totalBlocked.set(st.l("blocked", 0));
-        if (st.l("list_ts", 0) == 0) st.l("list_ts", System.currentTimeMillis());
+        if (st.l("list_ts", 0) == 0) st.putL("list_ts", System.currentTimeMillis());
         AdBlock.load(this);
         buildUi();
         setupWeb();
@@ -411,7 +411,7 @@ public class MainActivity extends Activity {
         int n = pageBlocked.get();
         shieldCount.setText(!adsOn ? "OFF" : siteAllowed() ? "—" : String.valueOf(n));
         shieldBtn.setAlpha(adsOn && !siteAllowed() ? 1f : 0.6f);
-        st.l("blocked", totalBlocked.get());
+        st.putL("blocked", totalBlocked.get());
         Log.i(TAG, "blocked page=" + n + " total=" + totalBlocked.get() + " host=" + topHost);
     }
 
@@ -896,16 +896,16 @@ public class MainActivity extends Activity {
             acts.add(new Runnable() { public void run() { showFind(); } });
         }
         labels.add("🖥 " + L.t(st.b("desktop", false) ? "desktop_on" : "desktop_off"));
-        acts.add(new Runnable() { public void run() { st.b("desktop", !st.b("desktop", false)); applyUA(); web.reload(); } });
+        acts.add(new Runnable() { public void run() { st.putB("desktop", !st.b("desktop", false)); applyUA(); web.reload(); } });
         if (page) {
             final String b = base(topHost);
             labels.add("🛡 " + L.t(allow.contains(b) ? "site_block" : "site_allow"));
             acts.add(new Runnable() { public void run() { toggleSite(b); } });
         }
         labels.add("🛡 " + L.t(adsOn ? "ads_on" : "ads_off"));
-        acts.add(new Runnable() { public void run() { adsOn = !adsOn; st.b("ads", adsOn); updateBadge(); web.reload(); } });
+        acts.add(new Runnable() { public void run() { adsOn = !adsOn; st.putB("ads", adsOn); updateBadge(); web.reload(); } });
         labels.add("🎮 " + L.t(cursorOn() ? "cursor_on" : "cursor_off"));
-        acts.add(new Runnable() { public void run() { st.b("cursor", !cursorOn()); updateCursor(); } });
+        acts.add(new Runnable() { public void run() { st.putB("cursor", !cursorOn()); updateCursor(); } });
         labels.add("🔎 " + L.t("engine")); acts.add(new Runnable() { public void run() { showEngines(); } });
         labels.add("Aa " + L.t("text_size") + ": " + st.i("zoom", 100) + "%"); acts.add(new Runnable() { public void run() { showZoom(); } });
         labels.add("🌐 " + L.t("language")); acts.add(new Runnable() { public void run() { showLang(); } });
@@ -937,7 +937,7 @@ public class MainActivity extends Activity {
             });
         }
         d.setNeutralButton(L.t(adsOn ? "ads_off" : "ads_on").replaceFirst(":.*", "") + (adsOn ? " ✕" : " ✓"), new DialogInterface.OnClickListener() {
-            public void onClick(DialogInterface x, int w) { adsOn = !adsOn; st.b("ads", adsOn); updateBadge(); web.reload(); }
+            public void onClick(DialogInterface x, int w) { adsOn = !adsOn; st.putB("ads", adsOn); updateBadge(); web.reload(); }
         });
         d.show();
     }
@@ -975,7 +975,7 @@ public class MainActivity extends Activity {
         int cur = 0;
         for (int i = 0; i < ids.length; i++) if (ids[i].equals(st.s("engine", "google"))) cur = i;
         dlg().setTitle(L.t("engine")).setSingleChoiceItems(names, cur, new DialogInterface.OnClickListener() {
-            public void onClick(DialogInterface d, int w) { st.s("engine", ids[w]); d.dismiss(); }
+            public void onClick(DialogInterface d, int w) { st.putS("engine", ids[w]); d.dismiss(); }
         }).show();
     }
 
@@ -985,7 +985,7 @@ public class MainActivity extends Activity {
         int cur = 2;
         for (int i = 0; i < z.length; i++) { n[i] = z[i] + "%"; if (z[i] == st.i("zoom", 100)) cur = i; }
         dlg().setTitle(L.t("text_size")).setSingleChoiceItems(n, cur, new DialogInterface.OnClickListener() {
-            public void onClick(DialogInterface d, int w) { st.i("zoom", z[w]); web.getSettings().setTextZoom(z[w]); d.dismiss(); }
+            public void onClick(DialogInterface d, int w) { st.putI("zoom", z[w]); web.getSettings().setTextZoom(z[w]); d.dismiss(); }
         }).show();
     }
 
@@ -997,7 +997,7 @@ public class MainActivity extends Activity {
             public void onClick(DialogInterface d, int w) {
                 d.dismiss();
                 if (ids[w].equals(L.lang)) return;
-                st.s("lang", ids[w]);
+                st.putS("lang", ids[w]);
                 recreate();
             }
         }).show();
@@ -1095,7 +1095,7 @@ public class MainActivity extends Activity {
         if (System.currentTimeMillis() - st.l("list_ts", 0) < week) return;
         new Thread(new Runnable() { public void run() {
             int n = AdBlock.update(MainActivity.this);
-            if (n > 0) st.l("list_ts", System.currentTimeMillis());
+            if (n > 0) st.putL("list_ts", System.currentTimeMillis());
         }}, "list-update").start();
     }
 
@@ -1103,7 +1103,7 @@ public class MainActivity extends Activity {
         toast(L.t("list_updating"));
         new Thread(new Runnable() { public void run() {
             final int n = AdBlock.update(MainActivity.this);
-            if (n > 0) st.l("list_ts", System.currentTimeMillis());
+            if (n > 0) st.putL("list_ts", System.currentTimeMillis());
             ui.post(new Runnable() { public void run() {
                 toast(n > 0 ? L.f("list_ok", n) : L.t("list_fail"));
                 if (isHome()) sendHomeData();
@@ -1153,7 +1153,7 @@ public class MainActivity extends Activity {
     @Override protected void onPause() {
         super.onPause();
         web.onPause();
-        st.l("blocked", totalBlocked.get());
+        st.putL("blocked", totalBlocked.get());
         CookieManager.getInstance().flush();
     }
 

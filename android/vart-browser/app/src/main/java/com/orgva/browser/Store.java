@@ -93,13 +93,13 @@ final class Store {
 
     // ---- простые настройки ----
     boolean b(String k, boolean def) { return sp.getBoolean(k, def); }
-    void b(String k, boolean v) { sp.edit().putBoolean(k, v).apply(); }
+    void putB(String k, boolean v) { sp.edit().putBoolean(k, v).apply(); }
     int i(String k, int def) { return sp.getInt(k, def); }
-    void i(String k, int v) { sp.edit().putInt(k, v).apply(); }
+    void putI(String k, int v) { sp.edit().putInt(k, v).apply(); }
     long l(String k, long def) { return sp.getLong(k, def); }
-    void l(String k, long v) { sp.edit().putLong(k, v).apply(); }
+    void putL(String k, long v) { sp.edit().putLong(k, v).apply(); }
     String s(String k, String def) { return sp.getString(k, def); }
-    void s(String k, String v) { sp.edit().putString(k, v).apply(); }
+    void putS(String k, String v) { sp.edit().putString(k, v).apply(); }
 
     static String norm(String u) {
         if (u == null) return "";
