@@ -286,13 +286,17 @@ final class Extra {
     boolean listenOn() { return a.st.b("tv_listen", a.tv); }
 
     void startListening() {
-        if (!listenOn() || a.kids()) return;
+        if (!listenOn() || a.kids() || "send".equals(linkMode)) return;
         final String c = tvCode();
         ensureLink(new Runnable() { public void run() {
             linkMode = "tv";
             link.evaluateJavascript("go('" + c + "','tv','')", null);
             Log.i(TAG, "tv link listening");
         }});
+    }
+
+    void sendDone() {
+        a.ui.post(new Runnable() { public void run() { if ("send".equals(linkMode)) { linkMode = ""; startListening(); } } });
     }
 
     void stopListening() {
@@ -343,9 +347,10 @@ final class Extra {
         @JavascriptInterface public void sent(final int n) {
             Log.i(TAG, "tv link sent to " + n);
             toastUi(n > 0 ? L.t("tv_sent") : n == 0 ? L.t("tv_none") : L.t("tv_net"));
+            if (n <= 0) sendDone();
         }
-        @JavascriptInterface public void ack() { Log.i(TAG, "tv link ack"); toastUi(L.t("tv_ack")); }
-        @JavascriptInterface public void noack() { Log.i(TAG, "tv link no ack"); }
+        @JavascriptInterface public void ack() { Log.i(TAG, "tv link ack"); toastUi(L.t("tv_ack")); sendDone(); }
+        @JavascriptInterface public void noack() { Log.i(TAG, "tv link no ack"); sendDone(); }
         @JavascriptInterface public void state(String s) { Log.i(TAG, "tv link " + s); }
         @JavascriptInterface public void open(final String u) {
             Log.i(TAG, "tv link got " + u);
