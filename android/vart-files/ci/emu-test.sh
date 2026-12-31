@@ -47,6 +47,7 @@ echo "unknown sources screen:"; timeout 15 adb shell cmd package query-activitie
 log "first start: permission screen"
 timeout 60 adb shell am start -W -n $A >/dev/null
 sleep 6; anr
+timeout 30 adb shell am start -n $A >/dev/null; sleep 2
 shot 01-perm 1
 key DPAD_CENTER
 shot 02-perm-dialog 3
@@ -65,6 +66,7 @@ shot 06-dir-focus 1
 anr
 timeout 10 adb shell input keyevent --longpress DPAD_CENTER
 shot 07-longpress-menu 2
+state
 key BACK
 js "toggleView()" 2
 shot 08-dir-list 1

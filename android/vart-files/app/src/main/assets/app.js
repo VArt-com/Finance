@@ -140,7 +140,7 @@ function move(dir) {
   }
   if (best) focusEl(best);
 }
-let enterT = null, enterLong = false;
+let enterT = null, enterLong = false, enterDown = false;
 document.addEventListener('input', (e) => { if (e.target && e.target.dataset) e.target.dataset.typed = '1'; }, true);
 document.addEventListener('keydown', (e) => {
   const k = e.key;
@@ -166,11 +166,12 @@ document.addEventListener('keydown', (e) => {
   if (k === 'Enter' && !typing) {
     if (S.viewer && S.viewer.key && S.viewer.key('enter', e)) { e.preventDefault(); return; }
     e.preventDefault();
-    if (e.repeat) {
+    if (e.repeat || enterDown) {
       if (!enterLong) { clearTimeout(enterT); enterLong = true; const el = document.activeElement; if (el && el.classList.contains('it')) longPress(el); }
       return;
     }
     enterLong = false;
+    enterDown = true;
     clearTimeout(enterT);
     const el = document.activeElement;
     enterT = setTimeout(() => { enterLong = true; if (el && el.classList.contains('it')) longPress(el); }, 600);
@@ -182,6 +183,7 @@ document.addEventListener('keydown', (e) => {
 }, true);
 document.addEventListener('keyup', (e) => {
   if (e.key !== 'Enter') return;
+  enterDown = false;
   const tgt = e.target;
   if (tgt && (tgt.tagName === 'INPUT' || tgt.tagName === 'TEXTAREA' || tgt.tagName === 'SELECT')) return;
   if (S.viewer && S.viewer.key && S.viewer.keyUp) return;
