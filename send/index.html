@@ -164,22 +164,6 @@ body.inapp [data-web]{display:none!important}
       <div><b>2</b><span data-i="how2">На телефоне откройте ту же страницу и введите код или наведите камеру на QR.</span></div>
       <div><b>3</b><span data-i="how3">Выбирайте файлы — они идут напрямую, в обе стороны.</span></div>
     </div>
-    <section class="panel appBox" id="app" data-web>
-      <div class="appRow">
-        <img src="/icons/apps/send/icon-192.png" alt="" width="84" height="84">
-        <div>
-          <span class="vm-sticker" style="background:var(--vm-mint)">Android TV</span>
-          <h2 class="vm-h2" data-i="appT">Приложение для телевизора</h2>
-          <p data-i="appD">Значок VArt Send на телевизоре: нажал — и готово, адрес вводить не надо. Работает и на телефонах Android. Обновляется само.</p>
-        </div>
-      </div>
-      <ol class="appSteps">
-        <li data-i="appS1">На телевизоре откройте org-va.com/send в браузере и нажмите «Скачать приложение». Или отправьте файл с телефона через VArt Send.</li>
-        <li data-i="appS2">Откройте скачанный файл через файловый менеджер и разрешите установку из этого источника.</li>
-        <li data-i="appS3">Значок VArt Send появится среди приложений телевизора.</li>
-      </ol>
-      <a class="vm-btn" href="/send/vart-send.apk" download="VArt-Send.apk" data-i="appBtn">Скачать приложение (APK)</a>
-    </section>
     <p class="note" data-i="privacy">Файлы идут напрямую между устройствами и нигде не хранятся. Закрыли страницу — всё исчезло.</p>
   </main>
 
@@ -236,7 +220,6 @@ body.inapp [data-web]{display:none!important}
       <div class="row">
         <button class="vm-btn vm-btn--dark" id="bAgain" hidden data-i="again">Подключить снова</button>
         <button class="vm-btn vm-btn--light" id="bLeave" data-i="leave">Отключиться</button>
-        <a class="vm-btn vm-btn--light tvOnly" href="/send/vart-send.apk" download="VArt-Send.apk" data-web data-i="appBtn">Скачать приложение (APK)</a>
       </div>
     </section>
   </main>
@@ -821,8 +804,7 @@ history.replaceState({ s: 'sStart' }, '');
 if (hashCode) {
   history.replaceState({ s: 'sStart' }, '', location.pathname + location.search);
   typed = hashCode; drawTyped(); go('sJoin'); startJoin();
-} else if (location.hash === '#app') { show('sStart'); setTimeout(() => $('#app').scrollIntoView({ block: 'start' }), 300); }
-else if (IS_TV) { go('sRoom'); startHost(false); }
+} else if (IS_TV) { go('sRoom'); startHost(false); }
 else show('sStart');
 </script>
 <script src="/vp-config.js"></script><script src="/vp-gate.js" defer></script>
