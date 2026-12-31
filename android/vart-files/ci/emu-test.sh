@@ -51,6 +51,13 @@ timeout 30 adb shell am start -n $A >/dev/null; sleep 2
 shot 01-perm 1
 key DPAD_CENTER
 shot 02-perm-dialog 3
+if [ "$TV" = "true" ]; then
+  # как на пульте: ОК на «Разрешить» в каждом окне
+  for i in 1 2 3; do timeout 10 adb shell dumpsys window 2>/dev/null | grep -m1 mCurrentFocus; timeout 10 adb shell dumpsys window 2>/dev/null | grep -m1 mCurrentFocus | grep -qi permission || break; key DPAD_CENTER; sleep 3; done
+  echo "after permission:"; timeout 10 adb shell dumpsys window 2>/dev/null | grep -m1 mCurrentFocus
+  shot 02b-after-perm 2
+  timeout 10 adb shell dumpsys package $P | grep -E "READ_EXTERNAL|WRITE_EXTERNAL|READ_MEDIA" | head -6
+fi
 tap_text "Allow|ALLOW|Разрешить|РАЗРЕШИТЬ|While using the app|Allow access to manage all files" || { timeout 10 adb shell pm grant $P android.permission.READ_EXTERNAL_STORAGE; timeout 10 adb shell pm grant $P android.permission.WRITE_EXTERNAL_STORAGE; js "VF.onPerm('ok')"; }
 shot 03-home 10
 state
