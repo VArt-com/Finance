@@ -227,7 +227,8 @@ final class Extra {
         if (fav != null && fav.getWidth() >= 24) {
             c.drawBitmap(fav, null, new RectF(48, 48, s - 48, s - 48), new Paint(Paint.FILTER_BITMAP_FLAG | Paint.ANTI_ALIAS_FLAG));
         } else {
-            String h = MainActivity.base(host);
+            String h = host.toLowerCase(Locale.ROOT).replaceFirst("^(www|m|mobile)\\.", "");
+            if (h.matches("^[a-z]{2}\\.[^.]+\\.[^.]+$")) h = h.substring(3); // ru.wikipedia.org → wikipedia.org
             String ch = h.isEmpty() ? "V" : h.substring(0, 1).toUpperCase(Locale.ROOT);
             p.setColor(bg == Ui.YELLOW || bg == Ui.MINT ? Ui.INK : 0xFFFFFFFF);
             p.setTypeface(Typeface.create(Typeface.DEFAULT, Typeface.BOLD));
