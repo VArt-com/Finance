@@ -7,8 +7,8 @@ android {
         applicationId 'com.orgva.send'
         minSdk 21
         targetSdk 34
-        versionCode 1
-        versionName '1.0'
+        versionCode 2
+        versionName '1.1'
     }
     signingConfigs {
         rel {
@@ -24,7 +24,7 @@ android {
     buildTypes {
         release {
             minifyEnabled false
-            signingConfig (System.getenv('SEND_KEYSTORE_FILE') ? signingConfigs.rel : signingConfigs.debug)
+            if (System.getenv('SEND_KEYSTORE_FILE')) signingConfig signingConfigs.rel // иначе без подписи: подписывается постоянным ключом владельца отдельно
         }
     }
     compileOptions {

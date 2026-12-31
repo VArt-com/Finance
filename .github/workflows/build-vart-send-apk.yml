@@ -1,9 +1,8 @@
 name: Build VArt Send APK
 
-# Собирает приложение VArt Send для Android и Android TV (обёртка над org-va.com/send)
-# и кладёт готовый файл в send/vart-send.apk, откуда его можно скачать с сайта.
-# Подпись: если в секретах есть SEND_KEYSTORE_B64 + SEND_KEYSTORE_PASSWORD — постоянный ключ,
-# иначе отладочный ключ сборки (тогда новую версию ставить только после удаления старой).
+# Собирает приложение VArt Send для Android и Android TV, проверяет установку APK в эмуляторе
+# и кладёт ЗАШИФРОВАННЫЙ результат в ветку vart-send-out. На сайт APK больше не выкладывается
+# (по просьбе Артура приложения передаются ему лично). Подпись — постоянным ключом владельца, отдельно.
 
 on:
   push:
@@ -16,7 +15,7 @@ permissions:
 
 concurrency:
   group: vart-send-apk
-  cancel-in-progress: false
+  cancel-in-progress: true
 
 jobs:
   build:
@@ -30,31 +29,81 @@ jobs:
       - uses: gradle/actions/setup-gradle@v4
         with:
           gradle-version: '8.10.2'
-      - name: Keystore (optional)
-        env:
-          KS: ${{ secrets.SEND_KEYSTORE_B64 }}
-          KP: ${{ secrets.SEND_KEYSTORE_PASSWORD }}
-        run: |
-          if [ -n "$KS" ] && [ -n "$KP" ]; then
-            echo "$KS" | base64 -d > "$RUNNER_TEMP/send.jks"
-            echo "SEND_KEYSTORE_FILE=$RUNNER_TEMP/send.jks" >> "$GITHUB_ENV"
-            echo "SEND_KEYSTORE_PASSWORD=$KP" >> "$GITHUB_ENV"
-          else
-            echo "::warning::Нет секрета SEND_KEYSTORE_B64 — APK подписан отладочным ключом"
-          fi
       - name: Build
-        run: gradle -p android/vart-send assembleRelease --no-daemon --stacktrace
-      - name: Publish to send/vart-send.apk
         run: |
-          cp android/vart-send/app/build/outputs/apk/release/app-release.apk send/vart-send.apk
-          ls -la send/vart-send.apk
-          git config user.name "github-actions[bot]"
-          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add send/vart-send.apk
-          if git diff --cached --quiet; then echo "no change"; exit 0; fi
-          git commit -m "VArt Send APK: новая сборка (${GITHUB_SHA::7})"
-          for i in 1 2 3; do git pull --rebase -q origin main && git push origin HEAD:main && break; sleep 5; done
+          gradle -p android/vart-send assembleRelease --no-daemon --stacktrace
+          gradle -p android/vart-browser assembleRelease --no-daemon
+      - name: Test-sign copies for the emulator
+        run: |
+          mkdir -p out
+          BT=$(ls -d $ANDROID_HOME/build-tools/* | sort -V | tail -1)
+          cp android/vart-send/app/build/outputs/apk/release/app-release-unsigned.apk out/vart-send-unsigned.apk
+          cp $BT/lib/apksigner.jar out/
+          keytool -genkeypair -keystore t.jks -storepass android -keypass android -alias t -keyalg RSA -keysize 2048 -validity 100 -dname CN=test
+          "$BT/apksigner" sign --ks t.jks --ks-pass pass:android --out send-test.apk out/vart-send-unsigned.apk
+          "$BT/apksigner" sign --ks t.jks --ks-pass pass:android --out browser-test.apk android/vart-browser/app/build/outputs/apk/release/app-release-unsigned.apk
+          ls -la out send-test.apk browser-test.apk
       - uses: actions/upload-artifact@v4
         with:
-          name: vart-send-apk
-          path: send/vart-send.apk
+          name: build
+          path: |
+            out
+            send-test.apk
+            browser-test.apk
+
+  emulator:
+    needs: build
+    runs-on: ubuntu-latest
+    continue-on-error: true
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          name: build
+      - name: Enable KVM
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+      - uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 34
+          target: google_apis
+          arch: x86_64
+          profile: pixel_5
+          disable-animations: true
+          emulator-options: -no-window -gpu swiftshader_indirect -no-snapshot -noaudio -no-boot-anim
+          script: bash android/vart-send/ci/emu-test.sh shots-send
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: shots-send
+          path: shots-send
+          if-no-files-found: ignore
+
+  publish:
+    needs: [build, emulator]
+    if: always() && needs.build.result == 'success'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: android/vart-send/ci
+      - uses: actions/download-artifact@v4
+        with:
+          path: art
+      - name: Encrypt and push to branch vart-send-out
+        run: |
+          mkdir -p pack
+          cp -r art/build/out/* pack/
+          [ -d art/shots-send ] && cp -r art/shots-send pack/
+          echo "$GITHUB_SHA" > pack/SHA
+          tar czf out.tgz -C pack .
+          K=$(openssl rand -hex 32)
+          openssl enc -aes-256-cbc -pbkdf2 -salt -in out.tgz -out out.tgz.enc -pass "pass:$K"
+          printf '%s' "$K" | openssl pkeyutl -encrypt -pubin -inkey android/vart-send/ci/out-key.pub.pem -pkeyopt rsa_padding_mode:oaep -out key.enc
+          mkdir pub && mv out.tgz.enc key.enc pub/ && cd pub
+          echo "$GITHUB_SHA" > SHA
+          git init -q && git checkout -q -b vart-send-out && git add .
+          git -c user.name="github-actions[bot]" -c user.email="41898282+github-actions[bot]@users.noreply.github.com" commit -qm "VArt Send build ${GITHUB_SHA::7}"
+          git push -f "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" HEAD:refs/heads/vart-send-out

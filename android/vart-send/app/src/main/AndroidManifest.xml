@@ -37,5 +37,6 @@
                 <data android:scheme="https" android:host="org-va.com" android:pathPrefix="/send" />
             </intent-filter>
         </activity>
+        <receiver android:name=".InstallReceiver" android:exported="false" />
     </application>
 </manifest>

@@ -6,6 +6,9 @@ package com.orgva.send;
 
 import android.Manifest;
 import android.app.Activity;
+import android.app.PendingIntent;
+import android.content.pm.PackageInfo;
+import android.content.pm.PackageInstaller;
 import android.app.UiModeManager;
 import android.content.ActivityNotFoundException;
 import android.content.ContentResolver;
@@ -39,6 +42,8 @@ import android.widget.FrameLayout;
 import android.widget.Toast;
 
 import java.io.File;
+import java.io.FileInputStream;
+import java.io.InputStream;
 import java.io.FileOutputStream;
 import java.io.OutputStream;
 import java.util.HashMap;
@@ -161,6 +166,8 @@ public class MainActivity extends Activity {
     @Override
     protected void onNewIntent(Intent it) {
         super.onNewIntent(it);
+        String test = it == null ? null : it.getStringExtra("test_install");
+        if (test != null) { installApk(Uri.fromFile(new File(test))); return; }
         if (it != null && it.getData() != null) web.loadUrl(startUrl(it));
     }
 
@@ -194,12 +201,67 @@ public class MainActivity extends Activity {
     @Override
     protected void onPause() { super.onPause(); CookieManager.getInstance().flush(); }
 
+    /** Ставит APK через системный установщик (сессия), а не через ссылку на файл: так работает на всех Android 5–15. */
+    void installApk(final Uri src) {
+        new Thread(new Runnable() { public void run() {
+            File f = new File(getCacheDir(), "install.apk");
+            long len = 0;
+            try {
+                InputStream in = getContentResolver().openInputStream(src);
+                OutputStream out = new FileOutputStream(f);
+                byte[] buf = new byte[65536];
+                int r;
+                while ((r = in.read(buf)) > 0) { out.write(buf, 0, r); len += r; }
+                in.close();
+                out.close();
+            } catch (Exception e) {
+                toast("Не удалось прочитать файл. Откройте его через файловый менеджер: Загрузки → VArt Send.");
+                return;
+            }
+            PackageInfo pi = getPackageManager().getPackageArchiveInfo(f.getPath(), 0);
+            if (len == 0 || pi == null) {
+                toast("Файл пришёл повреждённым (" + len + " байт). Отправьте его ещё раз.");
+                return;
+            }
+            try {
+                PackageInstaller pkgi = getPackageManager().getPackageInstaller();
+                PackageInstaller.SessionParams p = new PackageInstaller.SessionParams(PackageInstaller.SessionParams.MODE_FULL_INSTALL);
+                p.setAppPackageName(pi.packageName);
+                p.setSize(len);
+                int sid = pkgi.createSession(p);
+                PackageInstaller.Session s = pkgi.openSession(sid);
+                OutputStream o = s.openWrite("app.apk", 0, len);
+                InputStream in = new FileInputStream(f);
+                byte[] buf = new byte[65536];
+                int r;
+                while ((r = in.read(buf)) > 0) o.write(buf, 0, r);
+                in.close();
+                s.fsync(o);
+                o.close();
+                Intent cb = new Intent(MainActivity.this, InstallReceiver.class);
+                int fl = PendingIntent.FLAG_UPDATE_CURRENT | (Build.VERSION.SDK_INT >= 31 ? PendingIntent.FLAG_MUTABLE : 0);
+                PendingIntent pi2 = PendingIntent.getBroadcast(MainActivity.this, sid, cb, fl);
+                s.commit(pi2.getIntentSender());
+                s.close();
+            } catch (Exception e) {
+                // запасной путь: обычное открытие файла
+                runOnUiThread(new Runnable() { public void run() {
+                    Intent i = new Intent(Intent.ACTION_VIEW);
+                    i.setDataAndType(src, "application/vnd.android.package-archive");
+                    i.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION | Intent.FLAG_ACTIVITY_NEW_TASK);
+                    try { startActivity(i); } catch (Exception x) { toast("Файл сохранён в «Загрузки/VArt Send»."); }
+                }});
+            }
+        }}, "install").start();
+    }
+
     private void toast(final String s) { runOnUiThread(new Runnable() { public void run() { Toast.makeText(MainActivity.this, s, Toast.LENGTH_LONG).show(); } }); }
 
     /* ---------- bridge for the page: save to Downloads, open / install ---------- */
     private class Bridge {
         private final Map<String, OutputStream> outs = new HashMap<>();
         private final Map<String, String> uris = new HashMap<>();
+        private final Map<String, Long> sizes = new HashMap<>();
         private int seq = 0;
 
         @JavascriptInterface public boolean isTv() { return MainActivity.this.isTv(); }
@@ -243,16 +305,33 @@ public class MainActivity extends Activity {
         public synchronized boolean append(String id, String b64) {
             OutputStream o = outs.get(id);
             if (o == null) return false;
-            try { o.write(Base64.decode(b64, Base64.DEFAULT)); return true; } catch (Exception e) { return false; }
+            try {
+                byte[] b = Base64.decode(b64, Base64.DEFAULT);
+                o.write(b);
+                Long n = sizes.get(id);
+                sizes.put(id, (n == null ? 0 : n) + b.length);
+                return true;
+            } catch (Exception e) { return false; }
         }
 
         @JavascriptInterface
         public synchronized String finish(String id) {
             OutputStream o = outs.remove(id);
             String u = uris.remove(id);
+            Long n = sizes.remove(id);
             if (o == null) return "";
             try { o.close(); } catch (Exception e) { return ""; }
-            return u == null ? "" : u;
+            if (u == null) return "";
+            if (n == null || n == 0) {
+                // пустой файл не оставляем в «Загрузках»
+                try {
+                    Uri x = Uri.parse(u);
+                    if ("file".equals(x.getScheme())) new File(x.getPath()).delete();
+                    else getContentResolver().delete(x, null, null);
+                } catch (Exception ignored) { }
+                return "";
+            }
+            return u;
         }
 
         @JavascriptInterface
@@ -269,6 +348,7 @@ public class MainActivity extends Activity {
                         }
                         return;
                     }
+                    if (apk) { installApk(Uri.parse(uri)); return; }
                     Intent i = new Intent(Intent.ACTION_VIEW);
                     i.setDataAndType(Uri.parse(uri), mime == null || mime.isEmpty() ? "*/*" : mime);
                     i.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION | Intent.FLAG_ACTIVITY_NEW_TASK);

@@ -268,7 +268,7 @@ const T = {
     peerLeft:'Устройство отключилось.', peerLeftHost:'Устройство отключилось. Код тот же — можно подключиться снова.', slowNote:'Напрямую соединиться не вышло, файлы идут через сервер (медленнее, до 50 МБ).',
     appT:'Приложение для телевизора', appD:'Значок VArt Send на телевизоре: нажал — и готово, адрес вводить не надо. Работает и на телефонах Android. Обновляется само.',
     appS1:'На телевизоре откройте org-va.com/send в браузере и нажмите «Скачать приложение». Или отправьте файл с телефона через VArt Send.', appS2:'Откройте скачанный файл через файловый менеджер и разрешите установку из этого источника.', appS3:'Значок VArt Send появится среди приложений телевизора.', appBtn:'Скачать приложение (APK)',
-    saved:'Сохранено в «Загрузки / VArt Send».', saveFail:'Не удалось сохранить файл.', install:'Установить',
+    saved:'Сохранено в «Загрузки / VArt Send».', saveFail:'Не удалось сохранить файл.', empty:'0 байт: файл пустой', emptyOut:'Телефон не дал прочитать этот файл (0 байт). Сохраните его в «Загрузки» и выберите оттуда.', emptyIn:'Файл пришёл пустым (0 байт). Отправьте его ещё раз.', install:'Установить',
     foot:'VArt Send — часть', priv:'Конфиденциальность', terms:'Условия', home:'Главная', logoTag:'файлы',
     dev:{tv:'Телевизор', android:'Android', iphone:'iPhone', ipad:'iPad', pc:'Компьютер', mac:'Mac', phone:'Телефон'}
   },
@@ -292,7 +292,7 @@ const T = {
     peerLeft:'The device disconnected.', peerLeftHost:'The device disconnected. Same code — you can connect again.', slowNote:'A direct link didn’t work, so files go via the server (slower, up to 50 MB).',
     appT:'App for your TV', appD:'A VArt Send icon on your TV: press it and you are in, no address to type. Also works on Android phones. Updates by itself.',
     appS1:'On the TV open org-va.com/send in the browser and press “Download app”. Or send the file from your phone with VArt Send.', appS2:'Open the downloaded file in a file manager and allow installs from this source.', appS3:'The VArt Send icon appears among the TV apps.', appBtn:'Download app (APK)',
-    saved:'Saved to Downloads / VArt Send.', saveFail:'Couldn’t save the file.', install:'Install',
+    saved:'Saved to Downloads / VArt Send.', saveFail:'Couldn’t save the file.', empty:'0 bytes: empty file', emptyOut:'Your phone didn’t let us read this file (0 bytes). Save it to Downloads and pick it from there.', emptyIn:'The file arrived empty (0 bytes). Please send it again.', install:'Install',
     foot:'VArt Send is part of', priv:'Privacy', terms:'Terms', home:'Home', logoTag:'files',
     dev:{tv:'TV', android:'Android', iphone:'iPhone', ipad:'iPad', pc:'Computer', mac:'Mac', phone:'Phone'}
   },
@@ -316,7 +316,7 @@ const T = {
     peerLeft:'המכשיר התנתק.', peerLeftHost:'המכשיר התנתק. הקוד אותו קוד — אפשר להתחבר שוב.', slowNote:'חיבור ישיר לא הצליח, הקבצים עוברים דרך השרת (לאט יותר, עד 50MB).',
     appT:'אפליקציה לטלוויזיה', appD:'סמל VArt Send בטלוויזיה: לוחצים ונכנסים, בלי להקליד כתובת. עובד גם בטלפוני Android. מתעדכן לבד.',
     appS1:'בטלוויזיה פתחו את org-va.com/send בדפדפן ולחצו „להוריד אפליקציה”. או שלחו את הקובץ מהטלפון דרך VArt Send.', appS2:'פתחו את הקובץ שהורד במנהל קבצים ואשרו התקנה מהמקור הזה.', appS3:'סמל VArt Send יופיע בין האפליקציות של הטלוויזיה.', appBtn:'להוריד אפליקציה (APK)',
-    saved:'נשמר בהורדות / VArt Send.', saveFail:'לא הצלחנו לשמור את הקובץ.', install:'להתקין',
+    saved:'נשמר בהורדות / VArt Send.', saveFail:'לא הצלחנו לשמור את הקובץ.', empty:'0 בתים: קובץ ריק', emptyOut:'הטלפון לא איפשר לקרוא את הקובץ (0 בתים). שמרו אותו בהורדות ובחרו משם.', emptyIn:'הקובץ הגיע ריק (0 בתים). שלחו אותו שוב.', install:'להתקין',
     foot:'VArt Send הוא חלק מ-', priv:'פרטיות', terms:'תנאים', home:'ראשי', logoTag:'קבצים',
     dev:{tv:'טלוויזיה', android:'Android', iphone:'iPhone', ipad:'iPad', pc:'מחשב', mac:'Mac', phone:'טלפון'}
   }
@@ -606,12 +606,12 @@ function drawItem(o) {
   if (!o.el) return;
   o.el.querySelector('.ar').textContent = o.dir === 'in' ? '↓' : '↑';
   o.el.querySelector('.nm').textContent = o.name;
-  const st = { queued: t('queued'), sending: t('sending'), receiving: t('receiving'), sent: t('sending'), delivered: t('delivered'), received: t('received'), cancelled: t('cancelled'), failed: t('failed'), big: t('tooBig') }[o.state] || '';
+  const st = { queued: t('queued'), sending: t('sending'), receiving: t('receiving'), sent: t('sending'), delivered: t('delivered'), received: t('received'), cancelled: t('cancelled'), failed: t('failed'), big: t('tooBig'), empty: t('empty') }[o.state] || '';
   const pct = o.size ? Math.min(100, Math.floor(o.done / o.size * 100)) : (o.state === 'received' || o.state === 'delivered' ? 100 : 0);
   o.el.querySelector('.sz').textContent = fmtSize(o.size) + ' · ' + st + (o.state === 'sending' || o.state === 'receiving' ? ' ' + pct + '%' : '');
   o.el.querySelector('.prog i').style.width = pct + '%';
   o.el.classList.toggle('done', o.state === 'received' || o.state === 'delivered');
-  o.el.classList.toggle('bad', ['cancelled', 'failed', 'big'].includes(o.state));
+  o.el.classList.toggle('bad', ['cancelled', 'failed', 'big', 'empty'].includes(o.state));
   const a = o.el.querySelector('.acts'); a.textContent = '';
   if (o.state === 'received' && o.url) {
     if (viewable(o.mime)) { const b = document.createElement('button'); b.className = 'p'; b.textContent = t('open'); b.onclick = () => openViewer(o); a.append(b); }
@@ -642,6 +642,41 @@ function cancelOut(o) {
 }
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 function sendCtrl(obj, path) { if (path === 'd') dc.send(JSON.stringify(obj)); else toPeer({ k: 'r', m: obj }); }
+/* Читает файл кусками до конца, даже если телефон сообщил размер 0 (так бывает с файлами из других приложений). */
+function chunker(file, CH) {
+  let mode = 'stream', reader = null, rest = null, eof = false, pos = 0, whole = null;
+  try { reader = file.stream().getReader(); } catch (e) { mode = 'slice'; }
+  async function readWhole() {
+    try { const w = await file.arrayBuffer(); if (w && w.byteLength) return w; } catch (e) {}
+    if (!window.FileReader) return null;
+    return await new Promise((res) => { const fr = new FileReader(); fr.onload = () => res(fr.result); fr.onerror = () => res(null); fr.readAsArrayBuffer(file); });
+  }
+  return async function next() {
+    if (mode === 'stream') {
+      try {
+        while (!eof && (!rest || rest.byteLength < CH)) {
+          const r = await reader.read();
+          if (r.done) { eof = true; break; }
+          const u = r.value instanceof Uint8Array ? r.value : new Uint8Array(r.value);
+          if (!rest) rest = u; else { const m = new Uint8Array(rest.byteLength + u.byteLength); m.set(rest); m.set(u, rest.byteLength); rest = m; }
+        }
+      } catch (e) { if (pos > 0) return null; mode = 'slice'; rest = null; }
+      if (mode === 'stream') {
+        if (rest && rest.byteLength) { const out = rest.slice(0, CH); rest = rest.byteLength > CH ? rest.slice(CH) : null; pos += out.byteLength; return out.buffer; }
+        if (pos > 0) return null;
+        mode = 'whole';
+      }
+    }
+    if (mode === 'slice') {
+      if (pos < file.size) { const b = await file.slice(pos, pos + CH).arrayBuffer(); pos += b.byteLength; return b.byteLength ? b : null; }
+      if (pos > 0) return null;
+      mode = 'whole';
+    }
+    if (!whole) whole = (await readWhole()) || new ArrayBuffer(0);
+    if (pos >= whole.byteLength) return null;
+    const b = whole.slice(pos, pos + CH); pos += b.byteLength; return b;
+  };
+}
 async function pump() {
   if (cur || !queue.length || !peerId) return;
   if (!direct() && !relayMode) return;
@@ -650,9 +685,12 @@ async function pump() {
   try {
     if (path === 'r' && o.size > RELAY_MAX) { o.state = 'big'; drawItem(o); throw 0; }
     o.state = 'sending'; o.done = 0; drawItem(o);
-    sendCtrl({ k: 'meta', id: o.id, name: o.name, size: o.size, mime: o.mime }, path);
     const CH = path === 'd' ? CH_D : CH_R;
-    for (let off = 0; off < o.size;) {
+    const rd = chunker(o.file, CH);
+    let first = await rd();
+    if (!first) { o.state = 'empty'; drawItem(o); toast(t('emptyOut')); throw 0; }
+    sendCtrl({ k: 'meta', id: o.id, name: o.name, size: o.size, mime: o.mime, v: 2 }, path);
+    for (let off = 0; first;) {
       if (o.stop) { sendCtrl({ k: 'cancel', id: o.id }, path); o.state = 'cancelled'; drawItem(o); throw 0; }
       if (!peerId) { failItem(o); throw 0; }
       if (path === 'd') {
@@ -662,11 +700,13 @@ async function pump() {
         if (!ws) { failItem(o); throw 0; }
         while (ws && ws.bufferedAmount > (512 << 10)) await sleep(30);
       }
-      const buf = await o.file.slice(off, off + CH).arrayBuffer();
+      const buf = first;
+      if (path === 'r' && off + buf.byteLength > RELAY_MAX) { o.state = 'big'; drawItem(o); sendCtrl({ k: 'cancel', id: o.id }, path); throw 0; }
       if (path === 'd') { if (!direct()) { failItem(o); throw 0; } dc.send(buf); } else toPeer({ k: 'b', b: b64enc(buf) });
-      off += buf.byteLength; o.done = off; paint(o);
+      off += buf.byteLength; o.done = off; if (off > o.size) o.size = off; paint(o);
+      first = await rd();
     }
-    sendCtrl({ k: 'end', id: o.id }, path);
+    sendCtrl({ k: 'end', id: o.id, size: o.done }, path);
     o.state = 'sent'; drawItem(o);
   } catch (e) { if (e !== 0) { console.warn(e); failItem(o); } }
   cur = null;
@@ -681,8 +721,8 @@ function onCtrl(m, path) {
     const size = Math.max(0, Number(m.size) || 0);
     const item = addItem({ id: String(m.id).slice(0, 20), dir: 'in', name: String(m.name || 'file').slice(0, 200), size, mime: String(m.mime || '').slice(0, 100), done: 0, state: 'receiving' });
     inc = { id: item.id, parts: [], got: 0, item };
-    if (!size) finishIn();
   } else if (m.k === 'end') { if (inc && inc.id === m.id) finishIn(); }
+
   else if (m.k === 'cancel') { if (inc && inc.id === m.id) { inc.item.state = 'cancelled'; drawItem(inc.item); inc = null; } }
   else if (m.k === 'got') { const o = files.find((x) => x.dir === 'out' && x.id === m.id); if (o) { o.state = 'delivered'; o.done = o.size; drawItem(o); } }
   else if (m.k === 'bye') { peerGone(); }
@@ -690,11 +730,14 @@ function onCtrl(m, path) {
 function onBin(buf) {
   if (!inc || !buf) return;
   inc.parts.push(buf); inc.got += buf.byteLength; inc.item.done = inc.got; paint(inc.item);
-  if (inc.got >= inc.item.size) finishIn();
+  if (inc.item.size && inc.got >= inc.item.size) finishIn();
+  else if (inc.got > inc.item.size) { inc.item.size = inc.got; }
 }
 function finishIn() {
   const i = inc; if (!i) return; inc = null;
   const o = i.item;
+  if (!i.got) { o.state = 'empty'; drawItem(o); toast(t('emptyIn')); return; }
+  o.size = i.got;
   const blob = new Blob(i.parts, { type: o.mime || 'application/octet-stream' });
   o.url = URL.createObjectURL(blob); o.state = 'received'; o.done = o.size; drawItem(o);
   try { if (direct()) dc.send(JSON.stringify({ k: 'got', id: o.id })); else toPeer({ k: 'r', m: { k: 'got', id: o.id } }); } catch (e) {}
