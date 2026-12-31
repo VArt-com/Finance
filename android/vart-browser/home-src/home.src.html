@@ -1,0 +1,133 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>VArt Browser</title>
+<style>
+/*FONTS*/
+:root{--paper:#f3ece0;--paper2:#fffaf0;--ink:#141414;--red:#ff4b2b;--yellow:#ffd23f;--blue:#2f4bff;--mint:#3ddc97;--pink:#ff9ec4;--lilac:#b9a6ff;
+--d:'Dela Gothic One','Rubik',sans-serif;--b:'Golos Text','Rubik',system-ui,sans-serif;--s:1px}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+html{background:var(--paper)}
+body{font-family:var(--b);color:var(--ink);background:var(--paper);min-height:100vh;padding:18px 16px 40px;
+ background-image:radial-gradient(rgba(20,20,20,.07) 1px,transparent 1.2px);background-size:18px 18px}
+body.tv{font-size:20px;padding:26px 40px 50px}
+html[dir=rtl] body{--d:'Rubik',sans-serif}
+html[dir=rtl] h1,html[dir=rtl] h2,html[dir=rtl] .btn,html[dir=rtl] .tile b{font-weight:900}
+button,input{font:inherit;color:inherit}
+.top{display:flex;align-items:stretch;gap:14px;flex-wrap:wrap;margin-bottom:22px}
+.logo{background:var(--yellow);border:3px solid var(--ink);border-radius:18px;box-shadow:6px 6px 0 var(--ink);padding:10px 18px 12px;transform:rotate(-2deg);position:relative}
+.logo h1{font-family:var(--d);font-weight:400;font-size:34px;line-height:1;letter-spacing:-.5px}
+.logo h1 span{display:block;color:var(--blue);font-size:22px;margin-top:4px}
+.logo .dots{position:absolute;top:-9px;left:14px;width:18px;height:18px;border-radius:50%;background:var(--red);box-shadow:12px 0 0 var(--blue)}
+.stat{flex:1;min-width:190px;background:var(--mint);border:3px solid var(--ink);border-radius:18px;box-shadow:6px 6px 0 var(--ink);padding:10px 16px;display:flex;flex-direction:column;justify-content:center;transform:rotate(1deg)}
+.stat b{font-family:var(--d);font-weight:400;font-size:30px;line-height:1.05}
+.stat small{font-weight:600;font-size:14px;opacity:.85}
+.sticker{position:absolute;right:-10px;bottom:-12px;background:var(--red);color:#fff;font-family:var(--d);font-size:12px;padding:5px 9px;border:2px solid var(--ink);border-radius:999px;transform:rotate(6deg)}
+form{display:flex;gap:10px;margin-bottom:28px}
+.q{flex:1;min-width:0;background:#fff;border:3px solid var(--ink);border-radius:16px;box-shadow:5px 5px 0 var(--ink);padding:14px 16px;font-size:18px;outline:none}
+.btn{font-family:var(--d);font-weight:400;font-size:16px;background:var(--red);color:#fff;border:3px solid var(--ink);border-radius:16px;box-shadow:5px 5px 0 var(--ink);padding:0 20px;text-transform:uppercase;cursor:pointer}
+h2{font-family:var(--d);font-weight:400;font-size:20px;text-transform:uppercase;display:flex;align-items:center;gap:10px;margin:6px 0 14px}
+h2 i{font-style:normal;color:var(--red);font-size:26px}
+h2 .mini{margin-inline-start:auto;font-family:var(--b);font-weight:700;font-size:13px;text-transform:none;background:var(--paper2);border:2px solid var(--ink);border-radius:999px;padding:5px 12px;cursor:pointer}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:16px;margin-bottom:30px}
+body.tv .grid{grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:22px}
+.tile{position:relative;display:flex;flex-direction:column;align-items:flex-start;gap:6px;text-align:start;border:3px solid var(--ink);border-radius:18px;box-shadow:5px 5px 0 var(--ink);padding:14px 14px 12px;min-height:118px;cursor:pointer;transition:transform .12s,box-shadow .12s;overflow:hidden}
+.tile .L{font-family:var(--d);font-size:34px;line-height:1;width:54px;height:54px;border-radius:14px;border:3px solid var(--ink);background:var(--paper2);color:var(--ink);display:grid;place-items:center}
+.tile b{font-family:var(--d);font-weight:400;font-size:15px;line-height:1.15;word-break:break-word}
+.tile small{font-size:12px;opacity:.75;font-weight:600;word-break:break-all}
+.tile .x{position:absolute;top:6px;inset-inline-end:6px;width:30px;height:30px;border-radius:50%;border:2px solid var(--ink);background:#fff;font-weight:800;display:none;place-items:center;font-size:16px;line-height:1}
+body.edit .tile .x{display:grid}
+body.edit .tile:not(.add){animation:wig .35s infinite alternate}
+@keyframes wig{from{transform:rotate(-1.4deg)}to{transform:rotate(1.4deg)}}
+.c0{background:var(--yellow)}.c1{background:var(--mint)}.c2{background:var(--pink)}.c3{background:var(--lilac)}.c4{background:var(--blue);color:#fff}.c5{background:var(--red);color:#fff}
+.tile.add{background:transparent;border-style:dashed;box-shadow:none;justify-content:center;align-items:center}
+.tile.add .L{background:var(--yellow)}
+.list{display:flex;flex-direction:column;gap:10px;margin-bottom:26px}
+.row{display:flex;align-items:center;gap:12px;background:var(--paper2);border:2.5px solid var(--ink);border-radius:14px;padding:10px 14px;cursor:pointer;text-align:start}
+.row .dot{width:12px;height:12px;border-radius:50%;background:var(--blue);flex:none}
+.row div{min-width:0}
+.row b{display:block;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.row small{display:block;font-size:12px;opacity:.7;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.empty{opacity:.6;font-weight:600;margin-bottom:26px}
+.foot{display:flex;flex-wrap:wrap;gap:8px;margin-top:6px}
+.chip{font-size:12px;font-weight:700;background:var(--paper2);border:2px solid var(--ink);border-radius:999px;padding:5px 11px}
+.tip{display:none;margin-bottom:22px;background:var(--lilac);border:3px solid var(--ink);border-radius:16px;padding:12px 16px;font-weight:600;box-shadow:5px 5px 0 var(--ink)}
+body.tv .tip{display:block}
+.tip kbd{font-family:var(--d);font-size:.85em;background:#fff;border:2px solid var(--ink);border-radius:8px;padding:1px 7px}
+/* фокус для пульта */
+.f{outline:none}
+body.tv .f:focus,.f:focus-visible{outline:5px solid var(--blue);outline-offset:3px;transform:scale(1.06) rotate(-1.5deg);box-shadow:8px 8px 0 var(--ink);z-index:2;position:relative}
+body.tv .row.f:focus{transform:scale(1.02);background:var(--yellow)}
+body.tv .q:focus{transform:none;background:#fffbe6}
+body.tv .logo h1{font-size:40px}body.tv .q{font-size:22px;padding:16px 18px}body.tv .btn{font-size:19px}
+body.tv .tile{min-height:140px}body.tv .tile b{font-size:18px}body.tv h2{font-size:24px}
+</style>
+</head>
+<body>
+<div class="top">
+  <div class="logo"><div class="dots"></div><h1>VART<span>BROWSER</span></h1><div class="sticker" id="tNoAds">БЕЗ РЕКЛАМЫ</div></div>
+  <div class="stat"><b id="cnt">0</b><small id="tCnt">рекламы и слежки заблокировано</small></div>
+</div>
+<form id="f"><input class="q f" id="q" data-nav autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="go"><button class="btn f" data-nav id="go">Найти</button></form>
+<div class="tip" id="tip"></div>
+<h2><i>01</i><span id="tQuick">Быстрый доступ</span><button class="mini f" data-nav id="edit">✎</button></h2>
+<div class="grid" id="grid"></div>
+<h2><i>02</i><span id="tRecent">Недавно</span></h2>
+<div class="list" id="hist"></div>
+<div class="foot"><span class="chip" id="tChip1">🛡 Без рекламы</span><span class="chip" id="tChip2">🚫 Без всплывающих окон</span><span class="chip" id="tChip3">👁 Без слежки</span><span class="chip">org-va.com</span></div>
+<script>
+var T={
+ ru:{noads:'БЕЗ РЕКЛАМЫ',cnt:'рекламы и слежки заблокировано',ph:'Поиск или адрес сайта',go:'Найти',quick:'Быстрый доступ',recent:'Недавно',edit:'✎ Изменить',done:'✓ Готово',add:'Добавить',empty:'Здесь появятся сайты, которые вы открывали',c1:'🛡 Без рекламы',c2:'🚫 Без всплывающих окон',c3:'👁 Без слежки',off:'блокировка выключена',
+  tip:'Пульт: стрелки двигают курсор на сайте, <kbd>OK</kbd> нажимает, <kbd>Назад</kbd> возвращает. Стрелка вверх у края экрана открывает панель с адресом.'},
+ en:{noads:'NO ADS',cnt:'ads and trackers blocked',ph:'Search or type a web address',go:'Go',quick:'Quick access',recent:'Recent',edit:'✎ Edit',done:'✓ Done',add:'Add',empty:'Sites you open will show up here',c1:'🛡 No ads',c2:'🚫 No pop-ups',c3:'👁 No tracking',off:'blocking is off',
+  tip:'Remote: arrows move the cursor on a site, <kbd>OK</kbd> clicks, <kbd>Back</kbd> goes back. Arrow up at the top edge opens the address bar.'},
+ he:{noads:'ללא פרסומות',cnt:'פרסומות ומעקב נחסמו',ph:'חיפוש או כתובת אתר',go:'חיפוש',quick:'גישה מהירה',recent:'לאחרונה',edit:'✎ עריכה',done:'✓ סיום',add:'הוספה',empty:'כאן יופיעו האתרים שפתחתם',c1:'🛡 ללא פרסומות',c2:'🚫 ללא חלונות קופצים',c3:'👁 ללא מעקב',off:'החסימה כבויה',
+  tip:'שלט: החצים מזיזים את הסמן באתר, <kbd>OK</kbd> לוחץ, <kbd>אחורה</kbd> חוזר. חץ למעלה בקצה המסך פותח את שורת הכתובת.'}
+};
+var S={lang:'ru',tv:false,bm:[],hist:[],blocked:0,ads:true},L=T.ru,edit=false;
+function $(i){return document.getElementById(i)}
+function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
+function host(u){try{return new URL(u).hostname.replace(/^www\./,'')}catch(e){return u}}
+function cmd(c,p){location.href='vartb://'+c+(p?'?'+p:'')}
+function fmt(n){return Number(n||0).toLocaleString(S.lang==='he'?'he-IL':S.lang==='en'?'en-US':'ru-RU')}
+function render(){
+ L=T[S.lang]||T.ru;document.documentElement.lang=S.lang;document.documentElement.dir=S.lang==='he'?'rtl':'ltr';
+ document.body.classList.toggle('tv',!!S.tv);
+ $('tNoAds').textContent=L.noads;$('cnt').textContent=S.ads?fmt(S.blocked):'—';$('tCnt').textContent=S.ads?L.cnt:L.off;
+ $('q').placeholder=L.ph;$('go').textContent=L.go;$('tQuick').textContent=L.quick;$('tRecent').textContent=L.recent;
+ $('edit').textContent=edit?L.done:L.edit;$('tChip1').textContent=L.c1;$('tChip2').textContent=L.c2;$('tChip3').textContent=L.c3;$('tip').innerHTML=L.tip;
+ var g='';S.bm.forEach(function(b,i){var t=b.t||host(b.u);g+='<button class="tile f c'+(i%6)+'" data-nav data-u="'+esc(b.u)+'" style="transform:rotate('+((i%3)-1)*1.2+'deg)"><span class="L">'+esc((t.trim()[0]||'?').toUpperCase())+'</span><b>'+esc(t)+'</b><small>'+esc(host(b.u))+'</small><span class="x">✕</span></button>'});
+ g+='<button class="tile add f" data-nav id="addt"><span class="L">+</span><b>'+esc(L.add)+'</b></button>';$('grid').innerHTML=g;
+ var h='';S.hist.forEach(function(x){h+='<button class="row f" data-nav data-u="'+esc(x.u)+'"><span class="dot"></span><div><b>'+esc(x.t||host(x.u))+'</b><small>'+esc(host(x.u))+'</small></div></button>'});
+ $('hist').innerHTML=h||'<div class="empty">'+esc(L.empty)+'</div>';$('hist').className=h?'list':'';
+}
+window.VB={init:function(d){for(var k in d)S[k]=d[k];var a=document.activeElement&&document.activeElement.id;render();if(S.tv&&a&&$(a))$(a).focus()},
+ focusFirst:function(){var a=document.activeElement;if(!a||a===document.body)(document.querySelector('.tile[data-u]')||$('q')).focus()}};
+document.addEventListener('click',function(e){var t=e.target.closest('[data-u],#addt,#edit');if(!t)return;e.preventDefault();
+ if(t.id==='edit'){edit=!edit;document.body.classList.toggle('edit',edit);render();$('edit').focus();return}
+ if(t.id==='addt'){cmd('add');return}
+ if(edit&&t.classList.contains('tile')){cmd('del','u='+encodeURIComponent(t.dataset.u));return}
+ cmd('go','u='+encodeURIComponent(t.dataset.u))});
+$('q').addEventListener('keydown',function(e){if(S.tv&&(e.key==='Enter'||e.keyCode===13)){e.preventDefault();cmd('url')}});
+$('q').addEventListener('mousedown',function(e){if(S.tv){e.preventDefault();cmd('url')}});
+$('f').addEventListener('submit',function(e){e.preventDefault();var v=$('q').value.trim();if(v){$('q').blur();cmd('q','s='+encodeURIComponent(v))}});
+// навигация стрелками пульта
+function navs(){return [].slice.call(document.querySelectorAll('[data-nav]')).filter(function(e){return e.offsetParent!==null})}
+function move(dir){var a=document.activeElement,list=navs();if(!a||list.indexOf(a)<0){(document.querySelector('.tile[data-u]')||list[0]).focus();return true}
+ var r=a.getBoundingClientRect(),cx=r.left+r.width/2,cy=r.top+r.height/2,best=null,bd=1e9;
+ list.forEach(function(e){if(e===a)return;var q=e.getBoundingClientRect(),x=q.left+q.width/2,y=q.top+q.height/2,dx=x-cx,dy=y-cy,ok,d;
+  if(dir==='ArrowRight')ok=dx>8,d=dx+Math.abs(dy)*3;else if(dir==='ArrowLeft')ok=dx<-8,d=-dx+Math.abs(dy)*3;
+  else if(dir==='ArrowDown')ok=dy>8,d=dy+Math.abs(dx)*1.2;else ok=dy<-8,d=-dy+Math.abs(dx)*1.2;
+  if(ok&&d<bd){bd=d;best=e}});
+ if(best){best.focus();best.scrollIntoView({block:'nearest',behavior:'smooth'});if(dir==='ArrowUp'&&best===$('q'))window.scrollTo(0,0);return true}
+ if(dir==='ArrowUp'){window.scrollTo(0,0);cmd('toolbar');return true}
+ return false}
+document.addEventListener('keydown',function(e){var k=e.key;if(['ArrowUp','ArrowDown','ArrowLeft','ArrowRight'].indexOf(k)<0)return;
+ var a=document.activeElement;if(a===$('q')&&(k==='ArrowLeft'||k==='ArrowRight')&&a.value)return;
+ if(move(k))e.preventDefault()});
+render();
+</script>
+</body>
+</html>

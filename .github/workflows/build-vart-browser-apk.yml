@@ -1,0 +1,121 @@
+name: Build VArt Browser APK
+
+# Собирает браузер VArt Browser (Android и Android TV), проверяет его в эмуляторах
+# и кладёт ЗАШИФРОВАННЫЙ результат в ветку vart-browser-out. На сайт ничего не попадает.
+# Подписывает APK постоянным ключом владелец (ключ не хранится в репозитории).
+
+on:
+  push:
+    branches: [main]
+    paths: ['android/vart-browser/**', '.github/workflows/build-vart-browser-apk.yml']
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: vart-browser-apk
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.10.2'
+      - name: Build
+        run: gradle -p android/vart-browser assembleRelease --no-daemon --stacktrace
+      - name: Test-sign copy for the emulator
+        run: |
+          mkdir -p out
+          BT=$(ls -d $ANDROID_HOME/build-tools/* | sort -V | tail -1)
+          cp android/vart-browser/app/build/outputs/apk/release/app-release-unsigned.apk out/
+          cp $BT/lib/apksigner.jar out/
+          "$BT/zipalign" -c -v 4 out/app-release-unsigned.apk | tail -1 || true
+          keytool -genkeypair -keystore t.jks -storepass android -keypass android -alias t -keyalg RSA -keysize 2048 -validity 100 -dname CN=test
+          "$BT/apksigner" sign --ks t.jks --ks-pass pass:android --out app-test.apk out/app-release-unsigned.apk
+          "$BT/apksigner" verify -v app-test.apk | head -5
+          ls -la out app-test.apk
+      - uses: actions/upload-artifact@v4
+        with:
+          name: build
+          path: |
+            out
+            app-test.apk
+
+  emulator:
+    needs: build
+    runs-on: ubuntu-latest
+    continue-on-error: true
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - kind: phone
+            target: google_apis
+            arch: x86_64
+            profile: pixel_5
+            tv: 'false'
+          - kind: tv
+            target: android-tv
+            arch: x86
+            profile: tv_1080p
+            tv: 'true'
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          name: build
+      - name: Enable KVM
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+      - uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 30
+          target: ${{ matrix.target }}
+          arch: ${{ matrix.arch }}
+          profile: ${{ matrix.profile }}
+          disable-animations: true
+          emulator-options: -no-window -gpu swiftshader_indirect -no-snapshot -noaudio -no-boot-anim
+          script: bash android/vart-browser/ci/emu-test.sh shots-${{ matrix.kind }} ${{ matrix.tv }}
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: shots-${{ matrix.kind }}
+          path: shots-${{ matrix.kind }}
+          if-no-files-found: ignore
+
+  publish:
+    needs: [build, emulator]
+    if: always() && needs.build.result == 'success'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: android/vart-browser/ci
+      - uses: actions/download-artifact@v4
+        with:
+          path: art
+      - name: Encrypt and push to branch vart-browser-out
+        run: |
+          mkdir -p pack
+          cp -r art/build/out/* pack/
+          for d in art/shots-*; do [ -d "$d" ] && cp -r "$d" pack/; done
+          echo "$GITHUB_SHA" > pack/SHA
+          tar czf out.tgz -C pack .
+          K=$(openssl rand -hex 32)
+          openssl enc -aes-256-cbc -pbkdf2 -salt -in out.tgz -out out.tgz.enc -pass "pass:$K"
+          printf '%s' "$K" | openssl pkeyutl -encrypt -pubin -inkey android/vart-browser/ci/out-key.pub.pem -pkeyopt rsa_padding_mode:oaep -out key.enc
+          mkdir pub && mv out.tgz.enc key.enc pub/ && cd pub
+          echo "$GITHUB_SHA" > SHA
+          git init -q && git checkout -q -b vart-browser-out && git add .
+          git -c user.name="github-actions[bot]" -c user.email="41898282+github-actions[bot]@users.noreply.github.com" commit -qm "VArt Browser build ${GITHUB_SHA::7}"
+          git push -f "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" HEAD:refs/heads/vart-browser-out

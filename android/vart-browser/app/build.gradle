@@ -1,0 +1,25 @@
+plugins { id 'com.android.application' }
+
+android {
+    namespace 'com.orgva.browser'
+    compileSdk 34
+    defaultConfig {
+        applicationId 'com.orgva.browser'
+        minSdk 21
+        targetSdk 34
+        versionCode 1
+        versionName '1.0'
+    }
+    buildTypes {
+        release {
+            // Подпись делается отдельно постоянным ключом владельца (не в публичной сборке).
+            minifyEnabled false
+        }
+    }
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_1_8
+        targetCompatibility JavaVersion.VERSION_1_8
+    }
+    androidResources { noCompress 'woff2' }
+    lint { abortOnError false; checkReleaseBuilds false }
+}
