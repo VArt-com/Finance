@@ -215,10 +215,12 @@ public class MainActivity extends Activity {
                 in.close();
                 out.close();
             } catch (Exception e) {
+                android.util.Log.w("VArtSend", "install: read failed " + src, e);
                 toast("Не удалось прочитать файл. Откройте его через файловый менеджер: Загрузки → VArt Send.");
                 return;
             }
             PackageInfo pi = getPackageManager().getPackageArchiveInfo(f.getPath(), 0);
+            android.util.Log.i("VArtSend", "install: read " + len + " bytes, package=" + (pi == null ? "none" : pi.packageName));
             if (len == 0 || pi == null) {
                 toast("Файл пришёл повреждённым (" + len + " байт). Отправьте его ещё раз.");
                 return;
@@ -242,8 +244,10 @@ public class MainActivity extends Activity {
                 int fl = PendingIntent.FLAG_UPDATE_CURRENT | (Build.VERSION.SDK_INT >= 31 ? PendingIntent.FLAG_MUTABLE : 0);
                 PendingIntent pi2 = PendingIntent.getBroadcast(MainActivity.this, sid, cb, fl);
                 s.commit(pi2.getIntentSender());
+                android.util.Log.i("VArtSend", "install: session " + sid + " committed");
                 s.close();
             } catch (Exception e) {
+                android.util.Log.w("VArtSend", "install: session failed", e);
                 // запасной путь: обычное открытие файла
                 runOnUiThread(new Runnable() { public void run() {
                     Intent i = new Intent(Intent.ACTION_VIEW);

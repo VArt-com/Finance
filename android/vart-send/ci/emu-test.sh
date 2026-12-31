@@ -10,16 +10,18 @@ adb shell settings put global window_animation_scale 0
 adb install -r -g send-test.apk || { echo INSTALL SEND FAILED; exit 0; }
 adb shell am start -W -n com.orgva.send/.MainActivity
 shot 01-send 15
-adb push browser-test.apk /sdcard/Download/b.apk
+D=/sdcard/Android/data/com.orgva.send/files
+adb shell mkdir -p $D
+adb push browser-test.apk $D/b.apk
 adb shell appops set com.orgva.send REQUEST_INSTALL_PACKAGES allow
-adb shell am start -n com.orgva.send/.MainActivity --es test_install /sdcard/Download/b.apk
-shot 02-confirm 8
+adb shell am start -n com.orgva.send/.MainActivity --es test_install $D/b.apk
+shot 02-confirm 6
 tap_text "Install|INSTALL|Установить|УСТАНОВИТЬ|Update|UPDATE"
 shot 03-after-install 12
 adb shell pm list packages | grep -E "orgva" > "$OUT/packages.txt"
 # пустой файл: должна быть понятная ошибка, а не «не удалось обработать пакет»
-adb shell "printf '' > /sdcard/Download/empty.apk"
-adb shell am start -n com.orgva.send/.MainActivity --es test_install /sdcard/Download/empty.apk
-shot 04-empty 4
-adb logcat -d -s AndroidRuntime:E PackageInstaller:I InstallReceiver:I > "$OUT/logcat.txt" 2>&1
+adb shell "printf '' > $D/empty.apk"
+adb shell am start -n com.orgva.send/.MainActivity --es test_install $D/empty.apk
+shot 04-empty 1
+adb logcat -d -s AndroidRuntime:E VArtSend:I > "$OUT/logcat.txt" 2>&1
 cat "$OUT/packages.txt"
