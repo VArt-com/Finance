@@ -15,6 +15,7 @@ tap_text(){ timeout 30 adb shell uiautomator dump /sdcard/ui.xml >/dev/null 2>&1
   [ -z "$b" ] && { echo "no button $1"; return 1; }
   set -- $(echo "$b" | tr '[],' '   '); timeout 10 adb shell input tap $(( ($1+$3)/2 )) $(( ($2+$4)/2 )); echo "tapped"; }
 lsd(){ timeout 15 adb shell ls -la "$1" 2>&1 | head -30; }
+anr(){ timeout 10 adb shell am broadcast -a android.intent.action.CLOSE_SYSTEM_DIALOGS >/dev/null 2>&1; tap_text "Wait|WAIT|Ждать|ЖДАТЬ" >/dev/null 2>&1 && echo "closed a not-responding dialog"; }
 
 adb shell settings put global window_animation_scale 0
 adb shell settings put global transition_animation_scale 0
@@ -34,13 +35,17 @@ done
 lsd $R
 
 log "install"
-timeout 120 adb install -r app-test.apk || { echo INSTALL FAILED; exit 0; }
+for i in $(seq 1 40); do [ "$(timeout 10 adb shell getprop sys.boot_completed | tr -d '\r')" = "1" ] && timeout 10 adb shell pm path android >/dev/null 2>&1 && break; sleep 3; done
+ok=0
+for i in 1 2 3; do timeout 240 adb install -r app-test.apk && { ok=1; break; }; echo "install retry $i"; sleep 15; done
+[ $ok = 1 ] || { echo INSTALL FAILED; exit 0; }
 echo "all-files screen:"; timeout 15 adb shell cmd package query-activities --brief -a android.settings.MANAGE_APP_ALL_FILES_ACCESS_PERMISSION -d package:$P 2>&1 | tail -3
 echo "unknown sources screen:"; timeout 15 adb shell cmd package query-activities --brief -a android.settings.MANAGE_UNKNOWN_APP_SOURCES -d package:$P 2>&1 | tail -3
 
 log "first start: permission screen"
 timeout 60 adb shell am start -W -n $A >/dev/null
-shot 01-perm 6
+sleep 6; anr
+shot 01-perm 1
 key DPAD_CENTER
 shot 02-perm-dialog 3
 tap_text "Allow|ALLOW|Разрешить|РАЗРЕШИТЬ|While using the app|Allow access to manage all files" || { timeout 10 adb shell pm grant $P android.permission.READ_EXTERNAL_STORAGE; timeout 10 adb shell pm grant $P android.permission.WRITE_EXTERNAL_STORAGE; js "VF.onPerm('ok')"; }
@@ -50,10 +55,12 @@ key DPAD_DOWN DPAD_DOWN DPAD_RIGHT
 shot 04-home-focus 1
 
 log "folder"
+anr
 js "VF.go('dir','$R')" 3
 shot 05-dir-grid 2
 key DPAD_RIGHT DPAD_DOWN
 shot 06-dir-focus 1
+anr
 timeout 10 adb shell input keyevent --longpress DPAD_CENTER
 shot 07-longpress-menu 2
 key BACK
@@ -79,6 +86,7 @@ shot 13-pasted 1
 lsd "$R/Музыка"
 
 log "rename"
+anr
 js "askRename(itemByPath('$R/Музыка/notes.txt'))" 2
 shot 14-rename 1
 timeout 10 adb shell input keyevent KEYCODE_MOVE_END

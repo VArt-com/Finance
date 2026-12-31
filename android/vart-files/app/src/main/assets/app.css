@@ -243,3 +243,7 @@ textarea.textv{border:none;background:#fff;resize:none;width:100%}
   #tools{gap:5px}
   .ttl{font-size:17px}
 }
+
+.textv.f:focus{background:#fff!important;color:var(--ink)!important;box-shadow:inset 0 0 0 3px var(--blue)!important}
+.viewer .vctl{flex-wrap:wrap}
+.viewer .seek{min-width:120px}
