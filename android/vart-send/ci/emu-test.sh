@@ -42,5 +42,11 @@ tap_text "vart-test.apk|vart-test" || { tap_desc "Show roots|Показать к
 shot 06-picked 8
 adb logcat -d -s VArtSend:I | grep -E "picked|PICKTEST" > "$OUT/pick.txt"
 cat "$OUT/pick.txt"
+# установка браузера из файла, который лежит в самом приложении (как после приёма на ТВ)
+adb shell am start -n com.orgva.send/.MainActivity --es test_install cache:pick/0/vart-test.apk
+shot 07-confirm2 6
+tap_text "Install|INSTALL|Установить|УСТАНОВИТЬ|Update|UPDATE"
+shot 08-after-install2 12
+adb shell pm list packages | grep -E "orgva" > "$OUT/packages2.txt"; cat "$OUT/packages2.txt"
 adb logcat -d -s AndroidRuntime:E VArtSend:I > "$OUT/logcat.txt" 2>&1
 cat "$OUT/packages.txt"

@@ -178,7 +178,7 @@ public class MainActivity extends Activity {
     protected void onNewIntent(Intent it) {
         super.onNewIntent(it);
         String test = it == null ? null : it.getStringExtra("test_install");
-        if (test != null) { installApk(Uri.fromFile(new File(test))); return; }
+        if (test != null) { installApk(Uri.fromFile(test.startsWith("cache:") ? new File(getCacheDir(), test.substring(6)) : new File(test))); return; }
         if (it != null && it.hasExtra("test_pick")) { web.loadDataWithBaseURL("https://org-va.com/send/pick-test", PICK_TEST, "text/html", "utf-8", null); return; }
         if (it != null && it.getData() != null) web.loadUrl(startUrl(it));
     }
