@@ -53,6 +53,7 @@ jobs:
     needs: build
     runs-on: ubuntu-latest
     continue-on-error: true
+    timeout-minutes: 40
     strategy:
       fail-fast: false
       matrix:
