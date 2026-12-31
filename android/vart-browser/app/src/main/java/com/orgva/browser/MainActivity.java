@@ -4,8 +4,11 @@ import android.Manifest;
 import android.app.Activity;
 import android.app.AlertDialog;
 import android.app.DownloadManager;
+import android.app.PictureInPictureParams;
 import android.app.UiModeManager;
 import android.content.ActivityNotFoundException;
+import android.content.ClipData;
+import android.content.ClipboardManager;
 import android.content.Context;
 import android.content.DialogInterface;
 import android.content.Intent;
@@ -20,13 +23,17 @@ import android.os.Handler;
 import android.os.Looper;
 import android.os.Message;
 import android.os.SystemClock;
+import android.speech.RecognizerIntent;
 import android.text.InputType;
 import android.text.TextUtils;
 import android.util.Log;
+import android.util.Rational;
 import android.util.TypedValue;
+import android.view.ContextMenu;
 import android.view.Gravity;
 import android.view.InputDevice;
 import android.view.KeyEvent;
+import android.view.MenuItem;
 import android.view.MotionEvent;
 import android.view.View;
 import android.view.ViewGroup;
@@ -45,14 +52,21 @@ import android.webkit.WebSettings;
 import android.webkit.WebStorage;
 import android.webkit.WebView;
 import android.webkit.WebViewClient;
+import android.widget.Button;
 import android.widget.EditText;
 import android.widget.FrameLayout;
 import android.widget.ImageButton;
 import android.widget.ImageView;
 import android.widget.LinearLayout;
 import android.widget.ProgressBar;
+import android.widget.ScrollView;
 import android.widget.TextView;
 import android.widget.Toast;
+
+import androidx.webkit.ProfileStore;
+import androidx.webkit.WebSettingsCompat;
+import androidx.webkit.WebViewCompat;
+import androidx.webkit.WebViewFeature;
 
 import org.json.JSONArray;
 import org.json.JSONObject;
@@ -60,6 +74,8 @@ import org.json.JSONObject;
 import java.io.ByteArrayInputStream;
 import java.net.URLEncoder;
 import java.util.ArrayList;
+import java.util.Collections;
+import java.util.HashSet;
 import java.util.Set;
 import java.util.concurrent.atomic.AtomicInteger;
 import java.util.concurrent.atomic.AtomicLong;
@@ -69,32 +85,53 @@ import java.util.regex.Pattern;
 public class MainActivity extends Activity {
     static final String TAG = "VArtB";
     static final String HOME = "file:///android_asset/home.html";
-    static final int REQ_FILE = 7, REQ_STORAGE = 8;
+    static final String INCOG_PROFILE = "vart_incognito";
+    static final int REQ_FILE = 7, REQ_STORAGE = 8, REQ_VOICE = 9, MAX_TABS = 12;
+
+    /** Одна вкладка: своё окно сайта и свои счётчики. */
+    final class Tab {
+        WebView web;
+        final boolean incog;
+        volatile String topHost = "";
+        volatile boolean typedNav;
+        final AtomicInteger blocked = new AtomicInteger();
+        boolean cssDone, nightDone, loading, reader;
+        String pendingUrl;
+        final Set<String> visited = Collections.synchronizedSet(new HashSet<String>());
+        Tab(boolean incog) { this.incog = incog; }
+        String title() {
+            String u = web.getUrl();
+            if (u == null && pendingUrl != null) u = pendingUrl;
+            if (u == null || u.startsWith(HOME)) return L.t("home");
+            String t = web.getTitle();
+            return t == null || t.isEmpty() || t.startsWith("http") ? Store.hostOf(u) : t;
+        }
+    }
 
     Store st;
     float dp;
-    boolean tv, wide;
+    boolean tv, wide, profiles;
     final Handler ui = new Handler(Looper.getMainLooper());
 
     FrameLayout root, webFrame, fullHolder;
     LinearLayout mainCol, bar, shieldBtn;
-    WebView web;
-    TextView addr; // EditText на телефоне, кнопка-строка на ТВ
+    final ArrayList<Tab> tabs = new ArrayList<>();
+    Tab cur;
+    WebView web; // окно текущей вкладки
+    TextView addr, tabCount;
     ImageButton bBack, bFwd, bReload, bHome, bStar, bMenu;
     TextView shieldCount;
     ProgressBar progress;
     CursorView cursor;
     View customView;
     WebChromeClient.CustomViewCallback customCb;
-    Chrome chrome;
+    Chrome customChrome;
 
-    volatile String topHost = "";
     volatile boolean adsOn = true;
     volatile Set<String> allow;
-    volatile boolean typedNav;
-    final AtomicInteger pageBlocked = new AtomicInteger();
     final AtomicLong totalBlocked = new AtomicLong();
-    boolean badgePending, cssDone, loading;
+    boolean badgePending, night;
+    float speed = 1f;
     String mobileUA, desktopUA;
     ValueCallback<Uri[]> fileCb;
     long lastBack, touchDownTime;
@@ -105,22 +142,25 @@ public class MainActivity extends Activity {
     @Override protected void onCreate(Bundle b) {
         super.onCreate(b);
         st = new Store(this);
-        Intent in0 = getIntent();
-        if (in0 != null && in0.hasExtra("lang")) st.putS("lang", in0.getStringExtra("lang"));
+        Intent in = getIntent();
+        if (in != null && in.hasExtra("lang")) st.putS("lang", in.getStringExtra("lang"));
+        if (in != null && in.hasExtra("force_tv")) st.putB("tv_force", in.getBooleanExtra("force_tv", false));
         L.init(st.s("lang", ""));
         dp = getResources().getDisplayMetrics().density;
-        Intent in = getIntent();
-        if (in != null && in.hasExtra("force_tv")) st.putB("tv_force", in.getBooleanExtra("force_tv", false));
         tv = detectTv();
         wide = tv || getResources().getConfiguration().smallestScreenWidthDp >= 600;
         adsOn = st.b("ads", true);
+        night = st.b("night", false);
         allow = st.allowSites();
         totalBlocked.set(st.l("blocked", 0));
         if (st.l("list_ts", 0) == 0) st.putL("list_ts", System.currentTimeMillis());
+        try { profiles = WebViewFeature.isFeatureSupported(WebViewFeature.MULTI_PROFILE); } catch (Throwable t) { profiles = false; }
+        if (profiles) { try { ProfileStore.getInstance().deleteProfile(INCOG_PROFILE); } catch (Throwable ignored) { } }
+        Log.i(TAG, "start tv=" + tv + " profiles=" + profiles);
         AdBlock.load(this);
         buildUi();
-        setupWeb();
-        if (!openFromIntent(in)) web.loadUrl(HOME);
+        restoreTabs();
+        openFromIntent(in);
         web.requestFocus();
         autoUpdateList();
     }
@@ -140,6 +180,8 @@ public class MainActivity extends Activity {
 
     boolean openFromIntent(Intent i) {
         if (i == null) return false;
+        String cmd = i.getStringExtra("cmd");
+        if (cmd != null) { runCmd(cmd); return true; }
         Uri d = i.getData();
         String u = null;
         if (d != null && ("http".equals(d.getScheme()) || "https".equals(d.getScheme()))) u = d.toString();
@@ -147,8 +189,23 @@ public class MainActivity extends Activity {
         else if (Intent.ACTION_SEND.equals(i.getAction())) u = i.getStringExtra(Intent.EXTRA_TEXT);
         else if (Intent.ACTION_WEB_SEARCH.equals(i.getAction())) u = i.getStringExtra("query");
         if (u == null || u.trim().isEmpty()) return false;
-        navigate(u, true);
+        if (isHome() && !cur.incog) navigate(u, true);
+        else openInNewTab(toUrl(u), false);
         return true;
+    }
+
+    /** Команды для автопроверки (adb shell am start ... --es cmd ...). */
+    void runCmd(String c) {
+        switch (c) {
+            case "tabs": showTabs(); break;
+            case "incog": newTab(HOME, true); break;
+            case "reader": toggleReader(); break;
+            case "night": toggleNight(); break;
+            case "qr": showQr(); break;
+            case "menu": showMenu(); break;
+            case "translate": translatePage(); break;
+            case "speed": showSpeed(); break;
+        }
     }
 
     int px(float v) { return Math.round(v * dp); }
@@ -168,7 +225,6 @@ public class MainActivity extends Activity {
         mainCol.setOrientation(LinearLayout.VERTICAL);
         root.addView(mainCol, new FrameLayout.LayoutParams(-1, -1));
 
-        // верхняя панель
         bar = new LinearLayout(this);
         bar.setOrientation(LinearLayout.HORIZONTAL);
         bar.setGravity(Gravity.CENTER_VERTICAL);
@@ -218,7 +274,6 @@ public class MainActivity extends Activity {
             });
             addr = e;
         }
-        addr.setHint(L.t("hint"));
         addr.setHintTextColor(0xFF7A746A);
         addr.setTextColor(Ui.INK);
         addr.setTextSize(TypedValue.COMPLEX_UNIT_SP, tv ? 20 : 16);
@@ -226,7 +281,6 @@ public class MainActivity extends Activity {
         addr.setPadding(px(16), 0, px(16), 0);
         addr.setBackground(Ui.field(dp, sz / 2f));
 
-        // значок блокировки с числом
         shieldBtn = new LinearLayout(this);
         shieldBtn.setOrientation(LinearLayout.HORIZONTAL);
         shieldBtn.setGravity(Gravity.CENTER);
@@ -248,17 +302,29 @@ public class MainActivity extends Activity {
         shieldBtn.setOnClickListener(new View.OnClickListener() { public void onClick(View v) { showShield(); } });
         focusPop(shieldBtn);
 
+        tabCount = new TextView(this);
+        tabCount.setFocusable(true);
+        tabCount.setClickable(true);
+        tabCount.setGravity(Gravity.CENTER);
+        tabCount.setTextColor(Ui.INK);
+        tabCount.setTypeface(android.graphics.Typeface.DEFAULT_BOLD);
+        tabCount.setTextSize(TypedValue.COMPLEX_UNIT_SP, tv ? 19 : 16);
+        tabCount.setBackground(Ui.button(dp, Ui.YELLOW, px(10)));
+        tabCount.setContentDescription(L.t("tabs"));
+        tabCount.setOnClickListener(new View.OnClickListener() { public void onClick(View v) { showTabs(); } });
+        focusPop(tabCount);
+
         addBar(bBack, sz);
-        if (wide) { addBar(bFwd, sz); addBar(bReload, sz); }
-        addBar(bHome, sz);
+        if (wide) { addBar(bFwd, sz); addBar(bReload, sz); addBar(bHome, sz); }
         LinearLayout.LayoutParams ap = new LinearLayout.LayoutParams(0, sz, 1f);
-        ap.setMarginStart(px(6));
+        ap.setMarginStart(px(wide ? 6 : 2));
         ap.setMarginEnd(px(6));
         bar.addView(addr, ap);
         LinearLayout.LayoutParams sp = new LinearLayout.LayoutParams(-2, sz);
         sp.setMarginEnd(px(6));
         bar.addView(shieldBtn, sp);
         if (wide) addBar(bStar, sz);
+        addBar(tabCount, sz);
         addBar(bMenu, sz);
 
         progress = new ProgressBar(this, null, android.R.attr.progressBarStyleHorizontal);
@@ -269,9 +335,6 @@ public class MainActivity extends Activity {
 
         webFrame = new FrameLayout(this);
         mainCol.addView(webFrame, new LinearLayout.LayoutParams(-1, 0, 1f));
-        web = new WebView(this);
-        web.setId(View.generateViewId());
-        webFrame.addView(web, new FrameLayout.LayoutParams(-1, -1));
 
         fullHolder = new FrameLayout(this);
         fullHolder.setBackgroundColor(0xFF000000);
@@ -282,21 +345,12 @@ public class MainActivity extends Activity {
         cursor.setVisibility(View.GONE);
         root.addView(cursor, new FrameLayout.LayoutParams(-1, -1));
 
-        for (View v : new View[]{bBack, bFwd, bReload, bHome, addr, shieldBtn, bStar, bMenu}) v.setNextFocusDownId(web.getId());
-
         bBack.setOnClickListener(new View.OnClickListener() { public void onClick(View v) { goBack(); } });
         bFwd.setOnClickListener(new View.OnClickListener() { public void onClick(View v) { if (web.canGoForward()) web.goForward(); } });
-        bReload.setOnClickListener(new View.OnClickListener() { public void onClick(View v) { if (loading) web.stopLoading(); else web.reload(); } });
+        bReload.setOnClickListener(new View.OnClickListener() { public void onClick(View v) { if (cur.loading) web.stopLoading(); else web.reload(); } });
         bHome.setOnClickListener(new View.OnClickListener() { public void onClick(View v) { goHome(); } });
         bStar.setOnClickListener(new View.OnClickListener() { public void onClick(View v) { toggleBookmark(); } });
         bMenu.setOnClickListener(new View.OnClickListener() { public void onClick(View v) { showMenu(); } });
-
-        web.setOnFocusChangeListener(new View.OnFocusChangeListener() {
-            public void onFocusChange(View v, boolean f) {
-                updateCursor();
-                if (f && isHome()) web.evaluateJavascript("window.VB&&VB.focusFirst()", null);
-            }
-        });
         setContentView(root);
     }
 
@@ -333,9 +387,225 @@ public class MainActivity extends Activity {
         web.requestFocus();
     }
 
-    // ------------------------------------------------------------------ WebView
-    void setupWeb() {
-        WebSettings s = web.getSettings();
+    /** Вид панели: в инкогнито она тёмная. */
+    void styleForTab() {
+        boolean dark = cur != null && cur.incog;
+        int bg = dark ? 0xFF262338 : Ui.PAPER;
+        bar.setBackgroundColor(bg);
+        getWindow().setStatusBarColor(bg);
+        if (Build.VERSION.SDK_INT >= 23)
+            getWindow().getDecorView().setSystemUiVisibility(dark ? 0 : View.SYSTEM_UI_FLAG_LIGHT_STATUS_BAR);
+        addr.setHint((dark ? "🕶 " : "") + L.t("hint"));
+        tabCount.setText(String.valueOf(tabs.size()));
+    }
+
+    // ------------------------------------------------------------------ вкладки
+    Tab createTab(boolean incog) {
+        final Tab t = new Tab(incog);
+        WebView w = new WebView(this);
+        t.web = w;
+        if (incog && profiles) {
+            try {
+                ProfileStore.getInstance().getOrCreateProfile(INCOG_PROFILE);
+                WebViewCompat.setProfile(w, INCOG_PROFILE);
+            } catch (Throwable e) { Log.w(TAG, "profile", e); }
+        }
+        w.setId(View.generateViewId());
+        setupWeb(t);
+        w.setOnFocusChangeListener(new View.OnFocusChangeListener() {
+            public void onFocusChange(View v, boolean f) {
+                if (t != cur) return;
+                updateCursor();
+                if (f && isHome()) web.evaluateJavascript("window.VB&&VB.focusFirst()", null);
+            }
+        });
+        registerForContextMenu(w);
+        tabs.add(t);
+        return t;
+    }
+
+    void switchTo(Tab t) {
+        if (t == null) return;
+        if (cur != null && cur != t) cur.web.onPause();
+        cur = t;
+        web = t.web;
+        webFrame.removeAllViews();
+        webFrame.addView(web, new FrameLayout.LayoutParams(-1, -1));
+        web.onResume();
+        for (View v : new View[]{bBack, bFwd, bReload, bHome, addr, shieldBtn, bStar, tabCount, bMenu}) v.setNextFocusDownId(web.getId());
+        if (t.pendingUrl != null) { String u = t.pendingUrl; t.pendingUrl = null; web.loadUrl(u); }
+        styleForTab();
+        setAddr(web.getUrl());
+        updateNav();
+        updateBadge();
+        progress.setVisibility(t.loading ? View.VISIBLE : View.GONE);
+        web.requestFocus();
+        updateCursor();
+        if (isHome()) sendHomeData();
+    }
+
+    Tab newTab(String url, boolean incog) {
+        if (tabs.size() >= MAX_TABS) { toast(L.t("tabs_max")); return null; }
+        Tab t = createTab(incog);
+        switchTo(t);
+        web.loadUrl(url == null ? HOME : url);
+        return t;
+    }
+
+    void openInNewTab(String url, boolean incog) {
+        if (url == null) return;
+        if (url.startsWith("http")) {
+            if (tabs.size() >= MAX_TABS) { toast(L.t("tabs_max")); return; }
+            Tab t = createTab(incog);
+            t.typedNav = true;
+            t.topHost = hostOf(url);
+            switchTo(t);
+            web.loadUrl(url);
+        } else newTab(url, incog);
+    }
+
+    void closeTab(Tab t) {
+        int i = tabs.indexOf(t);
+        if (i < 0) return;
+        tabs.remove(i);
+        if (t.incog) forgetIncog(t);
+        unregisterForContextMenu(t.web);
+        webFrame.removeView(t.web);
+        t.web.stopLoading();
+        t.web.destroy();
+        if (tabs.isEmpty()) { cur = null; newTab(HOME, false); }
+        else if (t == cur) { cur = null; switchTo(tabs.get(Math.max(0, i - 1))); }
+        else styleForTab();
+        cleanIncogProfile();
+    }
+
+    /** Удаляет cookies сайтов из вкладки инкогнито, если отдельного профиля нет. */
+    void forgetIncog(Tab t) {
+        if (profiles) return;
+        CookieManager cm = CookieManager.getInstance();
+        for (String u : new ArrayList<>(t.visited)) {
+            String c = cm.getCookie(u);
+            if (c == null) continue;
+            String host = hostOf(u);
+            for (String part : c.split(";")) {
+                String name = part.split("=", 2)[0].trim();
+                if (name.isEmpty()) continue;
+                String exp = name + "=; Expires=Thu, 01 Jan 1970 00:00:00 GMT; Path=/";
+                cm.setCookie(u, exp);
+                cm.setCookie(u, exp + "; Domain=" + host);
+                cm.setCookie(u, exp + "; Domain=." + base(host));
+            }
+        }
+        cm.flush();
+    }
+
+    void cleanIncogProfile() {
+        if (!profiles) return;
+        for (Tab x : tabs) if (x.incog) return;
+        ui.postDelayed(new Runnable() { public void run() {
+            for (Tab x : tabs) if (x.incog) return;
+            try { ProfileStore.getInstance().deleteProfile(INCOG_PROFILE); } catch (Throwable ignored) { }
+        }}, 1500);
+    }
+
+    void restoreTabs() {
+        JSONArray a = st.arr("tabs");
+        int sel = st.i("tab_sel", 0);
+        for (int i = 0; i < a.length() && i < MAX_TABS; i++) {
+            String u = a.optString(i);
+            if (u == null || !u.startsWith("http")) continue;
+            Tab t = createTab(false);
+            t.pendingUrl = u;
+        }
+        if (tabs.isEmpty()) { Tab t = createTab(false); t.pendingUrl = HOME; sel = 0; }
+        switchTo(tabs.get(Math.min(Math.max(sel, 0), tabs.size() - 1)));
+    }
+
+    void saveTabs() {
+        JSONArray a = new JSONArray();
+        int sel = 0;
+        for (Tab t : tabs) {
+            if (t.incog) continue;
+            String u = t.web.getUrl();
+            if (u == null) u = t.pendingUrl;
+            if (u == null || !u.startsWith("http")) continue;
+            if (t == cur) sel = a.length();
+            a.put(u);
+        }
+        st.putS("tabs", a.toString());
+        st.putI("tab_sel", sel);
+    }
+
+    void showTabs() {
+        final AlertDialog[] dh = new AlertDialog[1];
+        LinearLayout col = new LinearLayout(this);
+        col.setOrientation(LinearLayout.VERTICAL);
+        col.setPadding(px(16), px(8), px(16), px(8));
+        LinearLayout top = new LinearLayout(this);
+        top.setOrientation(LinearLayout.HORIZONTAL);
+        Button nb = pill("＋ " + L.t("new_tab"), Ui.YELLOW, Ui.INK);
+        Button ni = pill("🕶 " + L.t("new_incog"), 0xFF262338, 0xFFFFFFFF);
+        LinearLayout.LayoutParams hp = new LinearLayout.LayoutParams(0, -2, 1f);
+        hp.setMarginEnd(px(8));
+        top.addView(nb, hp);
+        top.addView(ni, new LinearLayout.LayoutParams(0, -2, 1f));
+        col.addView(top);
+        nb.setOnClickListener(new View.OnClickListener() { public void onClick(View v) { dh[0].dismiss(); newTab(HOME, false); } });
+        ni.setOnClickListener(new View.OnClickListener() { public void onClick(View v) { dh[0].dismiss(); newTab(HOME, true); } });
+        Button first = null;
+        for (final Tab t : new ArrayList<>(tabs)) {
+            LinearLayout row = new LinearLayout(this);
+            row.setOrientation(LinearLayout.HORIZONTAL);
+            row.setPadding(0, px(8), 0, 0);
+            String u0 = t.web.getUrl() == null ? t.pendingUrl : t.web.getUrl();
+            String host = u0 == null || !u0.startsWith("http") ? "" : Store.hostOf(u0);
+            Button open = pill((t.incog ? "🕶 " : "") + (t == cur ? "● " : "") + t.title()
+                    + (host.isEmpty() ? "" : "\n" + host), t == cur ? Ui.MINT : Ui.PAPER2, Ui.INK);
+            open.setGravity(Gravity.CENTER_VERTICAL | Gravity.START);
+            open.setMaxLines(2);
+            open.setEllipsize(TextUtils.TruncateAt.END);
+            Button x = pill("✕", Ui.PAPER2, Ui.INK);
+            x.setContentDescription(L.t("close_tab"));
+            LinearLayout.LayoutParams op = new LinearLayout.LayoutParams(0, -2, 1f);
+            op.setMarginEnd(px(8));
+            row.addView(open, op);
+            row.addView(x, new LinearLayout.LayoutParams(px(tv ? 64 : 52), -1));
+            col.addView(row);
+            if (t == cur) first = open;
+            open.setOnClickListener(new View.OnClickListener() { public void onClick(View v) { dh[0].dismiss(); switchTo(t); } });
+            x.setOnClickListener(new View.OnClickListener() { public void onClick(View v) { dh[0].dismiss(); closeTab(t); showTabs(); } });
+        }
+        Button all = pill(L.t("close_all"), Ui.PAPER2, Ui.RED);
+        LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(-1, -2);
+        lp.topMargin = px(14);
+        col.addView(all, lp);
+        all.setOnClickListener(new View.OnClickListener() { public void onClick(View v) {
+            dh[0].dismiss();
+            for (Tab t : new ArrayList<>(tabs)) closeTab(t);
+        }});
+        ScrollView sv = new ScrollView(this);
+        sv.addView(col);
+        dh[0] = dlg().setTitle(L.t("tabs") + " · " + tabs.size()).setView(sv).setNegativeButton(L.t("close"), null).create();
+        dh[0].show();
+        if (first != null) first.requestFocus();
+    }
+
+    Button pill(String text, int fill, int textColor) {
+        Button b = new Button(this);
+        b.setText(text);
+        b.setAllCaps(false);
+        b.setTextColor(textColor);
+        b.setTextSize(TypedValue.COMPLEX_UNIT_SP, tv ? 18 : 15);
+        b.setBackground(Ui.button(dp, fill, px(14)));
+        b.setPadding(px(14), px(10), px(14), px(10));
+        b.setStateListAnimator(null);
+        return b;
+    }
+
+    // ------------------------------------------------------------------ окно сайта
+    void setupWeb(Tab t) {
+        WebView w = t.web;
+        WebSettings s = w.getSettings();
         s.setJavaScriptEnabled(true);
         s.setDomStorageEnabled(true);
         s.setDatabaseEnabled(true);
@@ -350,32 +620,38 @@ public class MainActivity extends Activity {
         s.setAllowFileAccess(false);
         s.setAllowContentAccess(false);
         s.setTextZoom(st.i("zoom", 100));
-        String ua = s.getUserAgentString();
-        mobileUA = ua.replace("; wv", "").replaceAll(" Version/\\d+(\\.\\d+)*", "");
-        Matcher m = Pattern.compile("Chrome/([\\d.]+)").matcher(ua);
-        String cv = m.find() ? m.group(1) : "130.0.0.0";
-        desktopUA = "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/" + cv + " Safari/537.36";
-        applyUA();
+        if (t.incog && !profiles) s.setCacheMode(WebSettings.LOAD_NO_CACHE);
+        if (mobileUA == null) {
+            String ua = s.getUserAgentString();
+            mobileUA = ua.replace("; wv", "").replaceAll(" Version/\\d+(\\.\\d+)*", "");
+            Matcher m = Pattern.compile("Chrome/([\\d.]+)").matcher(ua);
+            String cv = m.find() ? m.group(1) : "130.0.0.0";
+            desktopUA = "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/" + cv + " Safari/537.36";
+        }
+        s.setUserAgentString(st.b("desktop", false) ? desktopUA : mobileUA);
+        try {
+            if (WebViewFeature.isFeatureSupported(WebViewFeature.REQUESTED_WITH_HEADER_ALLOW_LIST))
+                WebSettingsCompat.setRequestedWithHeaderOriginAllowList(s, Collections.<String>emptySet());
+        } catch (Throwable ignored) { }
         CookieManager.getInstance().setAcceptCookie(true);
-        CookieManager.getInstance().setAcceptThirdPartyCookies(web, false);
-        web.setFocusable(true);
-        web.setFocusableInTouchMode(true);
-        web.setWebViewClient(new Client());
-        chrome = new Chrome();
-        web.setWebChromeClient(chrome);
-        web.setDownloadListener(new android.webkit.DownloadListener() {
+        CookieManager.getInstance().setAcceptThirdPartyCookies(w, false);
+        w.setFocusable(true);
+        w.setFocusableInTouchMode(true);
+        w.setWebViewClient(new Client(t));
+        w.setWebChromeClient(new Chrome(t));
+        w.setDownloadListener(new android.webkit.DownloadListener() {
             public void onDownloadStart(String url, String ua, String cd, String mime, long len) { download(url, ua, cd, mime); }
         });
     }
 
     void applyUA() {
-        boolean d = st.b("desktop", false);
-        web.getSettings().setUserAgentString(d ? desktopUA : mobileUA);
+        for (Tab t : tabs) t.web.getSettings().setUserAgentString(st.b("desktop", false) ? desktopUA : mobileUA);
     }
 
     boolean isHome() {
         String u = web == null ? null : web.getUrl();
-        return u != null && u.startsWith(HOME);
+        if (u == null && cur != null && cur.pendingUrl != null) u = cur.pendingUrl;
+        return u == null || u.startsWith(HOME);
     }
 
     static String hostOf(String url) {
@@ -389,60 +665,75 @@ public class MainActivity extends Activity {
         return h;
     }
 
-    boolean sameSite(String h) {
-        String top = topHost;
+    static boolean sameSite(Tab t, String h) {
+        String top = t.topHost;
         if (top.isEmpty() || h == null) return false;
         h = h.toLowerCase();
         String b = base(top);
         return h.equals(top) || h.equals(b) || h.endsWith("." + b) || b.endsWith("." + base(h));
     }
 
-    boolean siteAllowed() { return allow.contains(base(topHost)); }
+    boolean siteAllowed(Tab t) { return allow.contains(base(t.topHost)); }
 
-    void countBlocked() {
-        pageBlocked.incrementAndGet();
+    void countBlocked(final Tab t) {
+        t.blocked.incrementAndGet();
         totalBlocked.incrementAndGet();
         ui.post(new Runnable() { public void run() {
-            if (badgePending) return;
+            if (t != cur || badgePending) return;
             badgePending = true;
             ui.postDelayed(new Runnable() { public void run() { badgePending = false; updateBadge(); } }, 250);
         }});
     }
 
     void updateBadge() {
-        int n = pageBlocked.get();
-        shieldCount.setText(!adsOn ? "OFF" : siteAllowed() ? "—" : String.valueOf(n));
-        shieldBtn.setAlpha(adsOn && !siteAllowed() ? 1f : 0.6f);
+        int n = cur.blocked.get();
+        shieldCount.setText(!adsOn ? "OFF" : siteAllowed(cur) ? "—" : String.valueOf(n));
+        shieldBtn.setAlpha(adsOn && !siteAllowed(cur) ? 1f : 0.6f);
         st.putL("blocked", totalBlocked.get());
-        Log.i(TAG, "blocked page=" + n + " total=" + totalBlocked.get() + " host=" + topHost);
+        Log.i(TAG, "blocked page=" + n + " total=" + totalBlocked.get() + " host=" + cur.topHost);
     }
 
-    void injectCss(WebView v) {
-        if (cssDone || !adsOn || siteAllowed()) return;
-        String u = v.getUrl();
+    static final String NIGHT_CSS = "html{filter:invert(.92) hue-rotate(180deg)!important;background:#fff!important}"
+            + "img,video,picture,canvas,iframe,svg image,[style*=\"background-image\"]{filter:invert(1) hue-rotate(180deg)!important}";
+
+    void injectPageScripts(Tab t) {
+        String u = t.web.getUrl();
         if (u == null || !u.startsWith("http")) return;
-        cssDone = true;
-        v.evaluateJavascript(AdBlock.CSS_JS, null);
+        if (!t.cssDone && adsOn && !siteAllowed(t)) { t.cssDone = true; t.web.evaluateJavascript(AdBlock.CSS_JS, null); }
+        if (!t.nightDone && night) { t.nightDone = true; t.web.evaluateJavascript(nightJs(true), null); }
+        if (speed != 1f) t.web.evaluateJavascript(speedJs(), null);
+    }
+
+    static String nightJs(boolean on) {
+        return "(function(){var s=document.getElementById('vartb-night');" + (on
+                ? "if(s)return;s=document.createElement('style');s.id='vartb-night';s.textContent=" + AdBlock.jsString(NIGHT_CSS) + ";(document.head||document.documentElement).appendChild(s);"
+                : "if(s)s.remove();") + "})()";
+    }
+
+    String speedJs() {
+        return "(function(r){window.__vbRate=r;function a(){var l=document.querySelectorAll('video,audio');for(var i=0;i<l.length;i++)"
+                + "if(l[i].playbackRate!==window.__vbRate)l[i].playbackRate=window.__vbRate}a();"
+                + "if(!window.__vbRateT)window.__vbRateT=setInterval(a,1000)})(" + speed + ")";
     }
 
     /** Решает, пускать ли переход. true = не пускать (обработали сами). */
-    boolean route(Uri uri, boolean gesture, boolean mainFrame, boolean redirect) {
+    boolean route(Tab t, Uri uri, boolean gesture, boolean mainFrame, boolean redirect) {
         String sc = uri.getScheme();
         if (sc == null) return false;
         sc = sc.toLowerCase();
         if (sc.equals("vartb")) {
-            if (isHome()) homeCmd(uri);
+            if (t == cur && isHome()) homeCmd(uri);
             return true;
         }
         if (sc.equals("http") || sc.equals("https")) {
             String h = uri.getHost();
-            if (mainFrame && adsOn && !gesture && !redirect && !typedNav && !siteAllowed()
-                    && AdBlock.blocked(h) && !sameSite(h)) {
+            if (mainFrame && adsOn && !gesture && !redirect && !t.typedNav && !siteAllowed(t)
+                    && AdBlock.blocked(h) && !sameSite(t, h)) {
                 Log.i(TAG, "blocked navigation " + h);
-                countBlocked();
+                countBlocked(t);
                 return true;
             }
-            if (mainFrame) { topHost = h == null ? "" : h.toLowerCase(); }
+            if (mainFrame) t.topHost = h == null ? "" : h.toLowerCase();
             return false;
         }
         if (sc.equals("about") || sc.equals("data") || sc.equals("blob") || sc.equals("javascript")) return false;
@@ -457,7 +748,7 @@ public class MainActivity extends Activity {
                     it.setSelector(null);
                     try { startActivity(it); return true; } catch (ActivityNotFoundException ignored) { }
                 }
-                if (fb != null && (fb.startsWith("https://") || fb.startsWith("http://"))) web.loadUrl(fb);
+                if (fb != null && (fb.startsWith("https://") || fb.startsWith("http://"))) t.web.loadUrl(fb);
             } catch (Exception ignored) { }
             return true;
         }
@@ -472,14 +763,17 @@ public class MainActivity extends Activity {
     }
 
     class Client extends WebViewClient {
+        final Tab t;
+        Client(Tab t) { this.t = t; }
+
         @Override public boolean shouldOverrideUrlLoading(WebView v, WebResourceRequest r) {
             boolean redirect = Build.VERSION.SDK_INT >= 24 && r.isRedirect();
-            return route(r.getUrl(), r.hasGesture(), r.isForMainFrame(), redirect);
+            return route(t, r.getUrl(), r.hasGesture(), r.isForMainFrame(), redirect);
         }
 
         @SuppressWarnings("deprecation")
         @Override public boolean shouldOverrideUrlLoading(WebView v, String url) {
-            return route(Uri.parse(url), true, true, true);
+            return route(t, Uri.parse(url), true, true, true);
         }
 
         @Override public WebResourceResponse shouldInterceptRequest(WebView v, WebResourceRequest r) {
@@ -488,17 +782,20 @@ public class MainActivity extends Activity {
             String sc = u.getScheme();
             if (!"http".equals(sc) && !"https".equals(sc)) return null;
             String h = u.getHost();
-            if (h == null || siteAllowed() || sameSite(h) || !AdBlock.blocked(h)) return null;
-            countBlocked();
+            if (h == null || siteAllowed(t) || sameSite(t, h) || !AdBlock.blocked(h)) return null;
+            countBlocked(t);
             return new WebResourceResponse("text/plain", "utf-8", new ByteArrayInputStream(new byte[0]));
         }
 
         @Override public void onPageStarted(WebView v, String url, Bitmap fav) {
-            loading = true;
-            if (url != null && url.startsWith("http")) topHost = hostOf(url);
-            else if (url != null && url.startsWith(HOME)) topHost = "";
-            pageBlocked.set(0);
-            cssDone = false;
+            t.loading = true;
+            t.reader = false;
+            if (url != null && url.startsWith("http")) { t.topHost = hostOf(url); if (t.incog) t.visited.add(url); }
+            else if (url != null && url.startsWith(HOME)) t.topHost = "";
+            t.blocked.set(0);
+            t.cssDone = false;
+            t.nightDone = false;
+            if (t != cur) return;
             updateBadge();
             setAddr(url);
             updateNav();
@@ -506,37 +803,42 @@ public class MainActivity extends Activity {
             updateCursor();
         }
 
-        @Override public void onPageCommitVisible(WebView v, String url) { injectCss(v); }
+        @Override public void onPageCommitVisible(WebView v, String url) { injectPageScripts(t); }
 
         @Override public void onPageFinished(WebView v, String url) {
-            loading = false;
-            typedNav = false;
-            injectCss(v);
+            t.loading = false;
+            t.typedNav = false;
+            injectPageScripts(t);
+            if (url != null && url.startsWith(HOME)) { if (t == cur) sendHomeData(); }
+            else if (!t.incog) st.addHistory(v.getTitle(), url);
+            if (t != cur) return;
             progress.setVisibility(View.GONE);
             updateNav();
             setAddr(url);
-            if (url != null && url.startsWith(HOME)) sendHomeData();
-            else st.addHistory(v.getTitle(), url);
             updateCursor();
         }
 
         @Override public void doUpdateVisitedHistory(WebView v, String url, boolean reload) {
-            if (url != null && url.startsWith("http")) topHost = hostOf(url);
+            if (url != null && url.startsWith("http")) { t.topHost = hostOf(url); if (t.incog) t.visited.add(url); }
+            if (t != cur) return;
             setAddr(url);
             updateNav();
         }
     }
 
     class Chrome extends WebChromeClient {
+        final Tab t;
+        Chrome(Tab t) { this.t = t; }
+
         @Override public void onProgressChanged(WebView v, int p) {
-            progress.setProgress(p);
-            if (p >= 40) injectCss(v);
+            if (t == cur) progress.setProgress(p);
+            if (p >= 40) injectPageScripts(t);
         }
 
         @Override public boolean onCreateWindow(WebView view, boolean isDialog, boolean gesture, Message msg) {
             if (!gesture) {
-                countBlocked();
-                toast(L.t("popup"));
+                countBlocked(t);
+                if (t == cur) toast(L.t("popup"));
                 return false;
             }
             final WebView tmp = new WebView(MainActivity.this);
@@ -549,12 +851,13 @@ public class MainActivity extends Activity {
                         tmp.stopLoading();
                         tmp.destroy();
                         String h = hostOf(u);
-                        if (adsOn && !siteAllowed() && AdBlock.blocked(h) && !sameSite(h)) {
-                            countBlocked();
+                        if (adsOn && !siteAllowed(t) && AdBlock.blocked(h) && !sameSite(t, h)) {
+                            countBlocked(t);
                             toast(L.t("popup"));
+                        } else if (u.startsWith("http")) {
+                            openInNewTab(u, t.incog);
                         } else {
-                            Uri uri = Uri.parse(u);
-                            if (!route(uri, true, true, false)) web.loadUrl(u);
+                            route(t, Uri.parse(u), true, true, false);
                         }
                     }});
                 }
@@ -569,9 +872,10 @@ public class MainActivity extends Activity {
         }
 
         @Override public void onShowCustomView(View v, CustomViewCallback cb) {
-            if (customView != null) { cb.onCustomViewHidden(); return; }
+            if (customView != null || t != cur) { cb.onCustomViewHidden(); return; }
             customView = v;
             customCb = cb;
+            customChrome = this;
             fullHolder.addView(v, new FrameLayout.LayoutParams(-1, -1));
             fullHolder.setVisibility(View.VISIBLE);
             mainCol.setVisibility(View.INVISIBLE);
@@ -588,8 +892,9 @@ public class MainActivity extends Activity {
             fullHolder.setVisibility(View.GONE);
             mainCol.setVisibility(View.VISIBLE);
             customView = null;
+            customChrome = null;
             getWindow().clearFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);
-            getWindow().getDecorView().setSystemUiVisibility(Build.VERSION.SDK_INT >= 23 ? View.SYSTEM_UI_FLAG_LIGHT_STATUS_BAR : 0);
+            styleForTab();
             if (customCb != null) customCb.onCustomViewHidden();
             customCb = null;
             web.requestFocus();
@@ -622,6 +927,13 @@ public class MainActivity extends Activity {
             fileCb = null;
             return;
         }
+        if (req == REQ_VOICE) {
+            if (res == RESULT_OK && data != null) {
+                ArrayList<String> r = data.getStringArrayListExtra(RecognizerIntent.EXTRA_RESULTS);
+                if (r != null && !r.isEmpty()) navigate(r.get(0), true);
+            }
+            return;
+        }
         super.onActivityResult(req, res, data);
     }
 
@@ -649,8 +961,8 @@ public class MainActivity extends Activity {
     void navigate(String input, boolean typed) {
         String u = toUrl(input);
         if (u == null) return;
-        typedNav = typed;
-        if (u.startsWith("http")) topHost = hostOf(u);
+        cur.typedNav = typed;
+        if (u.startsWith("http")) cur.topHost = hostOf(u);
         web.loadUrl(u);
         web.requestFocus();
     }
@@ -658,6 +970,7 @@ public class MainActivity extends Activity {
     void goHome() { web.loadUrl(HOME); web.requestFocus(); }
 
     void goBack() {
+        if (cur.reader) { toggleReader(); return; }
         if (web.canGoBack()) web.goBack();
         else if (!isHome()) goHome();
     }
@@ -672,10 +985,11 @@ public class MainActivity extends Activity {
     void updateNav() {
         bBack.setAlpha(web.canGoBack() || !isHome() ? 1f : 0.45f);
         bFwd.setAlpha(web.canGoForward() ? 1f : 0.45f);
-        bReload.setImageResource(loading ? R.drawable.ic_stop : R.drawable.ic_reload);
-        bReload.setContentDescription(L.t(loading ? "stop" : "reload"));
+        bReload.setImageResource(cur.loading ? R.drawable.ic_stop : R.drawable.ic_reload);
+        bReload.setContentDescription(L.t(cur.loading ? "stop" : "reload"));
         String u = web.getUrl();
         bStar.setImageResource(u != null && st.isBookmarked(u) ? R.drawable.ic_star_on : R.drawable.ic_star);
+        tabCount.setText(String.valueOf(tabs.size()));
     }
 
     void toggleBookmark() {
@@ -692,13 +1006,19 @@ public class MainActivity extends Activity {
             JSONObject o = new JSONObject();
             o.put("lang", L.lang);
             o.put("tv", tv);
+            o.put("incog", cur.incog);
             o.put("bm", st.bookmarks());
-            JSONArray h = st.history(), h8 = new JSONArray();
-            for (int i = 0; i < h.length() && i < 8; i++) h8.put(h.get(i));
+            JSONArray h8 = new JSONArray();
+            if (!cur.incog) {
+                JSONArray h = st.history();
+                for (int i = 0; i < h.length() && i < 8; i++) h8.put(h.get(i));
+            }
             o.put("hist", h8);
             o.put("blocked", totalBlocked.get());
             o.put("list", AdBlock.size());
             o.put("ads", adsOn);
+            o.put("voice", hasVoice());
+            o.put("tabs", tabs.size());
             web.evaluateJavascript("window.VB&&VB.init(" + o.toString() + ");" + (tv && web.hasFocus() ? "VB.focusFirst()" : ""), null);
         } catch (Exception e) { Log.w(TAG, "home data", e); }
     }
@@ -713,6 +1033,9 @@ public class MainActivity extends Activity {
             case "add": showAddSite(); break;
             case "toolbar": focusToolbar(); break;
             case "menu": showMenu(); break;
+            case "voice": startVoice(); break;
+            case "tabs": showTabs(); break;
+            case "incog": newTab(HOME, true); break;
             case "url": if (tv) showUrlDialog(); else { addr.requestFocus(); showKeyboard(addr); } break;
             case "clearhist": st.clearHistory(); sendHomeData(); break;
         }
@@ -726,6 +1049,146 @@ public class MainActivity extends Activity {
     void focusToolbar() {
         cursor.setVisibility(View.GONE);
         bBack.requestFocus();
+    }
+
+    // ------------------------------------------------------------------ голос, чтение, видео, QR, перевод
+    Intent voiceIntent() {
+        Intent i = new Intent(RecognizerIntent.ACTION_RECOGNIZE_SPEECH);
+        i.putExtra(RecognizerIntent.EXTRA_LANGUAGE_MODEL, RecognizerIntent.LANGUAGE_MODEL_WEB_SEARCH);
+        i.putExtra(RecognizerIntent.EXTRA_LANGUAGE, "he".equals(L.lang) ? "he-IL" : "en".equals(L.lang) ? "en-US" : "ru-RU");
+        i.putExtra(RecognizerIntent.EXTRA_PROMPT, L.t("voice"));
+        return i;
+    }
+
+    boolean hasVoice() {
+        try { return !getPackageManager().queryIntentActivities(voiceIntent(), 0).isEmpty(); } catch (Exception e) { return false; }
+    }
+
+    void startVoice() {
+        try { startActivityForResult(voiceIntent(), REQ_VOICE); }
+        catch (Exception e) { toast(L.t("voice_none")); }
+    }
+
+    static final String READER_JS = "(function(){var o=document.getElementById('vb-read');if(o){o.remove();return 'off'}"
+            + "var best=null,bs=0,all=document.querySelectorAll('article,main,section,div,td');"
+            + "for(var i=0;i<all.length;i++){var e=all[i],s=0;for(var j=0;j<e.children.length;j++){var c=e.children[j];"
+            + "if(c.tagName==='P'){var t=(c.innerText||'').trim();if(t.length>40)s+=t.length}}if(s>bs){bs=s;best=e}}"
+            + "if(!best||bs<300)return 'none';"
+            + "var h1=document.querySelector('h1');var title=(h1&&h1.innerText.trim())||document.title;"
+            + "o=document.createElement('div');o.id='vb-read';o.setAttribute('dir','auto');"
+            + "o.innerHTML='<style>#vb-read{position:fixed;inset:0;z-index:2147483647;overflow:auto;background:#f3ece0;color:#141414;"
+            + "font:21px/1.7 Georgia,\"Noto Serif\",serif;-webkit-text-size-adjust:100%}#vb-read .w{max-width:760px;margin:0 auto;padding:28px 22px 80px}"
+            + "#vb-read .k{display:inline-block;font:800 13px/1 system-ui,sans-serif;letter-spacing:.08em;background:#ffd23f;border:2px solid #141414;"
+            + "border-radius:999px;padding:6px 12px;margin-bottom:14px}#vb-read h1{font:900 32px/1.2 system-ui,sans-serif;margin:0 0 22px}"
+            + "#vb-read h2,#vb-read h3{font:800 24px/1.3 system-ui,sans-serif;margin:26px 0 10px}#vb-read p{margin:0 0 18px}"
+            + "#vb-read img{max-width:100%;height:auto;border:3px solid #141414;border-radius:14px;margin:8px 0 18px}"
+            + "#vb-read blockquote{border-inline-start:6px solid #ff4b2b;margin:0 0 18px;padding-inline-start:16px;font-style:italic}</style>"
+            + "<div class=\"w\"><div class=\"k\">VART · READ</div><h1></h1><div class=\"c\"></div></div>';"
+            + "o.querySelector('h1').textContent=title;var box=o.querySelector('.c');"
+            + "var ns=best.querySelectorAll('p,h2,h3,blockquote,img');for(var k=0;k<ns.length;k++){var n=ns[k];"
+            + "if(n.tagName==='IMG'){var src=n.currentSrc||n.src;if(src&&(n.naturalWidth||n.width)>200){var im=document.createElement('img');im.src=src;box.appendChild(im)}continue}"
+            + "if(n.closest('blockquote')&&n.tagName!=='BLOCKQUOTE')continue;var tx=(n.innerText||'').trim();if(tx.length<2)continue;"
+            + "var x=document.createElement(n.tagName);x.textContent=tx;x.setAttribute('dir','auto');box.appendChild(x)}"
+            + "document.body.appendChild(o);o.scrollTop=0;return 'on'})()";
+
+    void toggleReader() {
+        final Tab t = cur;
+        web.evaluateJavascript(READER_JS, new ValueCallback<String>() {
+            public void onReceiveValue(String v) {
+                if (v == null) return;
+                if (v.contains("none")) { toast(L.t("reader_none")); t.reader = false; }
+                else t.reader = v.contains("on");
+            }
+        });
+    }
+
+    void showSpeed() {
+        final float[] r = {0.5f, 0.75f, 1f, 1.25f, 1.5f, 1.75f, 2f};
+        String[] n = new String[r.length];
+        int c = 2;
+        for (int i = 0; i < r.length; i++) { n[i] = r[i] + "×"; if (r[i] == speed) c = i; }
+        dlg().setTitle(L.t("speed")).setSingleChoiceItems(n, c, new DialogInterface.OnClickListener() {
+            public void onClick(DialogInterface d, int w) {
+                speed = r[w];
+                for (Tab t : tabs) t.web.evaluateJavascript(speedJs(), null);
+                d.dismiss();
+                toast(L.t("speed") + ": " + speed + "×");
+            }
+        }).show();
+    }
+
+    void seekVideo(int sec) {
+        web.evaluateJavascript("(function(){var v=document.querySelector('video');if(v)v.currentTime=Math.max(0,v.currentTime+(" + sec + "))})()", null);
+    }
+
+    void toggleNight() {
+        night = !night;
+        st.putB("night", night);
+        for (Tab t : tabs) { t.nightDone = night; t.web.evaluateJavascript(nightJs(night), null); }
+        toast(L.t(night ? "night_on" : "night_off"));
+    }
+
+    void showQr() {
+        String u = web.getUrl();
+        if (u == null || !u.startsWith("http")) return;
+        final WebView q = new WebView(this);
+        q.getSettings().setJavaScriptEnabled(true);
+        q.setBackgroundColor(0xFFFFFFFF);
+        q.loadUrl("file:///android_asset/qr.html#" + Uri.encode(u));
+        LinearLayout col = new LinearLayout(this);
+        col.setOrientation(LinearLayout.VERTICAL);
+        col.setGravity(Gravity.CENTER_HORIZONTAL);
+        col.setPadding(px(16), px(8), px(16), 0);
+        col.addView(q, new LinearLayout.LayoutParams(px(tv ? 300 : 260), px(tv ? 300 : 260)));
+        TextView tx = new TextView(this);
+        tx.setText(L.t("qr_hint") + "\n" + Store.hostOf(u));
+        tx.setGravity(Gravity.CENTER);
+        tx.setTextColor(Ui.INK);
+        tx.setPadding(0, px(10), 0, 0);
+        col.addView(tx);
+        dlg().setTitle(L.t("qr")).setView(col).setNegativeButton(L.t("close"), null)
+                .setOnDismissListener(new DialogInterface.OnDismissListener() { public void onDismiss(DialogInterface d) { q.destroy(); } })
+                .show();
+    }
+
+    void translatePage() {
+        String u = web.getUrl();
+        if (u == null || !u.startsWith("http")) return;
+        String tl = "he".equals(L.lang) ? "iw" : L.lang;
+        String e;
+        try { e = URLEncoder.encode(u, "UTF-8"); } catch (Exception x) { e = u; }
+        navigate("https://translate.google.com/translate?sl=auto&tl=" + tl + "&hl=" + tl + "&u=" + e, true);
+    }
+
+    // ------------------------------------------------------------------ долгое нажатие на ссылку/картинку
+    @Override public void onCreateContextMenu(ContextMenu menu, View v, ContextMenu.ContextMenuInfo info) {
+        if (!(v instanceof WebView)) return;
+        WebView.HitTestResult r = ((WebView) v).getHitTestResult();
+        final String extra = r.getExtra();
+        if (extra == null || !(extra.startsWith("http://") || extra.startsWith("https://"))) return;
+        int type = r.getType();
+        final boolean incog = cur.incog;
+        menu.setHeaderTitle(extra.length() > 80 ? extra.substring(0, 80) + "…" : extra);
+        if (type == WebView.HitTestResult.SRC_ANCHOR_TYPE) {
+            item(menu, L.t("open_new_tab"), new Runnable() { public void run() { openInNewTab(extra, incog); } });
+            item(menu, L.t("open_incog"), new Runnable() { public void run() { openInNewTab(extra, true); } });
+            item(menu, L.t("copy_link"), new Runnable() { public void run() { copy(extra); } });
+        } else if (type == WebView.HitTestResult.IMAGE_TYPE || type == WebView.HitTestResult.SRC_IMAGE_ANCHOR_TYPE) {
+            item(menu, L.t("open_image"), new Runnable() { public void run() { openInNewTab(extra, incog); } });
+            item(menu, L.t("save_image"), new Runnable() { public void run() { download(extra, mobileUA, null, null); } });
+            item(menu, L.t("copy_link"), new Runnable() { public void run() { copy(extra); } });
+        }
+    }
+
+    void item(ContextMenu m, String title, final Runnable r) {
+        m.add(title).setOnMenuItemClickListener(new MenuItem.OnMenuItemClickListener() {
+            public boolean onMenuItemClick(MenuItem i) { r.run(); return true; }
+        });
+    }
+
+    void copy(String s) {
+        ClipboardManager cm = (ClipboardManager) getSystemService(Context.CLIPBOARD_SERVICE);
+        if (cm != null) { cm.setPrimaryClip(ClipData.newPlainText("link", s)); toast(L.t("copied")); }
     }
 
     // ------------------------------------------------------------------ пульт и курсор
@@ -763,11 +1226,19 @@ public class MainActivity extends Activity {
             if (!down && e.getRepeatCount() == 0) showMenu();
             return true;
         }
+        if (k == KeyEvent.KEYCODE_SEARCH) {
+            if (!down) { if (tv) showUrlDialog(); else { addr.requestFocus(); showKeyboard(addr); } }
+            return true;
+        }
         if (k == KeyEvent.KEYCODE_MEDIA_PLAY_PAUSE || k == KeyEvent.KEYCODE_MEDIA_PLAY || k == KeyEvent.KEYCODE_MEDIA_PAUSE) {
             if (down) {
                 String js = k == KeyEvent.KEYCODE_MEDIA_PLAY ? "v.play()" : k == KeyEvent.KEYCODE_MEDIA_PAUSE ? "v.pause()" : "(v.paused?v.play():v.pause())";
                 web.evaluateJavascript("(function(){var v=document.querySelector('video');if(v)" + js + "})()", null);
             }
+            return true;
+        }
+        if (k == KeyEvent.KEYCODE_MEDIA_FAST_FORWARD || k == KeyEvent.KEYCODE_MEDIA_REWIND) {
+            if (down) seekVideo(k == KeyEvent.KEYCODE_MEDIA_FAST_FORWARD ? 10 : -10);
             return true;
         }
         boolean cursorCtx = cursorOn() && (customView != null || (web.hasFocus() && !isHome()));
@@ -808,7 +1279,7 @@ public class MainActivity extends Activity {
         int sc = Math.round(step * 2.5f);
         boolean full = customView != null;
         if (dy < 0 && ny < top) {
-            if (!full && web.canScrollVertically(-1)) scrollWeb(0, -sc);
+            if (!full && (web.canScrollVertically(-1) || cur.reader)) scrollWeb(0, -sc);
             else if (!full && cursor.y <= top + 1) { focusToolbar(); return true; }
             ny = top;
         }
@@ -836,7 +1307,6 @@ public class MainActivity extends Activity {
     }
 
     void touch(int action) {
-        View t = cursorTarget();
         View target = customView != null ? customView : web;
         if (action == MotionEvent.ACTION_DOWN) {
             ensureCursor();
@@ -855,18 +1325,29 @@ public class MainActivity extends Activity {
     }
 
     @Override public void onBackPressed() {
-        if (customView != null) { chrome.onHideCustomView(); return; }
+        if (customView != null) { customChrome.onHideCustomView(); return; }
+        if (cur.reader) { toggleReader(); return; }
         View f = getCurrentFocus();
         if (tv && f != null && f != web && f.getParent() == bar) { web.requestFocus(); return; }
         if (web.canGoBack()) { web.goBack(); return; }
         if (!isHome()) { goHome(); return; }
+        if (tabs.size() > 1) { closeTab(cur); return; }
         long now = SystemClock.uptimeMillis();
         if (now - lastBack < 2500) { finish(); return; }
         lastBack = now;
         toast(L.t("exit"));
     }
 
-    // ------------------------------------------------------------------ диалоги
+    @Override protected void onUserLeaveHint() {
+        super.onUserLeaveHint();
+        if (customView != null && Build.VERSION.SDK_INT >= 26 && !tv) {
+            try {
+                enterPictureInPictureMode(new PictureInPictureParams.Builder().setAspectRatio(new Rational(16, 9)).build());
+            } catch (Exception ignored) { }
+        }
+    }
+
+    // ------------------------------------------------------------------ меню и диалоги
     AlertDialog.Builder dlg() {
         return new AlertDialog.Builder(this, android.R.style.Theme_Material_Light_Dialog_Alert);
     }
@@ -876,16 +1357,28 @@ public class MainActivity extends Activity {
         final ArrayList<Runnable> acts = new ArrayList<>();
         final String u = web.getUrl();
         final boolean page = u != null && u.startsWith("http");
+        labels.add("＋ " + L.t("new_tab")); acts.add(new Runnable() { public void run() { newTab(HOME, false); } });
+        labels.add("🕶 " + L.t("new_incog")); acts.add(new Runnable() { public void run() { newTab(HOME, true); } });
         if (!wide) {
+            labels.add("⌂ " + L.t("home")); acts.add(new Runnable() { public void run() { goHome(); } });
             if (web.canGoForward()) { labels.add("→ " + L.t("fwd")); acts.add(new Runnable() { public void run() { web.goForward(); } }); }
             labels.add("⟳ " + L.t("reload")); acts.add(new Runnable() { public void run() { web.reload(); } });
         }
+        if (hasVoice()) { labels.add("🎤 " + L.t("voice")); acts.add(new Runnable() { public void run() { startVoice(); } }); }
         if (page) {
             labels.add((st.isBookmarked(u) ? "☆ " + L.t("del_bm") : "★ " + L.t("add_bm")));
             acts.add(new Runnable() { public void run() { toggleBookmark(); } });
+            labels.add("📖 " + L.t("reader")); acts.add(new Runnable() { public void run() { toggleReader(); } });
+            labels.add("🈯 " + L.t("translate")); acts.add(new Runnable() { public void run() { translatePage(); } });
+            labels.add("▦ " + L.t("qr")); acts.add(new Runnable() { public void run() { showQr(); } });
         }
+        labels.add("⏩ " + L.t("speed") + ": " + speed + "×"); acts.add(new Runnable() { public void run() { showSpeed(); } });
+        labels.add("🌙 " + L.t(night ? "night_on" : "night_off")); acts.add(new Runnable() { public void run() { toggleNight(); } });
         labels.add("★ " + L.t("bookmarks")); acts.add(new Runnable() { public void run() { showBookmarks(); } });
         labels.add("🕘 " + L.t("history")); acts.add(new Runnable() { public void run() { showHistory(); } });
+        labels.add("⬇ " + L.t("downloads")); acts.add(new Runnable() { public void run() {
+            try { startActivity(new Intent(DownloadManager.ACTION_VIEW_DOWNLOADS)); } catch (Exception e) { toast(L.t("no_app")); }
+        }});
         if (page && !tv) {
             labels.add("↗ " + L.t("share"));
             acts.add(new Runnable() { public void run() {
@@ -893,14 +1386,11 @@ public class MainActivity extends Activity {
                 try { startActivity(Intent.createChooser(s, L.t("share"))); } catch (Exception ignored) { }
             }});
         }
-        if (page) {
-            labels.add("🔍 " + L.t("find"));
-            acts.add(new Runnable() { public void run() { showFind(); } });
-        }
+        if (page) { labels.add("🔍 " + L.t("find")); acts.add(new Runnable() { public void run() { showFind(); } }); }
         labels.add("🖥 " + L.t(st.b("desktop", false) ? "desktop_on" : "desktop_off"));
         acts.add(new Runnable() { public void run() { st.putB("desktop", !st.b("desktop", false)); applyUA(); web.reload(); } });
         if (page) {
-            final String b = base(topHost);
+            final String b = base(cur.topHost);
             labels.add("🛡 " + L.t(allow.contains(b) ? "site_block" : "site_allow"));
             acts.add(new Runnable() { public void run() { toggleSite(b); } });
         }
@@ -929,11 +1419,11 @@ public class MainActivity extends Activity {
     void showShield() {
         final String u = web.getUrl();
         final boolean page = u != null && u.startsWith("http");
-        String msg = L.f("blocked_page", pageBlocked.get()) + "\n" + L.f("blocked_total", totalBlocked.get()) + "\n" + L.f("list_size", AdBlock.size());
+        String msg = L.f("blocked_page", cur.blocked.get()) + "\n" + L.f("blocked_total", totalBlocked.get()) + "\n" + L.f("list_size", AdBlock.size());
         AlertDialog.Builder d = dlg().setTitle(L.t(adsOn ? "ads_on" : "ads_off")).setMessage(msg)
                 .setNegativeButton(L.t("close"), null);
         if (page && adsOn) {
-            final String b = base(topHost);
+            final String b = base(cur.topHost);
             d.setPositiveButton(L.t(allow.contains(b) ? "site_block" : "site_allow"), new DialogInterface.OnClickListener() {
                 public void onClick(DialogInterface x, int w) { toggleSite(b); }
             });
@@ -974,9 +1464,9 @@ public class MainActivity extends Activity {
     void showEngines() {
         final String[] ids = {"google", "ddg", "yandex", "bing"};
         String[] names = {"Google", "DuckDuckGo", "Яндекс / Yandex", "Bing"};
-        int cur = 0;
-        for (int i = 0; i < ids.length; i++) if (ids[i].equals(st.s("engine", "google"))) cur = i;
-        dlg().setTitle(L.t("engine")).setSingleChoiceItems(names, cur, new DialogInterface.OnClickListener() {
+        int c = 0;
+        for (int i = 0; i < ids.length; i++) if (ids[i].equals(st.s("engine", "google"))) c = i;
+        dlg().setTitle(L.t("engine")).setSingleChoiceItems(names, c, new DialogInterface.OnClickListener() {
             public void onClick(DialogInterface d, int w) { st.putS("engine", ids[w]); d.dismiss(); }
         }).show();
     }
@@ -984,22 +1474,26 @@ public class MainActivity extends Activity {
     void showZoom() {
         final int[] z = {80, 90, 100, 115, 130, 150, 175, 200};
         String[] n = new String[z.length];
-        int cur = 2;
-        for (int i = 0; i < z.length; i++) { n[i] = z[i] + "%"; if (z[i] == st.i("zoom", 100)) cur = i; }
-        dlg().setTitle(L.t("text_size")).setSingleChoiceItems(n, cur, new DialogInterface.OnClickListener() {
-            public void onClick(DialogInterface d, int w) { st.putI("zoom", z[w]); web.getSettings().setTextZoom(z[w]); d.dismiss(); }
+        int c = 2;
+        for (int i = 0; i < z.length; i++) { n[i] = z[i] + "%"; if (z[i] == st.i("zoom", 100)) c = i; }
+        dlg().setTitle(L.t("text_size")).setSingleChoiceItems(n, c, new DialogInterface.OnClickListener() {
+            public void onClick(DialogInterface d, int w) {
+                st.putI("zoom", z[w]);
+                for (Tab t : tabs) t.web.getSettings().setTextZoom(z[w]);
+                d.dismiss();
+            }
         }).show();
     }
 
     void showLang() {
         final String[] ids = {"ru", "en", "he"};
         String[] names = {"Русский", "English", "עברית"};
-        int cur = L.idx();
-        dlg().setTitle(L.t("language")).setSingleChoiceItems(names, cur, new DialogInterface.OnClickListener() {
+        dlg().setTitle(L.t("language")).setSingleChoiceItems(names, L.idx(), new DialogInterface.OnClickListener() {
             public void onClick(DialogInterface d, int w) {
                 d.dismiss();
                 if (ids[w].equals(L.lang)) return;
                 st.putS("lang", ids[w]);
+                saveTabs();
                 recreate();
             }
         }).show();
@@ -1018,10 +1512,14 @@ public class MainActivity extends Activity {
         FrameLayout box = new FrameLayout(this);
         box.setPadding(px(24), px(8), px(24), 0);
         box.addView(e);
-        final AlertDialog d = dlg().setTitle(L.t("hint")).setView(box)
+        AlertDialog.Builder b = dlg().setTitle(L.t("hint")).setView(box)
                 .setPositiveButton("→", new DialogInterface.OnClickListener() {
                     public void onClick(DialogInterface x, int w) { navigate(e.getText().toString(), true); }
-                }).setNegativeButton(L.t("cancel"), null).create();
+                }).setNegativeButton(L.t("cancel"), null);
+        if (hasVoice()) b.setNeutralButton("🎤 " + L.t("voice"), new DialogInterface.OnClickListener() {
+            public void onClick(DialogInterface x, int w) { startVoice(); }
+        });
+        final AlertDialog d = b.create();
         e.setOnEditorActionListener(new TextView.OnEditorActionListener() {
             public boolean onEditorAction(TextView v, int id, KeyEvent ev) {
                 d.dismiss();
@@ -1086,8 +1584,7 @@ public class MainActivity extends Activity {
         CookieManager.getInstance().removeAllCookies(null);
         CookieManager.getInstance().flush();
         WebStorage.getInstance().deleteAllData();
-        web.clearCache(true);
-        web.clearFormData();
+        for (Tab t : tabs) { t.web.clearCache(true); t.web.clearFormData(); }
         toast(L.t("cleared"));
     }
 
@@ -1125,8 +1622,10 @@ public class MainActivity extends Activity {
         try {
             String name = URLUtil.guessFileName(url, cd, mime);
             DownloadManager.Request r = new DownloadManager.Request(Uri.parse(url));
-            String c = CookieManager.getInstance().getCookie(url);
-            if (c != null) r.addRequestHeader("Cookie", c);
+            if (!cur.incog) {
+                String c = CookieManager.getInstance().getCookie(url);
+                if (c != null) r.addRequestHeader("Cookie", c);
+            }
             if (ua != null) r.addRequestHeader("User-Agent", ua);
             if (mime != null) r.setMimeType(mime);
             r.setTitle(name);
@@ -1152,10 +1651,13 @@ public class MainActivity extends Activity {
     // ------------------------------------------------------------------ прочее
     void toast(String s) { Toast.makeText(this, s, Toast.LENGTH_SHORT).show(); }
 
+    boolean isInPip() { return Build.VERSION.SDK_INT >= 24 && isInPictureInPictureMode(); }
+
     @Override protected void onPause() {
         super.onPause();
-        web.onPause();
+        if (!isInPip()) web.onPause();
         st.putL("blocked", totalBlocked.get());
+        saveTabs();
         CookieManager.getInstance().flush();
     }
 
@@ -1165,10 +1667,14 @@ public class MainActivity extends Activity {
     }
 
     @Override protected void onDestroy() {
-        if (web != null) {
-            ((ViewGroup) web.getParent()).removeView(web);
-            web.destroy();
+        saveTabs();
+        for (Tab t : tabs) {
+            if (t.incog) forgetIncog(t);
+            ViewGroup p = (ViewGroup) t.web.getParent();
+            if (p != null) p.removeView(t.web);
+            t.web.destroy();
         }
+        tabs.clear();
         super.onDestroy();
     }
 }

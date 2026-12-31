@@ -62,6 +62,31 @@ final class L {
         p("site_name", "Название", "Name", "שם");
         p("site_url", "Адрес, например ynet.co.il", "Address, e.g. ynet.co.il", "כתובת, למשל ynet.co.il");
         p("share", "Поделиться ссылкой", "Share link", "שיתוף קישור");
+        p("tabs", "Вкладки", "Tabs", "כרטיסיות");
+        p("new_tab", "Новая вкладка", "New tab", "כרטיסייה חדשה");
+        p("new_incog", "Инкогнито", "Incognito", "גלישה בסתר");
+        p("close_tab", "Закрыть вкладку", "Close tab", "סגירת כרטיסייה");
+        p("close_all", "Закрыть все вкладки", "Close all tabs", "סגירת כל הכרטיסיות");
+        p("tabs_max", "Открыто максимум вкладок", "Too many tabs open", "יותר מדי כרטיסיות פתוחות");
+        p("incog_note", "Инкогнито: история и поиск не сохраняются", "Incognito: history and searches are not saved", "בסתר: ההיסטוריה והחיפושים לא נשמרים");
+        p("voice", "Голосовой поиск", "Voice search", "חיפוש קולי");
+        p("voice_none", "На этом устройстве нет голосового ввода", "No voice input on this device", "אין קלט קולי במכשיר הזה");
+        p("reader", "Режим чтения", "Reading mode", "מצב קריאה");
+        p("reader_none", "На этой странице не нашёл текст статьи", "No article text found on this page", "לא נמצא טקסט של כתבה בדף הזה");
+        p("speed", "Скорость видео", "Video speed", "מהירות וידאו");
+        p("night_on", "Ночной режим сайтов: включён", "Night mode for sites: on", "מצב לילה לאתרים: פועל");
+        p("night_off", "Ночной режим сайтов: выключен", "Night mode for sites: off", "מצב לילה לאתרים: כבוי");
+        p("qr", "Открыть на телефоне (QR-код)", "Open on phone (QR code)", "פתיחה בטלפון (קוד QR)");
+        p("qr_hint", "Наведите камеру телефона на код", "Point your phone camera at the code", "כוונו את מצלמת הטלפון לקוד");
+        p("translate", "Перевести страницу", "Translate page", "תרגום הדף");
+        p("downloads", "Загрузки", "Downloads", "הורדות");
+        p("home", "Домой", "Home", "בית");
+        p("open_new_tab", "Открыть в новой вкладке", "Open in new tab", "פתיחה בכרטיסייה חדשה");
+        p("open_incog", "Открыть в инкогнито", "Open in incognito", "פתיחה בגלישה בסתר");
+        p("copy_link", "Копировать ссылку", "Copy link", "העתקת קישור");
+        p("copied", "Скопировано", "Copied", "הועתק");
+        p("save_image", "Скачать картинку", "Download image", "הורדת תמונה");
+        p("open_image", "Открыть картинку", "Open image", "פתיחת תמונה");
         p("find", "Найти на странице", "Find on page", "חיפוש בדף");
     }
     static void init(String saved) {
