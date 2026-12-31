@@ -20,6 +20,8 @@ anr(){ timeout 10 adb shell am broadcast -a android.intent.action.CLOSE_SYSTEM_D
 adb shell settings put global window_animation_scale 0
 adb shell settings put global transition_animation_scale 0
 adb shell settings put global vartfiles_test 1
+adb shell settings put global verifier_verify_adb_installs 0
+adb shell settings put global package_verifier_enable 0
 adb logcat -c
 
 log "test files"
@@ -37,7 +39,7 @@ lsd $R
 log "install"
 for i in $(seq 1 40); do [ "$(timeout 10 adb shell getprop sys.boot_completed | tr -d '\r')" = "1" ] && timeout 10 adb shell pm path android >/dev/null 2>&1 && break; sleep 3; done
 ok=0
-for i in 1 2 3; do timeout 240 adb install -r app-test.apk && { ok=1; break; }; echo "install retry $i"; sleep 15; done
+for i in 1 2 3; do timeout 150 adb install -r app-test.apk && { ok=1; break; }; echo "install retry $i"; anr; timeout 20 adb exec-out screencap -p > "$OUT/00-install-$i.png"; sleep 5; done
 [ $ok = 1 ] || { echo INSTALL FAILED; exit 0; }
 echo "all-files screen:"; timeout 15 adb shell cmd package query-activities --brief -a android.settings.MANAGE_APP_ALL_FILES_ACCESS_PERMISSION -d package:$P 2>&1 | tail -3
 echo "unknown sources screen:"; timeout 15 adb shell cmd package query-activities --brief -a android.settings.MANAGE_UNKNOWN_APP_SOURCES -d package:$P 2>&1 | tail -3
