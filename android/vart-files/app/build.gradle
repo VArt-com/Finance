@@ -1,0 +1,28 @@
+plugins { id 'com.android.application' }
+
+android {
+    namespace 'com.orgva.files'
+    compileSdk 34
+    defaultConfig {
+        applicationId 'com.orgva.files'
+        minSdk 21
+        // 29 + requestLegacyExternalStorage: обычное окно «Разрешить доступ к файлам» работает и на телефоне, и на Google TV.
+        // На Android 11+ дополнительно можно включить «Доступ ко всем файлам» (запись на флешку).
+        //noinspection ExpiredTargetSdkVersion
+        targetSdk 29
+        versionCode 1
+        versionName '1.0'
+    }
+    buildTypes {
+        release {
+            // Подпись делается отдельно постоянным ключом владельца (не в публичной сборке).
+            minifyEnabled false
+        }
+    }
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_1_8
+        targetCompatibility JavaVersion.VERSION_1_8
+    }
+    androidResources { noCompress 'woff2' }
+    lint { abortOnError false; checkReleaseBuilds false }
+}

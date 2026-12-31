@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>VArt Files</title>
+<link rel="stylesheet" href="fonts.css">
+<link rel="stylesheet" href="app.css">
+</head>
+<body>
+<div id="app">
+  <aside id="side">
+    <div class="logo f" tabindex="-1" data-go="home">
+      <span class="dots"><i></i><i></i></span>
+      <b class="l1">VART</b><b class="l2">FILES</b>
+      <span class="stamp" data-t="stamp"></span>
+    </div>
+    <nav id="nav"></nav>
+  </aside>
+  <main id="main">
+    <header id="top">
+      <button class="ib f" id="bDrawer" aria-label="menu">☰</button>
+      <button class="ib f" id="bUp" aria-label="up">↑</button>
+      <div id="crumbs"></div>
+      <div id="tools"></div>
+    </header>
+    <div id="banner" hidden></div>
+    <div id="clip" hidden></div>
+    <section id="view"></section>
+    <footer id="selbar" hidden></footer>
+  </main>
+</div>
+<div id="layers"></div>
+<div id="toast" hidden></div>
+<script src="qrcode.js"></script>
+<script src="i18n.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
