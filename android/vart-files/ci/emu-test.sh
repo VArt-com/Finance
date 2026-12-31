@@ -24,9 +24,13 @@ adb logcat -c
 log "test files"
 python3 android/vart-files/ci/make-test-files.py /tmp/vft
 command -v ffmpeg >/dev/null && timeout 60 ffmpeg -loglevel error -y -f lavfi -i testsrc=duration=6:size=640x360:rate=25 -f lavfi -i sine=frequency=440:duration=6 -pix_fmt yuv420p -c:v libx264 -c:a aac -shortest /tmp/vft/clip.mp4 </dev/null && echo "video made"
-timeout 60 adb shell mkdir -p $R
-timeout 120 adb push /tmp/vft/. $R/ >/dev/null && echo pushed
-timeout 30 adb push app-test.apk /sdcard/Download/VArt-Files-test.apk >/dev/null
+for i in $(seq 1 30); do timeout 10 adb shell ls /sdcard/Download >/dev/null 2>&1 && break; sleep 3; done
+sleep 10
+for i in 1 2 3; do
+  timeout 60 adb shell mkdir -p $R
+  timeout 120 adb push /tmp/vft/. $R/ >/dev/null 2>&1 && timeout 30 adb push app-test.apk /sdcard/Download/VArt-Files-test.apk >/dev/null 2>&1 && { echo pushed; break; }
+  echo "push retry $i"; sleep 10
+done
 lsd $R
 
 log "install"
@@ -80,7 +84,7 @@ shot 14-rename 1
 timeout 10 adb shell input keyevent KEYCODE_MOVE_END
 for i in 1 2 3 4 5 6 7 8 9 10 11 12 13 14 15; do timeout 5 adb shell input keyevent KEYCODE_DEL; done
 timeout 10 adb shell input text "renamed.txt"
-key ENTER
+if [ "$TV" = "true" ]; then js "document.querySelector('.layer .btn.yel').click()" 1; else key ENTER; fi
 sleep 2
 lsd "$R/Музыка"
 
@@ -88,8 +92,7 @@ log "zip + unzip"
 js "VF.go('dir','$R')" 2
 js "askZip([itemByPath('$R/Docs'), itemByPath('$R/readme.md')])" 2
 shot 15-zip-name 1
-key ENTER
-[ "$TV" = "true" ] && { sleep 2; key ENTER; }
+if [ "$TV" = "true" ]; then key ENTER; sleep 2; shot 15b-zip-keyboard 1; js "document.querySelector('.layer .btn.yel').click()" 1; else key ENTER; fi
 sleep 4
 lsd $R
 js "doUnzip(itemByPath('$R/archive.zip'))" 5
@@ -164,7 +167,7 @@ fi
 key BACK
 
 log "pick mode (other app asks for a file)"
-timeout 30 adb shell am start -a android.intent.action.GET_CONTENT -t '*/*' -c android.intent.category.OPENABLE -n $P/.PickActivity >/dev/null
+timeout 30 adb shell am start -a android.intent.action.GET_CONTENT -t "'*/*'" -c android.intent.category.OPENABLE -n $P/.PickActivity >/dev/null
 shot 31-pick 5
 key BACK
 sleep 1

@@ -166,11 +166,14 @@ document.addEventListener('keydown', (e) => {
   if (k === 'Enter' && !typing) {
     if (S.viewer && S.viewer.key && S.viewer.key('enter', e)) { e.preventDefault(); return; }
     e.preventDefault();
-    if (e.repeat) return;
+    if (e.repeat) {
+      if (!enterLong) { clearTimeout(enterT); enterLong = true; const el = document.activeElement; if (el && el.classList.contains('it')) longPress(el); }
+      return;
+    }
     enterLong = false;
     clearTimeout(enterT);
     const el = document.activeElement;
-    enterT = setTimeout(() => { enterLong = true; if (el && el.classList.contains('it')) longPress(el); }, 650);
+    enterT = setTimeout(() => { enterLong = true; if (el && el.classList.contains('it')) longPress(el); }, 600);
     return;
   }
   if (k === 'Escape') { e.preventDefault(); back(); return; }
@@ -905,6 +908,7 @@ function go(view, arg, push = true, focusPath) {
   if (S.searchOp && view !== 'search') { A.cancel(S.searchOp); S.searchOp = null; }
   if (S.view === 'net' && view !== 'net') { /* сервер продолжает работать, пока его не выключат */ }
   if (S.selmode && !INFO.pick) exitSel();
+  while ($('#layers').children.length) closeTop();
   S.view = view; S.arg = arg; S.focusPath = focusPath || null;
   document.body.classList.remove('drawer');
   render();
@@ -929,6 +933,7 @@ function render() {
   renderTools();
   renderClip();
   renderSel();
+  if (INFO.incoming) showIncoming();
   const v = $('#view');
   v.innerHTML = '';
   v.scrollTop = 0;
@@ -996,10 +1001,12 @@ function renderTools() {
     });
     setTimeout(() => { c.scrollLeft = LANG === 'he' ? -c.scrollWidth : c.scrollWidth; }, 0);
     tool('🔍', t('searchHere'), () => go('search', { root: S.arg, q: '' }));
-    tool('⇅', t('sort'), sortMenu);
-    tool(P.view === 'grid' ? '☰' : '▦', P.view === 'grid' ? t('asList') : t('asGrid'), toggleView);
+    if (!narrow()) {
+      tool('⇅', t('sort'), sortMenu);
+      tool(P.view === 'grid' ? '☰' : '▦', P.view === 'grid' ? t('asList') : t('asGrid'), toggleView);
+    }
     tool('☑', t('select'), () => { if (S.selmode) exitSel(); else { S.selmode = true; drawSelState(); renderSel(); } }, S.selmode);
-    tool('＋', t('newFolder'), askMkdir);
+    if (!narrow()) tool('＋', t('newFolder'), askMkdir);
     tool('⋮', t('menu'), moreMenu);
   } else {
     const titles = { home: t('home'), list: S.arg === 'recent' ? t('recent') : '', search: S.arg && S.arg.browse ? t('cat_' + S.arg.cat) : t('search'), trash: t('trash'), storage: t('analysis'), apk: t('apks'), net: t('wifi'), settings: t('settings') };

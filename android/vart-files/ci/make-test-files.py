@@ -24,7 +24,7 @@ os.makedirs(out + '/Фото', exist_ok=True)
 for i, c in enumerate(cols):
     c2 = cols[(i + 2) % len(cols)]
     def f(x, y, c=c, c2=c2):
-        k = (x + y) / 1080.0
+        k = (x + y) / 1120.0
         if ((x // 40) + (y // 40)) % 2 == 0 and (x - 320) ** 2 + (y - 240) ** 2 < 140 ** 2:
             return bytes((20, 20, 20))
         return bytes(int(c[j] * (1 - k) + c2[j] * k) for j in range(3))

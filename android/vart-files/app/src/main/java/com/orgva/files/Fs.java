@@ -578,8 +578,9 @@ final class Fs {
                 int i = Arrays.asList(cats).indexOf(c);
                 long s = f.length();
                 size[i] += s; cnt[i]++;
-                big.add(f); if (big.size() > 30) big.poll();
-                if (!hiddenDir && !f.getName().startsWith(".") && !f.getAbsolutePath().contains("/Android/")) {
+                boolean visible = !hiddenDir && !f.getName().startsWith(".") && !f.getAbsolutePath().contains("/.");
+                if (visible) { big.add(f); if (big.size() > 30) big.poll(); }
+                if (visible && !f.getAbsolutePath().contains("/Android/")) {
                     recent.add(f); if (recent.size() > 60) recent.poll();
                 }
                 if (c.equals("apk")) apks.add(f);

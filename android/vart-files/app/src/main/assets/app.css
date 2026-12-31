@@ -172,11 +172,13 @@ html[dir=rtl] .logo .stamp{right:auto;left:-6px}
 .viewer .vbar{display:flex;align-items:center;gap:8px;padding:10px 12px;background:rgba(0,0,0,.6);z-index:3}
 .viewer .vbar .vt{flex:1;min-width:0;font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .viewer .vbar .btn{box-shadow:none}
+.viewer .btn,.viewer .chip{color:var(--ink)}
+.viewer .btn.ink{color:var(--paper)}
 .viewer .stage{flex:1;position:relative;display:flex;align-items:center;justify-content:center;overflow:hidden}
 .viewer .stage img{max-width:100%;max-height:100%;object-fit:contain;transition:transform .2s}
 .viewer .stage video{width:100%;height:100%;background:#000}
 .viewer .vctl{display:flex;align-items:center;gap:8px;padding:10px 12px;background:rgba(0,0,0,.6)}
-.viewer .vctl .btn{box-shadow:none;min-width:48px;justify-content:center}
+.viewer .vctl .btn{box-shadow:none;min-width:48px;justify-content:center;flex:none}
 .viewer .seek{flex:1;height:14px;border:2px solid #fff;border-radius:8px;overflow:hidden;background:#333;position:relative}
 .viewer .seek i{display:block;height:100%;background:var(--yellow);width:0}
 .viewer .tm{font-weight:800;font-size:13px;min-width:92px;text-align:center}
