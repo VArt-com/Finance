@@ -720,7 +720,7 @@ function onCtrl(m, path) {
     if (inc) failItem(inc.item);
     const size = Math.max(0, Number(m.size) || 0);
     const item = addItem({ id: String(m.id).slice(0, 20), dir: 'in', name: String(m.name || 'file').slice(0, 200), size, mime: String(m.mime || '').slice(0, 100), done: 0, state: 'receiving' });
-    inc = { id: item.id, parts: [], got: 0, item };
+    inc = { id: item.id, parts: [], got: 0, item, unknown: !size };
   } else if (m.k === 'end') { if (inc && inc.id === m.id) finishIn(); }
 
   else if (m.k === 'cancel') { if (inc && inc.id === m.id) { inc.item.state = 'cancelled'; drawItem(inc.item); inc = null; } }
@@ -730,8 +730,8 @@ function onCtrl(m, path) {
 function onBin(buf) {
   if (!inc || !buf) return;
   inc.parts.push(buf); inc.got += buf.byteLength; inc.item.done = inc.got; paint(inc.item);
-  if (inc.item.size && inc.got >= inc.item.size) finishIn();
-  else if (inc.got > inc.item.size) { inc.item.size = inc.got; }
+  if (inc.unknown) inc.item.size = inc.got;
+  else if (inc.got >= inc.item.size) finishIn();
 }
 function finishIn() {
   const i = inc; if (!i) return; inc = null;
