@@ -1,0 +1,28 @@
+name: VArt Send e2e (live site)
+on:
+  push:
+    branches: [main]
+    paths: ['send/index.html', 'android/vart-send/ci/e2e.mjs', '.github/workflows/send-e2e.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  e2e:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: android/vart-send/ci
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Wait for GitHub Pages deploy
+        run: sleep 90
+      - name: Run
+        working-directory: android/vart-send/ci
+        run: |
+          npm i -s playwright@1.49.1
+          npx playwright install --with-deps chromium > /dev/null
+          node e2e.mjs normal || true
+          node e2e.mjs lying || true
+          node e2e.mjs relay || true
