@@ -1389,7 +1389,7 @@ public class MainActivity extends Activity {
         labels.add("⌂ " + L.t("home")); acts.add(new Runnable() { public void run() { goHome(); } });
         if (hasVoice()) { labels.add("🎤 " + L.t("voice")); acts.add(new Runnable() { public void run() { startVoice(); } }); }
         labels.add("★ " + L.t("bookmarks")); acts.add(new Runnable() { public void run() { showBookmarks(); } });
-        labels.add("⏾ " + ex.sleepLabel()); acts.add(new Runnable() { public void run() { ex.showSleep(); } });
+        labels.add("⏰ " + ex.sleepLabel()); acts.add(new Runnable() { public void run() { ex.showSleep(); } });
         labels.add("Aa " + L.t("text_size") + ": " + st.i("zoom", 100) + "%"); acts.add(new Runnable() { public void run() { showZoom(); } });
         labels.add("🔓 " + L.t("kids_exit")); acts.add(new Runnable() { public void run() { ex.showKidsExit(); } });
         dlg().setTitle("🧒 " + L.t("kids")).setItems(labels.toArray(new String[0]), new DialogInterface.OnClickListener() {
@@ -1436,7 +1436,7 @@ public class MainActivity extends Activity {
         if (page && !tv && ex.canPin()) { labels.add("📌 " + L.t("shortcut")); acts.add(new Runnable() { public void run() { ex.addShortcut(); } }); }
         if (page && !tv) { labels.add("📺 " + L.t("tv_send")); acts.add(new Runnable() { public void run() { ex.showSendToTv(); } }); }
         if (tv || ex.listenOn()) { labels.add("📺 " + L.t("tv_code")); acts.add(new Runnable() { public void run() { ex.showTvCode(); } }); }
-        labels.add("⏾ " + ex.sleepLabel()); acts.add(new Runnable() { public void run() { ex.showSleep(); } });
+        labels.add("⏰ " + ex.sleepLabel()); acts.add(new Runnable() { public void run() { ex.showSleep(); } });
         labels.add("🧒 " + L.t("kids")); acts.add(new Runnable() { public void run() { ex.showKidsSetup(); } });
         labels.add("🖥 " + L.t(st.b("desktop", false) ? "desktop_on" : "desktop_off"));
         acts.add(new Runnable() { public void run() { st.putB("desktop", !st.b("desktop", false)); applyUA(); web.reload(); } });

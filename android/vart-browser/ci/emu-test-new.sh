@@ -35,7 +35,7 @@ xc voice --es text "вниз"
 shot 23-voice-down 3
 xc voice --es text "домой"
 shot 24-voice-home 4
-xc voice --es text "открой ru.wikipedia.org"
+xc voice --es text "'открой ru.wikipedia.org'"
 shot 25-voice-open 12
 
 echo STEP sleep

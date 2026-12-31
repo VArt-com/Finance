@@ -227,7 +227,7 @@ final class Extra {
         if (fav != null && fav.getWidth() >= 24) {
             c.drawBitmap(fav, null, new RectF(48, 48, s - 48, s - 48), new Paint(Paint.FILTER_BITMAP_FLAG | Paint.ANTI_ALIAS_FLAG));
         } else {
-            String h = host.startsWith("www.") ? host.substring(4) : host;
+            String h = MainActivity.base(host);
             String ch = h.isEmpty() ? "V" : h.substring(0, 1).toUpperCase(Locale.ROOT);
             p.setColor(bg == Ui.YELLOW || bg == Ui.MINT ? Ui.INK : 0xFFFFFFFF);
             p.setTypeface(Typeface.create(Typeface.DEFAULT, Typeface.BOLD));
