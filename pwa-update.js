@@ -258,7 +258,7 @@
   function place() {
     if (!pill) return;
     var g = document.querySelector('.vpg-p'), up = 0;
-    if (g && g.offsetParent !== null) {
+    if (g && g.getClientRects().length) {
       var gr = g.getBoundingClientRect(), pr = pill.getBoundingClientRect();
       if (gr.right + 8 > pr.left) up = Math.round(window.innerHeight - gr.top) - 4;
     }
