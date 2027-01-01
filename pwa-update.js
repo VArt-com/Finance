@@ -184,15 +184,15 @@
   var FONT_BODY = "'Golos Text','Manrope','Rubik',system-ui,-apple-system,'Segoe UI',Roboto,sans-serif";
 
   var css = '' +
-    '.vart-inst{position:fixed;z-index:2147483645;bottom:calc(14px + env(safe-area-inset-bottom,0px));inset-inline-start:12px;display:flex;align-items:stretch;' +
+    '.vart-inst{position:fixed;z-index:2147483645;bottom:calc(var(--vi-up,0px) + 14px + env(safe-area-inset-bottom,0px));right:12px;display:flex;align-items:stretch;' +
       'max-width:calc(100vw - 24px);border:2px solid #141414;border-radius:14px;background:#ffd23f;color:#141414;box-shadow:4px 4px 0 var(--vi-sh,#141414);' +
       'font:13px/1.1 ' + FONT_HEAD + ';animation:vart-inst-in .35s ease-out both}' +
     '.vart-inst button{all:unset;box-sizing:border-box;cursor:pointer;display:flex;align-items:center;-webkit-tap-highlight-color:transparent}' +
-    '.vart-inst__go{gap:8px;padding:10px 6px 10px 12px;letter-spacing:.02em}' +
-    '.vart-inst[dir=rtl] .vart-inst__go{padding:10px 12px 10px 6px}' +
+    '.vart-inst .vart-inst__go{gap:8px;padding:11px 6px 11px 12px;letter-spacing:.02em}' +
+    '.vart-inst[dir=rtl] .vart-inst__go{padding:11px 12px 11px 6px}' +
     '.vart-inst__go span{text-transform:uppercase}' +
     '.vart-inst[lang=he] .vart-inst__go span{font-family:Rubik,system-ui,sans-serif;font-weight:900;font-size:14px}' +
-    '.vart-inst__x{padding:0 11px;font:700 16px/1 system-ui,sans-serif;opacity:.7}' +
+    '.vart-inst .vart-inst__x{padding:0 12px;font:700 16px/1 system-ui,sans-serif;opacity:.7;border-inline-start:2px solid rgba(20,20,20,.18)}' +
     '.vart-inst button:focus-visible{outline:3px solid #2f4bff;outline-offset:-3px;border-radius:12px}' +
     '.vart-inst:active{transform:translate(2px,2px);box-shadow:2px 2px 0 var(--vi-sh,#141414)}' +
     '@keyframes vart-inst-in{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}' +
@@ -240,6 +240,7 @@
     c.setAttribute('aria-label', x.close);
     c.onclick = function () { dismissed = true; hideFor(14); removePill(); };
     pill.appendChild(go); pill.appendChild(c);
+    place();
   }
   function showPill() {
     if (pill || dismissed || !document.body) return;
@@ -249,7 +250,19 @@
     pill.style.setProperty('--vi-sh', isDark() ? '#ff4b2b' : '#141414');
     renderPill();
     document.body.appendChild(pill);
+    place(); setTimeout(place, 1500); window.addEventListener('resize', place);
+    if (window.MutationObserver) new MutationObserver(function () { place(); }).observe(document.body, { childList: true });
     if (window.MutationObserver) new MutationObserver(renderPill).observe(document.documentElement, { attributes: true, attributeFilter: ['lang'] });
+  }
+  // Не налезать на значок подписки «Бесплатно ещё N дн.» (он слева внизу)
+  function place() {
+    if (!pill) return;
+    var g = document.querySelector('.vpg-p'), up = 0;
+    if (g && g.offsetParent !== null) {
+      var gr = g.getBoundingClientRect(), pr = pill.getBoundingClientRect();
+      if (gr.right + 8 > pr.left) up = Math.round(window.innerHeight - gr.top) - 4;
+    }
+    pill.style.setProperty('--vi-up', up + 'px');
   }
   function removePill() { if (pill) { pill.remove(); pill = null; } }
 
