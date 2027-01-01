@@ -914,6 +914,13 @@ public class MainActivity extends Activity {
                     | View.SYSTEM_UI_FLAG_HIDE_NAVIGATION | View.SYSTEM_UI_FLAG_IMMERSIVE_STICKY
                     | View.SYSTEM_UI_FLAG_LAYOUT_FULLSCREEN | View.SYSTEM_UI_FLAG_LAYOUT_HIDE_NAVIGATION);
             updateCursor();
+            // после раскладки полноэкранного окна ставим стрелку в центр (иначе она уходит в угол)
+            fullHolder.post(new Runnable() { public void run() {
+                if (customView == null) return;
+                cursor.x = -1;
+                updateCursor();
+                Log.i(TAG, "fullscreen cursor at " + Math.round(cursor.x) + "," + Math.round(cursor.y) + " of " + fullHolder.getWidth() + "x" + fullHolder.getHeight());
+            }});
         }
 
         @Override public void onHideCustomView() {
@@ -1242,6 +1249,7 @@ public class MainActivity extends Activity {
 
     void ensureCursor() {
         View t = cursorTarget();
+        if (t.getWidth() == 0 || t.getHeight() == 0) return; // ещё не разложено
         int[] o = offset();
         if (cursor.x < 0 || cursor.y < o[1] || cursor.y > o[1] + t.getHeight()) {
             cursor.x = o[0] + t.getWidth() / 2f;
