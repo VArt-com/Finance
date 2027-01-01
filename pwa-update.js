@@ -255,15 +255,22 @@
     if (window.MutationObserver) new MutationObserver(function () { place(); }).observe(document.body, { childList: true });
     if (window.MutationObserver) new MutationObserver(renderPill).observe(document.documentElement, { attributes: true, attributeFilter: ['lang'] });
   }
-  // Не налезать на значок подписки «Бесплатно ещё N дн.» (он слева внизу)
+  // Не налезать на плавающие кнопки внизу: значок подписки «Бесплатно ещё N дн.» (слева)
+  // и круглую кнопку WhatsApp на главной (справа). Поднимаемся над ними.
   function place() {
     if (!pill) return;
-    var g = document.querySelector('.vpg-p'), up = 0;
-    if (g && g.getClientRects().length) {
-      var gr = g.getBoundingClientRect(), pr = pill.getBoundingClientRect();
-      if (gr.right + 8 > pr.left) up = Math.round(window.innerHeight - gr.top) - 4;
+    pill.style.setProperty('--vi-up', '0px');
+    var pr = pill.getBoundingClientRect(), vh = window.innerHeight, up = 0;
+    var list = document.querySelectorAll('.vpg-p, a[href*="wa.me/"]');
+    for (var i = 0; i < list.length; i++) {
+      var g = list[i];
+      if (!g.getClientRects().length || getComputedStyle(g).position !== 'fixed') continue;
+      var gr = g.getBoundingClientRect();
+      if (gr.bottom < vh - 160 || gr.top > vh) continue;          // не внизу экрана
+      if (gr.right + 8 <= pr.left || gr.left - 8 >= pr.right) continue; // не пересекаемся
+      up = Math.max(up, Math.round(vh - gr.top) - 4);
     }
-    pill.style.setProperty('--vi-up', up + 'px');
+    pill.style.setProperty('--vi-up', Math.min(up, 160) + 'px');
   }
   function removePill() { if (pill) { pill.remove(); pill = null; } }
 
