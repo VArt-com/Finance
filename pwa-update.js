@@ -196,8 +196,8 @@
     '.vart-inst button:focus-visible{outline:3px solid #2f4bff;outline-offset:-3px;border-radius:12px}' +
     '.vart-inst:active{transform:translate(2px,2px);box-shadow:2px 2px 0 var(--vi-sh,#141414)}' +
     '@keyframes vart-inst-in{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}' +
-    '.vart-sheet{position:fixed;inset:0;z-index:2147483647;display:flex;align-items:flex-end;justify-content:center;background:rgba(10,10,14,.55);padding:12px;' +
-      'padding-bottom:calc(12px + env(safe-area-inset-bottom,0px));font:15px/1.35 ' + FONT_BODY + ';animation:vart-sh-fade .2s ease-out both}' +
+    '.vart-sheet{position:fixed;inset:0;z-index:2147483647;display:flex;align-items:flex-end;justify-content:center;background:rgba(10,10,14,.62);padding:12px;' +
+      'padding-bottom:calc(12px + env(safe-area-inset-bottom,0px));font:15px/1.35 ' + FONT_BODY + '}' +
     '.vart-sheet__box{width:100%;max-width:420px;background:#fffaf0;color:#141414;border:2.5px solid #141414;border-radius:18px;box-shadow:5px 5px 0 #141414;padding:18px 18px 16px;' +
       'animation:vart-inst-in .3s ease-out both}' +
     '.vart-sheet__top{display:flex;align-items:center;gap:10px;margin:0 0 14px}' +
@@ -305,7 +305,8 @@
     box.appendChild(top); box.appendChild(ol); box.appendChild(ok);
     wrap.appendChild(box);
     if (dev === 'iPhone' && !otherBrowser && !inApp) { var ar = document.createElement('span'); ar.className = 'vart-sheet__arrow'; ar.textContent = '▼'; ar.setAttribute('aria-hidden', 'true'); wrap.appendChild(ar); wrap.style.flexDirection = 'column'; wrap.style.alignItems = 'center'; wrap.style.justifyContent = 'flex-end'; }
-    function close() { wrap.remove(); document.removeEventListener('keydown', esc); }
+    if (pill) pill.style.visibility = 'hidden';
+    function close() { wrap.remove(); document.removeEventListener('keydown', esc); if (pill) pill.style.visibility = ''; }
     function esc(e) { if (e.key === 'Escape') close(); }
     top.querySelector('button').onclick = close; ok.onclick = close;
     wrap.addEventListener('click', function (e) { if (e.target === wrap) close(); });
