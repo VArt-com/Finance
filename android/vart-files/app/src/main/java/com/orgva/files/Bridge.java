@@ -430,6 +430,8 @@ final class Bridge {
 
     @JavascriptInterface public void ime() { a.showIme(); }
 
+    @JavascriptInterface public void clearIncoming() { a.incoming.clear(); }
+
     @JavascriptInterface
     public void exit() { a.ui.post(new Runnable() { public void run() { a.finish(); } }); }
 

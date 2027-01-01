@@ -897,7 +897,7 @@ function showIncoming() {
     catch (o) { opError(o, t('save')); }
   };
   b.appendChild(s);
-  const x = h('button', 'btn sm', esc(t('cancel'))); x.onclick = () => { b.hidden = true; INFO.incoming = 0; }; b.appendChild(x);
+  const x = h('button', 'btn sm', esc(t('cancel'))); x.onclick = () => { b.hidden = true; INFO.incoming = 0; A.clearIncoming(); }; b.appendChild(x);
 }
 
 /* ---------------- переходы ---------------- */
