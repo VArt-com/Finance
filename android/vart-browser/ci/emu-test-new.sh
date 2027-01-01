@@ -1,6 +1,6 @@
 #!/bin/bash
 # Проверка новых функций VArt Browser 1.1 в эмуляторе.
-OUT="$1"; TV="$2"
+OUT="$(cd "$1" && pwd)"; TV="$2"
 A=com.orgva.browser/.MainActivity
 shot(){ sleep "${2:-3}"; timeout 20 adb exec-out screencap -p > "$OUT/$1.png"; echo "shot $1"; }
 key(){ for k in "$@"; do timeout 10 adb shell input keyevent "$k"; sleep 0.4; done; }
