@@ -208,7 +208,7 @@ var CSS=[
 '@keyframes vv-sticker{from{opacity:0;transform:scale(.2) rotate(-25deg)}}',
 
 /* сцена продукта */
-'.vv-num{position:absolute;right:-3cqw;top:9cqh;font-size:56cqw;line-height:.8;color:transparent;-webkit-text-stroke:3px currentColor;opacity:.3;animation:vv-numin .8s ease both}',
+'.vv-num{position:absolute;right:-3cqw;top:9cqh;font-size:56cqw;line-height:.8;color:transparent;-webkit-text-stroke:3px var(--fg);opacity:.3;animation:vv-numin .8s ease both}',
 '.vv-stage[dir="rtl"] .vv-num{right:auto;left:-3cqw;font-family:"Dela Gothic One",sans-serif;font-weight:400}',
 '@keyframes vv-numin{from{opacity:0;transform:translateX(12cqw)}}',
 '.vv-body{position:relative;z-index:2;padding:calc(13cqh + env(safe-area-inset-top)) 6cqw 0}',
