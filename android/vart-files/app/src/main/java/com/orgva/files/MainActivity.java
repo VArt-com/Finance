@@ -128,7 +128,8 @@ public class MainActivity extends Activity {
         f.addAction(Intent.ACTION_MEDIA_EJECT);
         f.addAction(Intent.ACTION_MEDIA_BAD_REMOVAL);
         f.addDataScheme("file");
-        registerReceiver(mountRx, f);
+        if (Build.VERSION.SDK_INT >= 33) registerReceiver(mountRx, f, Context.RECEIVER_EXPORTED);
+        else registerReceiver(mountRx, f);
         // корзина: удалённое больше 30 дней назад стирается само
         new Thread(new Runnable() { public void run() {
             try { Fs.purge(MainActivity.this, null, 30L * 24 * 3600 * 1000); } catch (Exception ignored) { }
@@ -309,6 +310,16 @@ public class MainActivity extends Activity {
     }
 
     void askPerm() {
+        if (Build.VERSION.SDK_INT >= 30) {
+            // Android 11+: полный доступ только через экран «Доступ ко всем файлам»
+            Intent i = bridge.allFilesIntent();
+            if (i != null) { try { startActivity(i); return; } catch (Exception ignored) { } }
+            // нет такого экрана (бывает на старых ТВ): хотя бы фото, видео и музыка
+            requestPermissions(Build.VERSION.SDK_INT >= 33
+                    ? new String[]{Manifest.permission.READ_MEDIA_IMAGES, Manifest.permission.READ_MEDIA_VIDEO, Manifest.permission.READ_MEDIA_AUDIO}
+                    : new String[]{Manifest.permission.READ_EXTERNAL_STORAGE}, RQ_PERM);
+            return;
+        }
         if (Build.VERSION.SDK_INT >= 23) {
             requestPermissions(new String[]{Manifest.permission.READ_EXTERNAL_STORAGE, Manifest.permission.WRITE_EXTERNAL_STORAGE}, RQ_PERM);
         }
@@ -319,7 +330,7 @@ public class MainActivity extends Activity {
         super.onRequestPermissionsResult(rq, p, g);
         boolean denied = false;
         for (int x : g) if (x != PackageManager.PERMISSION_GRANTED) denied = true;
-        boolean never = denied && Build.VERSION.SDK_INT >= 23 && !shouldShowRequestPermissionRationale(Manifest.permission.READ_EXTERNAL_STORAGE);
+        boolean never = denied && Build.VERSION.SDK_INT >= 23 && p.length > 0 && !shouldShowRequestPermissionRationale(p[0]);
         js("VF.onPerm&&VF.onPerm(" + (denied ? (never ? "'never'" : "'denied'") : "'ok'") + ")");
     }
 

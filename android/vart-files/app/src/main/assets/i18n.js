@@ -242,6 +242,7 @@ const T = {
   permT: ['Нужен доступ к файлам', 'File access needed', 'נדרשת גישה לקבצים'],
   permText: ['VArt Files показывает папки, фото, видео, флешки и APK. Android попросит разрешение один раз.', 'VArt Files shows folders, photos, videos, USB drives and APKs. Android asks for permission once.', 'VArt Files מציג תיקיות, תמונות, סרטונים, כונני USB ו-APK. Android יבקש הרשאה פעם אחת.'],
   permBtn: ['Разрешить доступ', 'Allow access', 'מתן גישה'],
+  permAllHint: ['Откроется экран «Доступ ко всем файлам»: включите VArt Files и вернитесь кнопкой «Назад».', 'The “All files access” screen opens: turn on VArt Files, then press Back.', 'ייפתח מסך „גישה לכל הקבצים”: הפעילו את VArt Files וחזרו עם „חזרה”.'],
   permDenied: ['Без разрешения файлы не видны. Нажмите ещё раз и выберите «Разрешить».', 'Without permission files aren’t visible. Press again and choose “Allow”.', 'בלי הרשאה הקבצים לא נראים. לחצו שוב ובחרו „אישור”.'],
   permNever: ['Android больше не спрашивает. Откройте настройки → Разрешения → Файлы и мультимедиа → Разрешить.', 'Android won’t ask again. Open settings → Permissions → Files and media → Allow.', 'Android לא ישאל שוב. פתחו הגדרות ← הרשאות ← קבצים ומדיה ← אישור.'],
   permPrivacy: ['Файлы никуда не отправляются: всё остаётся на устройстве.', 'Your files go nowhere: everything stays on the device.', 'הקבצים לא נשלחים לשום מקום: הכול נשאר במכשיר.'],

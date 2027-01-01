@@ -1490,8 +1490,8 @@ function renderPerm(state) {
   const b = h('button', 'btn red', '🔓 ' + esc(state === 'never' ? t('openSettings') : t('permBtn'))); b.dataset.autofocus = '1';
   b.onclick = () => { if (state === 'never') A.openAppSettings(); else A.askPerm(); };
   row.appendChild(b);
-  if (INFO.sdk >= 30 && INFO.allFilesScreen) { const b2 = h('button', 'btn', esc(t('allFilesBtn'))); b2.onclick = () => A.openAllFiles(); row.appendChild(b2); }
   c.appendChild(row);
+  if (INFO.sdk >= 30 && INFO.allFilesScreen && state !== 'never') c.appendChild(h('p', 'hint', esc(t('permAllHint'))));
   c.appendChild(h('p', 'hint', esc(t('permPrivacy'))));
   w.appendChild(c);
   v.appendChild(w);

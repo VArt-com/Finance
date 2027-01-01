@@ -83,7 +83,10 @@ final class Bridge {
 
     boolean hasPerm() {
         if (Build.VERSION.SDK_INT >= 30 && Environment.isExternalStorageManager()) return true;
-        if (Build.VERSION.SDK_INT >= 23 && a.checkSelfPermission(android.Manifest.permission.WRITE_EXTERNAL_STORAGE) != PackageManager.PERMISSION_GRANTED
+        if (Build.VERSION.SDK_INT >= 33) {
+            if (a.checkSelfPermission(android.Manifest.permission.READ_MEDIA_IMAGES) != PackageManager.PERMISSION_GRANTED
+                    && a.checkSelfPermission(android.Manifest.permission.READ_MEDIA_VIDEO) != PackageManager.PERMISSION_GRANTED) return false;
+        } else if (Build.VERSION.SDK_INT >= 23 && a.checkSelfPermission(android.Manifest.permission.WRITE_EXTERNAL_STORAGE) != PackageManager.PERMISSION_GRANTED
                 && a.checkSelfPermission(android.Manifest.permission.READ_EXTERNAL_STORAGE) != PackageManager.PERMISSION_GRANTED) return false;
         File[] l = Environment.getExternalStorageDirectory().listFiles();
         return l != null;
@@ -91,7 +94,7 @@ final class Bridge {
 
     @JavascriptInterface public void askPerm() { a.ui.post(new Runnable() { public void run() { a.askPerm(); } }); }
 
-    private Intent allFilesIntent() {
+    Intent allFilesIntent() {
         if (Build.VERSION.SDK_INT < 30) return null;
         PackageManager pm = a.getPackageManager();
         Intent i = new Intent(Settings.ACTION_MANAGE_APP_ALL_FILES_ACCESS_PERMISSION, Uri.parse("package:" + a.getPackageName()));

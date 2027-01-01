@@ -51,14 +51,24 @@ timeout 30 adb shell am start -n $A >/dev/null; sleep 2
 shot 01-perm 1
 key DPAD_CENTER
 shot 02-perm-dialog 3
-if [ "$TV" = "true" ]; then
-  # как на пульте: ОК на «Разрешить» в каждом окне
-  for i in 1 2 3; do timeout 10 adb shell dumpsys window 2>/dev/null | grep -m1 mCurrentFocus; timeout 10 adb shell dumpsys window 2>/dev/null | grep -m1 mCurrentFocus | grep -qi permission || break; key DPAD_CENTER; sleep 3; done
-  echo "after permission:"; timeout 10 adb shell dumpsys window 2>/dev/null | grep -m1 mCurrentFocus
-  shot 02b-after-perm 2
+focus=$(timeout 10 adb shell dumpsys window 2>/dev/null | grep -m1 mCurrentFocus); echo "focus after button: $focus"
+if echo "$focus" | grep -qiE "AllFiles|ManageExternal|ManageApp|settings"; then
+  echo "All files access screen opened"
+  if [ "$TV" = "true" ]; then key DPAD_CENTER; else tap_text "Allow access to manage all files|Разрешить доступ к управлению всеми файлами" || key DPAD_CENTER; fi
+  shot 02a-allfiles 2
+  echo "appops after switch:"; timeout 10 adb shell appops get $P MANAGE_EXTERNAL_STORAGE
+  key BACK; sleep 3
+  echo "after back:"; timeout 10 adb shell dumpsys window 2>/dev/null | grep -m1 mCurrentFocus
+else
+  # нет экрана «Все файлы»: обычное окно Android — ОК на «Разрешить»
+  for i in 1 2 3 4; do timeout 10 adb shell dumpsys window 2>/dev/null | grep -m1 mCurrentFocus | grep -qi permission || break; if [ "$TV" = "true" ]; then key DPAD_CENTER; else tap_text "Allow|ALLOW|Разрешить|РАЗРЕШИТЬ|While using the app" || key DPAD_CENTER; fi; sleep 3; done
   timeout 10 adb shell dumpsys package $P | grep -E "READ_EXTERNAL|WRITE_EXTERNAL|READ_MEDIA" | head -6
 fi
-tap_text "Allow|ALLOW|Разрешить|РАЗРЕШИТЬ|While using the app|Allow access to manage all files" || { timeout 10 adb shell pm grant $P android.permission.READ_EXTERNAL_STORAGE; timeout 10 adb shell pm grant $P android.permission.WRITE_EXTERNAL_STORAGE; js "VF.onPerm('ok')"; }
+shot 02b-after-perm 2
+# остальные проверки — с полным доступом
+timeout 10 adb shell appops get $P MANAGE_EXTERNAL_STORAGE | grep -q allow || { echo "all-files not on yet, turning on via appops"; timeout 10 adb shell appops set $P MANAGE_EXTERNAL_STORAGE allow; }
+timeout 30 adb shell am start -n $A >/dev/null; sleep 2
+js "VF.onResume()" 3
 shot 03-home 10
 state
 key DPAD_DOWN DPAD_DOWN DPAD_RIGHT
