@@ -1,0 +1,144 @@
+<!DOCTYPE html>
+<!-- Copyright (c) 2025-2026 VArt Tools (VArt-com) - org-va.com. All rights reserved. -->
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>VArt Files — файл-менеджер без рекламы для телефона и телевизора</title>
+<meta name="description" content="VArt Files: бесплатный файл-менеджер без рекламы для Android-телефона и Android TV. Флешки, копирование, корзина, ZIP, установка APK, приём файлов с телефона и доступ по Wi-Fi, управление пультом.">
+<meta name="copyright" content="© 2025-2026 VArt Tools. All rights reserved.">
+<meta name="theme-color" content="#f3ece0">
+<link rel="icon" href="/favicon.ico">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Dela+Gothic+One&family=Golos+Text:wght@400;500;600;700;800&family=Rubik:wght@400;500;700;800;900&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/vart-kit/vart-magazine.css">
+<style>
+  .wrap{max-width:1040px;margin:0 auto;padding:18px 18px 60px}
+  .top{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:18px}
+  .top a.logo{font-family:var(--vm-display);text-decoration:none;color:var(--vm-ink);font-size:18px}
+  .langs{display:flex;gap:6px}
+  .langs button{font:700 13px var(--vm-body);border:2.5px solid var(--vm-ink);background:var(--vm-paper-2);border-radius:10px;padding:6px 10px;cursor:pointer}
+  .langs button.on{background:var(--vm-ink);color:var(--vm-paper)}
+  .hero{display:grid;grid-template-columns:1.3fr 1fr;gap:26px;align-items:center}
+  .hero p.lead{font-size:19px;line-height:1.5;margin:14px 0 20px}
+  .dl{display:flex;flex-wrap:wrap;gap:12px;align-items:center}
+  .dl .vm-btn{font-size:18px;padding:16px 22px}
+  .meta{font-size:14px;opacity:.75;margin-top:10px}
+  .shot-phone{justify-self:center;max-width:280px;aspect-ratio:auto;width:100%;border:3px solid var(--vm-ink);border-radius:26px;box-shadow:8px 8px 0 var(--vm-ink);transform:rotate(2deg);background:#fff}
+  .shot-tv{width:100%;border:3px solid var(--vm-ink);border-radius:14px;box-shadow:8px 8px 0 var(--vm-ink);transform:rotate(-1deg);margin-top:6px}
+  .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:16px;margin-top:10px}
+  .grid .vm-card h3{margin:6px 0 4px}
+  .grid .vm-card p{margin:0;font-size:15px;line-height:1.45}
+  .emoji{font-size:30px;line-height:1}
+  .steps{counter-reset:s;list-style:none;padding:0;margin:0}
+  .steps li{counter-increment:s;position:relative;padding:4px 0 12px 48px;font-size:16px;line-height:1.5}
+  .steps li::before{content:counter(s);position:absolute;left:0;top:0;width:34px;height:34px;border:2.5px solid var(--vm-ink);border-radius:50%;background:var(--vm-yellow);font:16px/30px var(--vm-display);text-align:center}
+  [dir=rtl] .steps li{padding:4px 48px 12px 0}
+  [dir=rtl] .steps li::before{left:auto;right:0}
+  .two{display:grid;grid-template-columns:1fr 1fr;gap:18px}
+  .note{font-size:14px;opacity:.8;margin-top:8px}
+  .foot{margin-top:40px;font-size:13px;opacity:.7;text-align:center}
+  .foot a{color:inherit}
+  @media (max-width:760px){.hero,.two{grid-template-columns:1fr}.shot-phone{max-width:230px}}
+</style>
+</head>
+<body class="vm">
+<div class="wrap">
+  <div class="top">
+    <a class="logo" href="/">VART TOOLS</a>
+    <div class="langs"><button data-l="ru">RU</button><button data-l="en">EN</button><button data-l="he">HE</button></div>
+  </div>
+
+  <section class="hero">
+    <div>
+      <span class="vm-sticker" data-i="sticker">БЕЗ РЕКЛАМЫ</span>
+      <h1 class="vm-h1" style="margin-top:14px">VArt <span class="vm-mark">Files</span></h1>
+      <p class="lead" data-i="lead">Файл-менеджер для Android-телефона и телевизора. Флешки, фото, видео, музыка и APK в одном месте, удобно с пультом и пальцем. Без рекламы и лишних разрешений.</p>
+      <div class="dl">
+        <a class="vm-btn vm-btn--red" id="dlBtn" href="/files/VArt-Files.apk" download="VArt-Files-1.0.1.apk" data-i="dl">Скачать APK</a>
+        <a class="vm-btn vm-btn--light" href="#tv" data-i="tvBtn">Как поставить на ТВ</a>
+      </div>
+      <div class="meta" data-i="meta">Версия 1.0.1 · 0,3 МБ · Android 5.0 и новее · бесплатно</div>
+    </div>
+    <img class="shot-phone" src="/files/phone.webp" alt="VArt Files на телефоне" width="420" height="910" loading="eager">
+  </section>
+
+  <div class="vm-section" style="margin-top:40px"><span class="vm-section__no">01</span><h2 class="vm-h2" data-i="h1">Что умеет</h2></div>
+  <div class="grid">
+    <div class="vm-card vm-card--yellow" style="--vm-tilt:-1.2deg"><div class="emoji">🔌</div><h3 class="vm-h3" data-i="f1t">Память и флешки</h3><p data-i="f1d">Память устройства, USB-флешки и карты памяти. Копировать, переносить, переименовать, создать папку.</p></div>
+    <div class="vm-card vm-card--mint" style="--vm-tilt:1deg"><div class="emoji">📺</div><h3 class="vm-h3" data-i="f2t">Для пульта</h3><p data-i="f2d">Стрелки выбирают, ОК открывает, долгое ОК или «Меню» — действия с файлом. На телефоне — пальцем.</p></div>
+    <div class="vm-card vm-card--pink" style="--vm-tilt:-.8deg"><div class="emoji">📥</div><h3 class="vm-h3" data-i="f3t">С телефона — в папку</h3><p data-i="f3d">Файлы из VArt Send сразу ложатся в выбранную папку на телевизоре.</p></div>
+    <div class="vm-card vm-card--lilac" style="--vm-tilt:1.2deg"><div class="emoji">📶</div><h3 class="vm-h3" data-i="f4t">Доступ по Wi‑Fi</h3><p data-i="f4d">Отсканируйте QR телефоном или откройте адрес на компьютере — и берите или кладите файлы. Без облака.</p></div>
+    <div class="vm-card vm-card--blue" style="--vm-tilt:-1deg"><div class="emoji">📦</div><h3 class="vm-h3" data-i="f5t">APK в одно нажатие</h3><p data-i="f5d">Видно, что уже установлено и что новее. Ставит, обновляет и убирает лишние APK.</p></div>
+    <div class="vm-card vm-card--red" style="--vm-tilt:.8deg"><div class="emoji">🗑</div><h3 class="vm-h3" data-i="f6t">Корзина</h3><p data-i="f6d">Удалили по ошибке — верните в течение 30 дней. У каждого диска своя корзина.</p></div>
+    <div class="vm-card vm-card--mint" style="--vm-tilt:-.6deg"><div class="emoji">🖼</div><h3 class="vm-h3" data-i="f7t">Смотреть и слушать</h3><p data-i="f7d">Фото со слайд-шоу, видео с перемоткой, музыка списком, тексты с правкой.</p></div>
+    <div class="vm-card vm-card--yellow" style="--vm-tilt:1deg"><div class="emoji">🗜</div><h3 class="vm-h3" data-i="f8t">ZIP и поиск</h3><p data-i="f8d">Сжать и распаковать ZIP, найти файл по имени, увидеть, что занимает место.</p></div>
+    <div class="vm-card vm-card--pink" style="--vm-tilt:-1.2deg"><div class="emoji">👆</div><h3 class="vm-h3" data-i="f9t">Выбор файлов для ТВ</h3><p data-i="f9d">На Google TV нет окна выбора файлов. VArt Files его даёт — другие приложения смогут открыть ваши файлы.</p></div>
+  </div>
+
+  <div class="vm-section" style="margin-top:44px"><span class="vm-section__no">02</span><h2 class="vm-h2" data-i="h2">Как установить</h2></div>
+  <div class="two">
+    <div class="vm-box">
+      <h3 class="vm-h3" data-i="phT">📱 Телефон</h3>
+      <ol class="steps">
+        <li data-i="ph1">Нажмите «Скачать APK» на этой странице.</li>
+        <li data-i="ph2">Откройте скачанный файл. Если телефон спросит, разрешите установку из этого источника.</li>
+        <li data-i="ph3">Нажмите «Установить», откройте VArt Files и нажмите «Разрешить доступ».</li>
+      </ol>
+    </div>
+    <div class="vm-box" id="tv">
+      <h3 class="vm-h3" data-i="tvT">📺 Телевизор (Android TV, Google TV)</h3>
+      <ol class="steps">
+        <li data-i="tv1">Скачайте APK на телефон.</li>
+        <li data-i="tv2">Откройте <a href="/send/">org-va.com/send</a> на телевизоре и на телефоне, введите код с экрана ТВ.</li>
+        <li data-i="tv3">Отправьте файл VArt-Files-1.0.1.apk — на телевизоре нажмите «Установить», потом в VArt Files — «Разрешить доступ».</li>
+      </ol>
+      <p class="note" data-i="tvNote">Если ТВ попросит разрешение «Установка неизвестных приложений», включите его для приложения, через которое ставите. Чтобы записывать на флешку, включите в настройках VArt Files «Доступ ко всем файлам».</p>
+    </div>
+  </div>
+  <img class="shot-tv" src="/files/tv.webp" alt="VArt Files на телевизоре" width="960" height="540" loading="lazy" style="margin-top:26px">
+
+  <p class="foot"><span data-i="foot">VArt Files — часть</span> <a href="/">VArt Tools</a> · <a href="/privacy.html" data-i="priv">Конфиденциальность</a> · <a href="/terms.html" data-i="terms">Условия</a></p>
+</div>
+<script>
+const T = {
+  ru: null,
+  en: { sticker:'NO ADS', lead:'A file manager for Android phones and TVs. USB drives, photos, videos, music and APKs in one place, easy with the remote or a finger. No ads, no extra permissions.', dl:'Download APK', tvBtn:'How to install on TV', meta:'Version 1.0.1 · 0.3 MB · Android 5.0+ · free', h1:'What it does',
+    f1t:'Storage and USB drives', f1d:'Device storage, USB drives and SD cards. Copy, move, rename, make folders.', f2t:'Made for the remote', f2d:'Arrows move, OK opens, long OK or Menu shows file actions. On a phone, just tap.',
+    f3t:'From phone to folder', f3d:'Files sent with VArt Send land straight in the folder you chose on the TV.', f4t:'Wi‑Fi access', f4d:'Scan the QR with your phone or open the address on a computer to take or drop files. No cloud.',
+    f5t:'APKs in one tap', f5d:'See what is installed and what is newer. Install, update and clear out old APKs.', f6t:'Trash', f6d:'Deleted by mistake? Restore it within 30 days. Every drive has its own trash.',
+    f7t:'Watch and listen', f7d:'Photos with a slideshow, videos with seeking, music as a playlist, text files you can edit.', f8t:'ZIP and search', f8d:'Zip and unzip, find a file by name, see what uses space.',
+    f9t:'File picker for the TV', f9d:'Google TV has no file picker. VArt Files adds one, so other apps can open your files.', h2:'How to install',
+    phT:'📱 Phone', ph1:'Tap “Download APK” on this page.', ph2:'Open the downloaded file. If the phone asks, allow installs from this source.', ph3:'Tap “Install”, open VArt Files and tap “Allow access”.',
+    tvT:'📺 TV (Android TV, Google TV)', tv1:'Download the APK to your phone.', tv2:'Open <a href="/send/">org-va.com/send</a> on the TV and the phone, and enter the code from the TV screen.', tv3:'Send the VArt-Files-1.0.1.apk file, tap “Install” on the TV, then “Allow access” in VArt Files.',
+    tvNote:'If the TV asks for “Install unknown apps”, turn it on for the app you install with. To write to a USB drive, turn on “All files access” in VArt Files settings.', foot:'VArt Files is part of', priv:'Privacy', terms:'Terms' },
+  he: { sticker:'בלי פרסומות', lead:'מנהל קבצים לטלפון ולטלוויזיה עם אנדרואיד. כונני USB, תמונות, סרטונים, מוזיקה ו-APK במקום אחד, נוח עם שלט או באצבע. בלי פרסומות ובלי הרשאות מיותרות.', dl:'הורדת APK', tvBtn:'התקנה בטלוויזיה', meta:'גרסה 1.0.1 · 0.3MB · אנדרואיד 5.0 ומעלה · חינם', h1:'מה הוא יודע',
+    f1t:'זיכרון וכונני USB', f1d:'זיכרון המכשיר, כונני USB וכרטיסי זיכרון. העתקה, העברה, שינוי שם, תיקייה חדשה.', f2t:'מותאם לשלט', f2d:'החצים בוחרים, OK פותח, OK ארוך או „תפריט” לפעולות. בטלפון — באצבע.',
+    f3t:'מהטלפון לתיקייה', f3d:'קבצים מ-VArt Send נשמרים ישר בתיקייה שבחרתם בטלוויזיה.', f4t:'גישה ב-Wi‑Fi', f4d:'סרקו את ה-QR בטלפון או פתחו את הכתובת במחשב ותקבלו או תעלו קבצים. בלי ענן.',
+    f5t:'APK בלחיצה', f5d:'רואים מה מותקן ומה חדש יותר. התקנה, עדכון וניקוי קבצי APK ישנים.', f6t:'סל מחזור', f6d:'מחקתם בטעות? אפשר לשחזר במשך 30 יום. לכל כונן סל משלו.',
+    f7t:'לצפות ולהאזין', f7d:'תמונות עם מצגת, סרטונים עם הרצה, מוזיקה ברשימה, קבצי טקסט עם עריכה.', f8t:'ZIP וחיפוש', f8d:'כיווץ וחילוץ ZIP, חיפוש קובץ לפי שם, מה תופס מקום.',
+    f9t:'בחירת קבצים בטלוויזיה', f9d:'ב-Google TV אין חלון לבחירת קבצים. VArt Files מוסיף אותו, ואפליקציות אחרות יוכלו לפתוח את הקבצים שלכם.', h2:'איך מתקינים',
+    phT:'📱 טלפון', ph1:'לחצו „הורדת APK” בדף הזה.', ph2:'פתחו את הקובץ שהורד. אם הטלפון שואל, אשרו התקנה מהמקור הזה.', ph3:'לחצו „התקנה”, פתחו את VArt Files ולחצו „מתן גישה”.',
+    tvT:'📺 טלוויזיה (Android TV, Google TV)', tv1:'הורידו את ה-APK לטלפון.', tv2:'פתחו את <a href="/send/">org-va.com/send</a> בטלוויזיה ובטלפון, והקלידו את הקוד שעל מסך הטלוויזיה.', tv3:'שלחו את הקובץ VArt-Files-1.0.1.apk, לחצו „התקנה” בטלוויזיה ואז „מתן גישה” ב-VArt Files.',
+    tvNote:'אם הטלוויזיה מבקשת „התקנת אפליקציות לא מוכרות”, הפעילו את זה לאפליקציה שדרכה מתקינים. כדי לכתוב לכונן USB, הפעילו „גישה לכל הקבצים” בהגדרות VArt Files.', foot:'VArt Files הוא חלק מ-', priv:'פרטיות', terms:'תנאים' }
+};
+const RU = {}; document.querySelectorAll('[data-i]').forEach(e => RU[e.dataset.i] = e.innerHTML); T.ru = RU;
+const RU_TITLE = document.title;
+function setLang(l) {
+  if (!T[l]) l = 'ru';
+  const d = T[l];
+  document.querySelectorAll('[data-i]').forEach(e => { if (d[e.dataset.i] != null) e.innerHTML = d[e.dataset.i]; });
+  document.documentElement.lang = l; document.documentElement.dir = l === 'he' ? 'rtl' : 'ltr';
+  document.title = l === 'en' ? 'VArt Files — ad-free file manager for phone and TV' : l === 'he' ? 'VArt Files — מנהל קבצים בלי פרסומות לטלפון ולטלוויזיה' : RU_TITLE;
+  document.querySelectorAll('.langs button').forEach(b => b.classList.toggle('on', b.dataset.l === l));
+  try { localStorage.setItem('vart-lang', l); } catch (e) {}
+}
+document.querySelectorAll('.langs button').forEach(b => b.onclick = () => setLang(b.dataset.l));
+let start = new URLSearchParams(location.search).get('lang');
+try { start = start || localStorage.getItem('vart-lang'); } catch (e) {}
+if (!start) { const n = (navigator.language || 'ru').slice(0, 2); start = n === 'he' || n === 'iw' ? 'he' : n === 'ru' || n === 'uk' ? 'ru' : 'en'; }
+setLang(start);
+</script>
+</body>
+</html>
