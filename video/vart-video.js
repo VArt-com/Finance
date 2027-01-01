@@ -208,7 +208,7 @@ var CSS=[
 '@keyframes vv-sticker{from{opacity:0;transform:scale(.2) rotate(-25deg)}}',
 
 /* сцена продукта */
-'.vv-num{position:absolute;right:-3cqw;top:9cqh;font-size:56cqw;line-height:.8;color:transparent;-webkit-text-stroke:.5cqw currentColor;opacity:.28;animation:vv-numin .8s ease both}',
+'.vv-num{position:absolute;right:-3cqw;top:9cqh;font-size:56cqw;line-height:.8;color:transparent;-webkit-text-stroke:3px currentColor;opacity:.3;animation:vv-numin .8s ease both}',
 '.vv-stage[dir="rtl"] .vv-num{right:auto;left:-3cqw;font-family:"Dela Gothic One",sans-serif;font-weight:400}',
 '@keyframes vv-numin{from{opacity:0;transform:translateX(12cqw)}}',
 '.vv-body{position:relative;z-index:2;padding:calc(13cqh + env(safe-area-inset-top)) 6cqw 0}',
@@ -288,8 +288,8 @@ function addCss(){if(document.getElementById('vv-css'))return;var s=document.cre
 
 function ringSvg(text,id,fs,color,lang){
   var he=lang==='he';
-  return '<svg class="vv-ring" viewBox="0 0 100 100" aria-hidden="true"><defs><path id="'+id+'" d="M50,50 m-42,0 a42,42 0 1,1 84,0 a42,42 0 1,1 -84,0"/></defs>'+
-    '<text font-family="'+(he?'Rubik':'Dela Gothic One')+'"'+(he?' font-weight="900" direction="ltr"':'')+' font-size="'+fs+'" fill="'+color+'"><textPath href="#'+id+'" textLength="262" lengthAdjust="spacing">'+esc(text+text)+'</textPath></text></svg>';
+  return '<svg class="vv-ring" viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="49" fill="#ffd23f" stroke="#141414" stroke-width="2.5"/><defs><path id="'+id+'" d="M50,50 m-42,0 a42,42 0 1,1 84,0 a42,42 0 1,1 -84,0"/></defs>'+
+    '<text font-family="'+(he?'Rubik':'Dela Gothic One')+'"'+(he?' font-weight="900"':'')+' font-size="'+fs+'" fill="'+color+'"><textPath href="#'+id+'" textLength="262" lengthAdjust="spacing">'+esc(text+text)+'</textPath></text></svg>';
 }
 var PLAY='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4.5v15a1 1 0 0 0 1.5.86l12.5-7.5a1 1 0 0 0 0-1.72L8.5 3.64A1 1 0 0 0 7 4.5z"/></svg>';
 var PAUSE='<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="4" width="5" height="16" rx="1.5"/><rect x="14" y="4" width="5" height="16" rx="1.5"/></svg>';
@@ -321,7 +321,7 @@ function sceneHtml(sc,lang,idx,total){
     fan.forEach(function(s,i){fanH+='<span class="vv-mini vv-in" style="left:'+pos[i][0]+'cqw;transform:rotate('+pos[i][1]+'deg);--r0:'+pos[i][1]+'deg;--d:'+(1+i*.12)+'s"><img src="'+SHOTS+s+'.webp" alt=""></span>'});
     var stk=paid()?'$1':'100%';
     return '<div class="vv-scene vv-intro" style="--bg:#f3ece0;--fg:#141414">'+
-      '<div class="vv-stk vv-pop" style="--d:.9s"><svg viewBox="0 0 100 100" aria-hidden="true"><defs><path id="vvi" d="M50,50 m-38,0 a38,38 0 1,1 76,0 a38,38 0 1,1 -76,0"/></defs><circle cx="50" cy="50" r="49" fill="#ffd23f" stroke="#141414" stroke-width="2.5"/><text font-family="'+(lang==='he'?'Rubik':'Dela Gothic One')+'"'+(lang==='he'?' font-weight="900" direction="ltr"':'')+' font-size="9.5" fill="#141414"><textPath href="#vvi" textLength="236" lengthAdjust="spacing">'+esc(((paid()?u.free7:u.fr)+' ✦ ').toUpperCase())+'</textPath></text><text x="50" y="58" text-anchor="middle" font-family="Dela Gothic One" font-size="'+(paid()?24:18)+'" fill="#ff4b2b">'+stk+'</text></svg></div>'+
+      '<div class="vv-stk vv-pop" style="--d:.9s"><svg viewBox="0 0 100 100" aria-hidden="true"><defs><path id="vvi" d="M50,50 m-38,0 a38,38 0 1,1 76,0 a38,38 0 1,1 -76,0"/></defs><circle cx="50" cy="50" r="49" fill="#ffd23f" stroke="#141414" stroke-width="2.5"/><text font-family="'+(lang==='he'?'Rubik':'Dela Gothic One')+'"'+(lang==='he'?' font-weight="900"':'')+' font-size="9.5" fill="#141414"><textPath href="#vvi" textLength="236" lengthAdjust="spacing">'+esc(((paid()?u.free7:u.fr)+' ✦ ').toUpperCase())+'</textPath></text><text x="50" y="58" text-anchor="middle" font-family="Dela Gothic One" font-size="'+(paid()?24:18)+'" fill="#ff4b2b">'+stk+'</text></svg></div>'+
       '<div class="vv-body">'+
         '<div class="vv-logo vv-disp vv-in"><i></i>VArt Tools</div>'+
         '<div class="vv-big vv-disp"><span class="vv-in" style="--d:.25s">'+esc(fmt(u.i1,{n:n}))+'</span><br><span class="vv-m vv-in" style="--d:.5s;--r0:-6deg">'+esc(u.i2)+'</span></div>'+
