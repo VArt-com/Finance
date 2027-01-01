@@ -207,6 +207,16 @@ shot 34-home-he 2
 js "P.lang='auto'; saveP(); setLang(); VF.go('settings')" 3
 shot 35-settings 1
 
+log "russian shots for the site"
+js "P.lang='ru'; saveP(); setLang(); VF.go('dir','$R/Фото')" 4
+shot 40-ru-photos 2
+js "VF.go('home')" 4
+key DPAD_DOWN DPAD_DOWN
+shot 41-ru-home 2
+js "VF.go('dir','$R')" 3
+shot 42-ru-dir 2
+js "P.lang='auto'; saveP(); setLang(); VF.go('home')" 2
+
 log "install apk (updates itself)"
 timeout 10 adb shell appops set $P REQUEST_INSTALL_PACKAGES allow
 T0=$(timeout 30 adb shell dumpsys package $P | grep -m1 lastUpdateTime)
