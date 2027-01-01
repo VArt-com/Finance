@@ -117,7 +117,7 @@ var UI={
      pause:'עצירה',play:'הפעלה',close:'סגירה',dlg:'סרטון על VArt Tools'}
 };
 
-var DUR={intro:4600,chapter:1800,product:3400,outro:9000};
+var DUR={intro:4200,chapter:1600,product:3300,outro:8000};
 var ORDER=['work','tv','play'];
 
 function esc(t){return String(t).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;')}
@@ -170,7 +170,7 @@ var CSS=[
 '@media (min-width:760px){.vv-poster{grid-template-columns:1.15fr 1fr}.vv-p-screen{height:210px;border-bottom:0;border-right:3px solid #141414}[dir="rtl"] .vv-p-screen{border-right:0;border-left:3px solid #141414}.vv-p-txt{align-self:center;padding:18px 22px}.vv-p-title{font-size:27px}}',
 
 /* окно */
-'.vv-ov{position:fixed;inset:0;z-index:2147483600;display:flex;align-items:center;justify-content:center;background:rgba(20,20,20,.88);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);animation:vv-fade .25s ease both}',
+'.vv-ov{position:fixed!important;inset:0;z-index:2147483600;display:flex;align-items:center;justify-content:center;background:rgba(20,20,20,.88);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);animation:vv-fade .25s ease both}',
 '@keyframes vv-fade{from{opacity:0}}',
 '.vv-stage{position:relative;width:100vw;height:100vh;height:100dvh;overflow:hidden;background:#141414;color:#141414;container-type:size;font-family:"Golos Text",Rubik,system-ui,sans-serif;touch-action:manipulation;-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent;-webkit-touch-callout:none}',
 '.vv-stage[dir="rtl"]{font-family:Rubik,system-ui,sans-serif}',
