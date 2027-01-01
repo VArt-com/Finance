@@ -274,9 +274,9 @@ var CSS=[
 '.vv-price:nth-child(1){transform:rotate(-3deg)}.vv-price:nth-child(2){transform:rotate(2.5deg);background:#2f4bff;color:#fff8ea}',
 '.vv-price b{display:block;font-size:13cqw;line-height:1;font-family:"Dela Gothic One",sans-serif;font-weight:400}',
 '.vv-price span{display:block;margin-top:1.6cqw;font-weight:800;font-size:3.6cqw;text-transform:uppercase;letter-spacing:.06em}',
-'.vv-free7{display:inline-block;margin:7cqw 0 0;background:#ff4b2b;color:#fff8ea;font-size:6cqw;padding:2cqw 3.6cqw;border:.7cqw solid #141414;border-radius:99px;box-shadow:1cqw 1cqw 0 #141414;transform:rotate(-4deg)}',
+'.vv-free7{display:inline-block;margin:6cqw 0 0;background:#ff4b2b;color:#fff8ea;font-size:6cqw;padding:2cqw 3.6cqw;border:.7cqw solid #141414;border-radius:99px;box-shadow:1cqw 1cqw 0 #141414;transform:rotate(-4deg)}',
 '.vv-kino{margin:4.6cqw 0 0;font-weight:700;font-size:3.9cqw}',
-'.vv-acts{position:absolute;left:6cqw;right:6cqw;bottom:calc(6cqh + env(safe-area-inset-bottom));display:flex;flex-direction:column;gap:3cqw;z-index:5}',
+'.vv-acts{position:relative;margin:8cqw 0 0;padding-bottom:env(safe-area-inset-bottom);display:flex;flex-direction:column;gap:3.4cqw;z-index:5}',
 '.vv-act{pointer-events:auto;all:unset;pointer-events:auto;box-sizing:border-box;cursor:pointer;text-align:center;font-weight:800;font-size:4.2cqw;text-transform:uppercase;letter-spacing:.05em;padding:4cqw;border:.7cqw solid #141414;border-radius:99px;background:#141414;color:#ffd23f;box-shadow:1.2cqw 1.2cqw 0 #ff4b2b}',
 '.vv-act.vv-l{background:#fff8ea;color:#141414;box-shadow:1.2cqw 1.2cqw 0 #141414}',
 '.vv-act:focus-visible{outline:3px solid #2f4bff;outline-offset:3px}',
@@ -321,7 +321,7 @@ function sceneHtml(sc,lang,idx,total){
     fan.forEach(function(s,i){fanH+='<span class="vv-mini vv-in" style="left:'+pos[i][0]+'cqw;transform:rotate('+pos[i][1]+'deg);--r0:'+pos[i][1]+'deg;--d:'+(1+i*.12)+'s"><img src="'+SHOTS+s+'.webp" alt=""></span>'});
     var stk=paid()?'$1':'100%';
     return '<div class="vv-scene vv-intro" style="--bg:#f3ece0;--fg:#141414">'+
-      '<div class="vv-stk vv-pop" style="--d:.9s"><svg viewBox="0 0 100 100" aria-hidden="true"><defs><path id="vvi" d="M50,50 m-38,0 a38,38 0 1,1 76,0 a38,38 0 1,1 -76,0"/></defs><circle cx="50" cy="50" r="49" fill="#ffd23f" stroke="#141414" stroke-width="2.5"/><text font-family="'+(lang==='he'?'Rubik':'Dela Gothic One')+'"'+(lang==='he'?' font-weight="900" direction="ltr"':'')+' font-size="9.5" fill="#141414"><textPath href="#vvi" textLength="236" lengthAdjust="spacing">'+esc(((paid()?u.free7:u.fr)+' ✦ ').toUpperCase().repeat(2))+'</textPath></text><text x="50" y="58" text-anchor="middle" font-family="Dela Gothic One" font-size="'+(paid()?24:18)+'" fill="#ff4b2b">'+stk+'</text></svg></div>'+
+      '<div class="vv-stk vv-pop" style="--d:.9s"><svg viewBox="0 0 100 100" aria-hidden="true"><defs><path id="vvi" d="M50,50 m-38,0 a38,38 0 1,1 76,0 a38,38 0 1,1 -76,0"/></defs><circle cx="50" cy="50" r="49" fill="#ffd23f" stroke="#141414" stroke-width="2.5"/><text font-family="'+(lang==='he'?'Rubik':'Dela Gothic One')+'"'+(lang==='he'?' font-weight="900" direction="ltr"':'')+' font-size="9.5" fill="#141414"><textPath href="#vvi" textLength="236" lengthAdjust="spacing">'+esc(((paid()?u.free7:u.fr)+' ✦ ').toUpperCase())+'</textPath></text><text x="50" y="58" text-anchor="middle" font-family="Dela Gothic One" font-size="'+(paid()?24:18)+'" fill="#ff4b2b">'+stk+'</text></svg></div>'+
       '<div class="vv-body">'+
         '<div class="vv-logo vv-disp vv-in"><i></i>VArt Tools</div>'+
         '<div class="vv-big vv-disp"><span class="vv-in" style="--d:.25s">'+esc(fmt(u.i1,{n:n}))+'</span><br><span class="vv-m vv-in" style="--d:.5s;--r0:-6deg">'+esc(u.i2)+'</span></div>'+
@@ -371,10 +371,10 @@ function sceneHtml(sc,lang,idx,total){
   return '<div class="vv-scene vv-outro" style="--bg:#ffd23f;--fg:#141414">'+
     '<div class="vv-body">'+
       '<div class="vv-logo vv-disp vv-in"><i></i>VArt Tools</div>'+
-      '<div class="vv-big vv-disp" style="font-size:11cqw"><span class="vv-in" style="--d:.15s">'+esc(isPaid?u.pay:u.fr)+'</span></div>'+
+      '<div class="vv-big vv-disp" style="font-size:9.6cqw"><span class="vv-in" style="--d:.15s">'+esc(isPaid?u.pay:u.fr)+'</span></div>'+
       mid+
-    '</div>'+
     '<div class="vv-acts"><button type="button" class="vv-act vv-in" style="--d:1.3s" data-vv="go">'+esc(isPaid?u.go:u.frgo)+'</button><button type="button" class="vv-act vv-l vv-in" style="--d:1.45s" data-vv="again">'+esc(u.again)+'</button></div>'+
+    '</div>'+
   '</div>';
 }
 
