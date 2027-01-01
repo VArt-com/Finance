@@ -1230,6 +1230,7 @@ public class MainActivity extends Activity {
         boolean show = cursorOn() && (customView != null || (web.hasFocus() && !isHome()));
         cursor.setVisibility(show ? View.VISIBLE : View.GONE);
         if (show) ensureCursor();
+        scheduleCursorHide();
     }
 
     int[] offset() {
@@ -1271,6 +1272,7 @@ public class MainActivity extends Activity {
             if (down) seekVideo(k == KeyEvent.KEYCODE_MEDIA_FAST_FORWARD ? 10 : -10);
             return true;
         }
+        if (tv && down && customView == null && getCurrentFocus() == null && !isHome()) web.requestFocus();
         boolean cursorCtx = cursorOn() && (customView != null || (web.hasFocus() && !isHome()));
         if (cursorCtx && cursorKey(e)) return true;
         if (down && web.hasFocus() && !isHome()) {
@@ -1293,14 +1295,25 @@ public class MainActivity extends Activity {
             case KeyEvent.KEYCODE_ENTER:
             case KeyEvent.KEYCODE_NUMPAD_ENTER:
             case KeyEvent.KEYCODE_BUTTON_A:
-                if (down) { if (e.getRepeatCount() == 0) touch(MotionEvent.ACTION_DOWN); }
-                else touch(MotionEvent.ACTION_UP);
+                showCursorNow();
+                if (down) {
+                    if (e.getRepeatCount() == 0) { okDown = true; okDragged = false; okLong = false; okDownAt = SystemClock.uptimeMillis(); }
+                    else okLong = true; // кнопку держат
+                } else if (okDown) {
+                    okDown = false;
+                    if (okDragged) touch(MotionEvent.ACTION_UP);          // конец перетаскивания (ОК + стрелки)
+                    else if (!okLong && SystemClock.uptimeMillis() - okDownAt < LONG_OK) tap();   // обычное нажатие
+                    else longPress();                                       // удержание: меню ссылки, без перехода
+                }
                 return true;
             default: return false;
         }
         if (!down) return true;
-        cursor.setVisibility(View.VISIBLE);
+        boolean wasHidden = cursor.getVisibility() != View.VISIBLE;
+        showCursorNow();
         ensureCursor();
+        if (wasHidden && customView != null) return true; // в полноэкранном видео первое нажатие только показывает стрелку
+        if (okDown && !okDragged) { okDragged = true; touch(MotionEvent.ACTION_DOWN); } // ОК зажат + стрелка = перетаскивание
         View t = cursorTarget();
         int[] o = offset();
         float step = dp * (9 + Math.min(e.getRepeatCount(), 25) * 2.4f);
@@ -1336,9 +1349,57 @@ public class MainActivity extends Activity {
                 + "window.scrollBy(dx,dy)})(" + x + "," + y + "," + dx + "," + dy + ")", null);
     }
 
+    static final long LONG_OK = 600;
+    boolean okDown, okDragged, okLong;
+    long okDownAt;
+
+    /** Короткое нажатие ОК: касание целиком на месте стрелки. */
+    void tap() {
+        touch(MotionEvent.ACTION_DOWN);
+        touch(MotionEvent.ACTION_UP);
+    }
+
+    /** Удержание ОК: долгое касание для меню ссылки, затем отмена, чтобы сайт не принял его за клик. */
+    void longPress() {
+        touch(MotionEvent.ACTION_DOWN);
+        final long t0 = touchDownTime;
+        Log.i(TAG, "ok long press");
+        ui.postDelayed(new Runnable() { public void run() { if (touchDownTime == t0) cancelTouch(); } }, 700);
+    }
+
+    void cancelTouch() {
+        if (!touchDown) return;
+        touch(MotionEvent.ACTION_CANCEL);
+        touchDown = false;
+        cursor.pressed = false;
+        cursor.invalidate();
+    }
+
+    // ---- стрелка прячется в полноэкранном видео, если пульт не трогают
+    static final long HIDE_FULL = 3000;
+    final Runnable hideCursorRun = new Runnable() { public void run() {
+        if (customView != null && !touchDown && !okDown && cursor.getVisibility() == View.VISIBLE) { cursor.setVisibility(View.GONE); Log.i(TAG, "cursor hidden in fullscreen"); }
+    }};
+
+    void showCursorNow() {
+        if (cursor.getVisibility() != View.VISIBLE && cursorOn()) { cursor.setVisibility(View.VISIBLE); if (customView != null) Log.i(TAG, "cursor shown in fullscreen"); }
+        scheduleCursorHide();
+    }
+
+    void scheduleCursorHide() {
+        ui.removeCallbacks(hideCursorRun);
+        if (customView != null) ui.postDelayed(hideCursorRun, HIDE_FULL);
+    }
+
+    @Override public void onWindowFocusChanged(boolean has) {
+        super.onWindowFocusChanged(has);
+        if (!has) { okDown = false; cancelTouch(); }
+    }
+
     void touch(int action) {
         View target = customView != null ? customView : web;
         if (action == MotionEvent.ACTION_DOWN) {
+            if (touchDown) cancelTouch();
             ensureCursor();
             touchDownTime = SystemClock.uptimeMillis();
             touchDown = true;
@@ -1350,7 +1411,7 @@ public class MainActivity extends Activity {
         ev.setSource(InputDevice.SOURCE_TOUCHSCREEN);
         target.dispatchTouchEvent(ev);
         ev.recycle();
-        if (action == MotionEvent.ACTION_UP) { touchDown = false; cursor.pressed = false; }
+        if (action == MotionEvent.ACTION_UP || action == MotionEvent.ACTION_CANCEL) { touchDown = false; cursor.pressed = false; }
         cursor.invalidate();
     }
 
@@ -1708,6 +1769,8 @@ public class MainActivity extends Activity {
     @Override protected void onPause() {
         super.onPause();
         if (!isInPip()) { web.onPause(); ex.stopListening(); }
+        okDown = false;
+        cancelTouch();
         st.putL("blocked", totalBlocked.get());
         saveTabs();
         CookieManager.getInstance().flush();

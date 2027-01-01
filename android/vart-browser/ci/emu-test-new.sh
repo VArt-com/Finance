@@ -16,6 +16,33 @@ timeout 40 adb shell am start -W -n $A --es lang ru
 sleep 8
 WIKI="https://ru.wikipedia.org/wiki/%D0%9B%D1%83%D0%BD%D0%B0"
 
+mkdir -p /tmp/srv && cp app-test.apk /tmp/srv/vb-test.apk && cp android/vart-browser/ci/t-link.html android/vart-browser/ci/t-fs.html /tmp/srv/ && echo ok > /tmp/srv/clicked.html
+(cd /tmp/srv && timeout 860 python3 -m http.server 8765 > "$OUT/srv.log" 2>&1 </dev/null &)
+sleep 2
+echo STEP cursor
+if [ "$TV" = "true" ]; then
+# удержание ОК на ссылке не должно открывать её, короткое нажатие — должно
+open "http://10.0.2.2:8765/t-link.html"
+sleep 8
+timeout 10 adb shell input keyevent --longpress DPAD_CENTER
+shot 40-long-press 3
+grep -c "clicked.html" "$OUT/srv.log" > "$OUT/click-after-long.txt"; echo "clicks after long press: $(cat $OUT/click-after-long.txt)"
+key BACK
+sleep 1
+key DPAD_CENTER
+sleep 4
+echo "clicks after short press: $(grep -c clicked.html $OUT/srv.log)" | tee "$OUT/click-after-short.txt"
+# полноэкранное видео: стрелка прячется через 3 секунды и появляется от пульта
+open "http://10.0.2.2:8765/t-fs.html"
+sleep 8
+key DPAD_CENTER
+shot 41-fs-start 1
+sleep 5
+shot 42-fs-hidden 0
+key DPAD_RIGHT
+shot 43-fs-shown 1
+key BACK
+fi
 echo STEP kids
 # детский режим
 xc kids_on --es sites "wikipedia.org"
@@ -73,9 +100,6 @@ fi
 
 echo STEP apk
 # установка скачанного APK (как в Chrome): браузер качает APK и ставит его через системный установщик
-mkdir -p /tmp/srv && cp app-test.apk /tmp/srv/vb-test.apk
-(cd /tmp/srv && timeout 300 python3 -m http.server 8765 >/dev/null 2>&1 </dev/null &)
-sleep 2
 adb shell appops set com.orgva.browser REQUEST_INSTALL_PACKAGES allow
 T0=$(timeout 30 adb shell dumpsys package com.orgva.browser | grep -m1 lastUpdateTime)
 open "http://10.0.2.2:8765/vb-test.apk"
@@ -88,5 +112,5 @@ T1=$(timeout 30 adb shell dumpsys package com.orgva.browser | grep -m1 lastUpdat
 echo "before: $T0 / after: $T1" | tee "$OUT/apk-update.txt"
 shot 33-apk-after 2
 timeout 30 adb logcat -d -s VArtB:I AndroidRuntime:E > "$OUT/logcat-new.txt" 2>&1
-grep -E "kids|voice|sleep|tv link|pin shortcut|download done|install" "$OUT/logcat-new.txt" | tail -40
+grep -E "kids|voice|sleep|tv link|pin shortcut|download done|install|cursor|long press" "$OUT/logcat-new.txt" | tail -40
 echo done
