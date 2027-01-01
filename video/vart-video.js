@@ -487,8 +487,10 @@ function teardown(toTools){
   document.documentElement.style.overflow=p.prevOverflow||'';document.documentElement.classList.remove('vv-lock');
   p.ov.remove();
   if(toTools){
-    var sec=document.querySelector('.lang-section.active .tools-grid')||document.querySelector('.tools-grid');
-    if(sec){var y=sec.getBoundingClientRect().top+window.pageYOffset-90;window.scrollTo({top:y,behavior:reduced()?'auto':'smooth'})}
+    setTimeout(function(){ /* после «назад» браузер сам возвращает прокрутку, поэтому чуть позже */
+      var sec=document.querySelector('.lang-section.active .tools-grid')||document.querySelector('.tools-grid');
+      if(sec){var y=sec.getBoundingClientRect().top+window.pageYOffset-90;window.scrollTo({top:y,behavior:reduced()?'auto':'smooth'})}
+    },120);
   }else if(p.focus&&p.focus.focus){try{p.focus.focus({preventScroll:true})}catch(e){}}
 }
 function close(toTools){
