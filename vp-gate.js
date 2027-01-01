@@ -98,7 +98,7 @@
     return e;
   }
   function put(parent) { for (var i = 1; i < arguments.length; i++) { if (arguments[i] != null) parent.append(arguments[i]); } }
-  var CSS = '.vpg-b{position:fixed;inset:0;z-index:2147483600;background:rgba(8,8,16,.92);display:flex;align-items:center;justify-content:center;padding:16px;overflow:auto;font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif}' +
+  var CSS = '.vpg-b{position:fixed!important;inset:0;z-index:2147483600!important;background:rgba(8,8,16,.92);display:flex;align-items:center;justify-content:center;padding:16px;overflow:auto;font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif}' +
     '.vpg-c{background:#15151f;color:#eef;border:1px solid #2c2c44;border-radius:16px;width:min(100%,430px);max-height:92vh;overflow:auto;padding:22px;box-shadow:0 12px 40px rgba(0,0,0,.5)}' +
     '.vpg-c h2{margin:0 0 8px;font-size:1.25rem}.vpg-c p{margin:0 0 12px;line-height:1.5;color:#b9b9d0;font-size:.95rem}' +
     '.vpg-c label{display:block;margin:10px 0 4px;font-size:.85rem;color:#b9b9d0}' +
@@ -109,7 +109,7 @@
     '.vpg-l{background:none;border:0;color:#9aa0ff;cursor:pointer;padding:6px 0;font-size:.9rem;text-decoration:underline}' +
     '.vpg-ck{display:flex;gap:8px;align-items:flex-start;margin-top:12px;font-size:.85rem;color:#b9b9d0}.vpg-ck input{margin-top:3px}.vpg-ck a{color:#9aa0ff}' +
     '.vpg-m{margin-top:10px;font-size:.9rem;min-height:1.2em}.vpg-m.e{color:#ff8a8a}.vpg-m.o{color:#7be3a0}' +
-    '.vpg-p{position:fixed;left:12px;bottom:12px;z-index:2147483000;background:#15151f;color:#dde;border:1px solid #3a3a58;border-radius:999px;padding:8px 14px;font:600 13px system-ui,sans-serif;cursor:pointer;opacity:.92}' +
+    '.vpg-p{position:fixed!important;left:12px;bottom:12px;z-index:2147483000!important;background:#15151f;color:#dde;border:1px solid #3a3a58;border-radius:999px;padding:8px 14px;font:600 13px system-ui,sans-serif;cursor:pointer;opacity:.92}' +
     '.vpg-pr{display:flex;justify-content:space-between;align-items:center;gap:10px;background:#0d0d18;border:1px solid #2c2c44;border-radius:12px;padding:12px;margin-top:10px}.vpg-pr b{font-size:1.2rem}';
   var styleDone = false;
   function addStyle() { if (styleDone) return; styleDone = true; var s = h('style'); s.textContent = CSS; document.head.append(s); }
