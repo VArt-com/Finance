@@ -158,7 +158,8 @@
   var T = {
     ru: { btn: 'Установить приложение', ios: 'Установить на ', s1: 'Нажми «Поделиться»', s1b: 'внизу экрана Safari', s1c: 'в строке адреса', s2: 'Выбери «На экран „Домой“»', s2b: 'если не видно, прокрути список вниз', s3: 'Нажми «Добавить»', s3b: 'значок появится на экране, как у приложения', s0: 'Открой эту страницу в Safari', s0b: 'в меню ⋯ выбери «Открыть в Safari»', ok: 'Понятно', close: 'Закрыть' },
     en: { btn: 'Install app', ios: 'Install on ', s1: 'Tap “Share”', s1b: 'at the bottom of Safari', s1c: 'in the address bar', s2: 'Choose “Add to Home Screen”', s2b: 'scroll down the list if you don’t see it', s3: 'Tap “Add”', s3b: 'the icon appears on your screen like an app', s0: 'Open this page in Safari', s0b: 'in the ⋯ menu choose “Open in Safari”', ok: 'Got it', close: 'Close' },
-    he: { btn: 'התקנת האפליקציה', ios: 'התקנה ב-', s1: 'הקישו על „שיתוף”', s1b: 'בתחתית Safari', s1c: 'בשורת הכתובת', s2: 'בחרו „הוספה למסך הבית”', s2b: 'אם לא רואים, גללו את הרשימה למטה', s3: 'הקישו על „הוספה”', s3b: 'הסמל יופיע במסך כמו אפליקציה', s0: 'פתחו את הדף ב-Safari', s0b: 'בתפריט ⋯ בחרו „פתיחה ב-Safari”', ok: 'הבנתי', close: 'סגירה' }
+    he: { btn: 'התקנת האפליקציה', ios: 'התקנה ב-', s1: 'הקישו על "שיתוף"', s1b: 'בתחתית Safari', s1c: 'בשורת הכתובת', s2: 'בחרו "הוספה למסך הבית"', s2b: 'אם לא רואים, גללו את הרשימה למטה', s3: 'הקישו על "הוספה"', s3b: 'הסמל יופיע במסך כמו אפליקציה', s0: 'פתחו את הדף ב-Safari', s0b: 'בתפריט ⋯ בחרו "פתיחה ב-Safari"', ok: 'הבנתי', close: 'סגירה' },
+    ar: { btn: 'تثبيت التطبيق', ios: 'التثبيت على ', s1: 'اضغط على «مشاركة»', s1b: 'أسفل شاشة Safari', s1c: 'في شريط العنوان', s2: 'اختر «إضافة إلى الشاشة الرئيسية»', s2b: 'إذا لم تظهر، مرّر القائمة للأسفل', s3: 'اضغط «إضافة»', s3b: 'ستظهر الأيقونة على الشاشة مثل التطبيق', s0: 'افتح هذه الصفحة في Safari', s0b: 'من القائمة ⋯ اختر «فتح في Safari»', ok: 'حسناً', close: 'إغلاق' }
   };
   function lang() {
     var l = (document.documentElement.lang || navigator.language || 'ru').slice(0, 2).toLowerCase();
@@ -191,11 +192,11 @@
     '.vart-inst .vart-inst__go{gap:8px;padding:11px 6px 11px 12px;letter-spacing:.02em}' +
     '.vart-inst[dir=rtl] .vart-inst__go{padding:11px 12px 11px 6px}' +
     '.vart-inst__go span{text-transform:uppercase}' +
-    '.vart-inst[lang=he] .vart-inst__go span{font-family:Rubik,system-ui,sans-serif;font-weight:900;font-size:14px}' +
+    '.vart-inst[lang=he] .vart-inst__go span,.vart-inst[lang=ar] .vart-inst__go span{font-family:Rubik,system-ui,sans-serif;font-weight:900;font-size:14px}' +
     '.vart-inst .vart-inst__x{padding:0 12px;font:700 16px/1 system-ui,sans-serif;opacity:.7;border-inline-start:2px solid rgba(20,20,20,.18)}' +
     '.vart-inst button:focus-visible{outline:3px solid #2f4bff;outline-offset:-3px;border-radius:12px}' +
     '.vart-inst:active{transform:translate(2px,2px);box-shadow:2px 2px 0 var(--vi-sh,#141414)}' +
-    '@keyframes vart-inst-in{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}' +
+    '@keyframes vart-inst-in{from{transform:translateY(14px)}to{transform:none}}' +
     '.vart-sheet{position:fixed;inset:0;z-index:2147483647;display:flex;align-items:flex-end;justify-content:center;background:rgba(10,10,14,.62);padding:12px;' +
       'padding-bottom:calc(12px + env(safe-area-inset-bottom,0px));font:15px/1.35 ' + FONT_BODY + '}' +
     '.vart-sheet__box{width:100%;max-width:420px;background:#fffaf0;color:#141414;border:2.5px solid #141414;border-radius:18px;box-shadow:5px 5px 0 #141414;padding:18px 18px 16px;' +
@@ -203,7 +204,7 @@
     '.vart-sheet__top{display:flex;align-items:center;gap:10px;margin:0 0 14px}' +
     '.vart-sheet__dots{display:flex;gap:4px}.vart-sheet__dots i{width:10px;height:10px;border-radius:50%;background:#ff4b2b;display:block}.vart-sheet__dots i+i{background:#2f4bff}' +
     '.vart-sheet h2{all:unset;flex:1;font:20px/1.1 ' + FONT_HEAD + ';text-transform:uppercase}' +
-    '.vart-sheet[lang=he] h2{font-family:Rubik,system-ui,sans-serif;font-weight:900}' +
+    '.vart-sheet[lang=he] h2,.vart-sheet[lang=ar] h2{font-family:Rubik,system-ui,sans-serif;font-weight:900}' +
     '.vart-sheet ol{list-style:none;margin:0;padding:0;display:grid;gap:10px}' +
     '.vart-sheet li{display:flex;gap:12px;align-items:center;background:#fff;border:2px solid #141414;border-radius:14px;padding:10px 12px}' +
     '.vart-sheet li b{display:block;font-weight:700}.vart-sheet li small{display:block;font-size:13px;opacity:.7;margin-top:2px}' +
@@ -211,7 +212,7 @@
     '.vart-sheet__ic--blue{background:#2f4bff}.vart-sheet__ic--red{background:#ff4b2b}' +
     '.vart-sheet__ok{all:unset;box-sizing:border-box;cursor:pointer;display:block;width:100%;text-align:center;margin-top:14px;padding:13px;border:2px solid #141414;border-radius:14px;' +
       'background:#2f4bff;color:#fff;box-shadow:4px 4px 0 #141414;font:15px/1 ' + FONT_HEAD + ';text-transform:uppercase}' +
-    '.vart-sheet[lang=he] .vart-sheet__ok{font-family:Rubik,system-ui,sans-serif;font-weight:900}' +
+    '.vart-sheet[lang=he] .vart-sheet__ok,.vart-sheet[lang=ar] .vart-sheet__ok{font-family:Rubik,system-ui,sans-serif;font-weight:900}' +
     '.vart-sheet__ok:active{transform:translate(2px,2px);box-shadow:2px 2px 0 #141414}' +
     '.vart-sheet__x{all:unset;cursor:pointer;width:34px;height:34px;display:flex;align-items:center;justify-content:center;border-radius:10px;font:700 18px/1 system-ui,sans-serif}' +
     '.vart-sheet__arrow{display:block;text-align:center;font:22px/1 system-ui;margin-top:10px;animation:vart-bob 1.2s ease-in-out infinite;color:#fff;text-shadow:0 1px 3px #000}' +
@@ -226,7 +227,7 @@
     var s = document.createElement('style'); s.id = 'vart-install-css'; s.textContent = css;
     document.head.appendChild(s);
   }
-  function dirAttrs(el) { var l = lang(); el.setAttribute('lang', l); el.dir = l === 'he' ? 'rtl' : 'ltr'; }
+  function dirAttrs(el) { var l = lang(); el.setAttribute('lang', l); el.dir = l === 'he' || l === 'ar' ? 'rtl' : 'ltr'; }
 
   function renderPill() {
     if (!pill) return;
