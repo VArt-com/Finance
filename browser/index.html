@@ -1,0 +1,144 @@
+<!DOCTYPE html>
+<!-- Copyright (c) 2025-2026 VArt Tools (VArt-com) - org-va.com. All rights reserved. -->
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>VArt Browser — браузер без рекламы для телефона и телевизора</title>
+<meta name="description" content="VArt Browser: бесплатный браузер без рекламы и всплывающих окон для Android-телефона и Android TV. Вкладки, инкогнито, голос, режим чтения, детский режим, управление пультом.">
+<meta name="copyright" content="© 2025-2026 VArt Tools. All rights reserved.">
+<meta name="theme-color" content="#f3ece0">
+<link rel="icon" href="/favicon.ico">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Dela+Gothic+One&family=Golos+Text:wght@400;500;600;700;800&family=Rubik:wght@400;500;700;800;900&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/vart-kit/vart-magazine.css">
+<style>
+  .wrap{max-width:1040px;margin:0 auto;padding:18px 18px 60px}
+  .top{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:18px}
+  .top a.logo{font-family:var(--vm-display);text-decoration:none;color:var(--vm-ink);font-size:18px}
+  .langs{display:flex;gap:6px}
+  .langs button{font:700 13px var(--vm-body);border:2.5px solid var(--vm-ink);background:var(--vm-paper-2);border-radius:10px;padding:6px 10px;cursor:pointer}
+  .langs button.on{background:var(--vm-ink);color:var(--vm-paper)}
+  .hero{display:grid;grid-template-columns:1.3fr 1fr;gap:26px;align-items:center}
+  .hero p.lead{font-size:19px;line-height:1.5;margin:14px 0 20px}
+  .dl{display:flex;flex-wrap:wrap;gap:12px;align-items:center}
+  .dl .vm-btn{font-size:18px;padding:16px 22px}
+  .meta{font-size:14px;opacity:.75;margin-top:10px}
+  .shot-phone{justify-self:center;max-width:280px;width:100%;border:3px solid var(--vm-ink);border-radius:26px;box-shadow:8px 8px 0 var(--vm-ink);transform:rotate(2deg);background:#fff}
+  .shot-tv{width:100%;border:3px solid var(--vm-ink);border-radius:14px;box-shadow:8px 8px 0 var(--vm-ink);transform:rotate(-1deg);margin-top:6px}
+  .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:16px;margin-top:10px}
+  .grid .vm-card h3{margin:6px 0 4px}
+  .grid .vm-card p{margin:0;font-size:15px;line-height:1.45}
+  .emoji{font-size:30px;line-height:1}
+  .steps{counter-reset:s;list-style:none;padding:0;margin:0}
+  .steps li{counter-increment:s;position:relative;padding:4px 0 12px 48px;font-size:16px;line-height:1.5}
+  .steps li::before{content:counter(s);position:absolute;left:0;top:0;width:34px;height:34px;border:2.5px solid var(--vm-ink);border-radius:50%;background:var(--vm-yellow);font:16px/30px var(--vm-display);text-align:center}
+  [dir=rtl] .steps li{padding:4px 48px 12px 0}
+  [dir=rtl] .steps li::before{left:auto;right:0}
+  .two{display:grid;grid-template-columns:1fr 1fr;gap:18px}
+  .note{font-size:14px;opacity:.8;margin-top:8px}
+  .foot{margin-top:40px;font-size:13px;opacity:.7;text-align:center}
+  .foot a{color:inherit}
+  @media (max-width:760px){.hero,.two{grid-template-columns:1fr}.shot-phone{max-width:230px}}
+</style>
+</head>
+<body class="vm">
+<div class="wrap">
+  <div class="top">
+    <a class="logo" href="/">VART TOOLS</a>
+    <div class="langs"><button data-l="ru">RU</button><button data-l="en">EN</button><button data-l="he">HE</button></div>
+  </div>
+
+  <section class="hero">
+    <div>
+      <span class="vm-sticker" data-i="sticker">БЕЗ РЕКЛАМЫ</span>
+      <h1 class="vm-h1" style="margin-top:14px">VArt <span class="vm-mark">Browser</span></h1>
+      <p class="lead" data-i="lead">Свой браузер для Android-телефона и телевизора. Реклама, всплывающие окна и слежка блокируются ещё до загрузки, а страницы открываются быстрее.</p>
+      <div class="dl">
+        <a class="vm-btn vm-btn--red" id="dlBtn" href="/browser/VArt-Browser.apk" download="VArt-Browser-1.1.apk" data-i="dl">Скачать APK</a>
+        <a class="vm-btn vm-btn--light" href="#tv" data-i="tvBtn">Как поставить на ТВ</a>
+      </div>
+      <div class="meta" data-i="meta">Версия 1.1 · 1,2 МБ · Android 5.0 и новее · бесплатно</div>
+    </div>
+    <img class="shot-phone" src="/browser/phone.webp" alt="VArt Browser на телефоне" width="420" height="819" loading="eager">
+  </section>
+
+  <div class="vm-section" style="margin-top:40px"><span class="vm-section__no">01</span><h2 class="vm-h2" data-i="h1">Что умеет</h2></div>
+  <div class="grid">
+    <div class="vm-card vm-card--yellow" style="--vm-tilt:-1.2deg"><div class="emoji">🛡</div><h3 class="vm-h3" data-i="f1t">Без рекламы</h3><p data-i="f1d">Больше 85 000 рекламных и следящих сайтов в чёрном списке, список обновляется сам.</p></div>
+    <div class="vm-card vm-card--mint" style="--vm-tilt:1deg"><div class="emoji">📺</div><h3 class="vm-h3" data-i="f2t">Для пульта</h3><p data-i="f2d">На телевизоре курсор ходит стрелками пульта, ОК нажимает. Удобно даже без мыши.</p></div>
+    <div class="vm-card vm-card--pink" style="--vm-tilt:-.8deg"><div class="emoji">📲</div><h3 class="vm-h3" data-i="f3t">С телефона на ТВ</h3><p data-i="f3d">Нашли видео на телефоне — одно нажатие, и оно открывается на телевизоре.</p></div>
+    <div class="vm-card vm-card--lilac" style="--vm-tilt:1.2deg"><div class="emoji">🧒</div><h3 class="vm-h3" data-i="f4t">Детский режим</h3><p data-i="f4d">Открываются только сайты из вашего списка. Выйти можно только по PIN.</p></div>
+    <div class="vm-card vm-card--blue" style="--vm-tilt:-1deg"><div class="emoji">🎤</div><h3 class="vm-h3" data-i="f5t">Голос</h3><p data-i="f5d">Поиск голосом и команды: «назад», «домой», «громче», «пауза», «открой …».</p></div>
+    <div class="vm-card vm-card--red" style="--vm-tilt:.8deg"><div class="emoji">⏰</div><h3 class="vm-h3" data-i="f6t">Таймер сна</h3><p data-i="f6d">Уснули под фильм — через 15–120 минут видео само встанет на паузу.</p></div>
+    <div class="vm-card vm-card--mint" style="--vm-tilt:-.6deg"><div class="emoji">🗂</div><h3 class="vm-h3" data-i="f7t">Вкладки и инкогнито</h3><p data-i="f7d">До 12 вкладок, закладки, история, инкогнито без истории.</p></div>
+    <div class="vm-card vm-card--yellow" style="--vm-tilt:1deg"><div class="emoji">📖</div><h3 class="vm-h3" data-i="f8t">Чтение и видео</h3><p data-i="f8d">Режим чтения без мусора, скорость видео 0.5–2×, ночной режим, перевод страницы.</p></div>
+    <div class="vm-card vm-card--pink" style="--vm-tilt:-1.2deg"><div class="emoji">📌</div><h3 class="vm-h3" data-i="f9t">Ярлыки и APK</h3><p data-i="f9d">Любой сайт — ярлыком на главный экран. Скачанные APK ставятся прямо из браузера.</p></div>
+  </div>
+
+  <div class="vm-section" style="margin-top:44px"><span class="vm-section__no">02</span><h2 class="vm-h2" data-i="h2">Как установить</h2></div>
+  <div class="two">
+    <div class="vm-box">
+      <h3 class="vm-h3" data-i="phT">📱 Телефон</h3>
+      <ol class="steps">
+        <li data-i="ph1">Нажмите «Скачать APK» на этой странице.</li>
+        <li data-i="ph2">Откройте скачанный файл. Если телефон спросит, разрешите установку из этого источника.</li>
+        <li data-i="ph3">Нажмите «Установить» — VArt Browser появится среди приложений.</li>
+      </ol>
+    </div>
+    <div class="vm-box" id="tv">
+      <h3 class="vm-h3" data-i="tvT">📺 Телевизор (Android TV, Google TV)</h3>
+      <ol class="steps">
+        <li data-i="tv1">Скачайте APK на телефон.</li>
+        <li data-i="tv2">Откройте <a href="/send/">org-va.com/send</a> на телевизоре и на телефоне, введите код с экрана ТВ.</li>
+        <li data-i="tv3">Отправьте файл VArt-Browser-1.1.apk — на телевизоре нажмите «Установить».</li>
+      </ol>
+      <p class="note" data-i="tvNote">Если ТВ попросит разрешение «Установка неизвестных приложений», включите его для приложения, через которое ставите.</p>
+    </div>
+  </div>
+  <img class="shot-tv" src="/browser/tv.webp" alt="VArt Browser на телевизоре" width="960" height="540" loading="lazy" style="margin-top:26px">
+
+  <p class="foot"><span data-i="foot">VArt Browser — часть</span> <a href="/">VArt Tools</a> · <a href="/privacy.html" data-i="priv">Конфиденциальность</a> · <a href="/terms.html" data-i="terms">Условия</a></p>
+</div>
+<script>
+const T = {
+  ru: null,
+  en: { sticker:'NO ADS', lead:'Your own browser for Android phones and TVs. Ads, pop-ups and trackers are blocked before they load, so pages open faster.', dl:'Download APK', tvBtn:'How to install on TV', meta:'Version 1.1 · 1.2 MB · Android 5.0+ · free', h1:'What it does',
+    f1t:'No ads', f1d:'Over 85,000 ad and tracking sites on the block list, updated automatically.', f2t:'Made for the remote', f2d:'On the TV a cursor moves with the arrow keys and OK clicks. No mouse needed.',
+    f3t:'From phone to TV', f3d:'Found a video on your phone? One tap and it opens on the TV.', f4t:'Kids mode', f4d:'Only the sites on your list open. Leaving needs a PIN.',
+    f5t:'Voice', f5d:'Voice search and commands: “back”, “home”, “louder”, “pause”, “open …”.', f6t:'Sleep timer', f6d:'Fell asleep during a film? The video pauses itself after 15–120 minutes.',
+    f7t:'Tabs and incognito', f7d:'Up to 12 tabs, bookmarks, history, incognito with no history.', f8t:'Reading and video', f8d:'Clean reading mode, video speed 0.5–2×, night mode, page translation.',
+    f9t:'Shortcuts and APKs', f9d:'Put any site on your home screen. Downloaded APKs install right from the browser.', h2:'How to install',
+    phT:'📱 Phone', ph1:'Tap “Download APK” on this page.', ph2:'Open the downloaded file. If the phone asks, allow installs from this source.', ph3:'Tap “Install” and VArt Browser appears in your apps.',
+    tvT:'📺 TV (Android TV, Google TV)', tv1:'Download the APK to your phone.', tv2:'Open <a href="/send/">org-va.com/send</a> on the TV and the phone, and enter the code from the TV screen.', tv3:'Send the VArt-Browser-1.1.apk file and tap “Install” on the TV.',
+    tvNote:'If the TV asks for “Install unknown apps”, turn it on for the app you install with.', foot:'VArt Browser is part of', priv:'Privacy', terms:'Terms' },
+  he: { sticker:'בלי פרסומות', lead:'דפדפן משלכם לטלפון ולטלוויזיה עם אנדרואיד. פרסומות, חלונות קופצים ומעקב נחסמים עוד לפני הטעינה, והדפים נפתחים מהר יותר.', dl:'הורדת APK', tvBtn:'התקנה בטלוויזיה', meta:'גרסה 1.1 · 1.2MB · אנדרואיד 5.0 ומעלה · חינם', h1:'מה הוא יודע',
+    f1t:'בלי פרסומות', f1d:'יותר מ-85,000 אתרי פרסום ומעקב ברשימת החסימה, שמתעדכנת לבד.', f2t:'מותאם לשלט', f2d:'בטלוויזיה הסמן זז עם החצים בשלט ו-OK לוחץ. אין צורך בעכבר.',
+    f3t:'מהטלפון לטלוויזיה', f3d:'מצאתם סרטון בטלפון? לחיצה אחת והוא נפתח בטלוויזיה.', f4t:'מצב ילדים', f4d:'נפתחים רק האתרים מהרשימה שלכם. יציאה רק עם קוד.',
+    f5t:'קול', f5d:'חיפוש קולי ופקודות: „אחורה”, „הביתה”, „תגביר”, „עצור”, „פתח …”.', f6t:'טיימר שינה', f6d:'נרדמתם מול סרט? הווידאו נעצר לבד אחרי 15–120 דקות.',
+    f7t:'כרטיסיות וגלישה בסתר', f7d:'עד 12 כרטיסיות, סימניות, היסטוריה, גלישה בסתר בלי היסטוריה.', f8t:'קריאה ווידאו', f8d:'מצב קריאה נקי, מהירות וידאו 0.5–2×, מצב לילה, תרגום דף.',
+    f9t:'קיצורים ו-APK', f9d:'כל אתר כקיצור במסך הבית. קבצי APK שהורדתם מותקנים ישר מהדפדפן.', h2:'איך מתקינים',
+    phT:'📱 טלפון', ph1:'לחצו „הורדת APK” בדף הזה.', ph2:'פתחו את הקובץ שהורד. אם הטלפון שואל, אשרו התקנה מהמקור הזה.', ph3:'לחצו „התקנה” ו-VArt Browser יופיע באפליקציות.',
+    tvT:'📺 טלוויזיה (Android TV, Google TV)', tv1:'הורידו את ה-APK לטלפון.', tv2:'פתחו את <a href="/send/">org-va.com/send</a> בטלוויזיה ובטלפון, והקלידו את הקוד שעל מסך הטלוויזיה.', tv3:'שלחו את הקובץ VArt-Browser-1.1.apk ולחצו „התקנה” בטלוויזיה.',
+    tvNote:'אם הטלוויזיה מבקשת „התקנת אפליקציות לא מוכרות”, הפעילו את זה לאפליקציה שדרכה מתקינים.', foot:'VArt Browser הוא חלק מ-', priv:'פרטיות', terms:'תנאים' }
+};
+const RU = {}; document.querySelectorAll('[data-i]').forEach(e => RU[e.dataset.i] = e.innerHTML); T.ru = RU;
+const RU_TITLE = document.title;
+function setLang(l) {
+  if (!T[l]) l = 'ru';
+  const d = T[l];
+  document.querySelectorAll('[data-i]').forEach(e => { if (d[e.dataset.i] != null) e.innerHTML = d[e.dataset.i]; });
+  document.documentElement.lang = l; document.documentElement.dir = l === 'he' ? 'rtl' : 'ltr';
+  document.title = l === 'en' ? 'VArt Browser — ad-free browser for phone and TV' : l === 'he' ? 'VArt Browser — דפדפן בלי פרסומות לטלפון ולטלוויזיה' : RU_TITLE;
+  document.querySelectorAll('.langs button').forEach(b => b.classList.toggle('on', b.dataset.l === l));
+  try { localStorage.setItem('vart-lang', l); } catch (e) {}
+}
+document.querySelectorAll('.langs button').forEach(b => b.onclick = () => setLang(b.dataset.l));
+let start = new URLSearchParams(location.search).get('lang');
+try { start = start || localStorage.getItem('vart-lang'); } catch (e) {}
+if (!start) { const n = (navigator.language || 'ru').slice(0, 2); start = n === 'he' || n === 'iw' ? 'he' : n === 'ru' || n === 'uk' ? 'ru' : 'en'; }
+setLang(start);
+</script>
+</body>
+</html>
