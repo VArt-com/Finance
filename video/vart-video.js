@@ -177,7 +177,7 @@ var CSS=[
 '@media (min-width:700px) and (min-height:560px){.vv-stage{height:min(92vh,900px);width:calc(min(92vh,900px)*9/16);border:3px solid #141414;border-radius:26px;box-shadow:12px 12px 0 #ff4b2b;animation:vv-pop .35s cubic-bezier(.2,1.3,.4,1) both}}',
 '@keyframes vv-pop{from{transform:scale(.9) rotate(-2deg);opacity:0}}',
 '.vv-stage *{box-sizing:border-box}',
-'html.vv-open .vart-inst,html.vv-open .vpg-p{display:none!important}',
+'html.vv-lock .vart-inst,html.vv-lock .vpg-p{display:none!important}',
 '.vv-disp{font-family:"Dela Gothic One",Rubik,system-ui,sans-serif;font-weight:400;text-transform:uppercase;letter-spacing:-.01em}',
 '.vv-stage[dir="rtl"] .vv-disp{font-family:Rubik,system-ui,sans-serif;font-weight:900;letter-spacing:0}',
 '.vv-paused *{animation-play-state:paused!important}',
@@ -391,7 +391,7 @@ function open(){
   var stage=ov.firstChild;
   P={ov:ov,stage:stage,lang:lang,scenes:scenes,i:-1,t:0,playing:true,last:0,raf:0,cur:null,bars:stage.querySelectorAll('.vv-bars span'),
      pushed:false,prevOverflow:document.documentElement.style.overflow,focus:document.activeElement,hold:0,held:false};
-  document.documentElement.style.overflow='hidden';document.documentElement.classList.add('vv-open');
+  document.documentElement.style.overflow='hidden';document.documentElement.classList.add('vv-lock');
   /* заранее загрузить все картинки */
   PRODUCTS.forEach(function(p){var im=new Image();im.src=SHOTS+p[1]+'.webp'});
   if(location.hash!=='#video'){try{history.pushState({vv:1},'','#video');P.pushed=true}catch(e){}}
@@ -484,7 +484,7 @@ function teardown(toTools){
   if(!P)return;var p=P;P=null;
   cancelAnimationFrame(p.raf);clearTimeout(p.hold);
   document.removeEventListener('keydown',onKey);document.removeEventListener('visibilitychange',onVis);
-  document.documentElement.style.overflow=p.prevOverflow||'';document.documentElement.classList.remove('vv-open');
+  document.documentElement.style.overflow=p.prevOverflow||'';document.documentElement.classList.remove('vv-lock');
   p.ov.remove();
   if(toTools){
     var sec=document.querySelector('.lang-section.active .tools-grid')||document.querySelector('.tools-grid');
